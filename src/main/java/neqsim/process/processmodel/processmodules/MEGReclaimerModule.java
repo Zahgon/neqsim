@@ -20,169 +20,91 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class MEGReclaimerModule extends ProcessModuleBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(MEGReclaimerModule.class);
 
-  protected StreamInterface streamToReclaimer = null;
-  protected StreamInterface streamToWaterRemoval = null;
-  protected StreamInterface streamFromBoosterCompressor = null;
-  protected StreamInterface streamWithWaste = null;
-  ThrottlingValve inletValve = null;
-  Mixer inletMixer = null;
-  protected Separator flashSeparator = null;
-  Pump MEGRecircPump = null;
-  Heater MEGrecircHeater = null;
-  ThrottlingValve recircValve = null;
-  Heater vacumCooler = null;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  double reclaimerPressure = 0.17;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(MEGReclaimerModule.class);
 
-  /**
-   * Constructor for MEGReclaimerModule.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public MEGReclaimerModule(String name) {
-    super(name);
-  }
+    protected StreamInterface streamToReclaimer = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public void addInputStream(String streamName, StreamInterface stream) {
-    if (streamName.equals("streamToReclaimer")) {
-      this.streamToReclaimer = stream;
-    }
-  }
+    protected StreamInterface streamToWaterRemoval = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getOutputStream(String streamName) {
-    if (!isInitializedStreams) {
-      initializeStreams();
-    }
-    if (streamName.equals("streamToWaterRemoval")) {
-      return this.streamToWaterRemoval;
-    } else {
-      return null;
-    }
-  }
+    protected StreamInterface streamFromBoosterCompressor = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public void initializeStreams() {
-    isInitializedStreams = true;
-    try {
-      this.streamToWaterRemoval = this.streamToReclaimer.clone("Desalted MEG stream");
-      this.streamFromBoosterCompressor = this.streamToReclaimer.clone("Stream from Booster Compressor");
-      this.streamWithWaste = this.streamToReclaimer.clone("Reclaimer Waste Stream");
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
-    }
-  }
+    protected StreamInterface streamWithWaste = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public void initializeModule() {
-    isInitializedModule = true;
+    ThrottlingValve inletValve = null;
 
-    inletValve = new ThrottlingValve("inletValve", streamToReclaimer);
-    inletValve.setOutletPressure(reclaimerPressure);
-    inletValve.setIsoThermal(true);
+    Mixer inletMixer = null;
 
-    inletMixer = new Mixer("inletMixer");
-    inletMixer.addStream(inletValve.getOutletStream());
+    protected Separator flashSeparator = null;
 
-    flashSeparator = new Separator("flashSeparator", inletMixer.getOutletStream());
+    Pump MEGRecircPump = null;
 
-    MEGRecircPump = new Pump("MEGRecircPump", flashSeparator.getLiquidOutStream());
-    MEGRecircPump.setMolarFlow(50.0);
-    MEGRecircPump.setOutletPressure(5.0);
+    Heater MEGrecircHeater = null;
 
-    MEGrecircHeater = new Heater("MEGrecircHeater", MEGRecircPump.getOutletStream());
-    // MEGrecircHeater.setEnergyInput(5000.0);
-    MEGrecircHeater.setOutTemperature(273 + 68.9);
+    ThrottlingValve recircValve = null;
 
-    recircValve = new ThrottlingValve("recircValve", MEGrecircHeater.getOutletStream());
-    recircValve.setOutletPressure(reclaimerPressure);
-    recircValve.setIsoThermal(true);
+    Heater vacumCooler = null;
 
-    inletMixer.addStream(recircValve.getOutletStream());
+    double reclaimerPressure = 0.17;
 
-    vacumCooler = new Heater("vacumCooler", flashSeparator.getGasOutStream());
-
-    getOperations().add(streamToReclaimer);
-    getOperations().add(inletValve);
-    getOperations().add(inletMixer);
-    getOperations().add(flashSeparator);
-    getOperations().add(MEGRecircPump);
-    getOperations().add(MEGrecircHeater);
-    getOperations().add(recircValve);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    if (!isInitializedModule) {
-      initializeModule();
-    }
-    for (int i = 0; i < 2; i++) {
-      getOperations().run(id);
-      flashSeparator.displayResult();
-      System.out.println(
-          "flow to vacuum separator " + inletMixer.getOutletStream().getThermoSystem().getTotalNumberOfMoles());
+    /**
+     * Constructor for MEGReclaimerModule.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public MEGReclaimerModule(String name) {
+        super(name);
     }
 
-    streamToWaterRemoval = flashSeparator.getGasOutStream();
-    setCalculationIdentifier(id);
-  }
+    @Override
+    public void addInputStream(String streamName, StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setOperationPressure.
-   *
-   * @param pressure a double
-   */
-  public void setOperationPressure(double pressure) {
-    reclaimerPressure = pressure;
-  }
+    @Override
+    public StreamInterface getOutputStream(String streamName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * main.
-   *
-   * @param args an array of {@link java.lang.String} objects
-   */
-  @ExcludeFromJacocoGeneratedReport
-  public static void main(String[] args) {
-    neqsim.thermo.system.SystemInterface testSystem = new neqsim.thermo.system.SystemSrkEos((273.15 + 30.0), 10.0);
+    @Override
+    public void initializeStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    testSystem.addComponent("methane", 0.001);
-    testSystem.addComponent("CO2", 0.001);
-    testSystem.addComponent("MEG", 0.3);
-    testSystem.addComponent("water", 0.7);
-    testSystem.createDatabase(true);
-    testSystem.setMixingRule(2);
+    @Override
+    public void initializeModule() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Stream inletStream = new Stream("inletStream", testSystem);
-    inletStream.run();
-    inletStream.displayResult();
-    MEGReclaimerModule reclaimer = new MEGReclaimerModule("reclaimer");
-    reclaimer.addInputStream("streamToReclaimer", inletStream);
-    reclaimer.setOperationPressure(0.17);
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    reclaimer.run();
-    // reclaimer.displayResult();
-  }
+    public void setOperationPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    // design is done here
-  }
+    @ExcludeFromJacocoGeneratedReport
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setDesign() {
-    // set design is done here
-  }
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

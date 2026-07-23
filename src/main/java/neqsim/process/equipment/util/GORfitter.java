@@ -17,240 +17,101 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public class GORfitter extends TwoPortEquipment {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(GORfitter.class);
 
-  double pressure = ThermodynamicConstantsInterface.referencePressure;
-  double temperature = 15.0;
-  private String referenceConditions = "standard"; // "actual";
-  private boolean fitAsGVF = false;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  private double GOR = 120.0;
-  private double GVF;
-  String unitT = "C";
-  String unitP = "bara";
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(GORfitter.class);
 
-  /**
-   * Constructor for GORfitter.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public GORfitter(String name, StreamInterface stream) {
-    super(name, stream);
-  }
+    double pressure = ThermodynamicConstantsInterface.referencePressure;
 
-  /**
-   * getGFV.
-   *
-   * @return a double
-   */
-  public double getGFV() {
-    return GVF;
-  }
+    double temperature = 15.0;
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Setter for the field <code>inletStream</code>.
-   * </p>
-   */
-  @Override
-  public void setInletStream(StreamInterface inletStream) {
-    this.inStream = inletStream;
-    try {
-      this.outStream = inletStream.clone(this.getName() + " out stream");
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
-    }
-  }
+    // "actual";
+    private String referenceConditions = "standard";
 
-  /** {@inheritDoc} */
-  @Override
-  public double getPressure() {
-    return pressure;
-  }
+    private boolean fitAsGVF = false;
 
-  /**
-   * Setter for the field <code>pressure</code>.
-   *
-   * @param pressure a double
-   * @param unitP a {@link java.lang.String} object
-   */
-  public void setPressure(double pressure, String unitP) {
-    this.pressure = pressure;
-    this.unitP = unitP;
-  }
+    private double GOR = 120.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getTemperature() {
-    return temperature;
-  }
+    private double GVF;
 
-  /**
-   * Setter for the field <code>temperature</code>.
-   *
-   * @param temperature a double
-   * @param unitT a {@link java.lang.String} object
-   */
-  public void setTemperature(double temperature, String unitT) {
-    this.temperature = temperature;
-    this.unitT = unitT;
-  }
+    String unitT = "C";
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    SystemInterface tempFluid = inStream.getThermoSystem().clone();
-    double flow = tempFluid.getFlowRate("kg/sec");
+    String unitP = "bara";
 
-    if (GOR < 1e-15) {
-      outStream.setThermoSystem(tempFluid);
-      return;
+    /**
+     * Constructor for GORfitter.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public GORfitter(String name, StreamInterface stream) {
+        super(name, stream);
     }
 
-    if (flow < 1e-6) {
-      outStream.setThermoSystem(tempFluid);
-      return;
+    public double getGFV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (GOR == 0 && tempFluid.hasPhaseType("gas")) {
-      tempFluid.removePhase(0);
-      ThermodynamicOperations thermoOps = new ThermodynamicOperations(tempFluid);
-      try {
-        thermoOps.TPflash();
-      } catch (Exception ex) {
-        logger.error(ex.getMessage(), ex);
-      }
-      outStream.setThermoSystem(tempFluid);
-      return;
-    }
-    if (!getReferenceConditions().equals("actual")) {
-      tempFluid.setTemperature(15.0, "C");
-      tempFluid.setPressure(ThermodynamicConstantsInterface.referencePressure, "bara");
-    }
-    ThermodynamicOperations thermoOps = new ThermodynamicOperations(tempFluid);
-    try {
-      thermoOps.TPflash();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
-    }
-    if (!tempFluid.hasPhaseType("gas") || !tempFluid.hasPhaseType("oil")) {
-      outStream = inStream.clone();
-      return;
-    }
-    tempFluid.initPhysicalProperties(PhysicalPropertyType.MASS_DENSITY);
-    double currGOR = tempFluid.getPhase("gas").getCorrectedVolume() / tempFluid.getPhase("oil").getCorrectedVolume();
-
-    if (fitAsGVF) {
-      GOR = tempFluid.getPhase("oil").getCorrectedVolume() * getGOR() / (tempFluid.getPhase("oil").getCorrectedVolume()
-          - tempFluid.getPhase("oil").getCorrectedVolume() * getGOR());
-      // GVF*Vo/(Vo-GVF*Vo)
-      // currGOR = tempFluid.getPhase("gas").getCorrectedVolume()
-      // / (tempFluid.getPhase("oil").getCorrectedVolume() +
-      // tempFluid.getPhase("gas").getCorrectedVolume());
+    @Override
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double dev = getGOR() / currGOR;
-    // System.out.println("dev "+dev);
-
-    double[] moleChange = new double[tempFluid.getNumberOfComponents()];
-    for (int i = 0; i < tempFluid.getNumberOfComponents(); i++) {
-      moleChange[i] = (dev - 1.0) * tempFluid.getPhase("gas").getComponent(i).getNumberOfMolesInPhase();
-    }
-    tempFluid.init(0);
-    for (int i = 0; i < tempFluid.getNumberOfComponents(); i++) {
-      tempFluid.addComponent(i, moleChange[i]);
-    }
-    tempFluid.setPressure((inStream.getThermoSystem()).getPressure());
-    tempFluid.setTemperature((inStream.getThermoSystem()).getTemperature());
-    tempFluid.setTotalFlowRate(flow, "kg/sec");
-    try {
-      thermoOps.TPflash();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
-    }
-    tempFluid.initProperties();
-    outStream.setThermoSystem(tempFluid);
-    if (!tempFluid.hasPhaseType("gas")) {
-      GVF = 0.0;
-    } else if (tempFluid.hasPhaseType("gas") && tempFluid.hasPhaseType("oil")) {
-      GVF = tempFluid.getPhase("gas").getCorrectedVolume()
-          / (tempFluid.getPhase("oil").getCorrectedVolume() + tempFluid.getPhase("gas").getCorrectedVolume());
-    } else {
-      GVF = Double.NaN;
+    @Override
+    public double getPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    outStream.setCalculationIdentifier(id);
-    setCalculationIdentifier(id);
-  }
+    public void setPressure(double pressure, String unitP) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getGOR.
-   *
-   * @return a double
-   */
-  public double getGOR() {
-    return GOR;
-  }
+    @Override
+    public double getTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setGOR.
-   *
-   * @param gOR a double
-   */
-  public void setGOR(double gOR) {
-    fitAsGVF = false;
-    this.GOR = gOR;
-  }
+    public void setTemperature(double temperature, String unitT) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setGVF.
-   *
-   * @param gvf a double
-   */
-  public void setGVF(double gvf) {
-    fitAsGVF = true;
-    this.GOR = gvf;
-  }
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>referenceConditions</code>.
-   *
-   * @return the referenceConditions
-   */
-  public String getReferenceConditions() {
-    return referenceConditions;
-  }
+    public double getGOR() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>referenceConditions</code>.
-   *
-   * @param referenceConditions the referenceConditions to set
-   */
-  public void setReferenceConditions(String referenceConditions) {
-    this.referenceConditions = referenceConditions;
-  }
+    public void setGOR(double gOR) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * isFitAsGVF.
-   *
-   * @return the fitAsGVF
-   */
-  public boolean isFitAsGVF() {
-    return fitAsGVF;
-  }
+    public void setGVF(double gvf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>fitAsGVF</code>.
-   *
-   * @param fitAsGVF the fitAsGVF to set
-   */
-  public void setFitAsGVF(boolean fitAsGVF) {
-    this.fitAsGVF = fitAsGVF;
-  }
+    public String getReferenceConditions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setReferenceConditions(String referenceConditions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isFitAsGVF() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFitAsGVF(boolean fitAsGVF) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -3,7 +3,6 @@
  *
  * Created on 15. juni 2004, 21:43
  */
-
 package neqsim.standards.salescontract;
 
 /**
@@ -13,97 +12,95 @@ package neqsim.standards.salescontract;
  * @version $Id: $Id
  */
 public interface ContractInterface {
-  /**
-   * setContract.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public void setContract(String name);
 
-  /**
-   * getWaterDewPointTemperature.
-   *
-   * @return a double
-   */
-  public double getWaterDewPointTemperature();
+    /**
+     * setContract.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public void setContract(String name);
 
-  /**
-   * setWaterDewPointTemperature.
-   *
-   * @param waterDewPointTemperature a double
-   */
-  public void setWaterDewPointTemperature(double waterDewPointTemperature);
+    /**
+     * getWaterDewPointTemperature.
+     *
+     * @return a double
+     */
+    public double getWaterDewPointTemperature();
 
-  /**
-   * getWaterDewPointSpecPressure.
-   *
-   * @return a double
-   */
-  public double getWaterDewPointSpecPressure();
+    /**
+     * setWaterDewPointTemperature.
+     *
+     * @param waterDewPointTemperature a double
+     */
+    public void setWaterDewPointTemperature(double waterDewPointTemperature);
 
-  /**
-   * setWaterDewPointSpecPressure.
-   *
-   * @param waterDewPointSpecPressure a double
-   */
-  public void setWaterDewPointSpecPressure(double waterDewPointSpecPressure);
+    /**
+     * getWaterDewPointSpecPressure.
+     *
+     * @return a double
+     */
+    public double getWaterDewPointSpecPressure();
 
-  /**
-   * runCheck.
-   */
-  public void runCheck();
+    /**
+     * setWaterDewPointSpecPressure.
+     *
+     * @param waterDewPointSpecPressure a double
+     */
+    public void setWaterDewPointSpecPressure(double waterDewPointSpecPressure);
 
-  /**
-   * getResultTable.
-   *
-   * @return an array of {@link java.lang.String} objects
-   */
-  public String[][] getResultTable();
+    /**
+     * runCheck.
+     */
+    public void runCheck();
 
-  /**
-   * setResultTable.
-   *
-   * @param resultTable an array of {@link java.lang.String} objects
-   */
-  public void setResultTable(String[][] resultTable);
+    /**
+     * getResultTable.
+     *
+     * @return an array of {@link java.lang.String} objects
+     */
+    public String[][] getResultTable();
 
-  /**
-   * getSpecificationsNumber.
-   *
-   * @return a int
-   */
-  public int getSpecificationsNumber();
+    /**
+     * setResultTable.
+     *
+     * @param resultTable an array of {@link java.lang.String} objects
+     */
+    public void setResultTable(String[][] resultTable);
 
-  /**
-   * setSpecificationsNumber.
-   *
-   * @param specificationsNumber a int
-   */
-  public void setSpecificationsNumber(int specificationsNumber);
+    /**
+     * getSpecificationsNumber.
+     *
+     * @return a int
+     */
+    public int getSpecificationsNumber();
 
-  /**
-   * display.
-   */
-  public void display();
+    /**
+     * setSpecificationsNumber.
+     *
+     * @param specificationsNumber a int
+     */
+    public void setSpecificationsNumber(int specificationsNumber);
 
-  /**
-   * getContractName.
-   *
-   * @return a {@link java.lang.String} object
-   */
-  public String getContractName();
+    /**
+     * display.
+     */
+    public void display();
 
-  /**
-   * setContractName.
-   *
-   * @param contractName a {@link java.lang.String} object
-   */
-  public void setContractName(String contractName);
+    /**
+     * getContractName.
+     *
+     * @return a {@link java.lang.String} object
+     */
+    public String getContractName();
 
-  /**
-   * Prints the contract.
-   */
-  public default void prettyPrint() {
-    neqsim.thermo.util.readwrite.TablePrinter.printTable(getResultTable());
-  }
+    /**
+     * setContractName.
+     *
+     * @param contractName a {@link java.lang.String} object
+     */
+    public void setContractName(String contractName);
+
+    public default void prettyPrint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

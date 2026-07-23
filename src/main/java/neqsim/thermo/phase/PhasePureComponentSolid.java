@@ -3,7 +3,6 @@
  *
  * Created on 18. august 2001, 12:39
  */
-
 package neqsim.thermo.phase;
 
 /**
@@ -13,25 +12,20 @@ package neqsim.thermo.phase;
  * @version $Id: $Id
  */
 public class PhasePureComponentSolid extends PhaseSolid {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for PhasePureComponentSolid.
-   */
-  public PhasePureComponentSolid() {
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public PhasePureComponentSolid clone() {
-    PhasePureComponentSolid clonedPhase = null;
-    try {
-      clonedPhase = (PhasePureComponentSolid) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for PhasePureComponentSolid.
+     */
+    public PhasePureComponentSolid() {
     }
 
-    return clonedPhase;
-  }
+    @Override
+    public PhasePureComponentSolid clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

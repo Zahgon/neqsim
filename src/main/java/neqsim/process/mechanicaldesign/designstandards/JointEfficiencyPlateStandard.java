@@ -9,50 +9,37 @@ import neqsim.process.mechanicaldesign.MechanicalDesign;
  * @version $Id: $Id
  */
 public class JointEfficiencyPlateStandard extends DesignStandard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for JointEfficiencyPlateStandard.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
-   */
-  public JointEfficiencyPlateStandard(String name, MechanicalDesign equipmentInn) {
-    super(name, equipmentInn);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * getJEFactor.
-   *
-   * @return the JEFactor
-   */
-  public double getJEFactor() {
-    return JEFactor;
-  }
+    /**
+     * Constructor for JointEfficiencyPlateStandard.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
+     */
+    public JointEfficiencyPlateStandard(String name, MechanicalDesign equipmentInn) {
+        super(name, equipmentInn);
+    }
 
-  /**
-   * setJEFactor.
-   *
-   * @param JEFactor the JEFactor to set
-   */
-  public void setJEFactor(double JEFactor) {
-    this.JEFactor = JEFactor;
-  }
+    public double getJEFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String typeName = "Double welded Butt joints";
-  String radiagraphType = "Fully rediographed";
-  private double JEFactor = 1.0;
+    public void setJEFactor(double JEFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * readJointEfficiencyStandard.
-   *
-   * @param typeName a {@link java.lang.String} object
-   * @param radiagraphType a {@link java.lang.String} object
-   */
-  public void readJointEfficiencyStandard(String typeName, String radiagraphType) {
-    // ... to be implemented
-    // read from techncal requirements_mechanical table.....
-    JEFactor = 1.0;
-  }
+    String typeName = "Double welded Butt joints";
+
+    String radiagraphType = "Fully rediographed";
+
+    private double JEFactor = 1.0;
+
+    public void readJointEfficiencyStandard(String typeName, String radiagraphType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

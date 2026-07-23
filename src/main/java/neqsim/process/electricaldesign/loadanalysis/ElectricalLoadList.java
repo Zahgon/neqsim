@@ -19,251 +19,121 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class ElectricalLoadList implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  private String projectName = "";
-  private List<LoadItem> loadItems = new ArrayList<LoadItem>();
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // === Summary values ===
-  private double totalConnectedLoadKW;
-  private double totalConnectedLoadKVA;
-  private double maximumDemandKW;
-  private double maximumDemandKVA;
-  private double overallPowerFactor;
-  private double totalReactivePowerKVAR;
+    private String projectName = "";
 
-  // === Transformer sizing ===
-  private double requiredTransformerKVA;
-  private double requiredGeneratorKVA;
-  private double designMargin = 1.15;
+    private List<LoadItem> loadItems = new ArrayList<LoadItem>();
 
-  /**
-   * Default constructor.
-   */
-  public ElectricalLoadList() {
-  }
+    // === Summary values ===
+    private double totalConnectedLoadKW;
 
-  /**
-   * Constructor with project name.
-   *
-   * @param projectName the project name
-   */
-  public ElectricalLoadList(String projectName) {
-    this.projectName = projectName;
-  }
+    private double totalConnectedLoadKVA;
 
-  /**
-   * Add a load item to the list.
-   *
-   * @param item the load item
-   */
-  public void addLoadItem(LoadItem item) {
-    loadItems.add(item);
-  }
+    private double maximumDemandKW;
 
-  /**
-   * Clear the load list.
-   */
-  public void clear() {
-    loadItems.clear();
-    totalConnectedLoadKW = 0;
-    totalConnectedLoadKVA = 0;
-    maximumDemandKW = 0;
-    maximumDemandKVA = 0;
-  }
+    private double maximumDemandKVA;
 
-  /**
-   * Calculate summary values from all load items.
-   */
-  public void calculateSummary() {
-    totalConnectedLoadKW = 0;
-    totalConnectedLoadKVA = 0;
-    maximumDemandKW = 0;
-    maximumDemandKVA = 0;
-    totalReactivePowerKVAR = 0;
+    private double overallPowerFactor;
 
-    for (LoadItem item : loadItems) {
-      totalConnectedLoadKW += item.getRatedPowerKW();
-      totalConnectedLoadKVA += item.getApparentPowerKVA();
-      maximumDemandKW += item.getMaxDemandKW();
-      maximumDemandKVA += item.getMaxDemandKVA();
+    private double totalReactivePowerKVAR;
 
-      // Reactive power
-      if (item.getPowerFactor() > 0 && item.getPowerFactor() < 1.0) {
-        double phi = Math.acos(item.getPowerFactor());
-        totalReactivePowerKVAR += item.getMaxDemandKW() * Math.tan(phi);
-      }
+    // === Transformer sizing ===
+    private double requiredTransformerKVA;
+
+    private double requiredGeneratorKVA;
+
+    private double designMargin = 1.15;
+
+    /**
+     * Default constructor.
+     */
+    public ElectricalLoadList() {
     }
 
-    // Overall power factor
-    if (maximumDemandKVA > 0) {
-      overallPowerFactor = maximumDemandKW / maximumDemandKVA;
+    /**
+     * Constructor with project name.
+     *
+     * @param projectName the project name
+     */
+    public ElectricalLoadList(String projectName) {
+        this.projectName = projectName;
     }
 
-    // Transformer and generator sizing
-    requiredTransformerKVA = maximumDemandKVA * designMargin;
-    requiredGeneratorKVA = maximumDemandKVA * designMargin * 1.1; // Extra margin for generator
-  }
-
-  /**
-   * Get the number of load items.
-   *
-   * @return number of items
-   */
-  public int getLoadCount() {
-    return loadItems.size();
-  }
-
-  /**
-   * Serialize to JSON.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    Map<String, Object> map = toMap();
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(map);
-  }
-
-  /**
-   * Convert to a map.
-   *
-   * @return map of load list data
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("projectName", projectName);
-    map.put("loadCount", loadItems.size());
-
-    // Summary
-    Map<String, Object> summary = new LinkedHashMap<String, Object>();
-    summary.put("totalConnectedLoadKW", totalConnectedLoadKW);
-    summary.put("totalConnectedLoadKVA", totalConnectedLoadKVA);
-    summary.put("maximumDemandKW", maximumDemandKW);
-    summary.put("maximumDemandKVA", maximumDemandKVA);
-    summary.put("overallPowerFactor", overallPowerFactor);
-    summary.put("totalReactivePowerKVAR", totalReactivePowerKVAR);
-    summary.put("requiredTransformerKVA", requiredTransformerKVA);
-    summary.put("requiredGeneratorKVA", requiredGeneratorKVA);
-    map.put("summary", summary);
-
-    // Load items
-    List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
-    for (LoadItem item : loadItems) {
-      items.add(item.toMap());
+    public void addLoadItem(LoadItem item) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    map.put("loadItems", items);
 
-    return map;
-  }
+    public void clear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // === Getters and Setters ===
+    public void calculateSummary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get project name.
-   *
-   * @return project name
-   */
-  public String getProjectName() {
-    return projectName;
-  }
+    public int getLoadCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set project name.
-   *
-   * @param projectName project name
-   */
-  public void setProjectName(String projectName) {
-    this.projectName = projectName;
-  }
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get total connected load in kW.
-   *
-   * @return total connected load in kW
-   */
-  public double getTotalConnectedLoadKW() {
-    return totalConnectedLoadKW;
-  }
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get total connected load in kVA.
-   *
-   * @return total connected load in kVA
-   */
-  public double getTotalConnectedLoadKVA() {
-    return totalConnectedLoadKVA;
-  }
+    // === Getters and Setters ===
+    public String getProjectName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get maximum demand in kW.
-   *
-   * @return maximum demand in kW
-   */
-  public double getMaximumDemandKW() {
-    return maximumDemandKW;
-  }
+    public void setProjectName(String projectName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get maximum demand in kVA.
-   *
-   * @return maximum demand in kVA
-   */
-  public double getMaximumDemandKVA() {
-    return maximumDemandKVA;
-  }
+    public double getTotalConnectedLoadKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get overall power factor.
-   *
-   * @return overall power factor
-   */
-  public double getOverallPowerFactor() {
-    return overallPowerFactor;
-  }
+    public double getTotalConnectedLoadKVA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get total reactive power in kVAR.
-   *
-   * @return total reactive power in kVAR
-   */
-  public double getTotalReactivePowerKVAR() {
-    return totalReactivePowerKVAR;
-  }
+    public double getMaximumDemandKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get required transformer sizing in kVA.
-   *
-   * @return required transformer in kVA
-   */
-  public double getRequiredTransformerKVA() {
-    return requiredTransformerKVA;
-  }
+    public double getMaximumDemandKVA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the load items list.
-   *
-   * @return list of load items
-   */
-  public List<LoadItem> getLoadItems() {
-    return loadItems;
-  }
+    public double getOverallPowerFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get design margin.
-   *
-   * @return design margin
-   */
-  public double getDesignMargin() {
-    return designMargin;
-  }
+    public double getTotalReactivePowerKVAR() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design margin.
-   *
-   * @param designMargin design margin (e.g. 1.15 for 15%)
-   */
-  public void setDesignMargin(double designMargin) {
-    this.designMargin = designMargin;
-  }
+    public double getRequiredTransformerKVA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<LoadItem> getLoadItems() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDesignMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDesignMargin(double designMargin) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

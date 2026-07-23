@@ -19,107 +19,72 @@ import java.util.Map;
  */
 public class AcousticInducedVibrationResult implements Serializable {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  private final String circuitName;
-  private final double pwlDb;
-  private final double allowablePwlDb;
-  private final double marginDb;
-  private final PipingFivLikelihood likelihood;
-  private final Map<String, Double> contributingFactors;
-  private final String recommendation;
+    private final String circuitName;
 
-  /**
-   * Creates an AIV screening result.
-   *
-   * @param circuitName circuit identifier
-   * @param pwlDb computed sound power level, dB
-   * @param allowablePwlDb Carucci &amp; Mueller design-line allowable PWL, dB
-   * @param marginDb screening margin (pwlDb - allowablePwlDb), dB
-   * @param likelihood derived likelihood band
-   * @param contributingFactors factor name to factor value
-   * @param recommendation recommended action
-   */
-  public AcousticInducedVibrationResult(String circuitName, double pwlDb, double allowablePwlDb, double marginDb,
-      PipingFivLikelihood likelihood, Map<String, Double> contributingFactors, String recommendation) {
-    this.circuitName = circuitName;
-    this.pwlDb = pwlDb;
-    this.allowablePwlDb = allowablePwlDb;
-    this.marginDb = marginDb;
-    this.likelihood = likelihood;
-    this.contributingFactors = new LinkedHashMap<String, Double>(contributingFactors);
-    this.recommendation = recommendation;
-  }
+    private final double pwlDb;
 
-  /**
-   * Gets the circuit name.
-   *
-   * @return circuit name
-   */
-  public String getCircuitName() {
-    return circuitName;
-  }
+    private final double allowablePwlDb;
 
-  /**
-   * Gets the computed sound power level.
-   *
-   * @return sound power level, dB
-   */
-  public double getPwlDb() {
-    return pwlDb;
-  }
+    private final double marginDb;
 
-  /**
-   * Gets the Carucci &amp; Mueller design-line allowable PWL.
-   *
-   * @return allowable sound power level, dB
-   */
-  public double getAllowablePwlDb() {
-    return allowablePwlDb;
-  }
+    private final PipingFivLikelihood likelihood;
 
-  /**
-   * Gets the screening margin (computed minus allowable PWL).
-   *
-   * @return margin, dB (positive values indicate exceedance)
-   */
-  public double getMarginDb() {
-    return marginDb;
-  }
+    private final Map<String, Double> contributingFactors;
 
-  /**
-   * Gets the likelihood band.
-   *
-   * @return likelihood band
-   */
-  public PipingFivLikelihood getLikelihood() {
-    return likelihood;
-  }
+    private final String recommendation;
 
-  /**
-   * Gets the contributing factors.
-   *
-   * @return contributing factors (defensive copy)
-   */
-  public Map<String, Double> getContributingFactors() {
-    return new LinkedHashMap<String, Double>(contributingFactors);
-  }
+    /**
+     * Creates an AIV screening result.
+     *
+     * @param circuitName circuit identifier
+     * @param pwlDb computed sound power level, dB
+     * @param allowablePwlDb Carucci &amp; Mueller design-line allowable PWL, dB
+     * @param marginDb screening margin (pwlDb - allowablePwlDb), dB
+     * @param likelihood derived likelihood band
+     * @param contributingFactors factor name to factor value
+     * @param recommendation recommended action
+     */
+    public AcousticInducedVibrationResult(String circuitName, double pwlDb, double allowablePwlDb, double marginDb, PipingFivLikelihood likelihood, Map<String, Double> contributingFactors, String recommendation) {
+        this.circuitName = circuitName;
+        this.pwlDb = pwlDb;
+        this.allowablePwlDb = allowablePwlDb;
+        this.marginDb = marginDb;
+        this.likelihood = likelihood;
+        this.contributingFactors = new LinkedHashMap<String, Double>(contributingFactors);
+        this.recommendation = recommendation;
+    }
 
-  /**
-   * Gets the recommended action.
-   *
-   * @return recommended action
-   */
-  public String getRecommendation() {
-    return recommendation;
-  }
+    public String getCircuitName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serializes the result to pretty-printed JSON.
-   *
-   * @return result as pretty JSON
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public double getPwlDb() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getAllowablePwlDb() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMarginDb() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public PipingFivLikelihood getLikelihood() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> getContributingFactors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRecommendation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

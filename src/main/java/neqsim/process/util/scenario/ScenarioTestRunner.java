@@ -50,313 +50,134 @@ import neqsim.process.util.monitor.KPIDashboard;
  * @version 1.0
  */
 public class ScenarioTestRunner {
-  private final ProcessScenarioRunner runner;
-  private final KPIDashboard dashboard;
-  private int scenarioCounter = 0;
 
-  /**
-   * Creates a new scenario test runner.
-   *
-   * @param runner the process scenario runner to use for executing scenarios
-   */
-  public ScenarioTestRunner(ProcessScenarioRunner runner) {
-    this.runner = runner;
-    this.dashboard = new KPIDashboard();
-  }
+    private final ProcessScenarioRunner runner;
 
-  /**
-   * Prints the test header with formatting.
-   */
-  public void printHeader() {
-    String separator = new String(new char[70]).replace("\0", "=");
-    System.out.println(separator);
-    System.out.println("RUNNING TEST SCENARIOS");
-    System.out.println(separator);
-  }
+    private final KPIDashboard dashboard;
 
-  /**
-   * Executes a scenario with automatic logic activation, KPI collection, and reset.
-   *
-   * @param scenarioName the display name for the scenario
-   * @param scenario the safety scenario to execute
-   * @param logicToActivate the name of the logic sequence to activate (can be null)
-   * @param duration the simulation duration in seconds
-   * @param timeStep the time step in seconds
-   * @return the scenario execution summary
-   */
-  public ScenarioExecutionSummary executeScenario(String scenarioName, ProcessSafetyScenario scenario,
-      String logicToActivate, double duration, double timeStep) {
-    scenarioCounter++;
-
-    // Print scenario header
-    System.out.println("\n### SCENARIO " + scenarioCounter + ": " + scenarioName.toUpperCase() + " ###");
-
-    // Activate logic if specified
-    if (logicToActivate != null && !logicToActivate.isEmpty()) {
-      runner.activateLogic(logicToActivate);
-    }
-
-    // Run scenario
-    ScenarioExecutionSummary summary = runner.runScenario(scenarioName, scenario, duration, timeStep);
-
-    // Print results
-    summary.printResults();
-
-    // Collect KPIs if available
-    if (summary.getKPI() != null) {
-      // Shorten dashboard key if needed (max 15 chars for formatting)
-      String dashboardKey = scenarioName.length() > 15 ? scenarioName.substring(0, 15) : scenarioName;
-      dashboard.addScenario(dashboardKey, summary.getKPI());
-    }
-
-    // Reset for next scenario
-    runner.reset();
-
-    return summary;
-  }
-
-  /**
-   * Executes a scenario without activating any logic.
-   *
-   * @param scenarioName the display name for the scenario
-   * @param scenario the safety scenario to execute
-   * @param duration the simulation duration in seconds
-   * @param timeStep the time step in seconds
-   * @return the scenario execution summary
-   */
-  public ScenarioExecutionSummary executeScenario(String scenarioName, ProcessSafetyScenario scenario, double duration,
-      double timeStep) {
-    return executeScenario(scenarioName, scenario, null, duration, timeStep);
-  }
-
-  /**
-   * Executes a scenario with delayed logic activation using a background thread.
-   *
-   * <p>
-   * This is useful for simulating manual interventions or automatic triggers that occur after some time during the
-   * scenario.
-   *
-   * @param scenarioName the display name for the scenario
-   * @param scenario the safety scenario to execute
-   * @param logicToActivate the name of the logic sequence to activate
-   * @param activationDelay the delay in milliseconds before activating logic
-   * @param activationMessage the message to print when activating logic
-   * @param duration the simulation duration in seconds
-   * @param timeStep the time step in seconds
-   * @return the scenario execution summary
-   */
-  public ScenarioExecutionSummary executeScenarioWithDelayedActivation(String scenarioName,
-      ProcessSafetyScenario scenario, String logicToActivate, long activationDelay, String activationMessage,
-      double duration, double timeStep) {
-    scenarioCounter++;
-
-    // Print scenario header
-    System.out.println("\n### SCENARIO " + scenarioCounter + ": " + scenarioName.toUpperCase() + " ###");
-
-    // Start background thread for delayed activation
-    new Thread(() -> {
-      try {
-        Thread.sleep(activationDelay);
-        System.out.println(">>> " + activationMessage + " <<<");
-        runner.activateLogic(logicToActivate);
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
-      }
-    }).start();
-
-    // Run scenario
-    ScenarioExecutionSummary summary = runner.runScenario(scenarioName, scenario, duration, timeStep);
-
-    // Print results
-    summary.printResults();
-
-    // Collect KPIs if available
-    if (summary.getKPI() != null) {
-      String dashboardKey = scenarioName.length() > 15 ? scenarioName.substring(0, 15) : scenarioName;
-      dashboard.addScenario(dashboardKey, summary.getKPI());
-    }
-
-    // Reset for next scenario
-    runner.reset();
-
-    return summary;
-  }
-
-  /**
-   * Displays the KPI dashboard comparing all executed scenarios.
-   */
-  public void displayDashboard() {
-    System.out.println("\n\n");
-    dashboard.printDashboard();
-  }
-
-  /**
-   * Gets the KPI dashboard for manual inspection or export.
-   *
-   * @return the KPI dashboard
-   */
-  public KPIDashboard getDashboard() {
-    return dashboard;
-  }
-
-  /**
-   * Gets the underlying process scenario runner.
-   *
-   * @return the process scenario runner
-   */
-  public ProcessScenarioRunner getRunner() {
-    return runner;
-  }
-
-  /**
-   * Gets the current scenario counter (number of scenarios executed).
-   *
-   * @return the scenario counter
-   */
-  public int getScenarioCount() {
-    return scenarioCounter;
-  }
-
-  /**
-   * Resets the scenario counter.
-   */
-  public void resetCounter() {
-    scenarioCounter = 0;
-  }
-
-  /**
-   * Creates a batch executor for running multiple scenarios in sequence.
-   *
-   * <p>
-   * This provides a fluent API for defining and executing multiple scenarios:
-   *
-   * <pre>
-   * testRunner.batch().add("Scenario 1", scenario1, "Logic 1", 30.0, 1.0).add("Scenario 2", scenario2, null, 25.0, 0.5)
-   *     .addDelayed("Scenario 3", scenario3, "ESD Logic", 5000, "ESD TRIGGERED", 30.0, 1.0).execute();
-   * </pre>
-   *
-   * @return a new batch executor
-   */
-  public BatchExecutor batch() {
-    return new BatchExecutor();
-  }
-
-  /**
-   * Fluent builder for batch execution of multiple scenarios.
-   *
-   * <p>
-   * This inner class provides a convenient way to define and execute multiple scenarios in sequence with automatic
-   * header printing and dashboard display at the end.
-   */
-  public class BatchExecutor {
-    private final List<ScenarioConfig> scenarios = new ArrayList<>();
+    private int scenarioCounter = 0;
 
     /**
-     * Adds a standard scenario to the batch.
+     * Creates a new scenario test runner.
      *
-     * @param name the display name for the scenario
-     * @param scenario the safety scenario to execute
-     * @param logicToActivate the name of the logic to activate (can be null)
-     * @param duration the simulation duration in seconds
-     * @param timeStep the time step in seconds
-     * @return this batch executor for method chaining
+     * @param runner the process scenario runner to use for executing scenarios
      */
-    public BatchExecutor add(String name, ProcessSafetyScenario scenario, String logicToActivate, double duration,
-        double timeStep) {
-      scenarios.add(new ScenarioConfig(name, scenario, logicToActivate, duration, timeStep));
-      return this;
+    public ScenarioTestRunner(ProcessScenarioRunner runner) {
+        this.runner = runner;
+        this.dashboard = new KPIDashboard();
+    }
+
+    public void printHeader() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ScenarioExecutionSummary executeScenario(String scenarioName, ProcessSafetyScenario scenario, String logicToActivate, double duration, double timeStep) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ScenarioExecutionSummary executeScenario(String scenarioName, ProcessSafetyScenario scenario, double duration, double timeStep) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ScenarioExecutionSummary executeScenarioWithDelayedActivation(String scenarioName, ProcessSafetyScenario scenario, String logicToActivate, long activationDelay, String activationMessage, double duration, double timeStep) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void displayDashboard() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public KPIDashboard getDashboard() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessScenarioRunner getRunner() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getScenarioCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void resetCounter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public BatchExecutor batch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Adds a scenario with delayed logic activation to the batch.
+     * Fluent builder for batch execution of multiple scenarios.
      *
-     * @param name the display name for the scenario
-     * @param scenario the safety scenario to execute
-     * @param logicToActivate the name of the logic to activate
-     * @param activationDelay the delay in milliseconds before activating logic
-     * @param activationMessage the message to print when activating logic
-     * @param duration the simulation duration in seconds
-     * @param timeStep the time step in seconds
-     * @return this batch executor for method chaining
+     * <p>
+     * This inner class provides a convenient way to define and execute multiple scenarios in sequence with automatic
+     * header printing and dashboard display at the end.
      */
-    public BatchExecutor addDelayed(String name, ProcessSafetyScenario scenario, String logicToActivate,
-        long activationDelay, String activationMessage, double duration, double timeStep) {
-      scenarios.add(
-          new ScenarioConfig(name, scenario, logicToActivate, duration, timeStep, activationDelay, activationMessage));
-      return this;
+    public class BatchExecutor {
+
+        private final List<ScenarioConfig> scenarios = new ArrayList<>();
+
+        public BatchExecutor add(String name, ProcessSafetyScenario scenario, String logicToActivate, double duration, double timeStep) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public BatchExecutor addDelayed(String name, ProcessSafetyScenario scenario, String logicToActivate, long activationDelay, String activationMessage, double duration, double timeStep) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void execute() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void executeWithoutWrapper() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Executes all scenarios in the batch with automatic header and dashboard display.
+     * Internal configuration class for batch scenario execution.
      */
-    public void execute() {
-      printHeader();
+    private static class ScenarioConfig {
 
-      for (ScenarioConfig config : scenarios) {
-        if (config.isDelayed()) {
-          executeScenarioWithDelayedActivation(config.name, config.scenario, config.logicToActivate,
-              config.activationDelay, config.activationMessage, config.duration, config.timeStep);
-        } else {
-          executeScenario(config.name, config.scenario, config.logicToActivate, config.duration, config.timeStep);
+        final String name;
+
+        final ProcessSafetyScenario scenario;
+
+        final String logicToActivate;
+
+        final double duration;
+
+        final double timeStep;
+
+        final long activationDelay;
+
+        final String activationMessage;
+
+        // Standard scenario constructor
+        ScenarioConfig(String name, ProcessSafetyScenario scenario, String logicToActivate, double duration, double timeStep) {
+            this.name = name;
+            this.scenario = scenario;
+            this.logicToActivate = logicToActivate;
+            this.duration = duration;
+            this.timeStep = timeStep;
+            this.activationDelay = 0;
+            this.activationMessage = null;
         }
-      }
 
-      displayDashboard();
-    }
-
-    /**
-     * Executes all scenarios in the batch without printing header or dashboard (manual control).
-     */
-    public void executeWithoutWrapper() {
-      for (ScenarioConfig config : scenarios) {
-        if (config.isDelayed()) {
-          executeScenarioWithDelayedActivation(config.name, config.scenario, config.logicToActivate,
-              config.activationDelay, config.activationMessage, config.duration, config.timeStep);
-        } else {
-          executeScenario(config.name, config.scenario, config.logicToActivate, config.duration, config.timeStep);
+        // Delayed activation constructor
+        ScenarioConfig(String name, ProcessSafetyScenario scenario, String logicToActivate, double duration, double timeStep, long activationDelay, String activationMessage) {
+            this.name = name;
+            this.scenario = scenario;
+            this.logicToActivate = logicToActivate;
+            this.duration = duration;
+            this.timeStep = timeStep;
+            this.activationDelay = activationDelay;
+            this.activationMessage = activationMessage;
         }
-      }
-    }
-  }
 
-  /**
-   * Internal configuration class for batch scenario execution.
-   */
-  private static class ScenarioConfig {
-    final String name;
-    final ProcessSafetyScenario scenario;
-    final String logicToActivate;
-    final double duration;
-    final double timeStep;
-    final long activationDelay;
-    final String activationMessage;
-
-    // Standard scenario constructor
-    ScenarioConfig(String name, ProcessSafetyScenario scenario, String logicToActivate, double duration,
-        double timeStep) {
-      this.name = name;
-      this.scenario = scenario;
-      this.logicToActivate = logicToActivate;
-      this.duration = duration;
-      this.timeStep = timeStep;
-      this.activationDelay = 0;
-      this.activationMessage = null;
+        boolean isDelayed() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    // Delayed activation constructor
-    ScenarioConfig(String name, ProcessSafetyScenario scenario, String logicToActivate, double duration,
-        double timeStep, long activationDelay, String activationMessage) {
-      this.name = name;
-      this.scenario = scenario;
-      this.logicToActivate = logicToActivate;
-      this.duration = duration;
-      this.timeStep = timeStep;
-      this.activationDelay = activationDelay;
-      this.activationMessage = activationMessage;
-    }
-
-    boolean isDelayed() {
-      return activationDelay > 0;
-    }
-  }
 }

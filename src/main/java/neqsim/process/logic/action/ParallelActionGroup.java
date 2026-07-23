@@ -43,117 +43,64 @@ import neqsim.process.logic.LogicAction;
  * @version 1.0
  */
 public class ParallelActionGroup implements LogicAction {
-  private final String description;
-  private final List<LogicAction> actions = new ArrayList<>();
-  private boolean executed = false;
 
-  /**
-   * Creates a parallel action group.
-   *
-   * @param description description of this parallel group
-   */
-  public ParallelActionGroup(String description) {
-    this.description = description;
-  }
+    private final String description;
 
-  /**
-   * Adds an action to execute in parallel.
-   *
-   * @param action action to add
-   */
-  public void addAction(LogicAction action) {
-    actions.add(action);
-  }
+    private final List<LogicAction> actions = new ArrayList<>();
 
-  @Override
-  public void execute() {
-    // Execute all actions in parallel
-    for (LogicAction action : actions) {
-      action.execute();
-    }
-    executed = true;
-  }
+    private boolean executed = false;
 
-  @Override
-  public boolean isComplete() {
-    if (!executed) {
-      return false;
+    /**
+     * Creates a parallel action group.
+     *
+     * @param description description of this parallel group
+     */
+    public ParallelActionGroup(String description) {
+        this.description = description;
     }
 
-    // Complete only when ALL actions are complete
-    for (LogicAction action : actions) {
-      if (!action.isComplete()) {
-        return false;
-      }
+    public void addAction(LogicAction action) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return true;
-  }
 
-  @Override
-  public String getDescription() {
-    return description + " (" + actions.size() + " parallel actions)";
-  }
-
-  @Override
-  public String getTargetName() {
-    StringBuilder sb = new StringBuilder();
-    for (int i = 0; i < actions.size(); i++) {
-      if (i > 0) {
-        sb.append(", ");
-      }
-      sb.append(actions.get(i).getTargetName());
+    @Override
+    public void execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return sb.toString();
-  }
 
-  /**
-   * Gets all actions in this parallel group.
-   *
-   * @return list of actions
-   */
-  public List<LogicAction> getActions() {
-    return new ArrayList<>(actions);
-  }
-
-  /**
-   * Gets the number of completed actions.
-   *
-   * @return completed count
-   */
-  public int getCompletedCount() {
-    int count = 0;
-    for (LogicAction action : actions) {
-      if (action.isComplete()) {
-        count++;
-      }
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return count;
-  }
 
-  /**
-   * Gets the total number of actions.
-   *
-   * @return total action count
-   */
-  public int getTotalCount() {
-    return actions.size();
-  }
-
-  /**
-   * Gets the completion percentage.
-   *
-   * @return percentage 0-100
-   */
-  public double getCompletionPercentage() {
-    if (actions.isEmpty()) {
-      return 100.0;
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return 100.0 * getCompletedCount() / getTotalCount();
-  }
 
-  @Override
-  public String toString() {
-    return String.format("%s - %d/%d complete (%.0f%%)", description, getCompletedCount(), getTotalCount(),
-        getCompletionPercentage());
-  }
+    @Override
+    public String getTargetName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<LogicAction> getActions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getCompletedCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getTotalCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCompletionPercentage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

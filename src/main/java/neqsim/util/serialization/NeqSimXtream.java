@@ -40,191 +40,102 @@ import com.thoughtworks.xstream.security.AnyTypePermission;
  * @version 1.0
  */
 public class NeqSimXtream {
-  /** Logger for this class. */
-  private static final Logger logger = LogManager.getLogger(NeqSimXtream.class);
 
-  /**
-   * Opens and deserializes an object from a compressed .neqsim file.
-   *
-   * @param filename the path to the .neqsim file
-   * @return the deserialized object
-   * @throws IOException if the file cannot be read or is not a valid .neqsim file
-   * @throws FileNotFoundException if the file does not exist or process.xml is not found in ZIP
-   */
-  public static Object openNeqsim(String filename) throws IOException {
-    File file = new File(filename);
-    if (!file.exists()) {
-      throw new FileNotFoundException("File not found: " + filename);
-    }
-    if (!file.canRead()) {
-      throw new IOException("Cannot read file (permission denied): " + filename);
-    }
-
-    XStream xstream = createConfiguredXStream();
-
-    try (BufferedInputStream fin = new BufferedInputStream(new FileInputStream(filename));
-        ZipInputStream zin = new ZipInputStream(fin)) {
-      ZipEntry entry;
-      while ((entry = zin.getNextEntry()) != null) {
-        if ("process.xml".equals(entry.getName())) {
-          try (InputStreamReader reader = new InputStreamReader(zin, "UTF-8")) {
-            Object result = xstream.fromXML(reader);
-            logger.debug("Successfully loaded object from: " + filename);
-            return result;
-          }
-        }
-      }
-      throw new FileNotFoundException("process.xml not found in zip file: " + filename);
-    } catch (ExceptionInInitializerError e) {
-      throw new IOException("Failed to deserialize: a class static initializer failed. "
-          + "Ensure JVM has --add-opens flags for java.base modules. Caused by: "
-          + (e.getCause() != null ? e.getCause().getMessage() : e.getMessage()), e);
-    } catch (NoClassDefFoundError e) {
-      throw new IOException("Failed to deserialize: required class not found: " + e.getMessage(), e);
-    }
-  }
-
-  /**
-   * Saves an object to a compressed .neqsim file.
-   *
-   * <p>
-   * The object is serialized to XML using XStream and compressed using ZIP compression.
-   * </p>
-   *
-   * @param javaobject the object to serialize (typically ProcessSystem or ProcessModel)
-   * @param filename the path to save to (recommended extension: .neqsim)
-   * @return true if save was successful, false otherwise
-   */
-  public static boolean saveNeqsim(Object javaobject, String filename) {
-    if (javaobject == null) {
-      logger.error("Cannot save null object");
-      return false;
-    }
-    if (filename == null || filename.trim().isEmpty()) {
-      logger.error("Invalid filename: " + filename);
-      return false;
-    }
-
-    // Ensure parent directory exists
-    File file = new File(filename);
-    File parentDir = file.getParentFile();
-    if (parentDir != null && !parentDir.exists()) {
-      if (!parentDir.mkdirs()) {
-        logger.error("Failed to create directory: " + parentDir.getAbsolutePath());
-        return false;
-      }
-    }
-
-    XStream xstream = createConfiguredXStream();
-
-    try (BufferedOutputStream fout = new BufferedOutputStream(new FileOutputStream(filename));
-        ZipOutputStream zout = new ZipOutputStream(fout);
-        OutputStreamWriter writer = new OutputStreamWriter(zout, "UTF-8")) {
-      ZipEntry entry = new ZipEntry("process.xml");
-      zout.putNextEntry(entry);
-
-      xstream.toXML(javaobject, writer);
-      writer.flush();
-
-      zout.closeEntry();
-      logger.debug("Successfully saved object to: " + filename);
-      return true;
-    } catch (Exception e) {
-      logger.error("Error saving to file: " + filename, e);
-      return false;
-    }
-  }
-
-  /**
-   * Creates a configured XStream instance with sensible defaults for NeqSim serialization.
-   *
-   * <p>
-   * Uses the default reflection provider (sun.misc.Unsafe when available) to avoid ExceptionInInitializerError that
-   * occurs with PureJavaReflectionProvider on JDK 11+. Includes mapper wrappers to skip ThreadLocal fields and
-   * gracefully ignore unknown elements for cross-version compatibility.
-   * </p>
-   *
-   * @return a configured XStream instance
-   */
-  private static XStream createConfiguredXStream() {
-    XStream xstream = new XStream() {
-      @Override
-      protected MapperWrapper wrapMapper(MapperWrapper next) {
-        return new ThreadLocalSkipMapper(new UnknownElementIgnorer(next));
-      }
-    };
-    xstream.setMode(XStream.ID_REFERENCES);
-    xstream.addPermission(AnyTypePermission.ANY);
-    xstream.allowTypesByWildcard(new String[] { "neqsim.**" });
-    return xstream;
-  }
-
-  /**
-   * Mapper that skips ThreadLocal fields during serialization. ThreadLocal fields cannot be serialized and would cause
-   * errors.
-   */
-  private static class ThreadLocalSkipMapper extends MapperWrapper {
     /**
-     * Creates a ThreadLocalSkipMapper.
-     *
-     * @param wrapped the wrapped mapper
+     * Logger for this class.
      */
-    ThreadLocalSkipMapper(MapperWrapper wrapped) {
-      super(wrapped);
+    private static final Logger logger = LogManager.getLogger(NeqSimXtream.class);
+
+    public static Object openNeqsim(String filename) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public boolean shouldSerializeMember(Class definedIn, String fieldName) {
-      if (isThreadLocalField(definedIn, fieldName)) {
-        return false;
-      }
-      return super.shouldSerializeMember(definedIn, fieldName);
+    public static boolean saveNeqsim(Object javaobject, String filename) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private boolean isThreadLocalField(Class<?> definedIn, String fieldName) {
-      Class<?> clazz = definedIn;
-      while (clazz != null) {
-        try {
-          java.lang.reflect.Field field = clazz.getDeclaredField(fieldName);
-          return ThreadLocal.class.isAssignableFrom(field.getType());
-        } catch (NoSuchFieldException e) {
-          clazz = clazz.getSuperclass();
-        }
-      }
-      return false;
-    }
-  }
-
-  /**
-   * Mapper that silently ignores unknown elements during deserialization. This allows .neqsim files saved with newer
-   * versions (containing additional fields or classes) to be loaded by older versions without errors.
-   */
-  private static class UnknownElementIgnorer extends MapperWrapper {
     /**
-     * Creates an UnknownElementIgnorer.
+     * Creates a configured XStream instance with sensible defaults for NeqSim serialization.
      *
-     * @param wrapped the wrapped mapper
+     * <p>
+     * Uses the default reflection provider (sun.misc.Unsafe when available) to avoid ExceptionInInitializerError that
+     * occurs with PureJavaReflectionProvider on JDK 11+. Includes mapper wrappers to skip ThreadLocal fields and
+     * gracefully ignore unknown elements for cross-version compatibility.
+     * </p>
+     *
+     * @return a configured XStream instance
      */
-    UnknownElementIgnorer(MapperWrapper wrapped) {
-      super(wrapped);
+    private static XStream createConfiguredXStream() {
+        XStream xstream = new XStream() {
+
+            @Override
+            protected MapperWrapper wrapMapper(MapperWrapper next) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        };
+        xstream.setMode(XStream.ID_REFERENCES);
+        xstream.addPermission(AnyTypePermission.ANY);
+        xstream.allowTypesByWildcard(new String[] { "neqsim.**" });
+        return xstream;
     }
 
-    @Override
-    public Class realClass(String elementName) {
-      try {
-        return super.realClass(elementName);
-      } catch (CannotResolveClassException e) {
-        logger.debug("Ignoring unknown class during deserialization: " + elementName);
-        return null;
-      }
+    /**
+     * Mapper that skips ThreadLocal fields during serialization. ThreadLocal fields cannot be serialized and would cause
+     * errors.
+     */
+    private static class ThreadLocalSkipMapper extends MapperWrapper {
+
+        /**
+         * Creates a ThreadLocalSkipMapper.
+         *
+         * @param wrapped the wrapped mapper
+         */
+        ThreadLocalSkipMapper(MapperWrapper wrapped) {
+            super(wrapped);
+        }
+
+        @Override
+        public boolean shouldSerializeMember(Class definedIn, String fieldName) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private boolean isThreadLocalField(Class<?> definedIn, String fieldName) {
+            Class<?> clazz = definedIn;
+            while (clazz != null) {
+                try {
+                    java.lang.reflect.Field field = clazz.getDeclaredField(fieldName);
+                    return ThreadLocal.class.isAssignableFrom(field.getType());
+                } catch (NoSuchFieldException e) {
+                    clazz = clazz.getSuperclass();
+                }
+            }
+            return false;
+        }
     }
 
-    @Override
-    public boolean shouldSerializeMember(Class definedIn, String fieldName) {
-      if (definedIn == null) {
-        return false;
-      }
-      return super.shouldSerializeMember(definedIn, fieldName);
+    /**
+     * Mapper that silently ignores unknown elements during deserialization. This allows .neqsim files saved with newer
+     * versions (containing additional fields or classes) to be loaded by older versions without errors.
+     */
+    private static class UnknownElementIgnorer extends MapperWrapper {
+
+        /**
+         * Creates an UnknownElementIgnorer.
+         *
+         * @param wrapped the wrapped mapper
+         */
+        UnknownElementIgnorer(MapperWrapper wrapped) {
+            super(wrapped);
+        }
+
+        @Override
+        public Class realClass(String elementName) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean shouldSerializeMember(Class definedIn, String fieldName) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

@@ -30,364 +30,251 @@ import java.util.Random;
  */
 public class RobustOptimizationStudy implements Serializable {
 
-  /** Serialization version identifier. */
-  private static final long serialVersionUID = 1000L;
-
-  /** Explicit scenarios supplied by the caller. */
-  private final List<double[]> scenarios = new ArrayList<double[]>();
-
-  /** Optional sampler used to draw scenarios. */
-  private ScenarioSampler sampler;
-
-  /** Number of scenarios to draw from the sampler. */
-  private int sampleCount = 500;
-
-  /** Seed for the sampling random generator. */
-  private long seed = 42L;
-
-  /** Required feasibility fraction for chance-constrained selection. */
-  private double requiredConfidence = 0.90;
-
-  /**
-   * Functional sampler that draws an uncertain-parameter scenario.
-   */
-  public interface ScenarioSampler {
     /**
-     * Draws one scenario vector.
-     *
-     * @param rng the random generator to use
-     * @return a scenario vector of uncertain parameters
+     * Serialization version identifier.
      */
-    double[] sample(Random rng);
-  }
-
-  /**
-   * Functional evaluator returning the outcome of a decision under a scenario.
-   */
-  public interface ScenarioEvaluator {
-    /**
-     * Evaluates a decision under a scenario.
-     *
-     * @param decision the operating decision vector
-     * @param scenario the uncertain-parameter scenario vector
-     * @return the outcome (objective and feasibility) of the decision under the scenario
-     */
-    ScenarioOutcome evaluate(double[] decision, double[] scenario);
-  }
-
-  /**
-   * Outcome of one decision under one scenario.
-   */
-  public static class ScenarioOutcome implements Serializable {
-
-    /** Serialization version identifier. */
     private static final long serialVersionUID = 1000L;
 
-    /** The objective value. */
-    private final double objective;
-
-    /** Whether the decision is feasible under the scenario. */
-    private final boolean feasible;
+    /**
+     * Explicit scenarios supplied by the caller.
+     */
+    private final List<double[]> scenarios = new ArrayList<double[]>();
 
     /**
-     * Creates a scenario outcome.
-     *
-     * @param objective the objective value
-     * @param feasible true if feasible under the scenario
+     * Optional sampler used to draw scenarios.
      */
-    public ScenarioOutcome(double objective, boolean feasible) {
-      this.objective = objective;
-      this.feasible = feasible;
-    }
+    private ScenarioSampler sampler;
 
     /**
-     * Gets the objective value.
-     *
-     * @return the objective value
+     * Number of scenarios to draw from the sampler.
      */
-    public double getObjective() {
-      return objective;
-    }
+    private int sampleCount = 500;
 
     /**
-     * Indicates whether the decision is feasible under the scenario.
-     *
-     * @return true if feasible
+     * Seed for the sampling random generator.
      */
-    public boolean isFeasible() {
-      return feasible;
-    }
-  }
-
-  /**
-   * Robustness summary of one decision across all scenarios.
-   */
-  public static class RobustResult implements Serializable {
-
-    /** Serialization version identifier. */
-    private static final long serialVersionUID = 1000L;
-
-    /** The decision evaluated. */
-    private final double[] decision;
-
-    /** 10th percentile of the objective. */
-    private final double p10;
-
-    /** 50th percentile (median) of the objective. */
-    private final double p50;
-
-    /** 90th percentile of the objective. */
-    private final double p90;
-
-    /** Mean of the objective across feasible scenarios. */
-    private final double mean;
-
-    /** Fraction of scenarios in which the decision is feasible. */
-    private final double feasibleFraction;
+    private long seed = 42L;
 
     /**
-     * Creates a robustness result.
-     *
-     * @param decision the decision evaluated
-     * @param p10 10th percentile of the objective
-     * @param p50 50th percentile of the objective
-     * @param p90 90th percentile of the objective
-     * @param mean mean of the objective across feasible scenarios
-     * @param feasibleFraction fraction of feasible scenarios
+     * Required feasibility fraction for chance-constrained selection.
      */
-    public RobustResult(double[] decision, double p10, double p50, double p90, double mean, double feasibleFraction) {
-      this.decision = decision.clone();
-      this.p10 = p10;
-      this.p50 = p50;
-      this.p90 = p90;
-      this.mean = mean;
-      this.feasibleFraction = feasibleFraction;
+    private double requiredConfidence = 0.90;
+
+    /**
+     * Functional sampler that draws an uncertain-parameter scenario.
+     */
+    public interface ScenarioSampler {
+
+        /**
+         * Draws one scenario vector.
+         *
+         * @param rng the random generator to use
+         * @return a scenario vector of uncertain parameters
+         */
+        double[] sample(Random rng);
     }
 
     /**
-     * Gets the decision evaluated.
-     *
-     * @return a copy of the decision vector
+     * Functional evaluator returning the outcome of a decision under a scenario.
      */
-    public double[] getDecision() {
-      return decision.clone();
+    public interface ScenarioEvaluator {
+
+        /**
+         * Evaluates a decision under a scenario.
+         *
+         * @param decision the operating decision vector
+         * @param scenario the uncertain-parameter scenario vector
+         * @return the outcome (objective and feasibility) of the decision under the scenario
+         */
+        ScenarioOutcome evaluate(double[] decision, double[] scenario);
     }
 
     /**
-     * Gets the 10th percentile of the objective.
-     *
-     * @return the P10 objective
+     * Outcome of one decision under one scenario.
      */
-    public double getP10() {
-      return p10;
-    }
+    public static class ScenarioOutcome implements Serializable {
 
-    /**
-     * Gets the 50th percentile (median) of the objective.
-     *
-     * @return the P50 objective
-     */
-    public double getP50() {
-      return p50;
-    }
+        /**
+         * Serialization version identifier.
+         */
+        private static final long serialVersionUID = 1000L;
 
-    /**
-     * Gets the 90th percentile of the objective.
-     *
-     * @return the P90 objective
-     */
-    public double getP90() {
-      return p90;
-    }
+        /**
+         * The objective value.
+         */
+        private final double objective;
 
-    /**
-     * Gets the mean of the objective across feasible scenarios.
-     *
-     * @return the mean objective
-     */
-    public double getMean() {
-      return mean;
-    }
+        /**
+         * Whether the decision is feasible under the scenario.
+         */
+        private final boolean feasible;
 
-    /**
-     * Gets the fraction of scenarios in which the decision is feasible.
-     *
-     * @return the feasible fraction in the range [0, 1]
-     */
-    public double getFeasibleFraction() {
-      return feasibleFraction;
-    }
-  }
-
-  /**
-   * Adds an explicit scenario vector.
-   *
-   * @param scenario the scenario vector (must not be null)
-   * @return this study for method chaining
-   */
-  public RobustOptimizationStudy addScenario(double[] scenario) {
-    if (scenario == null) {
-      throw new IllegalArgumentException("scenario must not be null");
-    }
-    scenarios.add(scenario.clone());
-    return this;
-  }
-
-  /**
-   * Sets the sampler used to draw scenarios when no explicit scenarios are supplied.
-   *
-   * @param sampler the scenario sampler
-   * @param count the number of scenarios to draw (must be positive)
-   * @return this study for method chaining
-   */
-  public RobustOptimizationStudy setSampler(ScenarioSampler sampler, int count) {
-    if (sampler == null) {
-      throw new IllegalArgumentException("sampler must not be null");
-    }
-    if (count <= 0) {
-      throw new IllegalArgumentException("count must be positive");
-    }
-    this.sampler = sampler;
-    this.sampleCount = count;
-    return this;
-  }
-
-  /**
-   * Sets the random seed used for sampling.
-   *
-   * @param seed the random seed
-   * @return this study for method chaining
-   */
-  public RobustOptimizationStudy setSeed(long seed) {
-    this.seed = seed;
-    return this;
-  }
-
-  /**
-   * Sets the required feasibility fraction for chance-constrained selection.
-   *
-   * @param requiredConfidence the required feasible fraction in the range [0, 1]
-   * @return this study for method chaining
-   */
-  public RobustOptimizationStudy setRequiredConfidence(double requiredConfidence) {
-    if (requiredConfidence < 0.0 || requiredConfidence > 1.0) {
-      throw new IllegalArgumentException("requiredConfidence must be in [0, 1]");
-    }
-    this.requiredConfidence = requiredConfidence;
-    return this;
-  }
-
-  /**
-   * Builds the scenario set, drawing from the sampler if no explicit scenarios were supplied.
-   *
-   * @return the list of scenario vectors to evaluate
-   */
-  private List<double[]> buildScenarios() {
-    if (!scenarios.isEmpty()) {
-      return scenarios;
-    }
-    if (sampler == null) {
-      throw new IllegalStateException("No scenarios and no sampler configured");
-    }
-    List<double[]> drawn = new ArrayList<double[]>();
-    Random rng = new Random(seed);
-    for (int i = 0; i < sampleCount; i++) {
-      drawn.add(sampler.sample(rng));
-    }
-    return drawn;
-  }
-
-  /**
-   * Evaluates the robustness of a single decision across all scenarios.
-   *
-   * @param decision the operating decision vector (must not be null)
-   * @param evaluator the scenario evaluator (must not be null)
-   * @return the robustness summary of the decision
-   */
-  public RobustResult evaluateDecision(double[] decision, ScenarioEvaluator evaluator) {
-    if (decision == null) {
-      throw new IllegalArgumentException("decision must not be null");
-    }
-    if (evaluator == null) {
-      throw new IllegalArgumentException("evaluator must not be null");
-    }
-    List<double[]> sc = buildScenarios();
-    List<Double> objectives = new ArrayList<Double>();
-    int feasibleCount = 0;
-    double sum = 0.0;
-    for (double[] scenario : sc) {
-      ScenarioOutcome outcome = evaluator.evaluate(decision, scenario);
-      if (outcome.isFeasible()) {
-        feasibleCount++;
-        objectives.add(outcome.getObjective());
-        sum += outcome.getObjective();
-      }
-    }
-    double feasibleFraction = sc.isEmpty() ? 0.0 : (double) feasibleCount / sc.size();
-    if (objectives.isEmpty()) {
-      return new RobustResult(decision, Double.NaN, Double.NaN, Double.NaN, Double.NaN, feasibleFraction);
-    }
-    double[] sorted = new double[objectives.size()];
-    for (int i = 0; i < objectives.size(); i++) {
-      sorted[i] = objectives.get(i);
-    }
-    Arrays.sort(sorted);
-    double mean = sum / objectives.size();
-    return new RobustResult(decision, percentile(sorted, 10.0), percentile(sorted, 50.0), percentile(sorted, 90.0),
-        mean, feasibleFraction);
-  }
-
-  /**
-   * Selects, from a set of candidate decisions, the one maximising the median objective while meeting the
-   * feasibility-confidence requirement.
-   *
-   * <p>
-   * If no candidate meets the confidence requirement, the candidate with the highest feasible fraction is returned as a
-   * fallback.
-   * </p>
-   *
-   * @param candidates the candidate decision vectors (must not be null or empty)
-   * @param evaluator the scenario evaluator (must not be null)
-   * @return the robustness summary of the selected decision
-   */
-  public RobustResult selectRobust(List<double[]> candidates, ScenarioEvaluator evaluator) {
-    if (candidates == null || candidates.isEmpty()) {
-      throw new IllegalArgumentException("candidates must not be null or empty");
-    }
-    RobustResult best = null;
-    RobustResult mostFeasible = null;
-    for (double[] decision : candidates) {
-      RobustResult r = evaluateDecision(decision, evaluator);
-      if (mostFeasible == null || r.getFeasibleFraction() > mostFeasible.getFeasibleFraction()) {
-        mostFeasible = r;
-      }
-      if (r.getFeasibleFraction() >= requiredConfidence) {
-        if (best == null || r.getP50() > best.getP50()) {
-          best = r;
+        /**
+         * Creates a scenario outcome.
+         *
+         * @param objective the objective value
+         * @param feasible true if feasible under the scenario
+         */
+        public ScenarioOutcome(double objective, boolean feasible) {
+            this.objective = objective;
+            this.feasible = feasible;
         }
-      }
-    }
-    return best != null ? best : mostFeasible;
-  }
 
-  /**
-   * Computes a percentile of a sorted array using linear interpolation.
-   *
-   * @param sorted the sorted values (ascending, non-empty)
-   * @param p the percentile in the range [0, 100]
-   * @return the interpolated percentile value
-   */
-  private static double percentile(double[] sorted, double p) {
-    if (sorted.length == 1) {
-      return sorted[0];
+        public double getObjective() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public boolean isFeasible() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-    double rank = (p / 100.0) * (sorted.length - 1);
-    int lo = (int) Math.floor(rank);
-    int hi = (int) Math.ceil(rank);
-    if (lo == hi) {
-      return sorted[lo];
+
+    /**
+     * Robustness summary of one decision across all scenarios.
+     */
+    public static class RobustResult implements Serializable {
+
+        /**
+         * Serialization version identifier.
+         */
+        private static final long serialVersionUID = 1000L;
+
+        /**
+         * The decision evaluated.
+         */
+        private final double[] decision;
+
+        /**
+         * 10th percentile of the objective.
+         */
+        private final double p10;
+
+        /**
+         * 50th percentile (median) of the objective.
+         */
+        private final double p50;
+
+        /**
+         * 90th percentile of the objective.
+         */
+        private final double p90;
+
+        /**
+         * Mean of the objective across feasible scenarios.
+         */
+        private final double mean;
+
+        /**
+         * Fraction of scenarios in which the decision is feasible.
+         */
+        private final double feasibleFraction;
+
+        /**
+         * Creates a robustness result.
+         *
+         * @param decision the decision evaluated
+         * @param p10 10th percentile of the objective
+         * @param p50 50th percentile of the objective
+         * @param p90 90th percentile of the objective
+         * @param mean mean of the objective across feasible scenarios
+         * @param feasibleFraction fraction of feasible scenarios
+         */
+        public RobustResult(double[] decision, double p10, double p50, double p90, double mean, double feasibleFraction) {
+            this.decision = decision.clone();
+            this.p10 = p10;
+            this.p50 = p50;
+            this.p90 = p90;
+            this.mean = mean;
+            this.feasibleFraction = feasibleFraction;
+        }
+
+        public double[] getDecision() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getP10() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getP50() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getP90() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getMean() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getFeasibleFraction() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-    double frac = rank - lo;
-    return sorted[lo] * (1.0 - frac) + sorted[hi] * frac;
-  }
+
+    public RobustOptimizationStudy addScenario(double[] scenario) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public RobustOptimizationStudy setSampler(ScenarioSampler sampler, int count) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public RobustOptimizationStudy setSeed(long seed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public RobustOptimizationStudy setRequiredConfidence(double requiredConfidence) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Builds the scenario set, drawing from the sampler if no explicit scenarios were supplied.
+     *
+     * @return the list of scenario vectors to evaluate
+     */
+    private List<double[]> buildScenarios() {
+        if (!scenarios.isEmpty()) {
+            return scenarios;
+        }
+        if (sampler == null) {
+            throw new IllegalStateException("No scenarios and no sampler configured");
+        }
+        List<double[]> drawn = new ArrayList<double[]>();
+        Random rng = new Random(seed);
+        for (int i = 0; i < sampleCount; i++) {
+            drawn.add(sampler.sample(rng));
+        }
+        return drawn;
+    }
+
+    public RobustResult evaluateDecision(double[] decision, ScenarioEvaluator evaluator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public RobustResult selectRobust(List<double[]> candidates, ScenarioEvaluator evaluator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Computes a percentile of a sorted array using linear interpolation.
+     *
+     * @param sorted the sorted values (ascending, non-empty)
+     * @param p the percentile in the range [0, 100]
+     * @return the interpolated percentile value
+     */
+    private static double percentile(double[] sorted, double p) {
+        if (sorted.length == 1) {
+            return sorted[0];
+        }
+        double rank = (p / 100.0) * (sorted.length - 1);
+        int lo = (int) Math.floor(rank);
+        int hi = (int) Math.ceil(rank);
+        if (lo == hi) {
+            return sorted[lo];
+        }
+        double frac = rank - lo;
+        return sorted[lo] * (1.0 - frac) + sorted[hi] * frac;
+    }
 }

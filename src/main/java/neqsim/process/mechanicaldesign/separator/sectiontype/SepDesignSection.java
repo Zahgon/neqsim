@@ -9,98 +9,59 @@ import neqsim.process.equipment.separator.sectiontype.SeparatorSection;
  * @version $Id: $Id
  */
 public class SepDesignSection {
-  SeparatorSection separatorSection = null;
-  public double totalWeight = 1.0;
-  public double totalHeight = 1.0;
-  public int ANSIclass = 300;
-  public String nominalSize = "";
 
-  /**
-   * Constructor for SepDesignSection.
-   *
-   * @param separatorSection a {@link neqsim.process.equipment.separator.sectiontype.SeparatorSection} object
-   */
-  public SepDesignSection(SeparatorSection separatorSection) {
-    this.separatorSection = separatorSection;
-  }
+    SeparatorSection separatorSection = null;
 
-  /**
-   * calcDesign.
-   */
-  public void calcDesign() {
-    totalWeight = 1.0;
-    totalHeight = 1.0;
-  }
+    public double totalWeight = 1.0;
 
-  /**
-   * Getter for the field <code>totalWeight</code>.
-   *
-   * @return the totalWeight
-   */
-  public double getTotalWeight() {
-    return totalWeight;
-  }
+    public double totalHeight = 1.0;
 
-  /**
-   * Setter for the field <code>totalWeight</code>.
-   *
-   * @param totalWeight the totalWeight to set
-   */
-  public void setTotalWeight(double totalWeight) {
-    this.totalWeight = totalWeight;
-  }
+    public int ANSIclass = 300;
 
-  /**
-   * Getter for the field <code>totalHeight</code>.
-   *
-   * @return the totalHeight
-   */
-  public double getTotalHeight() {
-    return totalHeight;
-  }
+    public String nominalSize = "";
 
-  /**
-   * Setter for the field <code>totalHeight</code>.
-   *
-   * @param totalHeight the totalHeight to set
-   */
-  public void setTotalHeight(double totalHeight) {
-    this.totalHeight = totalHeight;
-  }
+    /**
+     * Constructor for SepDesignSection.
+     *
+     * @param separatorSection a {@link neqsim.process.equipment.separator.sectiontype.SeparatorSection} object
+     */
+    public SepDesignSection(SeparatorSection separatorSection) {
+        this.separatorSection = separatorSection;
+    }
 
-  /**
-   * getANSIclass.
-   *
-   * @return the ANSIclass
-   */
-  public int getANSIclass() {
-    return ANSIclass;
-  }
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setANSIclass.
-   *
-   * @param ANSIclass the ANSIclass to set
-   */
-  public void setANSIclass(int ANSIclass) {
-    this.ANSIclass = ANSIclass;
-  }
+    public double getTotalWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>nominalSize</code>.
-   *
-   * @return the nominalSize
-   */
-  public String getNominalSize() {
-    return nominalSize;
-  }
+    public void setTotalWeight(double totalWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>nominalSize</code>.
-   *
-   * @param nominalSize the nominalSize to set
-   */
-  public void setNominalSize(String nominalSize) {
-    this.nominalSize = nominalSize;
-  }
+    public double getTotalHeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalHeight(double totalHeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getANSIclass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setANSIclass(int ANSIclass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getNominalSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNominalSize(String nominalSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

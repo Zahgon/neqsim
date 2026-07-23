@@ -15,47 +15,44 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class WaterLevelTransmitter extends MeasurementDeviceBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  protected ThreePhaseSeparator separator = null;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for WaterLevelTransmitter.
-   *
-   * @param separator a {@link neqsim.process.equipment.separator.ThreePhaseSeparator} object
-   */
-  public WaterLevelTransmitter(ThreePhaseSeparator separator) {
-    this("WaterLevelTransmitter", separator);
-  }
+    protected ThreePhaseSeparator separator = null;
 
-  /**
-   * Constructor for WaterLevelTransmitter.
-   *
-   * @param name Name of WaterLevelTransmitter
-   * @param separator a {@link neqsim.process.equipment.separator.ThreePhaseSeparator} object
-   */
-  public WaterLevelTransmitter(String name, ThreePhaseSeparator separator) {
-    super(name, "m");
-    this.separator = separator;
-    this.setMaximumValue(separator.getMaxLiquidHeight());
-    this.setMinimumValue(0.0);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    System.out.println("measured water level: " + separator.getWaterLevel() + " m");
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMeasuredValue(String unit) {
-    if (!unit.equalsIgnoreCase("m") && !unit.equalsIgnoreCase("")) {
-      throw new RuntimeException(new neqsim.util.exception.InvalidInputException(this, "getMeasuredValue", "unit",
-          "currently only supports \"m\" or \"\""));
+    /**
+     * Constructor for WaterLevelTransmitter.
+     *
+     * @param separator a {@link neqsim.process.equipment.separator.ThreePhaseSeparator} object
+     */
+    public WaterLevelTransmitter(ThreePhaseSeparator separator) {
+        this("WaterLevelTransmitter", separator);
     }
-    return separator.getWaterLevel();
-  }
+
+    /**
+     * Constructor for WaterLevelTransmitter.
+     *
+     * @param name Name of WaterLevelTransmitter
+     * @param separator a {@link neqsim.process.equipment.separator.ThreePhaseSeparator} object
+     */
+    public WaterLevelTransmitter(String name, ThreePhaseSeparator separator) {
+        super(name, "m");
+        this.separator = separator;
+        this.setMaximumValue(separator.getMaxLiquidHeight());
+        this.setMinimumValue(0.0);
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMeasuredValue(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

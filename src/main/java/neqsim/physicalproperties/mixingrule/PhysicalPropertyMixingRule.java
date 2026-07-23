@@ -3,7 +3,6 @@
  *
  * Created on 2. august 2001, 13:42
  */
-
 package neqsim.physicalproperties.mixingrule;
 
 import org.apache.logging.log4j.LogManager;
@@ -17,90 +16,47 @@ import neqsim.thermo.phase.PhaseInterface;
  * @author esol
  * @version $Id: $Id
  */
-public class PhysicalPropertyMixingRule
-    implements PhysicalPropertyMixingRuleInterface, ThermodynamicConstantsInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(PhysicalPropertyMixingRule.class);
+public class PhysicalPropertyMixingRule implements PhysicalPropertyMixingRuleInterface, ThermodynamicConstantsInterface {
 
-  public double[][] Gij;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for PhysicalPropertyMixingRule.
-   */
-  public PhysicalPropertyMixingRule() {
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(PhysicalPropertyMixingRule.class);
 
-  /** {@inheritDoc} */
-  @Override
-  public PhysicalPropertyMixingRule clone() {
-    PhysicalPropertyMixingRule mixRule = null;
+    public double[][] Gij;
 
-    try {
-      mixRule = (PhysicalPropertyMixingRule) super.clone();
-    } catch (CloneNotSupportedException ex) {
-      throw new AssertionError("Clone failed for PhysicalPropertyMixingRule", ex);
+    /**
+     * Constructor for PhysicalPropertyMixingRule.
+     */
+    public PhysicalPropertyMixingRule() {
     }
 
-    double[][] Gij2 = Gij.clone();
-    for (int i = 0; i < Gij2.length; i++) {
-      Gij2[i] = Gij2[i].clone();
+    @Override
+    public PhysicalPropertyMixingRule clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    mixRule.Gij = Gij2;
-    return mixRule;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getViscosityGij(int i, int j) {
-    return Gij[i][j];
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setViscosityGij(double val, int i, int j) {
-    Gij[i][j] = val;
-  }
-
-  /**
-   * getPhysicalPropertyMixingRule.
-   *
-   * @return a {@link neqsim.physicalproperties.mixingrule.PhysicalPropertyMixingRuleInterface} object
-   */
-  public PhysicalPropertyMixingRuleInterface getPhysicalPropertyMixingRule() {
-    return this;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void initMixingRules(PhaseInterface phase) {
-    // logger.info("reading mix Gij viscosity..");
-    Gij = new double[phase.getNumberOfComponents()][phase.getNumberOfComponents()];
-    for (int l = 0; l < phase.getNumberOfComponents(); l++) {
-      if (phase.getComponent(l).isIsTBPfraction() || phase.getComponent(l).getIonicCharge() != 0) {
-        break;
-      }
-      String component_name = phase.getComponent(l).getComponentName();
-      for (int k = l; k < phase.getNumberOfComponents(); k++) {
-        if (k == l || phase.getComponent(k).getIonicCharge() != 0 || phase.getComponent(k).isIsTBPfraction()) {
-          break;
-        } else {
-          try (neqsim.util.database.NeqSimDataBase database = new neqsim.util.database.NeqSimDataBase();
-              java.sql.ResultSet dataSet = database.getResultSet("SELECT gijvisc FROM inter WHERE (COMP1='"
-                  + component_name + "' AND COMP2='" + phase.getComponent(k).getComponentName() + "') OR (COMP1='"
-                  + phase.getComponent(k).getComponentName() + "' AND COMP2='" + component_name + "')")) {
-            if (dataSet.next()) {
-              Gij[l][k] = Double.parseDouble(dataSet.getString("gijvisc"));
-            } else {
-              Gij[l][k] = 0.0;
-            }
-            Gij[k][l] = Gij[l][k];
-          } catch (Exception ex) {
-            logger.error("err in phys prop.....", ex);
-          }
-        }
-      }
+    @Override
+    public double getViscosityGij(int i, int j) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void setViscosityGij(double val, int i, int j) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public PhysicalPropertyMixingRuleInterface getPhysicalPropertyMixingRule() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void initMixingRules(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -51,125 +51,69 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public class CheckValve extends ThrottlingValve {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /** Minimum differential pressure required to open valve (bara). */
-  private double crackingPressure = 0.1; // Default 0.1 bar
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** Indicates if valve is currently open. */
-  private boolean isOpen = false;
+    /**
+     * Minimum differential pressure required to open valve (bara).
+     */
+    // Default 0.1 bar
+    private double crackingPressure = 0.1;
 
-  /** Pressure drop coefficient when closed (very high resistance). */
-  private static final double CLOSED_RESISTANCE = 1.0e-6;
+    /**
+     * Indicates if valve is currently open.
+     */
+    private boolean isOpen = false;
 
-  /**
-   * Constructor for CheckValve.
-   *
-   * @param name name of the check valve
-   */
-  public CheckValve(String name) {
-    super(name);
-    // Check valves are typically fully open or fully closed
-    setPercentValveOpening(100.0);
-  }
+    /**
+     * Pressure drop coefficient when closed (very high resistance).
+     */
+    private static final double CLOSED_RESISTANCE = 1.0e-6;
 
-  /**
-   * Constructor for CheckValve.
-   *
-   * @param name name of the check valve
-   * @param inStream inlet stream
-   */
-  public CheckValve(String name, StreamInterface inStream) {
-    super(name, inStream);
-    setPercentValveOpening(100.0);
-  }
-
-  /**
-   * Set the cracking pressure - minimum differential pressure to open valve.
-   *
-   * @param crackingPressure cracking pressure in bara
-   */
-  public void setCrackingPressure(double crackingPressure) {
-    this.crackingPressure = crackingPressure;
-  }
-
-  /**
-   * Get the cracking pressure.
-   *
-   * @return cracking pressure in bara
-   */
-  public double getCrackingPressure() {
-    return crackingPressure;
-  }
-
-  /**
-   * Check if valve is currently open.
-   *
-   * @return true if valve is open, false if closed
-   */
-  public boolean isOpen() {
-    return isOpen;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Override run method to implement check valve logic. Valve opens when inlet pressure exceeds outlet pressure by
-   * cracking pressure, and closes otherwise.
-   * </p>
-   */
-  @Override
-  public void run() {
-    // Get inlet pressure
-    double inletPressure = getInletStream().getPressure("bara");
-
-    // For initial run, assume outlet pressure from setOutletPressure or calculate
-    double outletPressure;
-    if (getOutletStream() != null && getOutletStream().getFlowRate("kg/hr") > 0) {
-      outletPressure = getOutletStream().getPressure("bara");
-    } else {
-      // Use set pressure or estimate
-      outletPressure = inletPressure - 0.05; // Small default drop
+    /**
+     * Constructor for CheckValve.
+     *
+     * @param name name of the check valve
+     */
+    public CheckValve(String name) {
+        super(name);
+        // Check valves are typically fully open or fully closed
+        setPercentValveOpening(100.0);
     }
 
-    // Calculate differential pressure
-    double differentialPressure = inletPressure - outletPressure;
-
-    // Determine valve state
-    if (differentialPressure >= crackingPressure) {
-      // Forward flow - valve opens
-      isOpen = true;
-      setPercentValveOpening(100.0);
-    } else {
-      // Reverse flow or insufficient pressure - valve closes
-      isOpen = false;
-      setPercentValveOpening(0.0);
-      // Set very high resistance when closed
-      if (getCv() > 0) {
-        double tempCv = getCv();
-        setCv(CLOSED_RESISTANCE);
-        super.run();
-        setCv(tempCv); // Restore original Cv
-        return;
-      }
+    /**
+     * Constructor for CheckValve.
+     *
+     * @param name name of the check valve
+     * @param inStream inlet stream
+     */
+    public CheckValve(String name, StreamInterface inStream) {
+        super(name, inStream);
+        setPercentValveOpening(100.0);
     }
 
-    // Run parent throttling valve calculation
-    super.run();
-  }
+    public void setCrackingPressure(double crackingPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Returns a string representation specific to check valves.
-   * </p>
-   */
-  @Override
-  public String toString() {
-    return String.format("%s [Check Valve] - State: %s, Cracking P: %.3f bara, Cv: %.1f", getName(),
-        isOpen ? "OPEN" : "CLOSED", crackingPressure, getCv());
-  }
+    public double getCrackingPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isOpen() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

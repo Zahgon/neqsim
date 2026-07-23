@@ -10,71 +10,36 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class VUflashSingleComp extends Flash {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  double Uspec = 0;
-  double Vspec = 0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for VUflashSingleComp.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   * @param Vspec a double
-   * @param Uspec a double
-   */
-  public VUflashSingleComp(SystemInterface system, double Vspec, double Uspec) {
-    this.system = system;
-    this.Vspec = Vspec;
-    this.Uspec = Uspec;
-  }
+    double Uspec = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void run() {
-    neqsim.thermodynamicoperations.ThermodynamicOperations bubOps = new neqsim.thermodynamicoperations.ThermodynamicOperations(
-        system);
-    double initTemp = system.getTemperature();
+    double Vspec = 0;
 
-    if (system.getPressure() < system.getPhase(0).getComponent(0).getPC()) {
-      try {
-        bubOps.TPflash();
-        if (system.getPhase(0).getType() == PhaseType.GAS) {
-          try {
-            bubOps.dewPointTemperatureFlash();
-          } catch (Exception e) {
-            system.setTemperature(298.0);
-          }
-        } else {
-          bubOps.bubblePointTemperatureFlash();
-        }
-      } catch (Exception ex) {
-        system.setTemperature(initTemp);
-        logger.error(ex.getMessage(), ex);
-      }
-    } else {
-      new VUflash(system, Vspec, Uspec).run();
-      return;
+    /**
+     * Constructor for VUflashSingleComp.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     * @param Vspec a double
+     * @param Uspec a double
+     */
+    public VUflashSingleComp(SystemInterface system, double Vspec, double Uspec) {
+        this.system = system;
+        this.Vspec = Vspec;
+        this.Uspec = Uspec;
     }
 
-    system.init(3);
-    double gasU = system.getPhase(0).getInternalEnergy("J/mol") * system.getTotalNumberOfMoles();
-    double liqU = system.getPhase(1).getInternalEnergy("J/mol") * system.getTotalNumberOfMoles();
-
-    if (Uspec < liqU || Uspec > gasU) {
-      system.setTemperature(initTemp);
-      new VUflash(system, Vspec, Uspec).run();
-      return;
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double beta = (Uspec - liqU) / (gasU - liqU);
-    system.setBeta(beta);
-    system.init(2);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public org.jfree.chart.JFreeChart getJFreeChart(String name) {
-    return null;
-  }
+    @Override
+    public org.jfree.chart.JFreeChart getJFreeChart(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

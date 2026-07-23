@@ -14,215 +14,105 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public class Condenser extends SimpleTray {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  private double refluxRatio = 0.1;
-  boolean refluxIsSet = false;
-  double duty = 0.0;
-  boolean totalCondenser = false;
-  Splitter mixedStreamSplitter = null;
-  private boolean separation_with_liquid_reflux = false;
-  private double reflux_value;
-  private String reflux_unit;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for the Condenser class.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public Condenser(String name) {
-    super(name);
-  }
+    private double refluxRatio = 0.1;
 
-  /**
-   * Checks if the separation process involves liquid reflux.
-   *
-   * @return {@code true} if the separation process involves liquid reflux, {@code false} otherwise.
-   */
-  public boolean isSeparation_with_liquid_reflux() {
-    return separation_with_liquid_reflux;
-  }
+    boolean refluxIsSet = false;
 
-  /**
-   * Sets the separation with liquid reflux parameters.
-   *
-   * @param separation_with_liquid_reflux a boolean indicating if separation with liquid reflux is set
-   * @param value the value of the reflux
-   * @param unit the unit of the reflux value
-   */
-  public void setSeparation_with_liquid_reflux(boolean separation_with_liquid_reflux, double value, String unit) {
-    this.refluxIsSet = separation_with_liquid_reflux;
-    this.separation_with_liquid_reflux = separation_with_liquid_reflux;
-    this.reflux_value = value;
-    this.reflux_unit = unit;
-  }
+    double duty = 0.0;
 
-  /**
-   * Setter for the field <code>totalCondenser</code>.
-   *
-   * @param isTotalCondenser a boolean
-   */
-  public void setTotalCondenser(boolean isTotalCondenser) {
-    this.totalCondenser = isTotalCondenser;
-  }
+    boolean totalCondenser = false;
 
-  /**
-   * Checks whether this condenser is configured as a total condenser.
-   *
-   * @return {@code true} when the condenser is configured as total, otherwise {@code false}
-   */
-  public boolean isTotalCondenser() {
-    return totalCondenser;
-  }
+    Splitter mixedStreamSplitter = null;
 
-  /**
-   * Getter for the field <code>refluxRatio</code>.
-   *
-   * @return the refluxRatio
-   */
-  public double getRefluxRatio() {
-    return refluxRatio;
-  }
+    private boolean separation_with_liquid_reflux = false;
 
-  /**
-   * Setter for the field <code>refluxRatio</code>.
-   *
-   * @param refluxRatio the refluxRatio to set
-   */
-  public void setRefluxRatio(double refluxRatio) {
-    this.refluxRatio = refluxRatio;
-    refluxIsSet = true;
-  }
+    private double reflux_value;
 
-  /**
-   * Getter for the field <code>duty</code>.
-   *
-   * @return a double
-   */
-  public double getDuty() {
-    // return calcMixStreamEnthalpy();
-    return duty;
-  }
+    private String reflux_unit;
 
-  /**
-   * getDuty.
-   *
-   * @param unit a {@link java.lang.String} object
-   * @return a double
-   */
-  public double getDuty(String unit) {
-    neqsim.util.unit.PowerUnit powerUnit = new neqsim.util.unit.PowerUnit(duty, "W");
-    return powerUnit.getValue(unit);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getGasOutStream() {
-    if (totalCondenser && mixedStreamSplitter != null) {
-      return new Stream("", mixedStreamSplitter.getSplitStream(1));
-    } else {
-      return super.getGasOutStream();
+    /**
+     * Constructor for the Condenser class.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public Condenser(String name) {
+        super(name);
     }
-  }
 
-  /**
-   * getProductOutStream.
-   *
-   * @return a {@link neqsim.process.equipment.stream.Stream} object
-   */
-  public StreamInterface getProductOutStream() {
-    return getGasOutStream();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getLiquidOutStream() {
-    if ((totalCondenser || separation_with_liquid_reflux) && mixedStreamSplitter != null) {
-      return mixedStreamSplitter.getSplitStream(0);
-    } else {
-      return super.getLiquidOutStream();
+    public boolean isSeparation_with_liquid_reflux() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Get the liquid product stream from the condenser.
-   *
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface getLiquidProductStream() {
-    if (separation_with_liquid_reflux && mixedStreamSplitter != null) {
-      return mixedStreamSplitter.getSplitStream(1);
-    } else {
-      return null;
+    public void setSeparation_with_liquid_reflux(boolean separation_with_liquid_reflux, double value, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    // System.out.println("guess temperature " + getTemperature());
-    if (refluxIsSet && totalCondenser) {
-      prepareMixedStreamForRefluxFlash();
-      ThermodynamicOperations testOps = new ThermodynamicOperations(mixedStream.getThermoSystem());
-      try {
-        testOps.bubblePointTemperatureFlash();
-      } catch (Exception e) {
-        logger.error(e.getMessage());
-      }
-      mixedStream.getThermoSystem().init(3);
-      // mixedStream.getThermoSystem().prettyPrint();
-
-      mixedStreamSplitter = new Splitter("splitter", mixedStream, 2);
-      double refluxFraction = refluxRatio <= 0.0 ? 0.0 : refluxRatio / (1.0 + refluxRatio);
-      mixedStreamSplitter.setSplitFactors(new double[] { refluxFraction, 1.0 - refluxFraction });
-      mixedStreamSplitter.run();
-    } else if (!refluxIsSet) {
-      UUID oldID = getCalculationIdentifier();
-      super.run(id);
-      setCalculationIdentifier(oldID);
-    } else if (separation_with_liquid_reflux) {
-      super.run(id);
-      StreamInterface liquidstream = super.getLiquidOutStream().clone();
-      liquidstream.setName("temp liq stream");
-      liquidstream.run();
-      if (liquidstream.getFlowRate("kg/hr") < this.reflux_value) {
-        liquidstream.setFlowRate(this.reflux_value + 1, this.reflux_unit);
-        liquidstream.run();
-      }
-      mixedStreamSplitter = new Splitter("splitter", liquidstream, 2);
-      mixedStreamSplitter.setFlowRates(new double[] { this.reflux_value, -1 }, this.reflux_unit);
-      mixedStreamSplitter.run();
-    } else {
-      prepareMixedStreamForRefluxFlash();
-      ThermodynamicOperations testOps = new ThermodynamicOperations(mixedStream.getThermoSystem());
-      testOps.PVrefluxFlash(refluxRatio, 0);
+    public void setTotalCondenser(boolean isTotalCondenser) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // System.out.println("enthalpy: " +
-    // mixedStream.getThermoSystem().getEnthalpy());
-    // System.out.println("enthalpy: " + enthalpy);
-    // System.out.println("temperature: " +
-    // mixedStream.getThermoSystem().getTemperature());
-    duty = mixedStream.getFluid().getEnthalpy() - calcMixStreamEnthalpy0();
-    energyStream.setDuty(duty);
-    // System.out.println("beta " + mixedStream.getThermoSystem().getBeta())
 
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * Prepare the mixed stream before a condenser reflux flash.
-   *
-   * @throws IllegalStateException if no inlet streams are connected
-   */
-  private void prepareMixedStreamForRefluxFlash() {
-    if (streams.isEmpty()) {
-      throw new IllegalStateException("Condenser has no inlet streams");
+    public boolean isTotalCondenser() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    SystemInterface thermoSystem = streams.get(0).getThermoSystem().clone();
-    mixedStream.setThermoSystem(thermoSystem);
-    mixedStream.getThermoSystem().setNumberOfPhases(2);
-    mixedStream.getThermoSystem().init(0);
-    mixStream();
-  }
+
+    public double getRefluxRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRefluxRatio(double refluxRatio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDuty(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StreamInterface getGasOutStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamInterface getProductOutStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StreamInterface getLiquidOutStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamInterface getLiquidProductStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Prepare the mixed stream before a condenser reflux flash.
+     *
+     * @throws IllegalStateException if no inlet streams are connected
+     */
+    private void prepareMixedStreamForRefluxFlash() {
+        if (streams.isEmpty()) {
+            throw new IllegalStateException("Condenser has no inlet streams");
+        }
+        SystemInterface thermoSystem = streams.get(0).getThermoSystem().clone();
+        mixedStream.setThermoSystem(thermoSystem);
+        mixedStream.getThermoSystem().setNumberOfPhases(2);
+        mixedStream.getThermoSystem().init(0);
+        mixStream();
+    }
 }

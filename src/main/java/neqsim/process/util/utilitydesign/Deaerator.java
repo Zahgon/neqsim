@@ -34,228 +34,154 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class Deaerator implements Serializable {
-  /** Serialization version identifier. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Schema version for the emitted JSON / results map. */
-  public static final String SCHEMA_VERSION = "1.0";
+    /**
+     * Serialization version identifier.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Specific heat capacity of water [kJ/(kg·K)]. */
-  private static final double CP_WATER = 4.186;
+    /**
+     * Schema version for the emitted JSON / results map.
+     */
+    public static final String SCHEMA_VERSION = "1.0";
 
-  /** Equipment name. */
-  private String name = "Deaerator";
+    /**
+     * Specific heat capacity of water [kJ/(kg·K)].
+     */
+    private static final double CP_WATER = 4.186;
 
-  /** Boiler feedwater flow to be deaerated [kg/h]. */
-  private double feedwaterFlowKgh = 0.0;
+    /**
+     * Equipment name.
+     */
+    private String name = "Deaerator";
 
-  /** Feedwater inlet temperature [°C]. */
-  private double feedwaterInletTempC = 30.0;
+    /**
+     * Boiler feedwater flow to be deaerated [kg/h].
+     */
+    private double feedwaterFlowKgh = 0.0;
 
-  /** Deaerator operating pressure [bara], default 1.2. */
-  private double operatingPressureBara = 1.2;
+    /**
+     * Feedwater inlet temperature [°C].
+     */
+    private double feedwaterInletTempC = 30.0;
 
-  /** Latent heat of the stripping steam [kJ/kg], default 2200. */
-  private double strippingSteamLatentHeatKJperKg = 2200.0;
+    /**
+     * Deaerator operating pressure [bara], default 1.2.
+     */
+    private double operatingPressureBara = 1.2;
 
-  /** Vent rate as a fraction of feedwater flow, default 0.001. */
-  private double ventFraction = 0.001;
+    /**
+     * Latent heat of the stripping steam [kJ/kg], default 2200.
+     */
+    private double strippingSteamLatentHeatKJperKg = 2200.0;
 
-  // Results
-  private double deaeratorTempC = 0.0;
-  private double heatDutyKW = 0.0;
-  private double strippingSteamKgh = 0.0;
-  private double ventRateKgh = 0.0;
-  private boolean calculated = false;
+    /**
+     * Vent rate as a fraction of feedwater flow, default 0.001.
+     */
+    private double ventFraction = 0.001;
 
-  /**
-   * Creates a deaerator with the default name.
-   */
-  public Deaerator() {
-  }
+    // Results
+    private double deaeratorTempC = 0.0;
 
-  /**
-   * Creates a named deaerator.
-   *
-   * @param name equipment name
-   */
-  public Deaerator(String name) {
-    this.name = name;
-  }
+    private double heatDutyKW = 0.0;
 
-  /**
-   * Estimates the saturation temperature of water at the given pressure using a screening Antoine-style correlation.
-   *
-   * @param pressureBara absolute pressure in bara
-   * @return saturation temperature in °C
-   */
-  private static double saturationTempC(double pressureBara) {
-    // Antoine equation for water (T in C, P in mmHg): log10(P) = A - B/(C+T)
-    double a = 8.07131;
-    double b = 1730.63;
-    double c = 233.426;
-    double pmmHg = pressureBara * 750.062;
-    return b / (a - Math.log10(pmmHg)) - c;
-  }
+    private double strippingSteamKgh = 0.0;
 
-  /**
-   * Sizes the deaerator stripping-steam demand.
-   */
-  public void calculate() {
-    deaeratorTempC = saturationTempC(operatingPressureBara);
-    double deltaT = Math.max(0.0, deaeratorTempC - feedwaterInletTempC);
-    // Sensible heat to raise feedwater to saturation [kW] = kg/s * kJ/kgK * K
-    heatDutyKW = feedwaterFlowKgh / 3600.0 * CP_WATER * deltaT;
-    strippingSteamKgh = strippingSteamLatentHeatKJperKg > 0.0 ? heatDutyKW * 3600.0 / strippingSteamLatentHeatKJperKg
-        : 0.0;
-    ventRateKgh = feedwaterFlowKgh * ventFraction;
-    calculated = true;
-  }
+    private double ventRateKgh = 0.0;
 
-  private void ensureCalculated() {
-    if (!calculated) {
-      calculate();
+    private boolean calculated = false;
+
+    /**
+     * Creates a deaerator with the default name.
+     */
+    public Deaerator() {
     }
-  }
 
-  /**
-   * Builds an ordered results map suitable for JSON serialization.
-   *
-   * @return ordered results map
-   */
-  public Map<String, Object> toResultsMap() {
-    ensureCalculated();
-    Map<String, Object> root = new LinkedHashMap<String, Object>();
-    root.put("schemaVersion", SCHEMA_VERSION);
-    root.put("name", name);
-    Map<String, Object> basis = new LinkedHashMap<String, Object>();
-    basis.put("feedwaterFlow_kg_per_h", feedwaterFlowKgh);
-    basis.put("feedwaterInletTemp_C", feedwaterInletTempC);
-    basis.put("operatingPressure_bara", operatingPressureBara);
-    basis.put("ventFraction", ventFraction);
-    root.put("designBasis", basis);
-    Map<String, Object> results = new LinkedHashMap<String, Object>();
-    results.put("deaeratorTemp_C", deaeratorTempC);
-    results.put("heatDuty_kW", heatDutyKW);
-    results.put("strippingSteam_kg_per_h", strippingSteamKgh);
-    results.put("ventRate_kg_per_h", ventRateKgh);
-    root.put("results", results);
-    return root;
-  }
+    /**
+     * Creates a named deaerator.
+     *
+     * @param name equipment name
+     */
+    public Deaerator(String name) {
+        this.name = name;
+    }
 
-  /**
-   * Serializes the deaerator results to pretty-printed JSON.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(toResultsMap());
-  }
+    /**
+     * Estimates the saturation temperature of water at the given pressure using a screening Antoine-style correlation.
+     *
+     * @param pressureBara absolute pressure in bara
+     * @return saturation temperature in °C
+     */
+    private static double saturationTempC(double pressureBara) {
+        // Antoine equation for water (T in C, P in mmHg): log10(P) = A - B/(C+T)
+        double a = 8.07131;
+        double b = 1730.63;
+        double c = 233.426;
+        double pmmHg = pressureBara * 750.062;
+        return b / (a - Math.log10(pmmHg)) - c;
+    }
 
-  // ==========================================================================
-  // Setters
-  // ==========================================================================
+    public void calculate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the feedwater flow to be deaerated.
-   *
-   * @param value feedwater flow in kg/h
-   */
-  public void setFeedwaterFlowKgh(double value) {
-    this.feedwaterFlowKgh = value;
-    calculated = false;
-  }
+    private void ensureCalculated() {
+        if (!calculated) {
+            calculate();
+        }
+    }
 
-  /**
-   * Sets the feedwater inlet temperature.
-   *
-   * @param value inlet temperature in °C
-   */
-  public void setFeedwaterInletTempC(double value) {
-    this.feedwaterInletTempC = value;
-    calculated = false;
-  }
+    public Map<String, Object> toResultsMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the deaerator operating pressure.
-   *
-   * @param value operating pressure in bara
-   */
-  public void setOperatingPressureBara(double value) {
-    this.operatingPressureBara = value;
-    calculated = false;
-  }
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the latent heat of the stripping steam.
-   *
-   * @param value latent heat in kJ/kg
-   */
-  public void setStrippingSteamLatentHeatKJperKg(double value) {
-    this.strippingSteamLatentHeatKJperKg = value;
-    calculated = false;
-  }
+    // ==========================================================================
+    // Setters
+    // ==========================================================================
+    public void setFeedwaterFlowKgh(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the vent fraction.
-   *
-   * @param value vent rate as a fraction of feedwater flow
-   */
-  public void setVentFraction(double value) {
-    this.ventFraction = value;
-    calculated = false;
-  }
+    public void setFeedwaterInletTempC(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // ==========================================================================
-  // Result getters
-  // ==========================================================================
+    public void setOperatingPressureBara(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the equipment name.
-   *
-   * @return name
-   */
-  public String getName() {
-    return name;
-  }
+    public void setStrippingSteamLatentHeatKJperKg(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the deaerator operating (saturation) temperature.
-   *
-   * @return temperature in °C
-   */
-  public double getDeaeratorTempC() {
-    ensureCalculated();
-    return deaeratorTempC;
-  }
+    public void setVentFraction(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the sensible heat duty to raise feedwater to saturation.
-   *
-   * @return heat duty in kW
-   */
-  public double getHeatDutyKW() {
-    ensureCalculated();
-    return heatDutyKW;
-  }
+    // ==========================================================================
+    // Result getters
+    // ==========================================================================
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the stripping-steam demand.
-   *
-   * @return stripping steam in kg/h
-   */
-  public double getStrippingSteamKgh() {
-    ensureCalculated();
-    return strippingSteamKgh;
-  }
+    public double getDeaeratorTempC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the vent rate.
-   *
-   * @return vent rate in kg/h
-   */
-  public double getVentRateKgh() {
-    ensureCalculated();
-    return ventRateKgh;
-  }
+    public double getHeatDutyKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getStrippingSteamKgh() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getVentRateKgh() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -34,133 +34,105 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version 1.0
  */
 public class Standard_ISO18453 extends neqsim.standards.Standard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(Standard_ISO18453.class);
 
-  /** Unit for dew point temperature output. */
-  private String dewPointTemperatureUnit = "C";
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** Unit for pressure. */
-  private String pressureUnit = "bar";
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(Standard_ISO18453.class);
 
-  /** Calculated water dew point temperature in Celsius. */
-  private double dewPointTemperature = 273.0;
+    /**
+     * Unit for dew point temperature output.
+     */
+    private String dewPointTemperatureUnit = "C";
 
-  /** Water dew point specification limit from sales contract in Celsius. */
-  private double dewPointTemperatureSpec = -12.0;
+    /**
+     * Unit for pressure.
+     */
+    private String pressureUnit = "bar";
 
-  /** Initial temperature for flash calculation in Kelvin. */
-  private double initTemperature = 273.15;
+    /**
+     * Calculated water dew point temperature in Celsius.
+     */
+    private double dewPointTemperature = 273.0;
 
-  /** Internal thermo system using GERG-water model. */
-  private SystemInterface internalThermoSystem;
+    /**
+     * Water dew point specification limit from sales contract in Celsius.
+     */
+    private double dewPointTemperatureSpec = -12.0;
 
-  /** Thermodynamic operations for the internal system. */
-  private ThermodynamicOperations internalThermoOps;
+    /**
+     * Initial temperature for flash calculation in Kelvin.
+     */
+    private double initTemperature = 273.15;
 
-  /**
-   * Constructor for Standard_ISO18453.
-   *
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object representing the natural gas composition
-   */
-  public Standard_ISO18453(SystemInterface thermoSystem) {
-    super("Standard_ISO18453", "Water dew point of natural gas (ISO 18453)", thermoSystem);
+    /**
+     * Internal thermo system using GERG-water model.
+     */
+    private SystemInterface internalThermoSystem;
 
-    if (thermoSystem.getModelName().equals("GERGwater")) {
-      this.internalThermoSystem = thermoSystem;
-    } else {
-      this.internalThermoSystem = new SystemGERGwaterEos(initTemperature, getReferencePressure());
-      for (int i = 0; i < thermoSystem.getPhase(0).getNumberOfComponents(); i++) {
-        this.internalThermoSystem.addComponent(thermoSystem.getPhase(0).getComponent(i).getName(),
-            thermoSystem.getPhase(0).getComponent(i).getNumberOfmoles());
-      }
+    /**
+     * Thermodynamic operations for the internal system.
+     */
+    private ThermodynamicOperations internalThermoOps;
+
+    /**
+     * Constructor for Standard_ISO18453.
+     *
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object representing the natural gas composition
+     */
+    public Standard_ISO18453(SystemInterface thermoSystem) {
+        super("Standard_ISO18453", "Water dew point of natural gas (ISO 18453)", thermoSystem);
+        if (thermoSystem.getModelName().equals("GERGwater")) {
+            this.internalThermoSystem = thermoSystem;
+        } else {
+            this.internalThermoSystem = new SystemGERGwaterEos(initTemperature, getReferencePressure());
+            for (int i = 0; i < thermoSystem.getPhase(0).getNumberOfComponents(); i++) {
+                this.internalThermoSystem.addComponent(thermoSystem.getPhase(0).getComponent(i).getName(), thermoSystem.getPhase(0).getComponent(i).getNumberOfmoles());
+            }
+        }
+        this.internalThermoSystem.setTemperature(273.15);
+        this.internalThermoSystem.setPressure(1.0);
+        this.internalThermoSystem.setMixingRule(8);
+        this.internalThermoSystem.init(0);
+        this.internalThermoSystem.init(1);
+        this.internalThermoOps = new ThermodynamicOperations(this.internalThermoSystem);
     }
 
-    this.internalThermoSystem.setTemperature(273.15);
-    this.internalThermoSystem.setPressure(1.0);
-    this.internalThermoSystem.setMixingRule(8);
-    this.internalThermoSystem.init(0);
-    this.internalThermoSystem.init(1);
-
-    this.internalThermoOps = new ThermodynamicOperations(this.internalThermoSystem);
-  }
-
-  /**
-   * Sets the dew point temperature specification limit.
-   *
-   * @param specCelsius maximum allowed dew point temperature in Celsius
-   */
-  public void setDewPointTemperatureSpec(double specCelsius) {
-    this.dewPointTemperatureSpec = specCelsius;
-  }
-
-  /**
-   * Sets the pressure for dew point calculation.
-   *
-   * @param pressureBara pressure in bara
-   */
-  public void setPressure(double pressureBara) {
-    this.internalThermoSystem.setPressure(pressureBara);
-    setReferencePressure(pressureBara);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void calculate() {
-    this.internalThermoSystem.setTemperature(initTemperature);
-    this.internalThermoSystem.setPressure(getReferencePressure());
-
-    try {
-      this.internalThermoOps.waterDewPointTemperatureFlash();
-    } catch (Exception ex) {
-      logger.error("Water dew point calculation failed: " + ex.getMessage(), ex);
+    public void setDewPointTemperatureSpec(double specCelsius) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    dewPointTemperature = this.internalThermoSystem.getTemperature() - 273.15;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getValue(String returnParameter, String returnUnit) {
-    if ("dewPointTemperature".equals(returnParameter)) {
-      if ("K".equals(returnUnit)) {
-        return dewPointTemperature + 273.15;
-      }
-      if ("F".equals(returnUnit)) {
-        return dewPointTemperature * 9.0 / 5.0 + 32.0;
-      }
+    public void setPressure(double pressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return dewPointTemperature;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getValue(String returnParameter) {
-    if ("dewPointTemperature".equals(returnParameter)) {
-      return dewPointTemperature;
+    @Override
+    public void calculate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if ("pressure".equals(returnParameter)) {
-      return this.internalThermoSystem.getPressure();
-    }
-    return dewPointTemperature;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getUnit(String returnParameter) {
-    if ("dewPointTemperature".equals(returnParameter)) {
-      return dewPointTemperatureUnit;
+    @Override
+    public double getValue(String returnParameter, String returnUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if ("pressure".equals(returnParameter)) {
-      return this.pressureUnit;
-    }
-    return dewPointTemperatureUnit;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isOnSpec() {
-    return dewPointTemperature < getSalesContract().getWaterDewPointTemperature();
-  }
+    @Override
+    public double getValue(String returnParameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getUnit(String returnParameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isOnSpec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

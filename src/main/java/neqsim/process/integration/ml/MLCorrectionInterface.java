@@ -22,87 +22,63 @@ package neqsim.process.integration.ml;
  */
 public interface MLCorrectionInterface {
 
-  /**
-   * Applies ML correction to a physics-based prediction.
-   *
-   * @param physicsPrediction the prediction from the physics model
-   * @param features input features for the ML model
-   * @return corrected prediction
-   */
-  double correct(double physicsPrediction, double[] features);
+    /**
+     * Applies ML correction to a physics-based prediction.
+     *
+     * @param physicsPrediction the prediction from the physics model
+     * @param features input features for the ML model
+     * @return corrected prediction
+     */
+    double correct(double physicsPrediction, double[] features);
 
-  /**
-   * Applies ML correction to multiple predictions (batch mode).
-   *
-   * @param physicsPredictions array of physics predictions
-   * @param featureMatrix matrix of features (one row per prediction)
-   * @return array of corrected predictions
-   */
-  default double[] correctBatch(double[] physicsPredictions, double[][] featureMatrix) {
-    double[] corrected = new double[physicsPredictions.length];
-    for (int i = 0; i < physicsPredictions.length; i++) {
-      corrected[i] = correct(physicsPredictions[i], featureMatrix[i]);
+    default double[] correctBatch(double[] physicsPredictions, double[][] featureMatrix) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return corrected;
-  }
 
-  /**
-   * Gets the expected feature names for this ML model.
-   *
-   * @return array of feature names in expected order
-   */
-  String[] getFeatureNames();
+    /**
+     * Gets the expected feature names for this ML model.
+     *
+     * @return array of feature names in expected order
+     */
+    String[] getFeatureNames();
 
-  /**
-   * Gets the number of features expected by this model.
-   *
-   * @return number of features
-   */
-  int getFeatureCount();
+    /**
+     * Gets the number of features expected by this model.
+     *
+     * @return number of features
+     */
+    int getFeatureCount();
 
-  /**
-   * Checks if the model is ready for inference.
-   *
-   * @return true if the model can make predictions
-   */
-  boolean isReady();
+    /**
+     * Checks if the model is ready for inference.
+     *
+     * @return true if the model can make predictions
+     */
+    boolean isReady();
 
-  /**
-   * Updates the ML model with new weights/parameters.
-   *
-   * <p>
-   * This method is called when an external AI platform pushes updated model parameters after retraining.
-   * </p>
-   *
-   * @param modelPayload serialized model parameters
-   */
-  void onModelUpdate(byte[] modelPayload);
+    /**
+     * Updates the ML model with new weights/parameters.
+     *
+     * <p>
+     * This method is called when an external AI platform pushes updated model parameters after retraining.
+     * </p>
+     *
+     * @param modelPayload serialized model parameters
+     */
+    void onModelUpdate(byte[] modelPayload);
 
-  /**
-   * Gets the model version or identifier.
-   *
-   * @return model version string
-   */
-  String getModelVersion();
+    /**
+     * Gets the model version or identifier.
+     *
+     * @return model version string
+     */
+    String getModelVersion();
 
-  /**
-   * Gets the confidence level for a prediction.
-   *
-   * @param features input features
-   * @return confidence score between 0 and 1
-   */
-  default double getConfidence(double[] features) {
-    return 1.0; // Default: full confidence
-  }
+    default double getConfidence(double[] features) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the uncertainty (standard deviation) for a prediction.
-   *
-   * @param physicsPrediction the physics prediction
-   * @param features input features
-   * @return predicted standard deviation
-   */
-  default double getUncertainty(double physicsPrediction, double[] features) {
-    return 0.0; // Default: no additional uncertainty
-  }
+    default double getUncertainty(double physicsPrediction, double[] features) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

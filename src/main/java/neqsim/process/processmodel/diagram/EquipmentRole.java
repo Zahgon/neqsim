@@ -22,111 +22,92 @@ package neqsim.process.processmodel.diagram;
  * @version 1.0
  */
 public enum EquipmentRole {
-  /**
-   * Gas processing equipment - positioned in upper section of PFD.
-   */
-  GAS("Gas", "upper", "#87CEEB", 0),
 
-  /**
-   * Liquid processing equipment - positioned in lower section of PFD.
-   */
-  LIQUID("Liquid", "lower", "#4169E1", 2),
+    /**
+     * Gas processing equipment - positioned in upper section of PFD.
+     */
+    GAS("Gas", "upper", "#87CEEB", 0),
+    /**
+     * Liquid processing equipment - positioned in lower section of PFD.
+     */
+    LIQUID("Liquid", "lower", "#4169E1", 2),
+    /**
+     * Separator equipment - anchor point, gas exits top, liquid exits bottom.
+     */
+    SEPARATOR("Separator", "center", "#32CD32", 1),
+    /**
+     * Mixed phase equipment - positioned based on context.
+     */
+    MIXED("Mixed", "center", "#FFD700", 1),
+    /**
+     * Feed/inlet streams - positioned at left of diagram.
+     */
+    FEED("Feed", "left", "#90EE90", 1),
+    /**
+     * Product/outlet streams - positioned at right of diagram.
+     */
+    PRODUCT("Product", "right", "#FFA500", 1),
+    /**
+     * Utility equipment - positioned at side/periphery.
+     */
+    UTILITY("Utility", "side", "#D3D3D3", 3),
+    /**
+     * Control equipment - positioned inline with controlled equipment.
+     */
+    CONTROL("Control", "inline", "#FF69B4", 1),
+    /**
+     * Unknown equipment role.
+     */
+    UNKNOWN("Unknown", "center", "#FFFFFF", 1);
 
-  /**
-   * Separator equipment - anchor point, gas exits top, liquid exits bottom.
-   */
-  SEPARATOR("Separator", "center", "#32CD32", 1),
+    /**
+     * Display name for this role.
+     */
+    private final String displayName;
 
-  /**
-   * Mixed phase equipment - positioned based on context.
-   */
-  MIXED("Mixed", "center", "#FFD700", 1),
+    /**
+     * Preferred zone in PFD layout.
+     */
+    private final String preferredZone;
 
-  /**
-   * Feed/inlet streams - positioned at left of diagram.
-   */
-  FEED("Feed", "left", "#90EE90", 1),
+    /**
+     * Default color for this role (hex).
+     */
+    private final String defaultColor;
 
-  /**
-   * Product/outlet streams - positioned at right of diagram.
-   */
-  PRODUCT("Product", "right", "#FFA500", 1),
+    /**
+     * Rank priority for vertical layout (0=top, higher=bottom).
+     */
+    private final int rankPriority;
 
-  /**
-   * Utility equipment - positioned at side/periphery.
-   */
-  UTILITY("Utility", "side", "#D3D3D3", 3),
+    /**
+     * Constructor for EquipmentRole.
+     *
+     * @param displayName human-readable name
+     * @param preferredZone preferred zone in layout
+     * @param defaultColor default color in hex format
+     * @param rankPriority rank priority for vertical layout
+     */
+    EquipmentRole(String displayName, String preferredZone, String defaultColor, int rankPriority) {
+        this.displayName = displayName;
+        this.preferredZone = preferredZone;
+        this.defaultColor = defaultColor;
+        this.rankPriority = rankPriority;
+    }
 
-  /**
-   * Control equipment - positioned inline with controlled equipment.
-   */
-  CONTROL("Control", "inline", "#FF69B4", 1),
+    public String getDisplayName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Unknown equipment role.
-   */
-  UNKNOWN("Unknown", "center", "#FFFFFF", 1);
+    public String getPreferredZone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Display name for this role. */
-  private final String displayName;
+    public String getDefaultColor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Preferred zone in PFD layout. */
-  private final String preferredZone;
-
-  /** Default color for this role (hex). */
-  private final String defaultColor;
-
-  /** Rank priority for vertical layout (0=top, higher=bottom). */
-  private final int rankPriority;
-
-  /**
-   * Constructor for EquipmentRole.
-   *
-   * @param displayName human-readable name
-   * @param preferredZone preferred zone in layout
-   * @param defaultColor default color in hex format
-   * @param rankPriority rank priority for vertical layout
-   */
-  EquipmentRole(String displayName, String preferredZone, String defaultColor, int rankPriority) {
-    this.displayName = displayName;
-    this.preferredZone = preferredZone;
-    this.defaultColor = defaultColor;
-    this.rankPriority = rankPriority;
-  }
-
-  /**
-   * Gets the display name.
-   *
-   * @return display name
-   */
-  public String getDisplayName() {
-    return displayName;
-  }
-
-  /**
-   * Gets the preferred zone for layout.
-   *
-   * @return preferred zone
-   */
-  public String getPreferredZone() {
-    return preferredZone;
-  }
-
-  /**
-   * Gets the default color in hex format.
-   *
-   * @return hex color string
-   */
-  public String getDefaultColor() {
-    return defaultColor;
-  }
-
-  /**
-   * Gets the rank priority for vertical layout (0 = top, higher = bottom).
-   *
-   * @return rank priority
-   */
-  public int getRankPriority() {
-    return rankPriority;
-  }
+    public int getRankPriority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

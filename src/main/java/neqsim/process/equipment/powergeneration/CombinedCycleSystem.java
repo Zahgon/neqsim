@@ -48,481 +48,252 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public class CombinedCycleSystem extends TwoPortEquipment implements CapacityConstrainedEquipment, AutoSizeable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(CombinedCycleSystem.class);
 
-  private GasTurbine gasTurbine;
-  private HRSG hrsg;
-  private SteamTurbine steamTurbine;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // Gas turbine parameters
-  private double combustionPressure = 15.0; // bara
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(CombinedCycleSystem.class);
 
-  // HRSG parameters
-  private double steamPressure = 40.0; // bara
-  private double steamTemperature = 673.15; // K (400 C)
-  private double hrsgApproachTemperature = 15.0; // K
-  private double hrsgEffectiveness = 0.85;
+    private GasTurbine gasTurbine;
 
-  // Steam turbine parameters
-  private double steamTurbineEfficiency = 0.85;
-  private double steamCondensorPressure = 0.05; // bara
+    private HRSG hrsg;
 
-  // Results
-  private double gasTurbinePower = 0.0; // W
-  private double steamTurbinePower = 0.0; // W
-  private double totalPower = 0.0; // W
-  private double fuelEnergyInput = 0.0; // W (LHV basis)
-  private double overallEfficiency = 0.0;
+    private SteamTurbine steamTurbine;
 
-  /** Rated (maximum) total power output in Watts. Used for capacity constraint calculations. */
-  private double ratedTotalPowerW = 0.0;
+    // Gas turbine parameters
+    // bara
+    private double combustionPressure = 15.0;
 
-  /** Whether this equipment has been auto-sized. */
-  private boolean autoSized = false;
+    // HRSG parameters
+    // bara
+    private double steamPressure = 40.0;
 
-  /** Storage for capacity constraints. */
-  private final Map<String, CapacityConstraint> capacityConstraints = new LinkedHashMap<String, CapacityConstraint>();
+    // K (400 C)
+    private double steamTemperature = 673.15;
 
-  /**
-   * Constructor for CombinedCycleSystem.
-   *
-   * @param name equipment name
-   */
-  public CombinedCycleSystem(String name) {
-    super(name);
-  }
+    // K
+    private double hrsgApproachTemperature = 15.0;
 
-  /**
-   * Constructor for CombinedCycleSystem with fuel gas inlet.
-   *
-   * @param name equipment name
-   * @param fuelGasInlet fuel gas stream to the gas turbine
-   */
-  public CombinedCycleSystem(String name, StreamInterface fuelGasInlet) {
-    super(name, fuelGasInlet);
-  }
+    private double hrsgEffectiveness = 0.85;
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    // Step 1: Gas turbine
-    gasTurbine = new GasTurbine(getName() + " GT", inStream);
-    gasTurbine.combustionpressure = combustionPressure;
-    gasTurbine.run(id);
-    gasTurbinePower = gasTurbine.getPower();
+    // Steam turbine parameters
+    private double steamTurbineEfficiency = 0.85;
 
-    // Fuel energy input (LHV)
-    fuelEnergyInput = inStream.LCV() * inStream.getThermoSystem().getFlowRate("mole/sec");
+    // bara
+    private double steamCondensorPressure = 0.05;
 
-    // Step 2: HRSG on gas turbine exhaust
-    // The GasTurbine doesn't expose its exhaust stream directly,
-    // so we estimate the exhaust conditions from GT heat rejection
-    // For a more rigorous model, we need to connect the GT exhaust
-    StreamInterface gtExhaust = gasTurbine.getOutletStream();
-    if (gtExhaust != null && gtExhaust.getThermoSystem() != null) {
-      hrsg = new HRSG(getName() + " HRSG", gtExhaust);
-    } else {
-      // If GT doesn't produce a proper outlet, create a simplified model
-      // based on the heat rejection
-      logger.warn("Gas turbine exhaust not available, estimating HRSG from heat balance");
-      totalPower = gasTurbinePower;
-      overallEfficiency = fuelEnergyInput > 0 ? totalPower / fuelEnergyInput : 0.0;
-      setCalculationIdentifier(id);
-      return;
+    // Results
+    // W
+    private double gasTurbinePower = 0.0;
+
+    // W
+    private double steamTurbinePower = 0.0;
+
+    // W
+    private double totalPower = 0.0;
+
+    // W (LHV basis)
+    private double fuelEnergyInput = 0.0;
+
+    private double overallEfficiency = 0.0;
+
+    /**
+     * Rated (maximum) total power output in Watts. Used for capacity constraint calculations.
+     */
+    private double ratedTotalPowerW = 0.0;
+
+    /**
+     * Whether this equipment has been auto-sized.
+     */
+    private boolean autoSized = false;
+
+    /**
+     * Storage for capacity constraints.
+     */
+    private final Map<String, CapacityConstraint> capacityConstraints = new LinkedHashMap<String, CapacityConstraint>();
+
+    /**
+     * Constructor for CombinedCycleSystem.
+     *
+     * @param name equipment name
+     */
+    public CombinedCycleSystem(String name) {
+        super(name);
     }
 
-    hrsg.setSteamPressure(steamPressure);
-    hrsg.setSteamTemperature(steamTemperature);
-    hrsg.setApproachTemperature(hrsgApproachTemperature);
-    hrsg.setEffectiveness(hrsgEffectiveness);
-    hrsg.run(id);
-
-    double steamFlow = hrsg.getSteamFlowRate(); // kg/sec
-
-    // Step 3: Steam turbine
-    // Estimate steam turbine power from steam flow and enthalpy drop
-    // Using the HRSG heat transferred and steam conditions
-    double heatToSteam = hrsg.getHeatTransferred(); // W
-    steamTurbinePower = heatToSteam * steamTurbineEfficiency * 0.35;
-    // The 0.35 factor accounts for the Rankine cycle second-law limit
-    // Realistic steam turbine extracts ~30-40% of the energy in steam
-
-    totalPower = gasTurbinePower + steamTurbinePower;
-    overallEfficiency = fuelEnergyInput > 0 ? totalPower / fuelEnergyInput : 0.0;
-
-    // Set outlet stream (gas exhausting from HRSG stack)
-    outStream.setThermoSystem(hrsg.getOutletStream().getThermoSystem().clone());
-    outStream.setCalculationIdentifier(id);
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * Get total combined-cycle power output.
-   *
-   * @return total power in Watts
-   */
-  public double getTotalPower() {
-    return totalPower;
-  }
-
-  /**
-   * Get total combined-cycle power output in specified unit.
-   *
-   * @param unit power unit ("W", "kW", "MW", "hp")
-   * @return total power
-   */
-  public double getTotalPower(String unit) {
-    switch (unit) {
-    case "kW":
-      return totalPower / 1000.0;
-    case "MW":
-      return totalPower / 1.0e6;
-    case "hp":
-      return totalPower / 745.7;
-    default:
-      return totalPower;
+    /**
+     * Constructor for CombinedCycleSystem with fuel gas inlet.
+     *
+     * @param name equipment name
+     * @param fuelGasInlet fuel gas stream to the gas turbine
+     */
+    public CombinedCycleSystem(String name, StreamInterface fuelGasInlet) {
+        super(name, fuelGasInlet);
     }
-  }
 
-  /**
-   * Get gas turbine power output.
-   *
-   * @return gas turbine power in Watts
-   */
-  public double getGasTurbinePower() {
-    return gasTurbinePower;
-  }
-
-  /**
-   * Get steam turbine power output.
-   *
-   * @return steam turbine power in Watts
-   */
-  public double getSteamTurbinePower() {
-    return steamTurbinePower;
-  }
-
-  /**
-   * Get overall combined-cycle thermal efficiency (LHV basis).
-   *
-   * @return overall efficiency (0 to 1)
-   */
-  public double getOverallEfficiency() {
-    return overallEfficiency;
-  }
-
-  /**
-   * Get fuel energy input (LHV basis).
-   *
-   * @return fuel energy input in Watts
-   */
-  public double getFuelEnergyInput() {
-    return fuelEnergyInput;
-  }
-
-  /**
-   * Get results as JSON string.
-   *
-   * @return JSON with all combined-cycle results
-   */
-  @Override
-  public String toJson() {
-    Map<String, Object> results = new HashMap<>();
-    results.put("gasTurbinePower_MW", gasTurbinePower / 1.0e6);
-    results.put("steamTurbinePower_MW", steamTurbinePower / 1.0e6);
-    results.put("totalPower_MW", totalPower / 1.0e6);
-    results.put("fuelEnergyInput_MW", fuelEnergyInput / 1.0e6);
-    results.put("overallEfficiency", overallEfficiency);
-    results.put("combustionPressure_bara", combustionPressure);
-    results.put("steamPressure_bara", steamPressure);
-    results.put("steamTemperature_C", steamTemperature - 273.15);
-    results.put("steamTurbineEfficiency", steamTurbineEfficiency);
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(results);
-  }
-
-  /**
-   * Set combustion pressure for the gas turbine.
-   *
-   * @param pressure combustion pressure in bara
-   */
-  public void setCombustionPressure(double pressure) {
-    this.combustionPressure = pressure;
-  }
-
-  /**
-   * Set steam pressure for the HRSG/steam cycle.
-   *
-   * @param pressure steam pressure in bara
-   */
-  public void setSteamPressure(double pressure) {
-    this.steamPressure = pressure;
-  }
-
-  /**
-   * Set steam temperature for the HRSG outlet.
-   *
-   * @param temperature steam temperature in Kelvin
-   */
-  public void setSteamTemperature(double temperature) {
-    this.steamTemperature = temperature;
-  }
-
-  /**
-   * Set steam temperature with unit.
-   *
-   * @param temperature steam temperature
-   * @param unit temperature unit ("C", "K")
-   */
-  public void setSteamTemperature(double temperature, String unit) {
-    if ("C".equals(unit)) {
-      this.steamTemperature = temperature + 273.15;
-    } else {
-      this.steamTemperature = temperature;
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Set steam turbine isentropic efficiency.
-   *
-   * @param efficiency isentropic efficiency (0 to 1)
-   */
-  public void setSteamTurbineEfficiency(double efficiency) {
-    this.steamTurbineEfficiency = efficiency;
-  }
-
-  /**
-   * Set gas turbine isentropic efficiency. Not used directly; the GasTurbine model uses its own internal component
-   * efficiencies.
-   *
-   * @param efficiency gas turbine overall efficiency (informational)
-   */
-  public void setGasTurbineEfficiency(double efficiency) {
-    // GasTurbine uses internal component models; this is informational only
-    logger.info("Gas turbine efficiency set to " + efficiency + " (informational; GT uses internal component models)");
-  }
-
-  /**
-   * Set steam condensor pressure.
-   *
-   * @param pressure condensor pressure in bara
-   */
-  public void setSteamCondensorPressure(double pressure) {
-    this.steamCondensorPressure = pressure;
-  }
-
-  /**
-   * Set HRSG approach temperature.
-   *
-   * @param approachTemp approach temperature in K
-   */
-  public void setHrsgApproachTemperature(double approachTemp) {
-    this.hrsgApproachTemperature = approachTemp;
-  }
-
-  /**
-   * Set HRSG heat transfer effectiveness.
-   *
-   * @param effectiveness effectiveness (0 to 1)
-   */
-  public void setHrsgEffectiveness(double effectiveness) {
-    this.hrsgEffectiveness = effectiveness;
-  }
-
-  /**
-   * Get the rated (maximum) total power output.
-   *
-   * @return rated total power in Watts
-   */
-  public double getRatedTotalPower() {
-    return ratedTotalPowerW;
-  }
-
-  /**
-   * Get the rated (maximum) total power output in specified unit.
-   *
-   * @param unit power unit ("W", "kW", "MW", "hp")
-   * @return rated total power
-   */
-  public double getRatedTotalPower(String unit) {
-    switch (unit) {
-    case "kW":
-      return ratedTotalPowerW / 1000.0;
-    case "MW":
-      return ratedTotalPowerW / 1.0e6;
-    case "hp":
-      return ratedTotalPowerW / 745.7;
-    default:
-      return ratedTotalPowerW;
+    public double getTotalPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Set the rated (maximum) total power output.
-   *
-   * @param ratedPower rated total power in Watts
-   */
-  public void setRatedTotalPower(double ratedPower) {
-    this.ratedTotalPowerW = ratedPower;
-    initializeCapacityConstraints();
-  }
-
-  /**
-   * Set the rated (maximum) total power output with unit.
-   *
-   * @param ratedPower rated total power value
-   * @param unit power unit ("W", "kW", "MW", "hp")
-   */
-  public void setRatedTotalPower(double ratedPower, String unit) {
-    switch (unit) {
-    case "kW":
-      this.ratedTotalPowerW = ratedPower * 1000.0;
-      break;
-    case "MW":
-      this.ratedTotalPowerW = ratedPower * 1.0e6;
-      break;
-    case "hp":
-      this.ratedTotalPowerW = ratedPower * 745.7;
-      break;
-    default:
-      this.ratedTotalPowerW = ratedPower;
+    public double getTotalPower(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    initializeCapacityConstraints();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getCapacityDuty() {
-    return Math.abs(totalPower);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getCapacityMax() {
-    return ratedTotalPowerW > 0 ? ratedTotalPowerW : Math.abs(totalPower) * 1.2;
-  }
-
-  /**
-   * Initialize capacity constraints for the combined-cycle system.
-   */
-  private void initializeCapacityConstraints() {
-    capacityConstraints.clear();
-    if (ratedTotalPowerW > 0) {
-      addCapacityConstraint(new CapacityConstraint("totalPower", "kW", CapacityConstraint.ConstraintType.HARD)
-          .setDesignValue(ratedTotalPowerW / 1000.0).setMaxValue(ratedTotalPowerW / 1000.0 * 1.1)
-          .setWarningThreshold(0.9).setDescription("Combined-cycle total power output vs rated capacity")
-          .setValueSupplier(() -> Math.abs(this.totalPower) / 1000.0));
+    public double getGasTurbinePower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, CapacityConstraint> getCapacityConstraints() {
-    return Collections.unmodifiableMap(capacityConstraints);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public CapacityConstraint getBottleneckConstraint() {
-    CapacityConstraint bottleneck = null;
-    double maxUtil = 0.0;
-    for (CapacityConstraint c : capacityConstraints.values()) {
-      double util = c.getUtilization();
-      if (!Double.isNaN(util) && util > maxUtil) {
-        maxUtil = util;
-        bottleneck = c;
-      }
+    public double getSteamTurbinePower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return bottleneck;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isCapacityExceeded() {
-    for (CapacityConstraint c : capacityConstraints.values()) {
-      if (c.isViolated()) {
-        return true;
-      }
+    public double getOverallEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isHardLimitExceeded() {
-    for (CapacityConstraint c : capacityConstraints.values()) {
-      if (c.isHardLimitExceeded()) {
-        return true;
-      }
+    public double getFuelEnergyInput() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMaxUtilization() {
-    double maxUtil = 0.0;
-    for (CapacityConstraint c : capacityConstraints.values()) {
-      double util = c.getUtilization();
-      if (!Double.isNaN(util)) {
-        maxUtil = Math.max(maxUtil, util);
-      }
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return maxUtil;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addCapacityConstraint(CapacityConstraint constraint) {
-    if (constraint != null) {
-      capacityConstraints.put(constraint.getName(), constraint);
+    public void setCombustionPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean removeCapacityConstraint(String constraintName) {
-    return capacityConstraints.remove(constraintName) != null;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void clearCapacityConstraints() {
-    capacityConstraints.clear();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void autoSize(double safetyFactor) {
-    if (totalPower > 0) {
-      this.ratedTotalPowerW = Math.abs(totalPower) * safetyFactor;
-      initializeCapacityConstraints();
-      autoSized = true;
+    public void setSteamPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getSizingReport() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("=== Combined Cycle System Auto-Sizing Report ===\n");
-    sb.append("Equipment: ").append(getName()).append("\n");
-    sb.append("Auto-sized: ").append(autoSized).append("\n");
-    sb.append("\n--- Operating Conditions ---\n");
-    sb.append("Total Power: ").append(String.format("%.2f kW", Math.abs(totalPower) / 1000.0)).append("\n");
-    if (ratedTotalPowerW > 0) {
-      sb.append("Rated Total Power: ").append(String.format("%.2f kW", ratedTotalPowerW / 1000.0)).append("\n");
-      sb.append("Utilization: ").append(String.format("%.1f%%", Math.abs(totalPower) / ratedTotalPowerW * 100))
-          .append("\n");
+    public void setSteamTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return sb.toString();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isAutoSized() {
-    return autoSized;
-  }
+    public void setSteamTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSteamTurbineEfficiency(double efficiency) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasTurbineEfficiency(double efficiency) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSteamCondensorPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHrsgApproachTemperature(double approachTemp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHrsgEffectiveness(double effectiveness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRatedTotalPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRatedTotalPower(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRatedTotalPower(double ratedPower) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRatedTotalPower(double ratedPower, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getCapacityDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getCapacityMax() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Initialize capacity constraints for the combined-cycle system.
+     */
+    private void initializeCapacityConstraints() {
+        capacityConstraints.clear();
+        if (ratedTotalPowerW > 0) {
+            addCapacityConstraint(new CapacityConstraint("totalPower", "kW", CapacityConstraint.ConstraintType.HARD).setDesignValue(ratedTotalPowerW / 1000.0).setMaxValue(ratedTotalPowerW / 1000.0 * 1.1).setWarningThreshold(0.9).setDescription("Combined-cycle total power output vs rated capacity").setValueSupplier(() -> Math.abs(this.totalPower) / 1000.0));
+        }
+    }
+
+    @Override
+    public Map<String, CapacityConstraint> getCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CapacityConstraint getBottleneckConstraint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isCapacityExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isHardLimitExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMaxUtilization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addCapacityConstraint(CapacityConstraint constraint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean removeCapacityConstraint(String constraintName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void clearCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void autoSize(double safetyFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getSizingReport() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isAutoSized() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

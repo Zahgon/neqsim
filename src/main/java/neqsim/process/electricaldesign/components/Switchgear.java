@@ -16,283 +16,172 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class Switchgear implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Standard switchgear current ratings (A). */
-  private static final double[] STANDARD_RATINGS_A = { 100, 160, 250, 400, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150,
-      4000 };
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // === Configuration ===
-  private double ratedCurrentA;
-  private double ratedVoltageV;
-  private double shortCircuitCurrentKA = 25.0;
-  private String starterType = "DOL";
-  private String switchgearType = "MCC";
+    /**
+     * Standard switchgear current ratings (A).
+     */
+    private static final double[] STANDARD_RATINGS_A = { 100, 160, 250, 400, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000 };
 
-  // === Protection ===
-  private double circuitBreakerRatingA;
-  private double fuseRatingA;
-  private String protectionRelay = "Overcurrent + Earth Fault";
-  private boolean hasMotorProtection = true;
+    // === Configuration ===
+    private double ratedCurrentA;
 
-  // === Physical ===
-  private double bucketWidthMM = 600;
-  private double bucketHeightMM = 200;
-  private double weightKg;
-  private double estimatedCostUSD;
+    private double ratedVoltageV;
 
-  /**
-   * Size the switchgear based on motor parameters.
-   *
-   * @param motorRatedCurrentA motor full-load current in A
-   * @param motorRatedPowerKW motor rated power in kW
-   * @param voltageV system voltage in V
-   * @param useVFD whether VFD is used
-   */
-  public void sizeSwitchgear(double motorRatedCurrentA, double motorRatedPowerKW, double voltageV, boolean useVFD) {
-    this.ratedVoltageV = voltageV;
+    private double shortCircuitCurrentKA = 25.0;
 
-    // Select starter type
-    if (useVFD) {
-      starterType = "VFD";
-    } else if (motorRatedPowerKW > 200) {
-      starterType = "Soft Starter";
-    } else if (motorRatedPowerKW > 11) {
-      starterType = "Star-Delta";
-    } else {
-      starterType = "DOL";
+    private String starterType = "DOL";
+
+    private String switchgearType = "MCC";
+
+    // === Protection ===
+    private double circuitBreakerRatingA;
+
+    private double fuseRatingA;
+
+    private String protectionRelay = "Overcurrent + Earth Fault";
+
+    private boolean hasMotorProtection = true;
+
+    // === Physical ===
+    private double bucketWidthMM = 600;
+
+    private double bucketHeightMM = 200;
+
+    private double weightKg;
+
+    private double estimatedCostUSD;
+
+    public void sizeSwitchgear(double motorRatedCurrentA, double motorRatedPowerKW, double voltageV, boolean useVFD) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Determine switchgear type based on voltage
-    if (voltageV > 1000) {
-      switchgearType = "MV Switchgear";
-    } else {
-      switchgearType = "MCC";
+    /**
+     * Select next standard current rating.
+     *
+     * @param requiredA required current in A
+     * @return next standard rating
+     */
+    private double selectStandardRating(double requiredA) {
+        for (double std : STANDARD_RATINGS_A) {
+            if (std >= requiredA) {
+                return std;
+            }
+        }
+        return Math.ceil(requiredA / 100.0) * 100.0;
     }
 
-    // Circuit breaker sizing (1.25x motor FLC standard practice)
-    circuitBreakerRatingA = selectStandardRating(motorRatedCurrentA * 1.25);
-    ratedCurrentA = circuitBreakerRatingA;
-
-    // Fuse sizing
-    fuseRatingA = selectStandardFuseRating(motorRatedCurrentA);
-
-    // Short-circuit rating based on voltage and system
-    if (voltageV > 6000) {
-      shortCircuitCurrentKA = 40.0;
-    } else if (voltageV > 1000) {
-      shortCircuitCurrentKA = 31.5;
-    } else {
-      shortCircuitCurrentKA = 25.0;
+    /**
+     * Select standard fuse rating for motor protection.
+     *
+     * @param motorFLC motor full-load current in A
+     * @return fuse current rating in A
+     */
+    private double selectStandardFuseRating(double motorFLC) {
+        double[] fuseRatings = { 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250 };
+        double target = motorFLC * 1.6;
+        for (double fuse : fuseRatings) {
+            if (fuse >= target) {
+                return fuse;
+            }
+        }
+        return fuseRatings[fuseRatings.length - 1];
     }
 
-    // Weight and cost
-    weightKg = estimateWeight(voltageV, ratedCurrentA);
-    estimatedCostUSD = estimateCost(voltageV, ratedCurrentA, starterType);
-  }
-
-  /**
-   * Select next standard current rating.
-   *
-   * @param requiredA required current in A
-   * @return next standard rating
-   */
-  private double selectStandardRating(double requiredA) {
-    for (double std : STANDARD_RATINGS_A) {
-      if (std >= requiredA) {
-        return std;
-      }
+    /**
+     * Estimate switchgear weight.
+     *
+     * @param voltageV system voltage in V
+     * @param currentA rated current in A
+     * @return weight in kg
+     */
+    private double estimateWeight(double voltageV, double currentA) {
+        if (voltageV > 1000) {
+            return currentA * 0.5 + 200;
+        }
+        return currentA * 0.15 + 50;
     }
-    return Math.ceil(requiredA / 100.0) * 100.0;
-  }
 
-  /**
-   * Select standard fuse rating for motor protection.
-   *
-   * @param motorFLC motor full-load current in A
-   * @return fuse current rating in A
-   */
-  private double selectStandardFuseRating(double motorFLC) {
-    double[] fuseRatings = { 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000,
-        1250 };
-    double target = motorFLC * 1.6;
-    for (double fuse : fuseRatings) {
-      if (fuse >= target) {
-        return fuse;
-      }
+    /**
+     * Estimate switchgear cost.
+     *
+     * @param voltageV system voltage in V
+     * @param currentA rated current in A
+     * @param starter starter type
+     * @return cost in USD
+     */
+    private double estimateCost(double voltageV, double currentA, String starter) {
+        double baseCost;
+        if (voltageV > 1000) {
+            baseCost = 25000 + currentA * 20;
+        } else {
+            baseCost = 3000 + currentA * 5;
+        }
+        if ("VFD".equals(starter)) {
+            // VFD cost is handled separately
+            baseCost *= 1.0;
+        } else if ("Soft Starter".equals(starter)) {
+            baseCost *= 1.4;
+        } else if ("Star-Delta".equals(starter)) {
+            baseCost *= 1.2;
+        }
+        return baseCost;
     }
-    return fuseRatings[fuseRatings.length - 1];
-  }
 
-  /**
-   * Estimate switchgear weight.
-   *
-   * @param voltageV system voltage in V
-   * @param currentA rated current in A
-   * @return weight in kg
-   */
-  private double estimateWeight(double voltageV, double currentA) {
-    if (voltageV > 1000) {
-      return currentA * 0.5 + 200;
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return currentA * 0.15 + 50;
-  }
 
-  /**
-   * Estimate switchgear cost.
-   *
-   * @param voltageV system voltage in V
-   * @param currentA rated current in A
-   * @param starter starter type
-   * @return cost in USD
-   */
-  private double estimateCost(double voltageV, double currentA, String starter) {
-    double baseCost;
-    if (voltageV > 1000) {
-      baseCost = 25000 + currentA * 20;
-    } else {
-      baseCost = 3000 + currentA * 5;
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if ("VFD".equals(starter)) {
-      baseCost *= 1.0; // VFD cost is handled separately
-    } else if ("Soft Starter".equals(starter)) {
-      baseCost *= 1.4;
-    } else if ("Star-Delta".equals(starter)) {
-      baseCost *= 1.2;
+
+    // === Getters and Setters ===
+    public double getRatedCurrentA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return baseCost;
-  }
 
-  /**
-   * Serialize to JSON.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    Map<String, Object> map = toMap();
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(map);
-  }
+    public double getRatedVoltageV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Convert to a map.
-   *
-   * @return map of switchgear parameters
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("switchgearType", switchgearType);
-    map.put("ratedCurrentA", ratedCurrentA);
-    map.put("ratedVoltageV", ratedVoltageV);
-    map.put("shortCircuitCurrentKA", shortCircuitCurrentKA);
-    map.put("starterType", starterType);
-    map.put("circuitBreakerRatingA", circuitBreakerRatingA);
-    map.put("fuseRatingA", fuseRatingA);
-    map.put("protectionRelay", protectionRelay);
-    map.put("hasMotorProtection", hasMotorProtection);
-    map.put("weightKg", weightKg);
-    map.put("estimatedCostUSD", estimatedCostUSD);
-    return map;
-  }
+    public double getShortCircuitCurrentKA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // === Getters and Setters ===
+    public void setShortCircuitCurrentKA(double shortCircuitCurrentKA) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rated current in A.
-   *
-   * @return rated current in A
-   */
-  public double getRatedCurrentA() {
-    return ratedCurrentA;
-  }
+    public String getStarterType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rated voltage in V.
-   *
-   * @return rated voltage in V
-   */
-  public double getRatedVoltageV() {
-    return ratedVoltageV;
-  }
+    public void setStarterType(String starterType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get short-circuit current in kA.
-   *
-   * @return short-circuit current in kA
-   */
-  public double getShortCircuitCurrentKA() {
-    return shortCircuitCurrentKA;
-  }
+    public String getSwitchgearType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set short-circuit current in kA.
-   *
-   * @param shortCircuitCurrentKA short-circuit current in kA
-   */
-  public void setShortCircuitCurrentKA(double shortCircuitCurrentKA) {
-    this.shortCircuitCurrentKA = shortCircuitCurrentKA;
-  }
+    public double getCircuitBreakerRatingA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get starter type.
-   *
-   * @return starter type (DOL, Star-Delta, Soft Starter, VFD)
-   */
-  public String getStarterType() {
-    return starterType;
-  }
+    public double getFuseRatingA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set starter type.
-   *
-   * @param starterType starter type
-   */
-  public void setStarterType(String starterType) {
-    this.starterType = starterType;
-  }
+    public double getWeightKg() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get switchgear type.
-   *
-   * @return switchgear type (MCC or MV Switchgear)
-   */
-  public String getSwitchgearType() {
-    return switchgearType;
-  }
-
-  /**
-   * Get circuit breaker rating in A.
-   *
-   * @return circuit breaker rating in A
-   */
-  public double getCircuitBreakerRatingA() {
-    return circuitBreakerRatingA;
-  }
-
-  /**
-   * Get fuse rating in A.
-   *
-   * @return fuse rating in A
-   */
-  public double getFuseRatingA() {
-    return fuseRatingA;
-  }
-
-  /**
-   * Get weight in kg.
-   *
-   * @return weight in kg
-   */
-  public double getWeightKg() {
-    return weightKg;
-  }
-
-  /**
-   * Get estimated cost in USD.
-   *
-   * @return estimated cost in USD
-   */
-  public double getEstimatedCostUSD() {
-    return estimatedCostUSD;
-  }
+    public double getEstimatedCostUSD() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

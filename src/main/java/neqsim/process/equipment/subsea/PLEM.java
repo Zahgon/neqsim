@@ -54,564 +54,368 @@ import neqsim.thermo.system.SystemInterface;
  */
 public class PLEM extends ProcessEquipmentBaseClass {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * PLEM configuration type.
-   */
-  public enum ConfigurationType {
-    /** Simple through-flow PLEM. */
-    THROUGH_FLOW("Through Flow"),
-    /** Mixing/commingling PLEM. */
-    COMMINGLING("Commingling"),
-    /** Distribution PLEM. */
-    DISTRIBUTION("Distribution"),
-    /** Crossover PLEM for pipeline routing. */
-    CROSSOVER("Crossover");
+    /**
+     * PLEM configuration type.
+     */
+    public enum ConfigurationType {
 
-    private final String displayName;
+        /**
+         * Simple through-flow PLEM.
+         */
+        THROUGH_FLOW("Through Flow"),
+        /**
+         * Mixing/commingling PLEM.
+         */
+        COMMINGLING("Commingling"),
+        /**
+         * Distribution PLEM.
+         */
+        DISTRIBUTION("Distribution"),
+        /**
+         * Crossover PLEM for pipeline routing.
+         */
+        CROSSOVER("Crossover");
 
-    ConfigurationType(String displayName) {
-      this.displayName = displayName;
+        private final String displayName;
+
+        ConfigurationType(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    // ============ Configuration ============
+    /**
+     * Water depth in meters.
+     */
+    private double waterDepth = 350.0;
+
+    /**
+     * Design pressure in bara.
+     */
+    private double designPressure = 150.0;
+
+    /**
+     * Design temperature in Celsius.
+     */
+    private double designTemperature = 80.0;
+
+    /**
+     * Number of connection slots.
+     */
+    private int numberOfSlots = 4;
+
+    /**
+     * Configuration type.
+     */
+    private ConfigurationType configurationType = ConfigurationType.COMMINGLING;
+
+    /**
+     * Header pipe size in inches.
+     */
+    private double headerSizeInches = 12.0;
+
+    /**
+     * Branch pipe size in inches.
+     */
+    private double branchSizeInches = 8.0;
+
+    // ============ Valves ============
+    /**
+     * Whether each branch has isolation valve.
+     */
+    private boolean branchIsolationValves = true;
+
+    /**
+     * Internal branch isolation valves.
+     */
+    private List<ThrottlingValve> branchValves = new ArrayList<ThrottlingValve>();
+
+    /**
+     * Whether header has isolation valves.
+     */
+    private boolean headerIsolationValves = true;
+
+    // ============ Streams ============
+    /**
+     * Inlet streams.
+     */
+    private List<StreamInterface> inletStreams = new ArrayList<StreamInterface>();
+
+    /**
+     * Outlet stream.
+     */
+    private StreamInterface outletStream;
+
+    /**
+     * Internal mixer for commingling.
+     */
+    private Mixer internalMixer;
+
+    /**
+     * Internal splitter for distribution.
+     */
+    private Splitter internalSplitter;
+
+    // ============ Structure ============
+    /**
+     * Structure length in meters.
+     */
+    private double structureLength = 12.0;
+
+    /**
+     * Structure width in meters.
+     */
+    private double structureWidth = 8.0;
+
+    /**
+     * Structure height in meters.
+     */
+    private double structureHeight = 4.0;
+
+    /**
+     * Dry weight in tonnes.
+     */
+    private double dryWeight = 80.0;
+
+    /**
+     * Submerged weight in tonnes.
+     */
+    private double submergedWeight = 68.0;
+
+    /**
+     * Foundation type (gravity, piled, suction).
+     */
+    private String foundationType = "Gravity Base";
+
+    /**
+     * Mechanical design instance.
+     */
+    private PLEMMechanicalDesign mechanicalDesign;
+
+    /**
+     * Default constructor.
+     */
+    public PLEM() {
+        super("PLEM");
+        initializeInternalEquipment();
     }
 
     /**
-     * Get display name.
+     * Constructor with name.
      *
-     * @return display name
+     * @param name equipment name
      */
-    public String getDisplayName() {
-      return displayName;
-    }
-  }
-
-  // ============ Configuration ============
-  /** Water depth in meters. */
-  private double waterDepth = 350.0;
-
-  /** Design pressure in bara. */
-  private double designPressure = 150.0;
-
-  /** Design temperature in Celsius. */
-  private double designTemperature = 80.0;
-
-  /** Number of connection slots. */
-  private int numberOfSlots = 4;
-
-  /** Configuration type. */
-  private ConfigurationType configurationType = ConfigurationType.COMMINGLING;
-
-  /** Header pipe size in inches. */
-  private double headerSizeInches = 12.0;
-
-  /** Branch pipe size in inches. */
-  private double branchSizeInches = 8.0;
-
-  // ============ Valves ============
-  /** Whether each branch has isolation valve. */
-  private boolean branchIsolationValves = true;
-
-  /** Internal branch isolation valves. */
-  private List<ThrottlingValve> branchValves = new ArrayList<ThrottlingValve>();
-
-  /** Whether header has isolation valves. */
-  private boolean headerIsolationValves = true;
-
-  // ============ Streams ============
-  /** Inlet streams. */
-  private List<StreamInterface> inletStreams = new ArrayList<StreamInterface>();
-
-  /** Outlet stream. */
-  private StreamInterface outletStream;
-
-  /** Internal mixer for commingling. */
-  private Mixer internalMixer;
-
-  /** Internal splitter for distribution. */
-  private Splitter internalSplitter;
-
-  // ============ Structure ============
-  /** Structure length in meters. */
-  private double structureLength = 12.0;
-
-  /** Structure width in meters. */
-  private double structureWidth = 8.0;
-
-  /** Structure height in meters. */
-  private double structureHeight = 4.0;
-
-  /** Dry weight in tonnes. */
-  private double dryWeight = 80.0;
-
-  /** Submerged weight in tonnes. */
-  private double submergedWeight = 68.0;
-
-  /** Foundation type (gravity, piled, suction). */
-  private String foundationType = "Gravity Base";
-
-  /** Mechanical design instance. */
-  private PLEMMechanicalDesign mechanicalDesign;
-
-  /**
-   * Default constructor.
-   */
-  public PLEM() {
-    super("PLEM");
-    initializeInternalEquipment();
-  }
-
-  /**
-   * Constructor with name.
-   *
-   * @param name equipment name
-   */
-  public PLEM(String name) {
-    super(name);
-    initializeInternalEquipment();
-  }
-
-  /**
-   * Constructor with name and number of slots.
-   *
-   * @param name equipment name
-   * @param numberOfSlots number of connection slots
-   */
-  public PLEM(String name, int numberOfSlots) {
-    super(name);
-    this.numberOfSlots = numberOfSlots;
-    initializeInternalEquipment();
-  }
-
-  /**
-   * Initialize internal mixing/splitting equipment.
-   */
-  private void initializeInternalEquipment() {
-    internalMixer = new Mixer(getName() + " Internal Mixer");
-    internalSplitter = new Splitter(getName() + " Internal Splitter");
-  }
-
-  /**
-   * Add inlet stream to PLEM.
-   *
-   * @param stream inlet stream to add
-   */
-  public void addInletStream(StreamInterface stream) {
-    if (inletStreams.size() >= numberOfSlots) {
-      throw new IllegalStateException("Cannot add more streams than available slots (" + numberOfSlots + ")");
-    }
-    inletStreams.add(stream);
-
-    // Add corresponding isolation valve
-    if (branchIsolationValves) {
-      ThrottlingValve valve = new ThrottlingValve(getName() + " Branch Valve " + inletStreams.size(), stream);
-      valve.setPercentValveOpening(100.0);
-      branchValves.add(valve);
+    public PLEM(String name) {
+        super(name);
+        initializeInternalEquipment();
     }
 
-    // Add to internal mixer
-    internalMixer.addStream(stream);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    if (inletStreams.isEmpty()) {
-      return;
+    /**
+     * Constructor with name and number of slots.
+     *
+     * @param name equipment name
+     * @param numberOfSlots number of connection slots
+     */
+    public PLEM(String name, int numberOfSlots) {
+        super(name);
+        this.numberOfSlots = numberOfSlots;
+        initializeInternalEquipment();
     }
 
-    // Run branch valves if present
-    if (branchIsolationValves) {
-      for (int i = 0; i < branchValves.size(); i++) {
-        ThrottlingValve valve = branchValves.get(i);
-        valve.setInletStream(inletStreams.get(i));
-        valve.run(id);
-        // Update mixer with valve outlet
-        // Note: mixer already has original streams, we'd need to update for valved flow
-      }
+    /**
+     * Initialize internal mixing/splitting equipment.
+     */
+    private void initializeInternalEquipment() {
+        internalMixer = new Mixer(getName() + " Internal Mixer");
+        internalSplitter = new Splitter(getName() + " Internal Splitter");
     }
 
-    // Run mixing operation
-    internalMixer.run(id);
-
-    // Get mixed stream
-    outletStream = internalMixer.getOutletStream();
-
-    // Apply header pressure drop
-    double headerPressureDrop = calculateHeaderPressureDrop();
-    if (headerPressureDrop > 0 && outletStream != null) {
-      SystemInterface fluid = outletStream.getFluid().clone();
-      double outPressure = fluid.getPressure() - headerPressureDrop;
-      if (outPressure > 0) {
-        fluid.setPressure(outPressure);
-        outletStream.setFluid(fluid);
-      }
+    public void addInletStream(StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * Calculate pressure drop through header.
-   *
-   * @return pressure drop in bar
-   */
-  private double calculateHeaderPressureDrop() {
-    // Simplified pressure drop calculation
-    // In reality would use detailed hydraulics
-    double baseDrop = 0.2; // Base header drop
-    baseDrop += inletStreams.size() * 0.05; // Additional per branch
-    return baseDrop;
-  }
-
-  /**
-   * Set branch valve opening.
-   *
-   * @param branchIndex branch index (0-based)
-   * @param percentOpen valve opening percentage (0-100)
-   */
-  public void setBranchValveOpening(int branchIndex, double percentOpen) {
-    if (branchIndex >= 0 && branchIndex < branchValves.size()) {
-      branchValves.get(branchIndex).setPercentValveOpening(percentOpen);
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Close a branch valve.
-   *
-   * @param branchIndex branch index (0-based)
-   */
-  public void closeBranch(int branchIndex) {
-    setBranchValveOpening(branchIndex, 0.0);
-  }
-
-  /**
-   * Open a branch valve.
-   *
-   * @param branchIndex branch index (0-based)
-   */
-  public void openBranch(int branchIndex) {
-    setBranchValveOpening(branchIndex, 100.0);
-  }
-
-  /**
-   * Get outlet stream.
-   *
-   * @return outlet stream
-   */
-  public StreamInterface getOutletStream() {
-    return outletStream;
-  }
-
-  /**
-   * Get mechanical design.
-   *
-   * @return mechanical design instance
-   */
-  @Override
-  public PLEMMechanicalDesign getMechanicalDesign() {
-    if (mechanicalDesign == null) {
-      mechanicalDesign = new PLEMMechanicalDesign(this);
+    /**
+     * Calculate pressure drop through header.
+     *
+     * @return pressure drop in bar
+     */
+    private double calculateHeaderPressureDrop() {
+        // Simplified pressure drop calculation
+        // In reality would use detailed hydraulics
+        // Base header drop
+        double baseDrop = 0.2;
+        // Additional per branch
+        baseDrop += inletStreams.size() * 0.05;
+        return baseDrop;
     }
-    return mechanicalDesign;
-  }
 
-  /**
-   * Initialize mechanical design.
-   */
-  @Override
-  public void initMechanicalDesign() {
-    mechanicalDesign = new PLEMMechanicalDesign(this);
-  }
+    public void setBranchValveOpening(int branchIndex, double percentOpen) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // ============ Getters and Setters ============
+    public void closeBranch(int branchIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get water depth.
-   *
-   * @return water depth in meters
-   */
-  public double getWaterDepth() {
-    return waterDepth;
-  }
+    public void openBranch(int branchIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set water depth.
-   *
-   * @param waterDepth water depth in meters
-   */
-  public void setWaterDepth(double waterDepth) {
-    this.waterDepth = waterDepth;
-  }
+    public StreamInterface getOutletStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get design pressure.
-   *
-   * @return design pressure in bara
-   */
-  public double getDesignPressure() {
-    return designPressure;
-  }
+    @Override
+    public PLEMMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design pressure.
-   *
-   * @param designPressure design pressure in bara
-   */
-  public void setDesignPressure(double designPressure) {
-    this.designPressure = designPressure;
-  }
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get design temperature.
-   *
-   * @return design temperature in Celsius
-   */
-  public double getDesignTemperature() {
-    return designTemperature;
-  }
+    // ============ Getters and Setters ============
+    public double getWaterDepth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design temperature.
-   *
-   * @param designTemperature design temperature in Celsius
-   */
-  public void setDesignTemperature(double designTemperature) {
-    this.designTemperature = designTemperature;
-  }
+    public void setWaterDepth(double waterDepth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of slots.
-   *
-   * @return number of connection slots
-   */
-  public int getNumberOfSlots() {
-    return numberOfSlots;
-  }
+    public double getDesignPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of slots.
-   *
-   * @param numberOfSlots number of connection slots
-   */
-  public void setNumberOfSlots(int numberOfSlots) {
-    this.numberOfSlots = numberOfSlots;
-  }
+    public void setDesignPressure(double designPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get configuration type.
-   *
-   * @return configuration type
-   */
-  public ConfigurationType getConfigurationType() {
-    return configurationType;
-  }
+    public double getDesignTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set configuration type.
-   *
-   * @param configurationType configuration type
-   */
-  public void setConfigurationType(ConfigurationType configurationType) {
-    this.configurationType = configurationType;
-  }
+    public void setDesignTemperature(double designTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get header size.
-   *
-   * @return header size in inches
-   */
-  public double getHeaderSizeInches() {
-    return headerSizeInches;
-  }
+    public int getNumberOfSlots() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set header size.
-   *
-   * @param headerSizeInches header size in inches
-   */
-  public void setHeaderSizeInches(double headerSizeInches) {
-    this.headerSizeInches = headerSizeInches;
-  }
+    public void setNumberOfSlots(int numberOfSlots) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get branch size.
-   *
-   * @return branch size in inches
-   */
-  public double getBranchSizeInches() {
-    return branchSizeInches;
-  }
+    public ConfigurationType getConfigurationType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set branch size.
-   *
-   * @param branchSizeInches branch size in inches
-   */
-  public void setBranchSizeInches(double branchSizeInches) {
-    this.branchSizeInches = branchSizeInches;
-  }
+    public void setConfigurationType(ConfigurationType configurationType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if branches have isolation valves.
-   *
-   * @return true if branches have isolation valves
-   */
-  public boolean hasBranchIsolationValves() {
-    return branchIsolationValves;
-  }
+    public double getHeaderSizeInches() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether branches have isolation valves.
-   *
-   * @param branchIsolationValves true to include branch isolation valves
-   */
-  public void setBranchIsolationValves(boolean branchIsolationValves) {
-    this.branchIsolationValves = branchIsolationValves;
-  }
+    public void setHeaderSizeInches(double headerSizeInches) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if header has isolation valves.
-   *
-   * @return true if header has isolation valves
-   */
-  public boolean hasHeaderIsolationValves() {
-    return headerIsolationValves;
-  }
+    public double getBranchSizeInches() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether header has isolation valves.
-   *
-   * @param headerIsolationValves true to include header isolation valves
-   */
-  public void setHeaderIsolationValves(boolean headerIsolationValves) {
-    this.headerIsolationValves = headerIsolationValves;
-  }
+    public void setBranchSizeInches(double branchSizeInches) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get inlet streams.
-   *
-   * @return list of inlet streams
-   */
-  @Override
-  public List<StreamInterface> getInletStreams() {
-    return inletStreams;
-  }
+    public boolean hasBranchIsolationValves() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get structure length.
-   *
-   * @return structure length in meters
-   */
-  public double getStructureLength() {
-    return structureLength;
-  }
+    public void setBranchIsolationValves(boolean branchIsolationValves) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set structure length.
-   *
-   * @param structureLength structure length in meters
-   */
-  public void setStructureLength(double structureLength) {
-    this.structureLength = structureLength;
-  }
+    public boolean hasHeaderIsolationValves() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get structure width.
-   *
-   * @return structure width in meters
-   */
-  public double getStructureWidth() {
-    return structureWidth;
-  }
+    public void setHeaderIsolationValves(boolean headerIsolationValves) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set structure width.
-   *
-   * @param structureWidth structure width in meters
-   */
-  public void setStructureWidth(double structureWidth) {
-    this.structureWidth = structureWidth;
-  }
+    @Override
+    public List<StreamInterface> getInletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get structure height.
-   *
-   * @return structure height in meters
-   */
-  public double getStructureHeight() {
-    return structureHeight;
-  }
+    public double getStructureLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set structure height.
-   *
-   * @param structureHeight structure height in meters
-   */
-  public void setStructureHeight(double structureHeight) {
-    this.structureHeight = structureHeight;
-  }
+    public void setStructureLength(double structureLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get dry weight.
-   *
-   * @return dry weight in tonnes
-   */
-  public double getDryWeight() {
-    return dryWeight;
-  }
+    public double getStructureWidth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set dry weight.
-   *
-   * @param dryWeight dry weight in tonnes
-   */
-  public void setDryWeight(double dryWeight) {
-    this.dryWeight = dryWeight;
-  }
+    public void setStructureWidth(double structureWidth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get submerged weight.
-   *
-   * @return submerged weight in tonnes
-   */
-  public double getSubmergedWeight() {
-    return submergedWeight;
-  }
+    public double getStructureHeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set submerged weight.
-   *
-   * @param submergedWeight submerged weight in tonnes
-   */
-  public void setSubmergedWeight(double submergedWeight) {
-    this.submergedWeight = submergedWeight;
-  }
+    public void setStructureHeight(double structureHeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get foundation type.
-   *
-   * @return foundation type
-   */
-  public String getFoundationType() {
-    return foundationType;
-  }
+    public double getDryWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set foundation type.
-   *
-   * @param foundationType foundation type (Gravity Base, Piled, Suction Anchor)
-   */
-  public void setFoundationType(String foundationType) {
-    this.foundationType = foundationType;
-  }
+    public void setDryWeight(double dryWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get branch valves.
-   *
-   * @return list of branch isolation valves
-   */
-  public List<ThrottlingValve> getBranchValves() {
-    return branchValves;
-  }
+    public double getSubmergedWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSubmergedWeight(double submergedWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getFoundationType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFoundationType(String foundationType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ThrottlingValve> getBranchValves() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

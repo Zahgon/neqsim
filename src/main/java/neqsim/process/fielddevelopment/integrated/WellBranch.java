@@ -22,127 +22,91 @@ package neqsim.process.fielddevelopment.integrated;
  * @see WellDeliverabilityCurve
  */
 public class WellBranch implements NetworkBranch {
-  private static final long serialVersionUID = 1000L;
 
-  private final String name;
-  private final String fromNode;
-  private final String toNode;
-  private final WellDeliverabilityCurve curve;
-  private double referenceReservoirPressure; // bara
-  private double chokeFactor = 1.0; // 0..1
-  private double liftFactor = 1.0; // >= 1.0, gas-lift deliverability uplift
-  private double lastRate; // Sm3/day (diagnostic)
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Creates a well branch.
-   *
-   * @param name unique branch name
-   * @param reservoirNode upstream reservoir node name
-   * @param downstreamNode downstream node name (wellhead/manifold)
-   * @param curve well deliverability curve
-   * @param referenceReservoirPressureBara reservoir pressure at which the curve was built, in bara
-   */
-  public WellBranch(String name, String reservoirNode, String downstreamNode, WellDeliverabilityCurve curve,
-      double referenceReservoirPressureBara) {
-    this.name = name;
-    this.fromNode = reservoirNode;
-    this.toNode = downstreamNode;
-    this.curve = curve;
-    this.referenceReservoirPressure = referenceReservoirPressureBara;
-  }
+    private final String name;
 
-  /** {@inheritDoc} */
-  @Override
-  public String getName() {
-    return name;
-  }
+    private final String fromNode;
 
-  /** {@inheritDoc} */
-  @Override
-  public String getFromNode() {
-    return fromNode;
-  }
+    private final String toNode;
 
-  /** {@inheritDoc} */
-  @Override
-  public String getToNode() {
-    return toNode;
-  }
+    private final WellDeliverabilityCurve curve;
 
-  /** {@inheritDoc} */
-  @Override
-  public double flow(double reservoirPressureBara, double downstreamPressureBara) {
-    if (downstreamPressureBara >= reservoirPressureBara) {
-      lastRate = 0.0;
-      return 0.0;
+    // bara
+    private double referenceReservoirPressure;
+
+    // 0..1
+    private double chokeFactor = 1.0;
+
+    // >= 1.0, gas-lift deliverability uplift
+    private double liftFactor = 1.0;
+
+    // Sm3/day (diagnostic)
+    private double lastRate;
+
+    /**
+     * Creates a well branch.
+     *
+     * @param name unique branch name
+     * @param reservoirNode upstream reservoir node name
+     * @param downstreamNode downstream node name (wellhead/manifold)
+     * @param curve well deliverability curve
+     * @param referenceReservoirPressureBara reservoir pressure at which the curve was built, in bara
+     */
+    public WellBranch(String name, String reservoirNode, String downstreamNode, WellDeliverabilityCurve curve, double referenceReservoirPressureBara) {
+        this.name = name;
+        this.fromNode = reservoirNode;
+        this.toNode = downstreamNode;
+        this.curve = curve;
+        this.referenceReservoirPressure = referenceReservoirPressureBara;
     }
-    double base = curve.rateAt(downstreamPressureBara);
-    double scale = referenceReservoirPressure > 0.0 ? reservoirPressureBara / referenceReservoirPressure : 1.0;
-    double q = base * scale * chokeFactor * liftFactor;
-    lastRate = Math.max(0.0, q);
-    return lastRate;
-  }
 
-  /**
-   * Sets the choke factor (fraction of full deliverability passed by the choke).
-   *
-   * @param factor choke factor in [0, 1]
-   */
-  public void setChokeFactor(double factor) {
-    this.chokeFactor = Math.max(0.0, Math.min(1.0, factor));
-  }
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the choke factor.
-   *
-   * @return choke factor in [0, 1]
-   */
-  public double getChokeFactor() {
-    return chokeFactor;
-  }
+    @Override
+    public String getFromNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the gas-lift deliverability uplift factor (1.0 = no lift).
-   *
-   * @param factor uplift factor, &ge; 1.0
-   */
-  public void setLiftFactor(double factor) {
-    this.liftFactor = Math.max(1.0, factor);
-  }
+    @Override
+    public String getToNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the gas-lift uplift factor.
-   *
-   * @return uplift factor, &ge; 1.0
-   */
-  public double getLiftFactor() {
-    return liftFactor;
-  }
+    @Override
+    public double flow(double reservoirPressureBara, double downstreamPressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Updates the reservoir pressure used to scale the deliverability curve.
-   *
-   * @param referenceReservoirPressureBara reference reservoir pressure in bara
-   */
-  public void setReferenceReservoirPressure(double referenceReservoirPressureBara) {
-    this.referenceReservoirPressure = referenceReservoirPressureBara;
-  }
+    public void setChokeFactor(double factor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the deliverability curve.
-   *
-   * @return deliverability curve
-   */
-  public WellDeliverabilityCurve getCurve() {
-    return curve;
-  }
+    public double getChokeFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the most recently evaluated rate (diagnostic).
-   *
-   * @return last rate in Sm3/day
-   */
-  public double getLastRate() {
-    return lastRate;
-  }
+    public void setLiftFactor(double factor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiftFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setReferenceReservoirPressure(double referenceReservoirPressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public WellDeliverabilityCurve getCurve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLastRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

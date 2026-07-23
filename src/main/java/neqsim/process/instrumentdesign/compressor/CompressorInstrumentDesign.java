@@ -24,141 +24,63 @@ import neqsim.process.instrumentdesign.InstrumentSpecification;
  * @version 1.0
  */
 public class CompressorInstrumentDesign extends InstrumentDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Number of bearings (each gets X-Y vibration probes). */
-  private int numberOfBearings = 2;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Whether anti-surge control instrumentation is included. */
-  private boolean includeAntiSurge = true;
+    /**
+     * Number of bearings (each gets X-Y vibration probes).
+     */
+    private int numberOfBearings = 2;
 
-  /**
-   * Constructor for CompressorInstrumentDesign.
-   *
-   * @param processEquipment the compressor equipment
-   */
-  public CompressorInstrumentDesign(ProcessEquipmentInterface processEquipment) {
-    super(processEquipment);
-  }
+    /**
+     * Whether anti-surge control instrumentation is included.
+     */
+    private boolean includeAntiSurge = true;
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    super.calcDesign();
-
-    double maxPressure = getMaxDischargePressure();
-
-    // === Pressure instrumentation ===
-    getInstrumentList().add(new InstrumentSpecification("PT", "Suction Pressure", 0.0, maxPressure, "bara", "AI"));
-    getInstrumentList()
-        .add(new InstrumentSpecification("PT", "Discharge Pressure", 0.0, maxPressure * 1.2, "bara", "AI"));
-
-    if (includeAntiSurge) {
-      getInstrumentList()
-          .add(new InstrumentSpecification("PDT", "Differential Pressure (Surge)", 0.0, maxPressure, "bar", "AI"));
+    /**
+     * Constructor for CompressorInstrumentDesign.
+     *
+     * @param processEquipment the compressor equipment
+     */
+    public CompressorInstrumentDesign(ProcessEquipmentInterface processEquipment) {
+        super(processEquipment);
     }
 
-    // PSHH: Discharge overpressure trip
-    if (isIncludeSafetyInstruments()) {
-      getInstrumentList()
-          .add(new InstrumentSpecification("PSHH", "Discharge Overpressure Trip", "DI", getDefaultSilLevel()));
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // === Temperature instrumentation ===
-    getInstrumentList().add(new InstrumentSpecification("TT", "Suction Temperature", -50.0, 300.0, "degC", "AI"));
-    getInstrumentList().add(new InstrumentSpecification("TT", "Discharge Temperature", -50.0, 400.0, "degC", "AI"));
-
-    // Bearing temperatures
-    for (int i = 1; i <= numberOfBearings; i++) {
-      getInstrumentList()
-          .add(new InstrumentSpecification("TT", "Bearing " + i + " Temperature", 0.0, 150.0, "degC", "AI"));
+    /**
+     * Get maximum discharge pressure estimate.
+     *
+     * @return max discharge pressure in bara
+     */
+    private double getMaxDischargePressure() {
+        try {
+            double p = getProcessEquipment().getPressure();
+            return p > 0 ? p * 1.5 : 100.0;
+        } catch (Exception e) {
+            return 100.0;
+        }
     }
 
-    // TSHH: Discharge overtemperature trip
-    if (isIncludeSafetyInstruments()) {
-      getInstrumentList()
-          .add(new InstrumentSpecification("TSHH", "Discharge Overtemperature Trip", "DI", getDefaultSilLevel()));
+    public int getNumberOfBearings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // === Flow instrumentation ===
-    if (includeAntiSurge) {
-      getInstrumentList().add(new InstrumentSpecification("FT", "Suction Flow (Anti-Surge)", 0.0, 100.0, "%", "AI"));
-      // Anti-surge valve position output
-      getInstrumentList().add(new InstrumentSpecification("FCV", "Anti-Surge Valve Output", 0.0, 100.0, "%", "AO"));
+    public void setNumberOfBearings(int numberOfBearings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // === Vibration monitoring (API 670) ===
-    for (int i = 1; i <= numberOfBearings; i++) {
-      getInstrumentList()
-          .add(new InstrumentSpecification("VT", "Bearing " + i + " Vibration X", 0.0, 250.0, "um p-p", "AI"));
-      getInstrumentList()
-          .add(new InstrumentSpecification("VT", "Bearing " + i + " Vibration Y", 0.0, 250.0, "um p-p", "AI"));
+    public boolean isIncludeAntiSurge() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Vibration high trip
-    if (isIncludeSafetyInstruments()) {
-      getInstrumentList().add(new InstrumentSpecification("VSHH", "High Vibration Trip", "DI", getDefaultSilLevel()));
+    public void setIncludeAntiSurge(boolean includeAntiSurge) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    // === Speed measurement ===
-    getInstrumentList().add(new InstrumentSpecification("ST", "Shaft Speed", 0.0, 15000.0, "rpm", "AI"));
-
-    // === Lube oil ===
-    getInstrumentList().add(new InstrumentSpecification("PT", "Lube Oil Pressure", 0.0, 10.0, "bara", "AI"));
-    if (isIncludeSafetyInstruments()) {
-      getInstrumentList()
-          .add(new InstrumentSpecification("PSLL", "Low Lube Oil Pressure Trip", "DI", getDefaultSilLevel()));
-    }
-  }
-
-  /**
-   * Get maximum discharge pressure estimate.
-   *
-   * @return max discharge pressure in bara
-   */
-  private double getMaxDischargePressure() {
-    try {
-      double p = getProcessEquipment().getPressure();
-      return p > 0 ? p * 1.5 : 100.0;
-    } catch (Exception e) {
-      return 100.0;
-    }
-  }
-
-  /**
-   * Get number of bearings.
-   *
-   * @return number of bearings
-   */
-  public int getNumberOfBearings() {
-    return numberOfBearings;
-  }
-
-  /**
-   * Set number of bearings.
-   *
-   * @param numberOfBearings number of bearings
-   */
-  public void setNumberOfBearings(int numberOfBearings) {
-    this.numberOfBearings = numberOfBearings;
-  }
-
-  /**
-   * Check if anti-surge instrumentation is included.
-   *
-   * @return true if included
-   */
-  public boolean isIncludeAntiSurge() {
-    return includeAntiSurge;
-  }
-
-  /**
-   * Set whether anti-surge instrumentation is included.
-   *
-   * @param includeAntiSurge true to include
-   */
-  public void setIncludeAntiSurge(boolean includeAntiSurge) {
-    this.includeAntiSurge = includeAntiSurge;
-  }
 }

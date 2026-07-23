@@ -28,181 +28,116 @@ package neqsim.process.equipment.electrolyzer;
  * @version 1.0
  */
 public class ElectrolyzerIVCharacteristic implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Reversible voltage at standard state (25 &deg;C, 1 bar). */
-  private static final double E_REV_25C = 1.229;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** dE_rev/dT (V/K), Larminie &amp; Dicks. */
-  private static final double DE_REV_DT = -0.85e-3;
+    /**
+     * Reversible voltage at standard state (25 &deg;C, 1 bar).
+     */
+    private static final double E_REV_25C = 1.229;
 
-  private final ElectrolyzerTechnology technology;
+    /**
+     * dE_rev/dT (V/K), Larminie &amp; Dicks.
+     */
+    private static final double DE_REV_DT = -0.85e-3;
 
-  /** Tafel slope (V/decade) used internally as A in V*ln10. */
-  private double tafelSlope;
+    private final ElectrolyzerTechnology technology;
 
-  /** Exchange current density (A/cm2). */
-  private double exchangeCurrentDensity;
+    /**
+     * Tafel slope (V/decade) used internally as A in V*ln10.
+     */
+    private double tafelSlope;
 
-  /** Area-specific resistance (ohm*cm2). */
-  private double areaSpecificResistance;
+    /**
+     * Exchange current density (A/cm2).
+     */
+    private double exchangeCurrentDensity;
 
-  /**
-   * Create an I-V characteristic with technology-specific defaults.
-   *
-   * <p>
-   * Default coefficients (Tafel slope, exchange current density, area-specific resistance) are picked to reproduce the
-   * cell voltage in {@link ElectrolyzerTechnology} at the technology's nominal current density and temperature within
-   * ~3%.
-   * </p>
-   *
-   * @param technology electrolyzer technology
-   */
-  public ElectrolyzerIVCharacteristic(ElectrolyzerTechnology technology) {
-    if (technology == null) {
-      throw new IllegalArgumentException("technology must not be null");
+    /**
+     * Area-specific resistance (ohm*cm2).
+     */
+    private double areaSpecificResistance;
+
+    /**
+     * Create an I-V characteristic with technology-specific defaults.
+     *
+     * <p>
+     * Default coefficients (Tafel slope, exchange current density, area-specific resistance) are picked to reproduce the
+     * cell voltage in {@link ElectrolyzerTechnology} at the technology's nominal current density and temperature within
+     * ~3%.
+     * </p>
+     *
+     * @param technology electrolyzer technology
+     */
+    public ElectrolyzerIVCharacteristic(ElectrolyzerTechnology technology) {
+        if (technology == null) {
+            throw new IllegalArgumentException("technology must not be null");
+        }
+        this.technology = technology;
+        switch(technology) {
+            case PEM:
+                // Tafel slope 0.060 V/decade, j0 = 1e-3 A/cm2, R = 0.18 ohm*cm2.
+                tafelSlope = 0.060;
+                exchangeCurrentDensity = 1.0e-3;
+                areaSpecificResistance = 0.18;
+                break;
+            case ALKALINE:
+                // Lower j0, higher slope and resistance.
+                tafelSlope = 0.090;
+                exchangeCurrentDensity = 1.0e-4;
+                areaSpecificResistance = 0.50;
+                break;
+            case SOEC:
+                // High temperature reduces both the reversible voltage and the kinetic loss.
+                tafelSlope = 0.040;
+                exchangeCurrentDensity = 1.0e-2;
+                areaSpecificResistance = 0.20;
+                break;
+            case AEM:
+            default:
+                tafelSlope = 0.075;
+                exchangeCurrentDensity = 5.0e-4;
+                areaSpecificResistance = 0.40;
+                break;
+        }
     }
-    this.technology = technology;
-    switch (technology) {
-    case PEM:
-      // Tafel slope 0.060 V/decade, j0 = 1e-3 A/cm2, R = 0.18 ohm*cm2.
-      tafelSlope = 0.060;
-      exchangeCurrentDensity = 1.0e-3;
-      areaSpecificResistance = 0.18;
-      break;
-    case ALKALINE:
-      // Lower j0, higher slope and resistance.
-      tafelSlope = 0.090;
-      exchangeCurrentDensity = 1.0e-4;
-      areaSpecificResistance = 0.50;
-      break;
-    case SOEC:
-      // High temperature reduces both the reversible voltage and the kinetic loss.
-      tafelSlope = 0.040;
-      exchangeCurrentDensity = 1.0e-2;
-      areaSpecificResistance = 0.20;
-      break;
-    case AEM:
-    default:
-      tafelSlope = 0.075;
-      exchangeCurrentDensity = 5.0e-4;
-      areaSpecificResistance = 0.40;
-      break;
+
+    public void setTafelSlope(double tafelSlope) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Set Tafel slope used in {@code eta_act = A &middot; log10(j/j0)} (V/decade).
-   *
-   * @param tafelSlope Tafel slope (V/decade), must be positive
-   */
-  public void setTafelSlope(double tafelSlope) {
-    if (tafelSlope <= 0.0) {
-      throw new IllegalArgumentException("tafelSlope must be positive");
+    public double getTafelSlope() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.tafelSlope = tafelSlope;
-  }
 
-  /**
-   * Get the Tafel slope.
-   *
-   * @return Tafel slope (V/decade)
-   */
-  public double getTafelSlope() {
-    return tafelSlope;
-  }
-
-  /**
-   * Set exchange current density {@code j0} (A/cm2). Must be positive.
-   *
-   * @param exchangeCurrentDensity exchange current density (A/cm2)
-   */
-  public void setExchangeCurrentDensity(double exchangeCurrentDensity) {
-    if (exchangeCurrentDensity <= 0.0) {
-      throw new IllegalArgumentException("exchangeCurrentDensity must be positive");
+    public void setExchangeCurrentDensity(double exchangeCurrentDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.exchangeCurrentDensity = exchangeCurrentDensity;
-  }
 
-  /**
-   * Get the exchange current density.
-   *
-   * @return exchange current density (A/cm2)
-   */
-  public double getExchangeCurrentDensity() {
-    return exchangeCurrentDensity;
-  }
-
-  /**
-   * Set the area-specific resistance (ohm*cm2). Must be non-negative.
-   *
-   * @param areaSpecificResistance area-specific resistance (ohm*cm2)
-   */
-  public void setAreaSpecificResistance(double areaSpecificResistance) {
-    if (areaSpecificResistance < 0.0) {
-      throw new IllegalArgumentException("areaSpecificResistance must be non-negative");
+    public double getExchangeCurrentDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.areaSpecificResistance = areaSpecificResistance;
-  }
 
-  /**
-   * Get the area-specific resistance.
-   *
-   * @return area-specific resistance (ohm*cm2)
-   */
-  public double getAreaSpecificResistance() {
-    return areaSpecificResistance;
-  }
-
-  /**
-   * Get the electrolyzer technology these coefficients were configured for.
-   *
-   * @return technology
-   */
-  public ElectrolyzerTechnology getTechnology() {
-    return technology;
-  }
-
-  /**
-   * Get the reversible (Nernst) voltage at the given temperature.
-   *
-   * @param temperatureK stack temperature (Kelvin), must be positive
-   * @return reversible cell voltage (V)
-   */
-  public double getReversibleVoltage(double temperatureK) {
-    if (temperatureK <= 0.0) {
-      throw new IllegalArgumentException("temperatureK must be positive");
+    public void setAreaSpecificResistance(double areaSpecificResistance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return E_REV_25C + DE_REV_DT * (temperatureK - 298.15);
-  }
 
-  /**
-   * Get the cell voltage at the given current density and temperature.
-   *
-   * <p>
-   * {@code E_cell = E_rev(T) + A &middot; log10(j / j0) + R &middot; j}
-   * </p>
-   *
-   * <p>
-   * Returns the reversible voltage if {@code currentDensity} is at or below {@code j0} (the cell is operating below the
-   * activation threshold).
-   * </p>
-   *
-   * @param currentDensity current density (A/cm2), must be non-negative
-   * @param temperatureK stack temperature (Kelvin), must be positive
-   * @return cell voltage (V)
-   */
-  public double getCellVoltage(double currentDensity, double temperatureK) {
-    if (currentDensity < 0.0) {
-      throw new IllegalArgumentException("currentDensity must be non-negative");
+    public double getAreaSpecificResistance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double eRev = getReversibleVoltage(temperatureK);
-    if (currentDensity <= exchangeCurrentDensity) {
-      return eRev;
+
+    public ElectrolyzerTechnology getTechnology() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double etaAct = tafelSlope * Math.log10(currentDensity / exchangeCurrentDensity);
-    double etaOhm = areaSpecificResistance * currentDensity;
-    return eRev + etaAct + etaOhm;
-  }
+
+    public double getReversibleVoltage(double temperatureK) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCellVoltage(double currentDensity, double temperatureK) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

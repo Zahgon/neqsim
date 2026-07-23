@@ -52,129 +52,44 @@ import neqsim.process.equipment.capacity.CapacityConstraint;
  */
 public enum ConstraintSeverityLevel {
 
-  /**
-   * Critical violation — equipment damage or safety hazard. Optimizer must stop or reject solution immediately.
-   */
-  CRITICAL,
+    /**
+     * Critical violation — equipment damage or safety hazard. Optimizer must stop or reject solution immediately.
+     */
+    CRITICAL,
+    /**
+     * Hard violation — solution is infeasible if violated. Optimizer marks solution as infeasible.
+     */
+    HARD,
+    /**
+     * Soft violation — undesirable but acceptable. Optimizer applies penalty to objective function.
+     */
+    SOFT,
+    /**
+     * Advisory — informational only with no optimization impact. Used for reporting and monitoring.
+     */
+    ADVISORY;
 
-  /**
-   * Hard violation — solution is infeasible if violated. Optimizer marks solution as infeasible.
-   */
-  HARD,
-
-  /**
-   * Soft violation — undesirable but acceptable. Optimizer applies penalty to objective function.
-   */
-  SOFT,
-
-  /**
-   * Advisory — informational only with no optimization impact. Used for reporting and monitoring.
-   */
-  ADVISORY;
-
-  /**
-   * Converts from {@link CapacityConstraint.ConstraintSeverity} to unified severity.
-   *
-   * @param severity the equipment-level severity
-   * @return the equivalent unified severity level
-   */
-  public static ConstraintSeverityLevel fromCapacitySeverity(CapacityConstraint.ConstraintSeverity severity) {
-    if (severity == null) {
-      return HARD;
+    public static ConstraintSeverityLevel fromCapacitySeverity(CapacityConstraint.ConstraintSeverity severity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    switch (severity) {
-    case CRITICAL:
-      return CRITICAL;
-    case HARD:
-      return HARD;
-    case SOFT:
-      return SOFT;
-    case ADVISORY:
-      return ADVISORY;
-    default:
-      return HARD;
-    }
-  }
 
-  /**
-   * Converts from {@link ProductionOptimizer.ConstraintSeverity} to unified severity.
-   *
-   * @param severity the optimizer-level severity (HARD or SOFT)
-   * @return the equivalent unified severity level
-   */
-  public static ConstraintSeverityLevel fromOptimizerSeverity(ProductionOptimizer.ConstraintSeverity severity) {
-    if (severity == null) {
-      return HARD;
+    public static ConstraintSeverityLevel fromOptimizerSeverity(ProductionOptimizer.ConstraintSeverity severity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    switch (severity) {
-    case HARD:
-      return HARD;
-    case SOFT:
-      return SOFT;
-    default:
-      return HARD;
+
+    public static ConstraintSeverityLevel fromIsHard(boolean isHard) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Converts from the boolean {@code isHard} flag used in {@link ProcessSimulationEvaluator.ConstraintDefinition} to
-   * unified severity.
-   *
-   * @param isHard true for hard constraints, false for soft
-   * @return HARD if isHard is true, SOFT otherwise
-   */
-  public static ConstraintSeverityLevel fromIsHard(boolean isHard) {
-    return isHard ? HARD : SOFT;
-  }
-
-  /**
-   * Converts this unified severity to the 2-level {@link ProductionOptimizer.ConstraintSeverity}.
-   *
-   * <p>
-   * CRITICAL maps to HARD (since the 2-level enum has no critical level). ADVISORY maps to SOFT.
-   * </p>
-   *
-   * @return the equivalent optimizer severity
-   */
-  public ProductionOptimizer.ConstraintSeverity toOptimizerSeverity() {
-    switch (this) {
-    case CRITICAL:
-    case HARD:
-      return ProductionOptimizer.ConstraintSeverity.HARD;
-    case SOFT:
-    case ADVISORY:
-      return ProductionOptimizer.ConstraintSeverity.SOFT;
-    default:
-      return ProductionOptimizer.ConstraintSeverity.HARD;
+    public ProductionOptimizer.ConstraintSeverity toOptimizerSeverity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Converts this unified severity to the 4-level {@link CapacityConstraint.ConstraintSeverity}.
-   *
-   * @return the equivalent equipment-level severity
-   */
-  public CapacityConstraint.ConstraintSeverity toCapacitySeverity() {
-    switch (this) {
-    case CRITICAL:
-      return CapacityConstraint.ConstraintSeverity.CRITICAL;
-    case HARD:
-      return CapacityConstraint.ConstraintSeverity.HARD;
-    case SOFT:
-      return CapacityConstraint.ConstraintSeverity.SOFT;
-    case ADVISORY:
-      return CapacityConstraint.ConstraintSeverity.ADVISORY;
-    default:
-      return CapacityConstraint.ConstraintSeverity.HARD;
+    public CapacityConstraint.ConstraintSeverity toCapacitySeverity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Converts this unified severity to a boolean hard/soft flag.
-   *
-   * @return true for CRITICAL and HARD; false for SOFT and ADVISORY
-   */
-  public boolean toIsHard() {
-    return this == CRITICAL || this == HARD;
-  }
+    public boolean toIsHard() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

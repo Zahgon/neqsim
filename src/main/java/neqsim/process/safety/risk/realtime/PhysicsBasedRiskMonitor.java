@@ -51,425 +51,322 @@ import neqsim.process.safety.risk.condition.ProcessEquipmentMonitor;
  * @version 1.0
  */
 public class PhysicsBasedRiskMonitor implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private ProcessSystem processSystem;
-  private Map<String, ProcessEquipmentMonitor> equipmentMonitors;
-  private Map<String, Double> baseFailureRates;
-  private Instant lastAssessment;
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Risk assessment result derived from physics-based calculations.
-   */
-  public static class PhysicsBasedRiskAssessment implements Serializable {
-    private static final long serialVersionUID = 1L;
+    private ProcessSystem processSystem;
 
-    private Instant timestamp;
-    private double overallRiskScore;
-    private String bottleneckEquipment;
-    private String bottleneckConstraint;
-    private double bottleneckUtilization;
-    private String highestRiskEquipment;
-    private double highestRiskScore;
-    private Map<String, Double> equipmentUtilizations;
-    private Map<String, Double> equipmentRiskScores;
-    private Map<String, Double> equipmentHealthIndices;
-    private double systemCapacityMargin;
-    private List<String> criticalEquipment;
-    private List<String> warnings;
+    private Map<String, ProcessEquipmentMonitor> equipmentMonitors;
+
+    private Map<String, Double> baseFailureRates;
+
+    private Instant lastAssessment;
 
     /**
-     * Creates a new assessment.
+     * Risk assessment result derived from physics-based calculations.
      */
-    public PhysicsBasedRiskAssessment() {
-      this.timestamp = Instant.now();
-      this.equipmentUtilizations = new HashMap<>();
-      this.equipmentRiskScores = new HashMap<>();
-      this.equipmentHealthIndices = new HashMap<>();
-      this.criticalEquipment = new ArrayList<>();
-      this.warnings = new ArrayList<>();
-    }
+    public static class PhysicsBasedRiskAssessment implements Serializable {
 
-    public Instant getTimestamp() {
-      return timestamp;
-    }
+        private static final long serialVersionUID = 1L;
 
-    public double getOverallRiskScore() {
-      return overallRiskScore;
-    }
+        private Instant timestamp;
 
-    public void setOverallRiskScore(double score) {
-      this.overallRiskScore = score;
-    }
+        private double overallRiskScore;
 
-    public String getBottleneckEquipment() {
-      return bottleneckEquipment;
-    }
+        private String bottleneckEquipment;
 
-    public void setBottleneckEquipment(String equipment) {
-      this.bottleneckEquipment = equipment;
-    }
+        private String bottleneckConstraint;
 
-    public String getBottleneckConstraint() {
-      return bottleneckConstraint;
-    }
+        private double bottleneckUtilization;
 
-    public void setBottleneckConstraint(String constraint) {
-      this.bottleneckConstraint = constraint;
-    }
+        private String highestRiskEquipment;
 
-    public double getBottleneckUtilization() {
-      return bottleneckUtilization;
-    }
+        private double highestRiskScore;
 
-    public void setBottleneckUtilization(double utilization) {
-      this.bottleneckUtilization = utilization;
-    }
+        private Map<String, Double> equipmentUtilizations;
 
-    public String getHighestRiskEquipment() {
-      return highestRiskEquipment;
-    }
+        private Map<String, Double> equipmentRiskScores;
 
-    public void setHighestRiskEquipment(String equipment) {
-      this.highestRiskEquipment = equipment;
-    }
+        private Map<String, Double> equipmentHealthIndices;
 
-    public double getHighestRiskScore() {
-      return highestRiskScore;
-    }
+        private double systemCapacityMargin;
 
-    public void setHighestRiskScore(double score) {
-      this.highestRiskScore = score;
-    }
+        private List<String> criticalEquipment;
 
-    public Map<String, Double> getEquipmentUtilizations() {
-      return equipmentUtilizations;
-    }
+        private List<String> warnings;
 
-    public Map<String, Double> getEquipmentRiskScores() {
-      return equipmentRiskScores;
-    }
+        /**
+         * Creates a new assessment.
+         */
+        public PhysicsBasedRiskAssessment() {
+            this.timestamp = Instant.now();
+            this.equipmentUtilizations = new HashMap<>();
+            this.equipmentRiskScores = new HashMap<>();
+            this.equipmentHealthIndices = new HashMap<>();
+            this.criticalEquipment = new ArrayList<>();
+            this.warnings = new ArrayList<>();
+        }
 
-    public Map<String, Double> getEquipmentHealthIndices() {
-      return equipmentHealthIndices;
-    }
+        public Instant getTimestamp() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public double getSystemCapacityMargin() {
-      return systemCapacityMargin;
-    }
+        public double getOverallRiskScore() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public void setSystemCapacityMargin(double margin) {
-      this.systemCapacityMargin = margin;
-    }
+        public void setOverallRiskScore(double score) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public List<String> getCriticalEquipment() {
-      return criticalEquipment;
-    }
+        public String getBottleneckEquipment() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public List<String> getWarnings() {
-      return warnings;
+        public void setBottleneckEquipment(String equipment) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getBottleneckConstraint() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setBottleneckConstraint(String constraint) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getBottleneckUtilization() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setBottleneckUtilization(double utilization) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getHighestRiskEquipment() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setHighestRiskEquipment(String equipment) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getHighestRiskScore() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setHighestRiskScore(double score) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Map<String, Double> getEquipmentUtilizations() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Map<String, Double> getEquipmentRiskScores() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Map<String, Double> getEquipmentHealthIndices() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getSystemCapacityMargin() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setSystemCapacityMargin(double margin) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public List<String> getCriticalEquipment() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public List<String> getWarnings() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Map<String, Object> toMap() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Converts assessment to map for JSON serialization.
+     * Creates a physics-based risk monitor for a process system.
      *
-     * @return map representation
+     * @param processSystem NeqSim process system to monitor
      */
-    public Map<String, Object> toMap() {
-      Map<String, Object> map = new HashMap<>();
-      map.put("timestamp", timestamp.toString());
-      map.put("overallRiskScore", overallRiskScore);
-      map.put("bottleneckEquipment", bottleneckEquipment);
-      map.put("bottleneckConstraint", bottleneckConstraint);
-      map.put("bottleneckUtilization", bottleneckUtilization);
-      map.put("highestRiskEquipment", highestRiskEquipment);
-      map.put("highestRiskScore", highestRiskScore);
-      map.put("systemCapacityMargin", systemCapacityMargin);
-      map.put("equipmentUtilizations", equipmentUtilizations);
-      map.put("equipmentRiskScores", equipmentRiskScores);
-      map.put("equipmentHealthIndices", equipmentHealthIndices);
-      map.put("criticalEquipment", criticalEquipment);
-      map.put("warnings", warnings);
-      return map;
-    }
-  }
-
-  /**
-   * Creates a physics-based risk monitor for a process system.
-   *
-   * @param processSystem NeqSim process system to monitor
-   */
-  public PhysicsBasedRiskMonitor(ProcessSystem processSystem) {
-    this.processSystem = processSystem;
-    this.equipmentMonitors = new HashMap<>();
-    this.baseFailureRates = new HashMap<>();
-    initializeMonitors();
-  }
-
-  /**
-   * Initializes equipment monitors from the process system.
-   */
-  private void initializeMonitors() {
-    if (processSystem == null) {
-      return;
+    public PhysicsBasedRiskMonitor(ProcessSystem processSystem) {
+        this.processSystem = processSystem;
+        this.equipmentMonitors = new HashMap<>();
+        this.baseFailureRates = new HashMap<>();
+        initializeMonitors();
     }
 
-    for (ProcessEquipmentInterface unit : processSystem.getUnitOperations()) {
-      String name = unit.getName();
-      ProcessEquipmentMonitor monitor = new ProcessEquipmentMonitor(unit);
-      monitor.setBaseFailureRate(0.0001); // Default rate
-      equipmentMonitors.put(name, monitor);
-    }
-  }
-
-  /**
-   * Sets base failure rate for specific equipment.
-   *
-   * @param equipmentName equipment name
-   * @param failureRate failure rate in failures per hour
-   */
-  public void setBaseFailureRate(String equipmentName, double failureRate) {
-    baseFailureRates.put(equipmentName, failureRate);
-    ProcessEquipmentMonitor monitor = equipmentMonitors.get(equipmentName);
-    if (monitor != null) {
-      monitor.setBaseFailureRate(failureRate);
-    }
-  }
-
-  /**
-   * Sets design limits for equipment temperature monitoring.
-   *
-   * @param equipmentName equipment name
-   * @param minTemp minimum design temperature in Kelvin
-   * @param maxTemp maximum design temperature in Kelvin
-   */
-  public void setDesignTemperatureRange(String equipmentName, double minTemp, double maxTemp) {
-    ProcessEquipmentMonitor monitor = equipmentMonitors.get(equipmentName);
-    if (monitor != null) {
-      monitor.setDesignTemperatureRange(minTemp, maxTemp);
-    }
-  }
-
-  /**
-   * Sets design limits for equipment pressure monitoring.
-   *
-   * @param equipmentName equipment name
-   * @param minPressure minimum design pressure in bara
-   * @param maxPressure maximum design pressure in bara
-   */
-  public void setDesignPressureRange(String equipmentName, double minPressure, double maxPressure) {
-    ProcessEquipmentMonitor monitor = equipmentMonitors.get(equipmentName);
-    if (monitor != null) {
-      monitor.setDesignPressureRange(minPressure, maxPressure);
-    }
-  }
-
-  /**
-   * Performs a physics-based risk assessment.
-   *
-   * <p>
-   * This method:
-   * </p>
-   * <ol>
-   * <li>Reads current T, P, and capacity utilization from all equipment</li>
-   * <li>Uses ProcessSystem.findBottleneck() to identify limiting equipment</li>
-   * <li>Calculates health indices based on physics deviations</li>
-   * <li>Computes risk scores weighted by utilization and consequence</li>
-   * </ol>
-   *
-   * @return physics-based risk assessment
-   */
-  public PhysicsBasedRiskAssessment assess() {
-    PhysicsBasedRiskAssessment assessment = new PhysicsBasedRiskAssessment();
-
-    // Update all equipment monitors from process physics
-    updateEquipmentMonitors();
-
-    // Get bottleneck from NeqSim physics
-    analyzeBottleneck(assessment);
-
-    // Get capacity utilizations from NeqSim
-    analyzeCapacityUtilizations(assessment);
-
-    // Calculate risk scores
-    calculateRiskScores(assessment);
-
-    // Calculate overall system risk
-    calculateOverallRisk(assessment);
-
-    lastAssessment = Instant.now();
-    return assessment;
-  }
-
-  /**
-   * Updates all equipment monitors from current process state.
-   */
-  private void updateEquipmentMonitors() {
-    for (ProcessEquipmentMonitor monitor : equipmentMonitors.values()) {
-      monitor.update();
-    }
-  }
-
-  /**
-   * Analyzes system bottleneck using NeqSim's physics-based bottleneck detection.
-   *
-   * @param assessment assessment to populate
-   */
-  private void analyzeBottleneck(PhysicsBasedRiskAssessment assessment) {
-    BottleneckResult bottleneck = processSystem.findBottleneck();
-
-    if (bottleneck != null && bottleneck.getEquipment() != null) {
-      assessment.setBottleneckEquipment(bottleneck.getEquipment().getName());
-      assessment.setBottleneckConstraint(bottleneck.getConstraintName());
-      assessment.setBottleneckUtilization(bottleneck.getUtilization());
-
-      // Calculate system capacity margin (how much room before bottleneck)
-      double margin = 1.0 - bottleneck.getUtilization();
-      assessment.setSystemCapacityMargin(margin);
-
-      if (margin < 0.1) {
-        assessment.getWarnings().add("System near capacity limit - bottleneck at " + bottleneck.getEquipment().getName()
-            + " (" + bottleneck.getConstraintName() + ")");
-      }
-    } else {
-      assessment.setSystemCapacityMargin(1.0);
-    }
-  }
-
-  /**
-   * Analyzes capacity utilizations from NeqSim equipment.
-   *
-   * @param assessment assessment to populate
-   */
-  private void analyzeCapacityUtilizations(PhysicsBasedRiskAssessment assessment) {
-    Map<String, Double> utilizations = processSystem.getCapacityUtilizationSummary();
-    assessment.getEquipmentUtilizations().putAll(utilizations);
-
-    // Also include utilizations from equipment monitors for equipment not already covered
-    for (Map.Entry<String, ProcessEquipmentMonitor> entry : equipmentMonitors.entrySet()) {
-      if (!assessment.getEquipmentUtilizations().containsKey(entry.getKey())) {
-        double monitorUtil = entry.getValue().getCurrentCapacityUtilization();
-        assessment.getEquipmentUtilizations().put(entry.getKey(), monitorUtil);
-      }
+    /**
+     * Initializes equipment monitors from the process system.
+     */
+    private void initializeMonitors() {
+        if (processSystem == null) {
+            return;
+        }
+        for (ProcessEquipmentInterface unit : processSystem.getUnitOperations()) {
+            String name = unit.getName();
+            ProcessEquipmentMonitor monitor = new ProcessEquipmentMonitor(unit);
+            // Default rate
+            monitor.setBaseFailureRate(0.0001);
+            equipmentMonitors.put(name, monitor);
+        }
     }
 
-    // Check for equipment near capacity
-    for (Map.Entry<String, Double> entry : assessment.getEquipmentUtilizations().entrySet()) {
-      if (entry.getValue() > 0.9) {
-        assessment.getWarnings()
-            .add(entry.getKey() + " at " + String.format("%.1f%%", entry.getValue() * 100) + " utilization");
-      }
-    }
-  }
-
-  /**
-   * Calculates physics-weighted risk scores for each equipment.
-   *
-   * @param assessment assessment to populate
-   */
-  private void calculateRiskScores(PhysicsBasedRiskAssessment assessment) {
-    double maxRisk = 0;
-    String maxRiskEquipment = "";
-
-    for (Map.Entry<String, ProcessEquipmentMonitor> entry : equipmentMonitors.entrySet()) {
-      String name = entry.getKey();
-      ProcessEquipmentMonitor monitor = entry.getValue();
-
-      // Health index from physics (T, P deviations)
-      double health = monitor.getHealthIndex();
-      assessment.getEquipmentHealthIndices().put(name, health);
-
-      // Failure probability based on condition
-      double failureProb = monitor.getFailureProbability(24); // 24-hour probability
-
-      // Get capacity utilization from NeqSim
-      double utilization = assessment.getEquipmentUtilizations().getOrDefault(name,
-          monitor.getCurrentCapacityUtilization());
-
-      // Risk score = f(failure probability, utilization, consequence)
-      // Higher utilization = higher consequence of failure (system impact)
-      double consequenceWeight = 1.0 + utilization * 2.0; // 1x at 0%, 3x at 100%
-
-      // Bottleneck equipment has higher consequence
-      if (name.equals(assessment.getBottleneckEquipment())) {
-        consequenceWeight *= 2.0;
-      }
-
-      double riskScore = failureProb * consequenceWeight * 10; // Scale to 0-10
-      assessment.getEquipmentRiskScores().put(name, riskScore);
-
-      if (riskScore > maxRisk) {
-        maxRisk = riskScore;
-        maxRiskEquipment = name;
-      }
-
-      // Track critical equipment
-      if (riskScore > 5.0 || health < 0.5) {
-        assessment.getCriticalEquipment().add(name);
-      }
+    public void setBaseFailureRate(String equipmentName, double failureRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    assessment.setHighestRiskEquipment(maxRiskEquipment);
-    assessment.setHighestRiskScore(maxRisk);
-  }
+    public void setDesignTemperatureRange(String equipmentName, double minTemp, double maxTemp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculates overall system risk score.
-   *
-   * @param assessment assessment to populate
-   */
-  private void calculateOverallRisk(PhysicsBasedRiskAssessment assessment) {
-    // Overall risk is based on:
-    // 1. How close we are to capacity (bottleneck utilization)
-    // 2. Equipment health indices
-    // 3. Individual risk scores
+    public void setDesignPressureRange(String equipmentName, double minPressure, double maxPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    double capacityRisk = assessment.getBottleneckUtilization() * 3; // 0-3 scale
+    public PhysicsBasedRiskAssessment assess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    double avgHealth = assessment.getEquipmentHealthIndices().values().stream().mapToDouble(Double::doubleValue)
-        .average().orElse(1.0);
-    double healthRisk = (1.0 - avgHealth) * 4; // 0-4 scale
+    /**
+     * Updates all equipment monitors from current process state.
+     */
+    private void updateEquipmentMonitors() {
+        for (ProcessEquipmentMonitor monitor : equipmentMonitors.values()) {
+            monitor.update();
+        }
+    }
 
-    double maxEquipmentRisk = assessment.getHighestRiskScore() * 0.3; // 0-3 scale
+    /**
+     * Analyzes system bottleneck using NeqSim's physics-based bottleneck detection.
+     *
+     * @param assessment assessment to populate
+     */
+    private void analyzeBottleneck(PhysicsBasedRiskAssessment assessment) {
+        BottleneckResult bottleneck = processSystem.findBottleneck();
+        if (bottleneck != null && bottleneck.getEquipment() != null) {
+            assessment.setBottleneckEquipment(bottleneck.getEquipment().getName());
+            assessment.setBottleneckConstraint(bottleneck.getConstraintName());
+            assessment.setBottleneckUtilization(bottleneck.getUtilization());
+            // Calculate system capacity margin (how much room before bottleneck)
+            double margin = 1.0 - bottleneck.getUtilization();
+            assessment.setSystemCapacityMargin(margin);
+            if (margin < 0.1) {
+                assessment.getWarnings().add("System near capacity limit - bottleneck at " + bottleneck.getEquipment().getName() + " (" + bottleneck.getConstraintName() + ")");
+            }
+        } else {
+            assessment.setSystemCapacityMargin(1.0);
+        }
+    }
 
-    double overall = Math.min(10, capacityRisk + healthRisk + maxEquipmentRisk);
-    assessment.setOverallRiskScore(overall);
-  }
+    /**
+     * Analyzes capacity utilizations from NeqSim equipment.
+     *
+     * @param assessment assessment to populate
+     */
+    private void analyzeCapacityUtilizations(PhysicsBasedRiskAssessment assessment) {
+        Map<String, Double> utilizations = processSystem.getCapacityUtilizationSummary();
+        assessment.getEquipmentUtilizations().putAll(utilizations);
+        // Also include utilizations from equipment monitors for equipment not already covered
+        for (Map.Entry<String, ProcessEquipmentMonitor> entry : equipmentMonitors.entrySet()) {
+            if (!assessment.getEquipmentUtilizations().containsKey(entry.getKey())) {
+                double monitorUtil = entry.getValue().getCurrentCapacityUtilization();
+                assessment.getEquipmentUtilizations().put(entry.getKey(), monitorUtil);
+            }
+        }
+        // Check for equipment near capacity
+        for (Map.Entry<String, Double> entry : assessment.getEquipmentUtilizations().entrySet()) {
+            if (entry.getValue() > 0.9) {
+                assessment.getWarnings().add(entry.getKey() + " at " + String.format("%.1f%%", entry.getValue() * 100) + " utilization");
+            }
+        }
+    }
 
-  /**
-   * Gets the process system being monitored.
-   *
-   * @return process system
-   */
-  public ProcessSystem getProcessSystem() {
-    return processSystem;
-  }
+    /**
+     * Calculates physics-weighted risk scores for each equipment.
+     *
+     * @param assessment assessment to populate
+     */
+    private void calculateRiskScores(PhysicsBasedRiskAssessment assessment) {
+        double maxRisk = 0;
+        String maxRiskEquipment = "";
+        for (Map.Entry<String, ProcessEquipmentMonitor> entry : equipmentMonitors.entrySet()) {
+            String name = entry.getKey();
+            ProcessEquipmentMonitor monitor = entry.getValue();
+            // Health index from physics (T, P deviations)
+            double health = monitor.getHealthIndex();
+            assessment.getEquipmentHealthIndices().put(name, health);
+            // Failure probability based on condition
+            // 24-hour probability
+            double failureProb = monitor.getFailureProbability(24);
+            // Get capacity utilization from NeqSim
+            double utilization = assessment.getEquipmentUtilizations().getOrDefault(name, monitor.getCurrentCapacityUtilization());
+            // Risk score = f(failure probability, utilization, consequence)
+            // Higher utilization = higher consequence of failure (system impact)
+            // 1x at 0%, 3x at 100%
+            double consequenceWeight = 1.0 + utilization * 2.0;
+            // Bottleneck equipment has higher consequence
+            if (name.equals(assessment.getBottleneckEquipment())) {
+                consequenceWeight *= 2.0;
+            }
+            // Scale to 0-10
+            double riskScore = failureProb * consequenceWeight * 10;
+            assessment.getEquipmentRiskScores().put(name, riskScore);
+            if (riskScore > maxRisk) {
+                maxRisk = riskScore;
+                maxRiskEquipment = name;
+            }
+            // Track critical equipment
+            if (riskScore > 5.0 || health < 0.5) {
+                assessment.getCriticalEquipment().add(name);
+            }
+        }
+        assessment.setHighestRiskEquipment(maxRiskEquipment);
+        assessment.setHighestRiskScore(maxRisk);
+    }
 
-  /**
-   * Gets equipment monitor for specific equipment.
-   *
-   * @param equipmentName equipment name
-   * @return equipment monitor or null
-   */
-  public ProcessEquipmentMonitor getEquipmentMonitor(String equipmentName) {
-    return equipmentMonitors.get(equipmentName);
-  }
+    /**
+     * Calculates overall system risk score.
+     *
+     * @param assessment assessment to populate
+     */
+    private void calculateOverallRisk(PhysicsBasedRiskAssessment assessment) {
+        // Overall risk is based on:
+        // 1. How close we are to capacity (bottleneck utilization)
+        // 2. Equipment health indices
+        // 3. Individual risk scores
+        // 0-3 scale
+        double capacityRisk = assessment.getBottleneckUtilization() * 3;
+        double avgHealth = assessment.getEquipmentHealthIndices().values().stream().mapToDouble(Double::doubleValue).average().orElse(1.0);
+        // 0-4 scale
+        double healthRisk = (1.0 - avgHealth) * 4;
+        // 0-3 scale
+        double maxEquipmentRisk = assessment.getHighestRiskScore() * 0.3;
+        double overall = Math.min(10, capacityRisk + healthRisk + maxEquipmentRisk);
+        assessment.setOverallRiskScore(overall);
+    }
 
-  /**
-   * Gets all equipment monitors.
-   *
-   * @return map of equipment name to monitor
-   */
-  public Map<String, ProcessEquipmentMonitor> getEquipmentMonitors() {
-    return new HashMap<>(equipmentMonitors);
-  }
+    public ProcessSystem getProcessSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets last assessment time.
-   *
-   * @return last assessment instant
-   */
-  public Instant getLastAssessment() {
-    return lastAssessment;
-  }
+    public ProcessEquipmentMonitor getEquipmentMonitor(String equipmentName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, ProcessEquipmentMonitor> getEquipmentMonitors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Instant getLastAssessment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

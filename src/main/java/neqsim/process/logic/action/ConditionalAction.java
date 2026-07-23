@@ -36,143 +36,88 @@ import neqsim.process.logic.LogicCondition;
  * @version 1.0
  */
 public class ConditionalAction implements LogicAction {
-  private final LogicCondition condition;
-  private final LogicAction primaryAction; // If condition true
-  private final LogicAction alternativeAction; // If condition false (optional)
-  private final String description;
 
-  private boolean evaluated = false;
-  private LogicAction selectedAction = null;
+    private final LogicCondition condition;
 
-  /**
-   * Creates a conditional action with primary action only (no alternative).
-   *
-   * @param condition condition to evaluate
-   * @param primaryAction action to execute if condition is true
-   * @param description description of this conditional
-   */
-  public ConditionalAction(LogicCondition condition, LogicAction primaryAction, String description) {
-    this(condition, primaryAction, null, description);
-  }
+    // If condition true
+    private final LogicAction primaryAction;
 
-  /**
-   * Creates a conditional action with both primary and alternative actions.
-   *
-   * @param condition condition to evaluate
-   * @param primaryAction action to execute if condition is true
-   * @param alternativeAction action to execute if condition is false (can be null)
-   * @param description description of this conditional
-   */
-  public ConditionalAction(LogicCondition condition, LogicAction primaryAction, LogicAction alternativeAction,
-      String description) {
-    this.condition = condition;
-    this.primaryAction = primaryAction;
-    this.alternativeAction = alternativeAction;
-    this.description = description;
-  }
+    // If condition false (optional)
+    private final LogicAction alternativeAction;
 
-  @Override
-  public void execute() {
-    if (!evaluated) {
-      // Evaluate condition and select action
-      boolean conditionMet = condition.evaluate();
-      selectedAction = conditionMet ? primaryAction : alternativeAction;
-      evaluated = true;
+    private final String description;
+
+    private boolean evaluated = false;
+
+    private LogicAction selectedAction = null;
+
+    /**
+     * Creates a conditional action with primary action only (no alternative).
+     *
+     * @param condition condition to evaluate
+     * @param primaryAction action to execute if condition is true
+     * @param description description of this conditional
+     */
+    public ConditionalAction(LogicCondition condition, LogicAction primaryAction, String description) {
+        this(condition, primaryAction, null, description);
     }
 
-    // Execute selected action
-    if (selectedAction != null) {
-      selectedAction.execute();
-    }
-  }
-
-  @Override
-  public boolean isComplete() {
-    if (!evaluated) {
-      return false;
-    }
-
-    // If no action selected (condition false and no alternative), considered complete
-    if (selectedAction == null) {
-      return true;
+    /**
+     * Creates a conditional action with both primary and alternative actions.
+     *
+     * @param condition condition to evaluate
+     * @param primaryAction action to execute if condition is true
+     * @param alternativeAction action to execute if condition is false (can be null)
+     * @param description description of this conditional
+     */
+    public ConditionalAction(LogicCondition condition, LogicAction primaryAction, LogicAction alternativeAction, String description) {
+        this.condition = condition;
+        this.primaryAction = primaryAction;
+        this.alternativeAction = alternativeAction;
+        this.description = description;
     }
 
-    return selectedAction.isComplete();
-  }
-
-  @Override
-  public String getDescription() {
-    StringBuilder sb = new StringBuilder();
-    sb.append(description);
-
-    if (evaluated && selectedAction != null) {
-      boolean conditionMet = (selectedAction == primaryAction);
-      sb.append(String.format(" [%s → %s]", condition.getDescription(), conditionMet ? "PRIMARY" : "ALTERNATIVE"));
-    } else {
-      sb.append(String.format(" [IF: %s]", condition.getDescription()));
+    @Override
+    public void execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return sb.toString();
-  }
-
-  @Override
-  public String getTargetName() {
-    if (evaluated && selectedAction != null) {
-      return selectedAction.getTargetName();
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return "conditional";
-  }
 
-  /**
-   * Gets the condition being evaluated.
-   *
-   * @return condition
-   */
-  public LogicCondition getCondition() {
-    return condition;
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the primary action (executed if condition true).
-   *
-   * @return primary action
-   */
-  public LogicAction getPrimaryAction() {
-    return primaryAction;
-  }
+    @Override
+    public String getTargetName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the alternative action (executed if condition false).
-   *
-   * @return alternative action, or null if none
-   */
-  public LogicAction getAlternativeAction() {
-    return alternativeAction;
-  }
+    public LogicCondition getCondition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the action that was selected after evaluation.
-   *
-   * @return selected action, or null if not yet evaluated
-   */
-  public LogicAction getSelectedAction() {
-    return selectedAction;
-  }
+    public LogicAction getPrimaryAction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Checks if the condition has been evaluated.
-   *
-   * @return true if evaluated
-   */
-  public boolean isEvaluated() {
-    return evaluated;
-  }
+    public LogicAction getAlternativeAction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Resets the conditional for re-evaluation.
-   */
-  public void reset() {
-    evaluated = false;
-    selectedAction = null;
-  }
+    public LogicAction getSelectedAction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isEvaluated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

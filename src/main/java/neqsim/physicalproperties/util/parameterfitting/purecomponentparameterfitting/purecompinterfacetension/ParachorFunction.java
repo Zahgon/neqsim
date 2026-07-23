@@ -11,34 +11,26 @@ import neqsim.statistics.parameterfitting.nonlinearparameterfitting.LevenbergMar
  * @version $Id: $Id
  */
 public class ParachorFunction extends LevenbergMarquardtFunction {
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(ParachorFunction.class);
 
-  /**
-   * Constructor for ParachorFunction.
-   */
-  public ParachorFunction() {
-    params = new double[1];
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(ParachorFunction.class);
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcValue(double[] dependentValues) {
-    system.init(3);
-    try {
-      thermoOps.bubblePointPressureFlash(false);
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    /**
+     * Constructor for ParachorFunction.
+     */
+    public ParachorFunction() {
+        params = new double[1];
     }
-    system.initPhysicalProperties();
-    return system.getInterphaseProperties().getSurfaceTension(0, 1) * 1e3;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setFittingParams(int i, double value) {
-    params[i] = value;
-    system.getPhases()[0].getComponent(0).setParachorParameter(value);
-    system.getPhases()[1].getComponent(0).setParachorParameter(value);
-  }
+    @Override
+    public double calcValue(double[] dependentValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setFittingParams(int i, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

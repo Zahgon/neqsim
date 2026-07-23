@@ -96,681 +96,483 @@ import java.util.Map;
  * @see EnergyEfficiencyCalculator
  */
 public class DetailedEmissionsCalculator implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  // Global Warming Potentials (IPCC AR5, 100-year)
-  private static final double GWP_CO2 = 1.0;
-  private static final double GWP_CH4 = 28.0; // AR5 value
-  private static final double GWP_N2O = 265.0;
+    private static final long serialVersionUID = 1000L;
 
-  // Emission factors for natural gas combustion
-  private static final double NG_CO2_KG_PER_SM3 = 1.96; // kg CO2 per Sm³ gas burned
-  private static final double NG_CH4_G_PER_SM3 = 0.05; // g CH4 per Sm³ (unburned)
-  private static final double NG_N2O_G_PER_SM3 = 0.001; // g N2O per Sm³
+    // Global Warming Potentials (IPCC AR5, 100-year)
+    private static final double GWP_CO2 = 1.0;
 
-  // Flare combustion
-  private static final double FLARE_CO2_KG_PER_SM3 = 2.75; // Higher due to composition
+    // AR5 value
+    private static final double GWP_CH4 = 28.0;
 
-  // Fuel consumption rates (Sm³/MWh for gas turbines)
-  private static final double GT_FUEL_SM3_PER_MWH_SIMPLE = 350.0; // Simple cycle ~28% eff
-  private static final double GT_FUEL_SM3_PER_MWH_COMBINED = 220.0; // Combined cycle ~45% eff
+    private static final double GWP_N2O = 265.0;
 
-  // Diesel emission factors
-  private static final double DIESEL_CO2_KG_PER_L = 2.68;
+    // Emission factors for natural gas combustion
+    // kg CO2 per Sm³ gas burned
+    private static final double NG_CO2_KG_PER_SM3 = 1.96;
 
-  // Electricity grid factors (kg CO2e/kWh)
-  private static final Map<String, Double> GRID_FACTORS = new LinkedHashMap<>();
+    // g CH4 per Sm³ (unburned)
+    private static final double NG_CH4_G_PER_SM3 = 0.05;
 
-  static {
-    GRID_FACTORS.put("NORDIC", 0.02); // Hydro-dominated
-    GRID_FACTORS.put("UK", 0.23);
-    GRID_FACTORS.put("EU_AVERAGE", 0.30);
-    GRID_FACTORS.put("US_AVERAGE", 0.42);
-    GRID_FACTORS.put("GULF", 0.50); // Gas-dominated
-    GRID_FACTORS.put("GLOBAL_AVERAGE", 0.45);
-  }
+    // g N2O per Sm³
+    private static final double NG_N2O_G_PER_SM3 = 0.001;
 
-  // Production data
-  private double oilProductionBblPerDay = 0.0;
-  private double gasProductionMSm3PerDay = 0.0;
-  private double condensateProductionBblPerDay = 0.0;
+    // Flare combustion
+    // Higher due to composition
+    private static final double FLARE_CO2_KG_PER_SM3 = 2.75;
 
-  // Combustion sources
-  private List<CombustionSource> combustionSources = new ArrayList<>();
+    // Fuel consumption rates (Sm³/MWh for gas turbines)
+    // Simple cycle ~28% eff
+    private static final double GT_FUEL_SM3_PER_MWH_SIMPLE = 350.0;
 
-  // Flaring data
-  private double flaringRateMSm3PerDay = 0.0;
-  private double flareEfficiency = 0.98; // 98% combustion efficiency
-  private double flareCO2ContentPercent = 0.0; // CO2 in flare gas
+    // Combined cycle ~45% eff
+    private static final double GT_FUEL_SM3_PER_MWH_COMBINED = 220.0;
 
-  // Venting data
-  private double coldVentingRateMSm3PerDay = 0.0;
-  private double tankBreathingRateSm3PerDay = 0.0;
-  private double processVentingRateSm3PerDay = 0.0;
+    // Diesel emission factors
+    private static final double DIESEL_CO2_KG_PER_L = 2.68;
 
-  // Fugitive emissions
-  private double fugitiveRatePercent = 0.01; // % of gas throughput
-  private int flangeCount = 500;
-  private int valveCount = 200;
-  private int compressorSealCount = 4;
-  private int pumpSealCount = 10;
+    // Electricity grid factors (kg CO2e/kWh)
+    private static final Map<String, Double> GRID_FACTORS = new LinkedHashMap<>();
 
-  // Purchased electricity
-  private double purchasedElectricityMWh = 0.0;
-  private String gridRegion = "EU_AVERAGE";
-
-  // Produced fluids CO2 content
-  private double producedCO2ContentPercent = 0.0;
-  private boolean ventingProducedCO2 = true; // vs. reinjection
-
-  // Operating hours
-  private double operatingHoursPerYear = 8400.0; // 96% availability
-
-  /**
-   * Creates a new detailed emissions calculator.
-   */
-  public DetailedEmissionsCalculator() {
-    // Default constructor
-  }
-
-  /**
-   * Calculates comprehensive emissions inventory.
-   *
-   * @return detailed emissions report
-   */
-  public DetailedEmissionsReport calculate() {
-    DetailedEmissionsReport report = new DetailedEmissionsReport();
-
-    // Calculate production metrics
-    report.totalProductionBoePerYear = calculateAnnualProductionBoe();
-    report.oilProductionBblPerYear = oilProductionBblPerDay * 365.0;
-    report.gasProductionMSm3PerYear = gasProductionMSm3PerDay * 365.0;
-
-    // Scope 1: Direct emissions
-    calculateCombustionEmissions(report);
-    calculateFlaringEmissions(report);
-    calculateVentingEmissions(report);
-    calculateFugitiveEmissions(report);
-
-    // Scope 2: Indirect (purchased electricity)
-    calculateScope2Emissions(report);
-
-    // Sum totals
-    report.scope1Total = 0;
-    for (Double value : report.scope1Breakdown.values()) {
-      report.scope1Total += value;
+    static {
+        // Hydro-dominated
+        GRID_FACTORS.put("NORDIC", 0.02);
+        GRID_FACTORS.put("UK", 0.23);
+        GRID_FACTORS.put("EU_AVERAGE", 0.30);
+        GRID_FACTORS.put("US_AVERAGE", 0.42);
+        // Gas-dominated
+        GRID_FACTORS.put("GULF", 0.50);
+        GRID_FACTORS.put("GLOBAL_AVERAGE", 0.45);
     }
 
-    report.scope2Total = 0;
-    for (Double value : report.scope2Breakdown.values()) {
-      report.scope2Total += value;
-    }
+    // Production data
+    private double oilProductionBblPerDay = 0.0;
 
-    report.totalEmissions = report.scope1Total + report.scope2Total;
+    private double gasProductionMSm3PerDay = 0.0;
 
-    // Calculate intensity
-    if (report.totalProductionBoePerYear > 0) {
-      report.intensityKgCO2PerBoe = report.totalEmissions * 1000.0 / report.totalProductionBoePerYear;
-    }
+    private double condensateProductionBblPerDay = 0.0;
 
-    // Assign rating
-    report.rating = calculateEmissionsRating(report.intensityKgCO2PerBoe);
+    // Combustion sources
+    private List<CombustionSource> combustionSources = new ArrayList<>();
 
-    return report;
-  }
+    // Flaring data
+    private double flaringRateMSm3PerDay = 0.0;
 
-  /**
-   * Calculates combustion emissions from all sources.
-   *
-   * @param report the emissions report to populate with combustion emissions
-   */
-  private void calculateCombustionEmissions(DetailedEmissionsReport report) {
-    double totalCombustionCO2e = 0.0;
+    // 98% combustion efficiency
+    private double flareEfficiency = 0.98;
 
-    for (CombustionSource source : combustionSources) {
-      double annualFuelSm3 = source.calculateAnnualFuelConsumption(operatingHoursPerYear);
+    // CO2 in flare gas
+    private double flareCO2ContentPercent = 0.0;
 
-      // CO2 from fuel combustion
-      double co2Tonnes = annualFuelSm3 * NG_CO2_KG_PER_SM3 / 1000.0;
+    // Venting data
+    private double coldVentingRateMSm3PerDay = 0.0;
 
-      // CH4 from incomplete combustion
-      double ch4Tonnes = annualFuelSm3 * NG_CH4_G_PER_SM3 / 1e6;
-      double ch4CO2e = ch4Tonnes * GWP_CH4;
+    private double tankBreathingRateSm3PerDay = 0.0;
 
-      // N2O
-      double n2oTonnes = annualFuelSm3 * NG_N2O_G_PER_SM3 / 1e6;
-      double n2oCO2e = n2oTonnes * GWP_N2O;
+    private double processVentingRateSm3PerDay = 0.0;
 
-      double totalCO2e = co2Tonnes + ch4CO2e + n2oCO2e;
+    // Fugitive emissions
+    // % of gas throughput
+    private double fugitiveRatePercent = 0.01;
 
-      report.emissionsBySource.put(source.name + " (combustion)", totalCO2e);
-      totalCombustionCO2e += totalCO2e;
-    }
+    private int flangeCount = 500;
 
-    report.scope1Breakdown.put("Combustion", totalCombustionCO2e);
-  }
+    private int valveCount = 200;
 
-  /**
-   * Calculates flaring emissions.
-   *
-   * @param report the emissions report to populate with flaring emissions
-   */
-  private void calculateFlaringEmissions(DetailedEmissionsReport report) {
-    if (flaringRateMSm3PerDay <= 0) {
-      return;
-    }
+    private int compressorSealCount = 4;
 
-    double annualFlaredSm3 = flaringRateMSm3PerDay * 1e6 * 365.0;
+    private int pumpSealCount = 10;
 
-    // Combusted fraction
-    double combustedSm3 = annualFlaredSm3 * flareEfficiency;
-    double co2Tonnes = combustedSm3 * FLARE_CO2_KG_PER_SM3 / 1000.0;
+    // Purchased electricity
+    private double purchasedElectricityMWh = 0.0;
 
-    // Uncombusted methane (slip)
-    double unburntSm3 = annualFlaredSm3 * (1.0 - flareEfficiency);
-    double ch4Tonnes = unburntSm3 * 0.7 / 1000.0; // 0.7 kg/Sm³ methane density
-    double ch4CO2e = ch4Tonnes * GWP_CH4;
+    private String gridRegion = "EU_AVERAGE";
 
-    // Any CO2 in the flare gas passes through
-    double passThruCO2 = annualFlaredSm3 * flareCO2ContentPercent / 100.0 * 1.98 / 1000.0;
+    // Produced fluids CO2 content
+    private double producedCO2ContentPercent = 0.0;
 
-    double totalFlaring = co2Tonnes + ch4CO2e + passThruCO2;
+    // vs. reinjection
+    private boolean ventingProducedCO2 = true;
 
-    report.scope1Breakdown.put("Flaring", totalFlaring);
-    report.emissionsBySource.put("Flare (combustion)", co2Tonnes);
-    report.emissionsBySource.put("Flare (methane slip)", ch4CO2e);
-  }
-
-  /**
-   * Calculates venting emissions.
-   *
-   * @param report the emissions report to populate with venting emissions
-   */
-  private void calculateVentingEmissions(DetailedEmissionsReport report) {
-    double totalVenting = 0.0;
-
-    // Cold venting (direct methane release)
-    if (coldVentingRateMSm3PerDay > 0) {
-      double annualColdVentSm3 = coldVentingRateMSm3PerDay * 1e6 * 365.0;
-      double ch4Tonnes = annualColdVentSm3 * 0.7 / 1000.0;
-      double ch4CO2e = ch4Tonnes * GWP_CH4;
-      report.emissionsBySource.put("Cold venting", ch4CO2e);
-      totalVenting += ch4CO2e;
-    }
-
-    // Tank breathing
-    if (tankBreathingRateSm3PerDay > 0) {
-      double annualTankSm3 = tankBreathingRateSm3PerDay * 365.0;
-      // Assume 80% methane equivalent
-      double ch4Tonnes = annualTankSm3 * 0.8 * 0.7 / 1000.0;
-      double ch4CO2e = ch4Tonnes * GWP_CH4;
-      report.emissionsBySource.put("Tank breathing", ch4CO2e);
-      totalVenting += ch4CO2e;
-    }
-
-    // Process venting
-    if (processVentingRateSm3PerDay > 0) {
-      double annualProcessSm3 = processVentingRateSm3PerDay * 365.0;
-      double ch4Tonnes = annualProcessSm3 * 0.7 / 1000.0;
-      double ch4CO2e = ch4Tonnes * GWP_CH4;
-      report.emissionsBySource.put("Process venting", ch4CO2e);
-      totalVenting += ch4CO2e;
-    }
-
-    // Produced CO2 venting
-    if (producedCO2ContentPercent > 0 && ventingProducedCO2) {
-      double gasProductionSm3Year = gasProductionMSm3PerDay * 1e6 * 365.0;
-      double co2Sm3 = gasProductionSm3Year * producedCO2ContentPercent / 100.0;
-      double co2Tonnes = co2Sm3 * 1.98 / 1000.0;
-      report.emissionsBySource.put("Produced CO2 venting", co2Tonnes);
-      totalVenting += co2Tonnes;
-    }
-
-    report.scope1Breakdown.put("Venting", totalVenting);
-  }
-
-  /**
-   * Calculates fugitive emissions using EPA method.
-   *
-   * @param report the emissions report to populate with fugitive emissions
-   */
-  private void calculateFugitiveEmissions(DetailedEmissionsReport report) {
-    double totalFugitive = 0.0;
-
-    // Method 1: Percentage of throughput
-    double gasThroughputSm3Year = gasProductionMSm3PerDay * 1e6 * 365.0;
-    double fugitiveSm3 = gasThroughputSm3Year * fugitiveRatePercent / 100.0;
-    double ch4Tonnes = fugitiveSm3 * 0.7 / 1000.0;
-    double ch4CO2e = ch4Tonnes * GWP_CH4;
-    totalFugitive += ch4CO2e;
-
-    // Method 2: Component count (EPA factors)
-    // Simplified component emission factors (kg CH4/component/year)
-    double flangeLeakRate = 0.1; // kg/yr per flange
-    double valveLeakRate = 0.5; // kg/yr per valve
-    double compressorSealRate = 100.0; // kg/yr per compressor
-    double pumpSealRate = 5.0; // kg/yr per pump
-
-    double componentEmissions = (flangeCount * flangeLeakRate + valveCount * valveLeakRate
-        + compressorSealCount * compressorSealRate + pumpSealCount * pumpSealRate) / 1000.0 * GWP_CH4;
-
-    // Use higher of the two methods
-    totalFugitive = Math.max(ch4CO2e, componentEmissions);
-
-    report.scope1Breakdown.put("Fugitive", totalFugitive);
-    report.emissionsBySource.put("Fugitive emissions", totalFugitive);
-  }
-
-  /**
-   * Calculates Scope 2 emissions from purchased electricity.
-   *
-   * @param report the emissions report to populate with Scope 2 emissions
-   */
-  private void calculateScope2Emissions(DetailedEmissionsReport report) {
-    if (purchasedElectricityMWh <= 0) {
-      return;
-    }
-
-    double gridFactor = GRID_FACTORS.getOrDefault(gridRegion.toUpperCase(), 0.30);
-    double co2e = purchasedElectricityMWh * gridFactor; // tonnes
-
-    report.scope2Breakdown.put("Purchased electricity", co2e);
-    report.emissionsBySource.put("Grid electricity", co2e);
-  }
-
-  /**
-   * Calculates annual production in boe.
-   *
-   * @return the annual production in barrels of oil equivalent
-   */
-  private double calculateAnnualProductionBoe() {
-    // Oil: 1 bbl = 1 boe
-    double oilBoe = oilProductionBblPerDay * 365.0;
-
-    // Gas: ~6000 Sm³ per boe (varies with composition)
-    double gasBoe = gasProductionMSm3PerDay * 1e6 / 6000.0 * 365.0;
-
-    // Condensate: 1 bbl = 1 boe
-    double condensateBoe = condensateProductionBblPerDay * 365.0;
-
-    return oilBoe + gasBoe + condensateBoe;
-  }
-
-  /**
-   * Calculates emissions rating based on intensity.
-   *
-   * @param intensity the emissions intensity in kg CO2 per boe
-   * @return the letter rating from A (very low) to F (extremely high)
-   */
-  private String calculateEmissionsRating(double intensity) {
-    if (intensity < 5) {
-      return "A - Very Low";
-    } else if (intensity < 10) {
-      return "B - Low";
-    } else if (intensity < 15) {
-      return "C - Average";
-    } else if (intensity < 25) {
-      return "D - High";
-    } else if (intensity < 40) {
-      return "E - Very High";
-    } else {
-      return "F - Extremely High";
-    }
-  }
-
-  // ===================== Configuration Methods =====================
-
-  /**
-   * Sets oil production rate.
-   *
-   * @param rate rate value
-   * @param unit unit ("bbl/day", "Sm3/day")
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setOilProduction(double rate, String unit) {
-    if ("Sm3/day".equalsIgnoreCase(unit)) {
-      this.oilProductionBblPerDay = rate * 6.29;
-    } else {
-      this.oilProductionBblPerDay = rate;
-    }
-    return this;
-  }
-
-  /**
-   * Sets gas production rate.
-   *
-   * @param rate rate value
-   * @param unit unit ("MMSm3/day", "MSm3/day")
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setGasProduction(double rate, String unit) {
-    if ("MMSm3/day".equalsIgnoreCase(unit)) {
-      this.gasProductionMSm3PerDay = rate * 1000.0;
-    } else {
-      this.gasProductionMSm3PerDay = rate;
-    }
-    return this;
-  }
-
-  /**
-   * Adds a gas turbine combustion source.
-   *
-   * @param name turbine name
-   * @param power power output
-   * @param unit power unit ("MW", "kW")
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator addGasTurbine(String name, double power, String unit) {
-    CombustionSource source = new CombustionSource();
-    source.name = name;
-    source.type = CombustionType.GAS_TURBINE_SIMPLE;
-    source.powerMW = "kW".equalsIgnoreCase(unit) ? power / 1000.0 : power;
-    combustionSources.add(source);
-    return this;
-  }
-
-  /**
-   * Adds a combined cycle gas turbine.
-   *
-   * @param name unit name
-   * @param power power output (MW)
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator addCombinedCycleTurbine(String name, double power) {
-    CombustionSource source = new CombustionSource();
-    source.name = name;
-    source.type = CombustionType.GAS_TURBINE_COMBINED;
-    source.powerMW = power;
-    combustionSources.add(source);
-    return this;
-  }
-
-  /**
-   * Adds a heater/boiler.
-   *
-   * @param name heater name
-   * @param duty heat duty
-   * @param unit unit ("MW", "kW")
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator addHeater(String name, double duty, String unit) {
-    CombustionSource source = new CombustionSource();
-    source.name = name;
-    source.type = CombustionType.FIRED_HEATER;
-    source.powerMW = "kW".equalsIgnoreCase(unit) ? duty / 1000.0 : duty;
-    combustionSources.add(source);
-    return this;
-  }
-
-  /**
-   * Adds a diesel engine.
-   *
-   * @param name engine name
-   * @param fuelRateLitersPerHour fuel consumption rate
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator addDieselEngine(String name, double fuelRateLitersPerHour) {
-    CombustionSource source = new CombustionSource();
-    source.name = name;
-    source.type = CombustionType.DIESEL_ENGINE;
-    source.fuelRateLPerHour = fuelRateLitersPerHour;
-    combustionSources.add(source);
-    return this;
-  }
-
-  /**
-   * Sets flaring rate.
-   *
-   * @param rate rate value
-   * @param unit unit ("MMSm3/day", "MSm3/day")
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setFlaringRate(double rate, String unit) {
-    if ("MMSm3/day".equalsIgnoreCase(unit)) {
-      this.flaringRateMSm3PerDay = rate * 1000.0;
-    } else {
-      this.flaringRateMSm3PerDay = rate;
-    }
-    return this;
-  }
-
-  /**
-   * Sets flare combustion efficiency.
-   *
-   * @param efficiency efficiency (0-1)
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setFlareEfficiency(double efficiency) {
-    this.flareEfficiency = Math.max(0.90, Math.min(efficiency, 1.0));
-    return this;
-  }
-
-  /**
-   * Sets fugitive emission rate as percentage of throughput.
-   *
-   * @param percent fugitive rate (%)
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setFugitiveRate(double percent) {
-    this.fugitiveRatePercent = percent;
-    return this;
-  }
-
-  /**
-   * Sets component counts for fugitive emissions calculation.
-   *
-   * @param flanges number of flanges
-   * @param valves number of valves
-   * @param compressorSeals number of compressor seals
-   * @param pumpSeals number of pump seals
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setComponentCounts(int flanges, int valves, int compressorSeals, int pumpSeals) {
-    this.flangeCount = flanges;
-    this.valveCount = valves;
-    this.compressorSealCount = compressorSeals;
-    this.pumpSealCount = pumpSeals;
-    return this;
-  }
-
-  /**
-   * Sets purchased electricity.
-   *
-   * @param mwhPerYear annual electricity consumption (MWh)
-   * @param gridRegion grid region for emission factor
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setPurchasedElectricity(double mwhPerYear, String gridRegion) {
-    this.purchasedElectricityMWh = mwhPerYear;
-    this.gridRegion = gridRegion;
-    return this;
-  }
-
-  /**
-   * Sets produced CO2 content.
-   *
-   * @param percent CO2 content in produced gas (%)
-   * @param venting true if vented, false if reinjected
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setProducedCO2(double percent, boolean venting) {
-    this.producedCO2ContentPercent = percent;
-    this.ventingProducedCO2 = venting;
-    return this;
-  }
-
-  /**
-   * Sets cold venting rate.
-   *
-   * @param rate rate (MSm3/day)
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setColdVentingRate(double rate) {
-    this.coldVentingRateMSm3PerDay = rate;
-    return this;
-  }
-
-  /**
-   * Sets tank breathing emissions.
-   *
-   * @param rate rate (Sm3/day)
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setTankBreathingRate(double rate) {
-    this.tankBreathingRateSm3PerDay = rate;
-    return this;
-  }
-
-  /**
-   * Sets operating hours per year.
-   *
-   * @param hours operating hours
-   * @return this for chaining
-   */
-  public DetailedEmissionsCalculator setOperatingHours(double hours) {
-    this.operatingHoursPerYear = hours;
-    return this;
-  }
-
-  // ===================== Inner Classes =====================
-
-  /**
-   * Combustion source types.
-   */
-  public enum CombustionType {
-    /** Simple cycle gas turbine. */
-    GAS_TURBINE_SIMPLE,
-    /** Combined cycle gas turbine. */
-    GAS_TURBINE_COMBINED,
-    /** Fired heater or boiler. */
-    FIRED_HEATER,
-    /** Diesel engine. */
-    DIESEL_ENGINE
-  }
-
-  /**
-   * Combustion source configuration.
-   */
-  private static class CombustionSource implements Serializable {
-    private static final long serialVersionUID = 1L;
-
-    String name;
-    CombustionType type;
-    double powerMW; // For turbines and heaters
-    double fuelRateLPerHour; // For diesel
-
-    double calculateAnnualFuelConsumption(double operatingHours) {
-      switch (type) {
-      case GAS_TURBINE_SIMPLE:
-        return powerMW * operatingHours * GT_FUEL_SM3_PER_MWH_SIMPLE;
-      case GAS_TURBINE_COMBINED:
-        return powerMW * operatingHours * GT_FUEL_SM3_PER_MWH_COMBINED;
-      case FIRED_HEATER:
-        // Assume 85% efficiency, gas: 35 MJ/Sm³
-        double heatMJ = powerMW * operatingHours * 3600.0; // MWh to MJ
-        return heatMJ / 35.0 / 0.85;
-      case DIESEL_ENGINE:
-        // Convert liters to Sm³ equivalent
-        return fuelRateLPerHour * operatingHours * DIESEL_CO2_KG_PER_L / NG_CO2_KG_PER_SM3;
-      default:
-        return 0;
-      }
-    }
-  }
-
-  /**
-   * Detailed emissions report.
-   */
-  public static class DetailedEmissionsReport implements Serializable {
-    private static final long serialVersionUID = 1L;
-
-    /** Total production (boe/year). */
-    public double totalProductionBoePerYear;
-
-    /** Oil production (bbl/year). */
-    public double oilProductionBblPerYear;
-
-    /** Gas production (MSm3/year). */
-    public double gasProductionMSm3PerYear;
-
-    /** Scope 1 total emissions (tCO2e/year). */
-    public double scope1Total;
-
-    /** Scope 2 total emissions (tCO2e/year). */
-    public double scope2Total;
-
-    /** Total emissions (tCO2e/year). */
-    public double totalEmissions;
-
-    /** Intensity (kg CO2e/boe). */
-    public double intensityKgCO2PerBoe;
-
-    /** Emissions rating. */
-    public String rating;
-
-    /** Scope 1 breakdown by category. */
-    public Map<String, Double> scope1Breakdown = new LinkedHashMap<>();
-
-    /** Scope 2 breakdown by category. */
-    public Map<String, Double> scope2Breakdown = new LinkedHashMap<>();
-
-    /** Emissions by individual source. */
-    public Map<String, Double> emissionsBySource = new LinkedHashMap<>();
+    // Operating hours
+    // 96% availability
+    private double operatingHoursPerYear = 8400.0;
 
     /**
-     * Gets Scope 1 emissions.
-     *
-     * @return scope 1 emissions (tCO2e/year)
+     * Creates a new detailed emissions calculator.
      */
-    public double getScope1Emissions() {
-      return scope1Total;
+    public DetailedEmissionsCalculator() {
+        // Default constructor
+    }
+
+    public DetailedEmissionsReport calculate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets Scope 2 emissions.
+     * Calculates combustion emissions from all sources.
      *
-     * @return scope 2 emissions (tCO2e/year)
+     * @param report the emissions report to populate with combustion emissions
      */
-    public double getScope2Emissions() {
-      return scope2Total;
+    private void calculateCombustionEmissions(DetailedEmissionsReport report) {
+        double totalCombustionCO2e = 0.0;
+        for (CombustionSource source : combustionSources) {
+            double annualFuelSm3 = source.calculateAnnualFuelConsumption(operatingHoursPerYear);
+            // CO2 from fuel combustion
+            double co2Tonnes = annualFuelSm3 * NG_CO2_KG_PER_SM3 / 1000.0;
+            // CH4 from incomplete combustion
+            double ch4Tonnes = annualFuelSm3 * NG_CH4_G_PER_SM3 / 1e6;
+            double ch4CO2e = ch4Tonnes * GWP_CH4;
+            // N2O
+            double n2oTonnes = annualFuelSm3 * NG_N2O_G_PER_SM3 / 1e6;
+            double n2oCO2e = n2oTonnes * GWP_N2O;
+            double totalCO2e = co2Tonnes + ch4CO2e + n2oCO2e;
+            report.emissionsBySource.put(source.name + " (combustion)", totalCO2e);
+            totalCombustionCO2e += totalCO2e;
+        }
+        report.scope1Breakdown.put("Combustion", totalCombustionCO2e);
     }
 
     /**
-     * Gets emissions intensity.
+     * Calculates flaring emissions.
      *
-     * @return intensity (kg CO2e/boe)
+     * @param report the emissions report to populate with flaring emissions
      */
-    public double getIntensity() {
-      return intensityKgCO2PerBoe;
+    private void calculateFlaringEmissions(DetailedEmissionsReport report) {
+        if (flaringRateMSm3PerDay <= 0) {
+            return;
+        }
+        double annualFlaredSm3 = flaringRateMSm3PerDay * 1e6 * 365.0;
+        // Combusted fraction
+        double combustedSm3 = annualFlaredSm3 * flareEfficiency;
+        double co2Tonnes = combustedSm3 * FLARE_CO2_KG_PER_SM3 / 1000.0;
+        // Uncombusted methane (slip)
+        double unburntSm3 = annualFlaredSm3 * (1.0 - flareEfficiency);
+        // 0.7 kg/Sm³ methane density
+        double ch4Tonnes = unburntSm3 * 0.7 / 1000.0;
+        double ch4CO2e = ch4Tonnes * GWP_CH4;
+        // Any CO2 in the flare gas passes through
+        double passThruCO2 = annualFlaredSm3 * flareCO2ContentPercent / 100.0 * 1.98 / 1000.0;
+        double totalFlaring = co2Tonnes + ch4CO2e + passThruCO2;
+        report.scope1Breakdown.put("Flaring", totalFlaring);
+        report.emissionsBySource.put("Flare (combustion)", co2Tonnes);
+        report.emissionsBySource.put("Flare (methane slip)", ch4CO2e);
     }
 
     /**
-     * Gets emissions by source.
+     * Calculates venting emissions.
      *
-     * @return map of source to emissions
+     * @param report the emissions report to populate with venting emissions
      */
-    public Map<String, Double> getEmissionsBySource() {
-      return new LinkedHashMap<>(emissionsBySource);
+    private void calculateVentingEmissions(DetailedEmissionsReport report) {
+        double totalVenting = 0.0;
+        // Cold venting (direct methane release)
+        if (coldVentingRateMSm3PerDay > 0) {
+            double annualColdVentSm3 = coldVentingRateMSm3PerDay * 1e6 * 365.0;
+            double ch4Tonnes = annualColdVentSm3 * 0.7 / 1000.0;
+            double ch4CO2e = ch4Tonnes * GWP_CH4;
+            report.emissionsBySource.put("Cold venting", ch4CO2e);
+            totalVenting += ch4CO2e;
+        }
+        // Tank breathing
+        if (tankBreathingRateSm3PerDay > 0) {
+            double annualTankSm3 = tankBreathingRateSm3PerDay * 365.0;
+            // Assume 80% methane equivalent
+            double ch4Tonnes = annualTankSm3 * 0.8 * 0.7 / 1000.0;
+            double ch4CO2e = ch4Tonnes * GWP_CH4;
+            report.emissionsBySource.put("Tank breathing", ch4CO2e);
+            totalVenting += ch4CO2e;
+        }
+        // Process venting
+        if (processVentingRateSm3PerDay > 0) {
+            double annualProcessSm3 = processVentingRateSm3PerDay * 365.0;
+            double ch4Tonnes = annualProcessSm3 * 0.7 / 1000.0;
+            double ch4CO2e = ch4Tonnes * GWP_CH4;
+            report.emissionsBySource.put("Process venting", ch4CO2e);
+            totalVenting += ch4CO2e;
+        }
+        // Produced CO2 venting
+        if (producedCO2ContentPercent > 0 && ventingProducedCO2) {
+            double gasProductionSm3Year = gasProductionMSm3PerDay * 1e6 * 365.0;
+            double co2Sm3 = gasProductionSm3Year * producedCO2ContentPercent / 100.0;
+            double co2Tonnes = co2Sm3 * 1.98 / 1000.0;
+            report.emissionsBySource.put("Produced CO2 venting", co2Tonnes);
+            totalVenting += co2Tonnes;
+        }
+        report.scope1Breakdown.put("Venting", totalVenting);
     }
 
-    @Override
-    public String toString() {
-      StringBuilder sb = new StringBuilder();
-      sb.append("Detailed Emissions Report\n");
-      sb.append("=========================\n");
-      sb.append(String.format("Production: %.0f boe/year%n", totalProductionBoePerYear));
-      sb.append(String.format("%nScope 1 (Direct): %.0f tCO2e/year%n", scope1Total));
-      for (Map.Entry<String, Double> entry : scope1Breakdown.entrySet()) {
-        sb.append(String.format("  %s: %.0f tCO2e%n", entry.getKey(), entry.getValue()));
-      }
-      sb.append(String.format("%nScope 2 (Indirect): %.0f tCO2e/year%n", scope2Total));
-      for (Map.Entry<String, Double> entry : scope2Breakdown.entrySet()) {
-        sb.append(String.format("  %s: %.0f tCO2e%n", entry.getKey(), entry.getValue()));
-      }
-      sb.append(String.format("%nTotal: %.0f tCO2e/year%n", totalEmissions));
-      sb.append(String.format("Intensity: %.1f kg CO2e/boe%n", intensityKgCO2PerBoe));
-      sb.append(String.format("Rating: %s%n", rating));
-      return sb.toString();
+    /**
+     * Calculates fugitive emissions using EPA method.
+     *
+     * @param report the emissions report to populate with fugitive emissions
+     */
+    private void calculateFugitiveEmissions(DetailedEmissionsReport report) {
+        double totalFugitive = 0.0;
+        // Method 1: Percentage of throughput
+        double gasThroughputSm3Year = gasProductionMSm3PerDay * 1e6 * 365.0;
+        double fugitiveSm3 = gasThroughputSm3Year * fugitiveRatePercent / 100.0;
+        double ch4Tonnes = fugitiveSm3 * 0.7 / 1000.0;
+        double ch4CO2e = ch4Tonnes * GWP_CH4;
+        totalFugitive += ch4CO2e;
+        // Method 2: Component count (EPA factors)
+        // Simplified component emission factors (kg CH4/component/year)
+        // kg/yr per flange
+        double flangeLeakRate = 0.1;
+        // kg/yr per valve
+        double valveLeakRate = 0.5;
+        // kg/yr per compressor
+        double compressorSealRate = 100.0;
+        // kg/yr per pump
+        double pumpSealRate = 5.0;
+        double componentEmissions = (flangeCount * flangeLeakRate + valveCount * valveLeakRate + compressorSealCount * compressorSealRate + pumpSealCount * pumpSealRate) / 1000.0 * GWP_CH4;
+        // Use higher of the two methods
+        totalFugitive = Math.max(ch4CO2e, componentEmissions);
+        report.scope1Breakdown.put("Fugitive", totalFugitive);
+        report.emissionsBySource.put("Fugitive emissions", totalFugitive);
     }
-  }
+
+    /**
+     * Calculates Scope 2 emissions from purchased electricity.
+     *
+     * @param report the emissions report to populate with Scope 2 emissions
+     */
+    private void calculateScope2Emissions(DetailedEmissionsReport report) {
+        if (purchasedElectricityMWh <= 0) {
+            return;
+        }
+        double gridFactor = GRID_FACTORS.getOrDefault(gridRegion.toUpperCase(), 0.30);
+        // tonnes
+        double co2e = purchasedElectricityMWh * gridFactor;
+        report.scope2Breakdown.put("Purchased electricity", co2e);
+        report.emissionsBySource.put("Grid electricity", co2e);
+    }
+
+    /**
+     * Calculates annual production in boe.
+     *
+     * @return the annual production in barrels of oil equivalent
+     */
+    private double calculateAnnualProductionBoe() {
+        // Oil: 1 bbl = 1 boe
+        double oilBoe = oilProductionBblPerDay * 365.0;
+        // Gas: ~6000 Sm³ per boe (varies with composition)
+        double gasBoe = gasProductionMSm3PerDay * 1e6 / 6000.0 * 365.0;
+        // Condensate: 1 bbl = 1 boe
+        double condensateBoe = condensateProductionBblPerDay * 365.0;
+        return oilBoe + gasBoe + condensateBoe;
+    }
+
+    /**
+     * Calculates emissions rating based on intensity.
+     *
+     * @param intensity the emissions intensity in kg CO2 per boe
+     * @return the letter rating from A (very low) to F (extremely high)
+     */
+    private String calculateEmissionsRating(double intensity) {
+        if (intensity < 5) {
+            return "A - Very Low";
+        } else if (intensity < 10) {
+            return "B - Low";
+        } else if (intensity < 15) {
+            return "C - Average";
+        } else if (intensity < 25) {
+            return "D - High";
+        } else if (intensity < 40) {
+            return "E - Very High";
+        } else {
+            return "F - Extremely High";
+        }
+    }
+
+    // ===================== Configuration Methods =====================
+    public DetailedEmissionsCalculator setOilProduction(double rate, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setGasProduction(double rate, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator addGasTurbine(String name, double power, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator addCombinedCycleTurbine(String name, double power) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator addHeater(String name, double duty, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator addDieselEngine(String name, double fuelRateLitersPerHour) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setFlaringRate(double rate, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setFlareEfficiency(double efficiency) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setFugitiveRate(double percent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setComponentCounts(int flanges, int valves, int compressorSeals, int pumpSeals) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setPurchasedElectricity(double mwhPerYear, String gridRegion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setProducedCO2(double percent, boolean venting) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setColdVentingRate(double rate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setTankBreathingRate(double rate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailedEmissionsCalculator setOperatingHours(double hours) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ===================== Inner Classes =====================
+    /**
+     * Combustion source types.
+     */
+    public enum CombustionType {
+
+        /**
+         * Simple cycle gas turbine.
+         */
+        GAS_TURBINE_SIMPLE,
+        /**
+         * Combined cycle gas turbine.
+         */
+        GAS_TURBINE_COMBINED,
+        /**
+         * Fired heater or boiler.
+         */
+        FIRED_HEATER,
+        /**
+         * Diesel engine.
+         */
+        DIESEL_ENGINE
+    }
+
+    /**
+     * Combustion source configuration.
+     */
+    private static class CombustionSource implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        String name;
+
+        CombustionType type;
+
+        // For turbines and heaters
+        double powerMW;
+
+        // For diesel
+        double fuelRateLPerHour;
+
+        double calculateAnnualFuelConsumption(double operatingHours) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    /**
+     * Detailed emissions report.
+     */
+    public static class DetailedEmissionsReport implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * Total production (boe/year).
+         */
+        public double totalProductionBoePerYear;
+
+        /**
+         * Oil production (bbl/year).
+         */
+        public double oilProductionBblPerYear;
+
+        /**
+         * Gas production (MSm3/year).
+         */
+        public double gasProductionMSm3PerYear;
+
+        /**
+         * Scope 1 total emissions (tCO2e/year).
+         */
+        public double scope1Total;
+
+        /**
+         * Scope 2 total emissions (tCO2e/year).
+         */
+        public double scope2Total;
+
+        /**
+         * Total emissions (tCO2e/year).
+         */
+        public double totalEmissions;
+
+        /**
+         * Intensity (kg CO2e/boe).
+         */
+        public double intensityKgCO2PerBoe;
+
+        /**
+         * Emissions rating.
+         */
+        public String rating;
+
+        /**
+         * Scope 1 breakdown by category.
+         */
+        public Map<String, Double> scope1Breakdown = new LinkedHashMap<>();
+
+        /**
+         * Scope 2 breakdown by category.
+         */
+        public Map<String, Double> scope2Breakdown = new LinkedHashMap<>();
+
+        /**
+         * Emissions by individual source.
+         */
+        public Map<String, Double> emissionsBySource = new LinkedHashMap<>();
+
+        public double getScope1Emissions() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getScope2Emissions() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getIntensity() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Map<String, Double> getEmissionsBySource() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

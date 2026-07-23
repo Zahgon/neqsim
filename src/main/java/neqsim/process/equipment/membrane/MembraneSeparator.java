@@ -17,226 +17,113 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @author esol
  */
 public class MembraneSeparator extends ProcessEquipmentBaseClass {
-  private static final long serialVersionUID = 1000;
-  private static final Logger logger = LogManager.getLogger(MembraneSeparator.class);
 
-  private StreamInterface inletStream;
-  private StreamInterface permeateStream;
-  private StreamInterface retentateStream;
-  private final Map<String, Double> permeateFractions = new HashMap<>();
-  private final Map<String, Double> permeabilities = new HashMap<>();
-  private double defaultPermeateFraction = 0.0;
-  private double membraneArea = 0.0; // m2
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for MembraneSeparator.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public MembraneSeparator(String name) {
-    super(name);
-  }
+    private static final Logger logger = LogManager.getLogger(MembraneSeparator.class);
 
-  /**
-   * Constructor for MembraneSeparator.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public MembraneSeparator(String name, StreamInterface inletStream) {
-    this(name);
-    setInletStream(inletStream);
-  }
+    private StreamInterface inletStream;
 
-  /**
-   * Setter for the field <code>inletStream</code>.
-   *
-   * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public void setInletStream(StreamInterface inletStream) {
-    this.inletStream = inletStream;
-    this.permeateStream = new Stream(getName() + " permeate", inletStream.getThermoSystem().clone());
-    this.retentateStream = new Stream(getName() + " retentate", inletStream.getThermoSystem().clone());
-  }
+    private StreamInterface permeateStream;
 
-  /**
-   * Getter for the field <code>permeateStream</code>.
-   *
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface getPermeateStream() {
-    return permeateStream;
-  }
+    private StreamInterface retentateStream;
 
-  /**
-   * Gets the inlet stream.
-   *
-   * @return inlet stream
-   */
-  public StreamInterface getInletStream() {
-    return inletStream;
-  }
+    private final Map<String, Double> permeateFractions = new HashMap<>();
 
-  /**
-   * Getter for the field <code>retentateStream</code>.
-   *
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface getRetentateStream() {
-    return retentateStream;
-  }
+    private final Map<String, Double> permeabilities = new HashMap<>();
 
-  /** {@inheritDoc} */
-  @Override
-  public java.util.List<StreamInterface> getInletStreams() {
-    if (inletStream == null) {
-      return java.util.Collections.emptyList();
+    private double defaultPermeateFraction = 0.0;
+
+    // m2
+    private double membraneArea = 0.0;
+
+    /**
+     * Constructor for MembraneSeparator.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public MembraneSeparator(String name) {
+        super(name);
     }
-    return java.util.Collections.singletonList(inletStream);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public java.util.List<StreamInterface> getOutletStreams() {
-    java.util.List<StreamInterface> out = new java.util.ArrayList<>();
-    if (permeateStream != null) {
-      out.add(permeateStream);
+    /**
+     * Constructor for MembraneSeparator.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public MembraneSeparator(String name, StreamInterface inletStream) {
+        this(name);
+        setInletStream(inletStream);
     }
-    if (retentateStream != null) {
-      out.add(retentateStream);
+
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return out;
-  }
 
-  /**
-   * Set membrane area used for permeability calculations.
-   *
-   * @param area membrane area in m^2
-   */
-  public void setMembraneArea(double area) {
-    this.membraneArea = Math.max(0.0, area);
-  }
-
-  /**
-   * Gets the membrane area.
-   *
-   * @return membrane area in m^2
-   */
-  public double getMembraneArea() {
-    return membraneArea;
-  }
-
-  /**
-   * Specify permeability coefficient for a component.
-   *
-   * @param component component name
-   * @param permeability permeability in mol/(m2*s*Pa)
-   */
-  public void setPermeability(String component, double permeability) {
-    permeabilities.put(component, Math.max(0.0, permeability));
-  }
-
-  /**
-   * Remove any permeate fractions set previously.
-   */
-  public void clearPermeateFractions() {
-    permeateFractions.clear();
-    defaultPermeateFraction = 0.0;
-  }
-
-  /**
-   * Set a global permeate fraction used for all components not explicitly set.
-   *
-   * @param fraction permeate fraction (0-1)
-   */
-  public void setDefaultPermeateFraction(double fraction) {
-    this.defaultPermeateFraction = Math.max(0.0, Math.min(1.0, fraction));
-  }
-
-  /**
-   * Specify permeate fraction for a component.
-   *
-   * @param component component name
-   * @param fraction permeate fraction (0-1)
-   */
-  public void setPermeateFraction(String component, double fraction) {
-    permeateFractions.put(component, Math.max(0.0, Math.min(1.0, fraction)));
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean needRecalculation() {
-    return true;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    try {
-      retentateStream.setThermoSystem(inletStream.getThermoSystem().clone());
-      permeateStream.setThermoSystem(inletStream.getThermoSystem().clone());
-
-      int comps = inletStream.getThermoSystem().getPhase(0).getNumberOfComponents();
-      for (int i = 0; i < comps; i++) {
-        String name = inletStream.getThermoSystem().getPhase(0).getComponent(i).getName();
-        double moles = inletStream.getThermoSystem().getPhase(0).getComponent(i).getNumberOfmoles();
-
-        double molesPerm = 0.0;
-        if (!permeabilities.isEmpty() && membraneArea > 0.0) {
-          double perm = permeabilities.getOrDefault(name, 0.0);
-          double xFeed = inletStream.getThermoSystem().getPhase(0).getComponent(i).getx();
-          double partialFeed = xFeed * inletStream.getThermoSystem().getPressure();
-          molesPerm = perm * membraneArea * partialFeed;
-          if (molesPerm > moles) {
-            molesPerm = moles;
-          }
-        } else {
-          double frac = permeateFractions.getOrDefault(name, defaultPermeateFraction);
-          molesPerm = moles * frac;
-        }
-
-        retentateStream.getThermoSystem().addComponent(name, -(moles));
-        retentateStream.getThermoSystem().addComponent(name, moles - molesPerm);
-        permeateStream.getThermoSystem().addComponent(name, -(moles));
-        permeateStream.getThermoSystem().addComponent(name, molesPerm);
-      }
-
-      ThermodynamicOperations opsRet = new ThermodynamicOperations(retentateStream.getThermoSystem());
-      opsRet.TPflash();
-      ThermodynamicOperations opsPerm = new ThermodynamicOperations(permeateStream.getThermoSystem());
-      opsPerm.TPflash();
-
-      retentateStream.setCalculationIdentifier(id);
-      permeateStream.setCalculationIdentifier(id);
-      setCalculationIdentifier(id);
-    } catch (NullPointerException ex) {
-      logger.error("Null pointer exception in membrane separator: ", ex);
-      throw ex;
-    } catch (IllegalArgumentException ex) {
-      logger.error("Illegal argument exception in membrane separator: ", ex);
-      throw ex;
-    } catch (IllegalStateException ex) {
-      logger.error("Illegal state exception in membrane separator: ", ex);
-      throw ex;
-    } catch (Exception ex) {
-      logger.error("Unexpected error in membrane separator: ", ex);
-      throw ex;
+    public StreamInterface getPermeateStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void runTransient(double dt, UUID id) {
-    run(id);
-    increaseTime(dt);
-  }
+    public StreamInterface getInletStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMassBalance(String unit) {
-    double inletFlow = inletStream.getThermoSystem().getFlowRate(unit);
-    double outletFlow = permeateStream.getThermoSystem().getFlowRate(unit)
-        + retentateStream.getThermoSystem().getFlowRate(unit);
-    return outletFlow - inletFlow;
-  }
+    public StreamInterface getRetentateStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public java.util.List<StreamInterface> getInletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public java.util.List<StreamInterface> getOutletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMembraneArea(double area) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMembraneArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPermeability(String component, double permeability) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void clearPermeateFractions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDefaultPermeateFraction(double fraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPermeateFraction(String component, double fraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean needRecalculation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void runTransient(double dt, UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMassBalance(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

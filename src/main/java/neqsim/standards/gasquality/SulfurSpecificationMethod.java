@@ -9,66 +9,47 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class SulfurSpecificationMethod extends neqsim.standards.Standard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  String unit = "ppm";
-  double H2Scontent = 0.0;
 
-  /**
-   * Constructor for SulfurSpecificationMethod.
-   *
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public SulfurSpecificationMethod(SystemInterface thermoSystem) {
-    super("SulfurSpecificationMethod", "Sulfur Specification Method", thermoSystem);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public void calculate() {
-    thermoSystem.init(0);
-  }
+    String unit = "ppm";
 
-  /** {@inheritDoc} */
-  @Override
-  public double getValue(String returnParameter, String returnUnit) {
-    thermoSystem.init(0);
-    if (returnParameter.equals("H2S")) {
-      if (thermoSystem.getPhase(0).hasComponent("H2S")) {
-        H2Scontent = thermoSystem.getPhase(0).getComponent("H2S").getx() * 1e6;
-        return H2Scontent;
-      } else {
-        return 0.0;
-      }
+    double H2Scontent = 0.0;
+
+    /**
+     * Constructor for SulfurSpecificationMethod.
+     *
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public SulfurSpecificationMethod(SystemInterface thermoSystem) {
+        super("SulfurSpecificationMethod", "Sulfur Specification Method", thermoSystem);
     }
-    if (returnParameter.equals("Total sulfur")) {
-      double sulfurcontent = 0.0;
-      if (thermoSystem.getPhase(0).hasComponent("H2S")) {
-        sulfurcontent += thermoSystem.getPhase(0).getComponent("H2S").getx() * 1e6;
-      }
-      if (thermoSystem.getPhase(0).hasComponent("SO2")) {
-        sulfurcontent += thermoSystem.getPhase(0).getComponent("So2").getx() * 1e6;
-      }
-      return sulfurcontent;
+
+    @Override
+    public void calculate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return 0.0;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getValue(String returnParameter) {
-    return getValue(returnParameter, "");
-  }
+    @Override
+    public double getValue(String returnParameter, String returnUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getUnit(String returnParameter) {
-    return unit;
-  }
+    @Override
+    public double getValue(String returnParameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isOnSpec() {
-    return true;
-  }
+    @Override
+    public String getUnit(String returnParameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isOnSpec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

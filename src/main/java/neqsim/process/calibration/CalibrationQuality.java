@@ -14,149 +14,86 @@ import java.time.Instant;
  * @version 1.0
  */
 public class CalibrationQuality implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final Instant timestamp;
-  private final double rmse;
-  private final double mse;
-  private final double mae;
-  private final double r2;
-  private final int sampleCount;
-  private final double coverage;
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Constructor for CalibrationQuality.
-   *
-   * @param timestamp the time of quality assessment
-   * @param rmse root mean square error
-   * @param mse mean square error
-   * @param mae mean absolute error
-   * @param r2 coefficient of determination
-   * @param sampleCount number of samples used
-   * @param coverage percentage of operating range covered
-   */
-  public CalibrationQuality(Instant timestamp, double rmse, double mse, double mae, double r2, int sampleCount,
-      double coverage) {
-    this.timestamp = timestamp;
-    this.rmse = rmse;
-    this.mse = mse;
-    this.mae = mae;
-    this.r2 = r2;
-    this.sampleCount = sampleCount;
-    this.coverage = coverage;
-  }
+    private final Instant timestamp;
 
-  /**
-   * Gets the timestamp of quality assessment.
-   *
-   * @return timestamp
-   */
-  public Instant getTimestamp() {
-    return timestamp;
-  }
+    private final double rmse;
 
-  /**
-   * Gets the root mean square error.
-   *
-   * @return RMSE value
-   */
-  public double getRmse() {
-    return rmse;
-  }
+    private final double mse;
 
-  /**
-   * Gets the mean square error.
-   *
-   * @return MSE value
-   */
-  public double getMse() {
-    return mse;
-  }
+    private final double mae;
 
-  /**
-   * Gets the mean absolute error.
-   *
-   * @return MAE value
-   */
-  public double getMae() {
-    return mae;
-  }
+    private final double r2;
 
-  /**
-   * Gets the coefficient of determination (R-squared).
-   *
-   * @return R2 value (0 to 1, higher is better)
-   */
-  public double getR2() {
-    return r2;
-  }
+    private final int sampleCount;
 
-  /**
-   * Gets the number of samples used in calibration.
-   *
-   * @return sample count
-   */
-  public int getSampleCount() {
-    return sampleCount;
-  }
+    private final double coverage;
 
-  /**
-   * Gets the operating range coverage percentage.
-   *
-   * @return coverage (0 to 100)
-   */
-  public double getCoverage() {
-    return coverage;
-  }
-
-  /**
-   * Calculates an overall quality score (0-100).
-   *
-   * <p>
-   * Score combines R2 (higher is better) and coverage metrics.
-   * </p>
-   *
-   * @return overall score from 0 (poor) to 100 (excellent)
-   */
-  public double getOverallScore() {
-    // Weight R2 (70%) and coverage (30%) for overall score
-    double r2Score = Math.max(0, Math.min(1, r2)) * 70.0;
-    double coverageScore = Math.max(0, Math.min(100, coverage)) * 0.3;
-    return r2Score + coverageScore;
-  }
-
-  /**
-   * Gets a qualitative rating of calibration quality.
-   *
-   * @return rating string: "Excellent", "Good", "Fair", or "Poor"
-   */
-  public String getRating() {
-    double score = getOverallScore();
-    if (score >= 90) {
-      return "Excellent";
-    } else if (score >= 70) {
-      return "Good";
-    } else if (score >= 50) {
-      return "Fair";
-    } else {
-      return "Poor";
+    /**
+     * Constructor for CalibrationQuality.
+     *
+     * @param timestamp the time of quality assessment
+     * @param rmse root mean square error
+     * @param mse mean square error
+     * @param mae mean absolute error
+     * @param r2 coefficient of determination
+     * @param sampleCount number of samples used
+     * @param coverage percentage of operating range covered
+     */
+    public CalibrationQuality(Instant timestamp, double rmse, double mse, double mae, double r2, int sampleCount, double coverage) {
+        this.timestamp = timestamp;
+        this.rmse = rmse;
+        this.mse = mse;
+        this.mae = mae;
+        this.r2 = r2;
+        this.sampleCount = sampleCount;
+        this.coverage = coverage;
     }
-  }
 
-  /**
-   * Determines if calibration quality is acceptable.
-   *
-   * @param r2Threshold minimum acceptable R2 value
-   * @param rmseThreshold maximum acceptable RMSE
-   * @return true if quality meets thresholds
-   */
-  public boolean isAcceptable(double r2Threshold, double rmseThreshold) {
-    return r2 >= r2Threshold && rmse <= rmseThreshold;
-  }
+    public Instant getTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return String.format("CalibrationQuality[RMSE=%.4f, R2=%.4f, samples=%d, coverage=%.1f%%]", rmse, r2, sampleCount,
-        coverage);
-  }
+    public double getRmse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMae() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getR2() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getSampleCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCoverage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOverallScore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRating() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isAcceptable(double r2Threshold, double rmseThreshold) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

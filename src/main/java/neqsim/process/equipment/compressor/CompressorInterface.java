@@ -3,7 +3,6 @@
  *
  * Created on 22. august 2001, 17:20
  */
-
 package neqsim.process.equipment.compressor;
 
 import neqsim.process.equipment.ProcessEquipmentInterface;
@@ -16,123 +15,115 @@ import neqsim.process.equipment.TwoPortInterface;
  * @version $Id: $Id
  */
 public interface CompressorInterface extends ProcessEquipmentInterface, TwoPortInterface {
-  /**
-   * getEnergy.
-   *
-   * @return a double
-   */
-  public double getEnergy();
 
-  /**
-   * getIsentropicEfficiency.
-   *
-   * @return a double
-   */
-  public double getIsentropicEfficiency();
+    /**
+     * getEnergy.
+     *
+     * @return a double
+     */
+    public double getEnergy();
 
-  /**
-   * setIsentropicEfficiency.
-   *
-   * @param isentropicEfficiency a double
-   */
-  public void setIsentropicEfficiency(double isentropicEfficiency);
+    /**
+     * getIsentropicEfficiency.
+     *
+     * @return a double
+     */
+    public double getIsentropicEfficiency();
 
-  public double getSurgeFlowRateStd();
+    /**
+     * setIsentropicEfficiency.
+     *
+     * @param isentropicEfficiency a double
+     */
+    public void setIsentropicEfficiency(double isentropicEfficiency);
 
-  /**
-   * getPolytropicEfficiency.
-   *
-   * @return a double
-   */
-  public double getPolytropicEfficiency();
+    public double getSurgeFlowRateStd();
 
-  /**
-   * setPolytropicEfficiency.
-   *
-   * @param polytropicEfficiency a double
-   */
-  public void setPolytropicEfficiency(double polytropicEfficiency);
+    /**
+     * getPolytropicEfficiency.
+     *
+     * @return a double
+     */
+    public double getPolytropicEfficiency();
 
-  /**
-   * getAntiSurge.
-   *
-   * @return a {@link neqsim.process.equipment.compressor.AntiSurge} object
-   */
-  public AntiSurge getAntiSurge();
+    /**
+     * setPolytropicEfficiency.
+     *
+     * @param polytropicEfficiency a double
+     */
+    public void setPolytropicEfficiency(double polytropicEfficiency);
 
-  /**
-   * getDistanceToSurge.
-   *
-   * @return a double
-   */
-  public double getDistanceToSurge();
+    /**
+     * getAntiSurge.
+     *
+     * @return a {@link neqsim.process.equipment.compressor.AntiSurge} object
+     */
+    public AntiSurge getAntiSurge();
 
-  /**
-   * setMaximumSpeed.
-   *
-   * @param maxSpeed a double
-   */
-  public void setMaximumSpeed(double maxSpeed);
+    /**
+     * getDistanceToSurge.
+     *
+     * @return a double
+     */
+    public double getDistanceToSurge();
 
-  /**
-   * setMinimumSpeed.
-   *
-   * @param minspeed a double
-   */
-  public void setMinimumSpeed(double minspeed);
+    /**
+     * setMaximumSpeed.
+     *
+     * @param maxSpeed a double
+     */
+    public void setMaximumSpeed(double maxSpeed);
 
-  /**
-   * getMaximumSpeed.
-   *
-   * @return a double
-   */
-  public double getMaximumSpeed();
+    /**
+     * setMinimumSpeed.
+     *
+     * @param minspeed a double
+     */
+    public void setMinimumSpeed(double minspeed);
 
-  /**
-   * getMinimumSpeed.
-   *
-   * @return a double
-   */
-  public double getMinimumSpeed();
+    /**
+     * getMaximumSpeed.
+     *
+     * @return a double
+     */
+    public double getMaximumSpeed();
 
-  /**
-   * getSurgeFlowRateMargin.
-   *
-   * @return a double
-   */
-  public double getSurgeFlowRateMargin();
+    /**
+     * getMinimumSpeed.
+     *
+     * @return a double
+     */
+    public double getMinimumSpeed();
 
-  /**
-   * getSurgeFlowRate.
-   *
-   * @return a double
-   */
-  public double getSurgeFlowRate();
+    /**
+     * getSurgeFlowRateMargin.
+     *
+     * @return a double
+     */
+    public double getSurgeFlowRateMargin();
 
-  /**
-   * isStoneWall.
-   *
-   * @return a boolean
-   */
-  public boolean isStoneWall();
+    /**
+     * getSurgeFlowRate.
+     *
+     * @return a double
+     */
+    public double getSurgeFlowRate();
 
-  /**
-   * Set CompressorChartType
-   *
-   * @param type a {@link java.lang.String} object
-   */
-  public void setCompressorChartType(String type);
+    /**
+     * isStoneWall.
+     *
+     * @return a boolean
+     */
+    public boolean isStoneWall();
 
-  /**
-   * isSurge.
-   *
-   * @return a boolean
-   */
-  default boolean isSurge() {
-    if (getDistanceToSurge() < 0) {
-      return true;
-    } else {
-      return false;
+    /**
+     * Set CompressorChartType
+     *
+     * @param type a {@link java.lang.String} object
+     */
+    public void setCompressorChartType(String type);
+
+    default boolean isSurge() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

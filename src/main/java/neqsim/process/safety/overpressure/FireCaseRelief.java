@@ -27,176 +27,68 @@ import neqsim.thermo.system.SystemInterface;
  * @version 1.0
  */
 public final class FireCaseRelief {
-  private String name = "Pool fire";
-  private double wettedAreaM2 = Double.NaN;
-  private double vesselDiameterM = Double.NaN;
-  private double wettedHeightM = Double.NaN;
-  private boolean hasDrainage = true;
-  private boolean hasFireFighting = true;
-  private double latentHeatJPerKg = Double.NaN;
-  private double reliefPressureBara = Double.NaN;
-  private double reliefTemperatureK = Double.NaN;
-  private SystemInterface fluid = null;
 
-  /**
-   * Sets the scenario name.
-   *
-   * @param name the scenario name
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setName(String name) {
-    this.name = name;
-    return this;
-  }
+    private String name = "Pool fire";
 
-  /**
-   * Sets the fire-exposed wetted surface area directly.
-   *
-   * @param wettedAreaM2 the wetted area in m^2; must be positive
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setWettedAreaM2(double wettedAreaM2) {
-    this.wettedAreaM2 = wettedAreaM2;
-    return this;
-  }
+    private double wettedAreaM2 = Double.NaN;
 
-  /**
-   * Sets the vessel shell diameter used to derive the wetted area from geometry.
-   *
-   * @param vesselDiameterM the vessel inside diameter in m; must be positive
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setVesselDiameterM(double vesselDiameterM) {
-    this.vesselDiameterM = vesselDiameterM;
-    return this;
-  }
+    private double vesselDiameterM = Double.NaN;
 
-  /**
-   * Sets the liquid-wetted height of the shell used to derive the wetted area from geometry.
-   *
-   * @param wettedHeightM the wetted shell height in m; must be positive
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setWettedHeightM(double wettedHeightM) {
-    this.wettedHeightM = wettedHeightM;
-    return this;
-  }
+    private double wettedHeightM = Double.NaN;
 
-  /**
-   * Sets whether adequate drainage and firefighting exist (API 521 21000 vs 34500 BTU/hr&middot;ft^2 basis).
-   *
-   * @param hasDrainage true if adequate drainage exists
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setHasDrainage(boolean hasDrainage) {
-    this.hasDrainage = hasDrainage;
-    return this;
-  }
+    private boolean hasDrainage = true;
 
-  /**
-   * Sets whether firefighting facilities are credited.
-   *
-   * @param hasFireFighting true if firefighting equipment is available
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setHasFireFighting(boolean hasFireFighting) {
-    this.hasFireFighting = hasFireFighting;
-    return this;
-  }
+    private boolean hasFireFighting = true;
 
-  /**
-   * Sets the latent heat of vaporization at the relieving pressure used to convert heat input to vapour rate.
-   *
-   * @param latentHeatJPerKg the latent heat in J/kg; must be positive
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setLatentHeatJPerKg(double latentHeatJPerKg) {
-    this.latentHeatJPerKg = latentHeatJPerKg;
-    return this;
-  }
+    private double latentHeatJPerKg = Double.NaN;
 
-  /**
-   * Sets the relieving pressure at which the vapour properties are evaluated.
-   *
-   * @param reliefPressureBara the relieving pressure in bara; must be positive
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setReliefPressureBara(double reliefPressureBara) {
-    this.reliefPressureBara = reliefPressureBara;
-    return this;
-  }
+    private double reliefPressureBara = Double.NaN;
 
-  /**
-   * Sets the relieving temperature in degrees Celsius.
-   *
-   * @param reliefTemperatureC the relieving temperature in degrees Celsius
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setReliefTemperatureC(double reliefTemperatureC) {
-    this.reliefTemperatureK = reliefTemperatureC + 273.15;
-    return this;
-  }
+    private double reliefTemperatureK = Double.NaN;
 
-  /**
-   * Sets the fluid used to evaluate the relieving vapour properties.
-   *
-   * @param fluid the NeqSim fluid; not null
-   * @return this calculator for chaining
-   */
-  public FireCaseRelief setFluid(SystemInterface fluid) {
-    this.fluid = fluid;
-    return this;
-  }
+    private SystemInterface fluid = null;
 
-  /**
-   * Calculates the fire-case vapour relief scenario.
-   *
-   * @return the {@link ReliefScenario} with the relief rate equal to the fire vapour-generation rate
-   */
-  public ReliefScenario calculate() {
-    List<String> warnings = new ArrayList<String>();
-    double area = wettedAreaM2;
-    if (Double.isNaN(area) || area <= 0.0) {
-      if (!Double.isNaN(vesselDiameterM) && vesselDiameterM > 0.0 && !Double.isNaN(wettedHeightM)
-          && wettedHeightM > 0.0) {
-        area = Math.PI * vesselDiameterM * wettedHeightM;
-        warnings.add("Wetted area derived from shell geometry (pi*D*h) = " + String.format("%.2f", area) + " m2");
-      } else {
-        warnings.add("Wetted area not set; fire relief rate is zero");
-        area = 0.0;
-      }
+    public FireCaseRelief setName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double heatInputW = area > 0.0 ? ReliefValveSizing.calculateAPI521FireHeatInput(area, hasDrainage, hasFireFighting)
-        : 0.0;
-
-    double latent = latentHeatJPerKg;
-    if (Double.isNaN(latent) || latent <= 0.0) {
-      latent = 350000.0;
-      warnings.add("Latent heat not set; using default 350 kJ/kg for light hydrocarbon");
+    public FireCaseRelief setWettedAreaM2(double wettedAreaM2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double reliefRate = latent > 0.0 ? heatInputW / latent : 0.0;
-
-    ReliefScenario.Builder builder = new ReliefScenario.Builder(name, ReliefCause.FIRE).phase(ReliefPhase.VAPOUR)
-        .reliefRateKgPerS(reliefRate).latentHeatJPerKg(latent).addAssumption("Fire heat input per API 521 Table 4 ("
-            + (hasDrainage ? "21000" : "34500") + " BTU/hr/ft^2 basis); relief rate = Q/latent heat");
-
-    if (fluid != null) {
-      double pres = !Double.isNaN(reliefPressureBara) ? reliefPressureBara : fluid.getPressure("bara");
-      double temp = !Double.isNaN(reliefTemperatureK) ? reliefTemperatureK : fluid.getTemperature();
-      ReliefFluidState propState = ReliefFluidState.evaluate(fluid, pres, temp, warnings);
-      builder.reliefTemperatureK(propState.temperatureK).molarMassKgPerMol(propState.molarMassKgPerMol)
-          .compressibility(propState.compressibility).specificHeatRatio(propState.specificHeatRatio)
-          .densityKgPerM3(propState.densityKgPerM3);
-    } else {
-      warnings.add("No fluid supplied; relieving-vapour properties default to light-hydrocarbon values");
-      if (!Double.isNaN(reliefTemperatureK)) {
-        builder.reliefTemperatureK(reliefTemperatureK);
-      }
+    public FireCaseRelief setVesselDiameterM(double vesselDiameterM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    builder.assumptions(warnings);
-    return builder.build();
-  }
+    public FireCaseRelief setWettedHeightM(double wettedHeightM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FireCaseRelief setHasDrainage(boolean hasDrainage) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FireCaseRelief setHasFireFighting(boolean hasFireFighting) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FireCaseRelief setLatentHeatJPerKg(double latentHeatJPerKg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FireCaseRelief setReliefPressureBara(double reliefPressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FireCaseRelief setReliefTemperatureC(double reliefTemperatureC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FireCaseRelief setFluid(SystemInterface fluid) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReliefScenario calculate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

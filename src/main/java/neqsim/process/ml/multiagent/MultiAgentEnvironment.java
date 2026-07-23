@@ -45,349 +45,183 @@ import neqsim.process.processmodel.ProcessSystem;
  * @version 1.0
  */
 public class MultiAgentEnvironment implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  /**
-   * Coordination mode for multi-agent systems.
-   */
-  public enum CoordinationMode {
-    /** Agents act independently with local rewards. */
-    INDEPENDENT,
-    /** Agents share a team reward. */
-    COOPERATIVE,
-    /** Centralized training with decentralized execution. */
-    CTDE,
-    /** Agents communicate before acting. */
-    COMMUNICATING
-  }
-
-  private final ProcessSystem process;
-  private final Map<String, Agent> agents;
-  private final List<String> agentOrder;
-  private ConstraintManager sharedConstraints;
-  private CoordinationMode coordinationMode = CoordinationMode.INDEPENDENT;
-
-  // Episode state
-  private int currentStep = 0;
-  private int maxEpisodeSteps = 1000;
-  private boolean terminated = false;
-  private boolean truncated = false;
-  private StateVector currentGlobalState;
-
-  // Communication
-  private Map<String, double[]> messages;
-
-  /**
-   * Step result for multi-agent environment.
-   */
-  public static class MultiAgentStepResult implements Serializable {
     private static final long serialVersionUID = 1000L;
 
-    /** Observations for each agent. */
-    public final Map<String, double[]> observations;
-    /** Rewards for each agent (or shared if cooperative). */
-    public final Map<String, Double> rewards;
-    /** Whether episode terminated. */
-    public final boolean terminated;
-    /** Whether episode truncated. */
-    public final boolean truncated;
-    /** Info for each agent. */
-    public final Map<String, Map<String, Object>> infos;
-    /** Global state (for centralized critic). */
-    public final StateVector globalState;
+    /**
+     * Coordination mode for multi-agent systems.
+     */
+    public enum CoordinationMode {
+
+        /**
+         * Agents act independently with local rewards.
+         */
+        INDEPENDENT,
+        /**
+         * Agents share a team reward.
+         */
+        COOPERATIVE,
+        /**
+         * Centralized training with decentralized execution.
+         */
+        CTDE,
+        /**
+         * Agents communicate before acting.
+         */
+        COMMUNICATING
+    }
+
+    private final ProcessSystem process;
+
+    private final Map<String, Agent> agents;
+
+    private final List<String> agentOrder;
+
+    private ConstraintManager sharedConstraints;
+
+    private CoordinationMode coordinationMode = CoordinationMode.INDEPENDENT;
+
+    // Episode state
+    private int currentStep = 0;
+
+    private int maxEpisodeSteps = 1000;
+
+    private boolean terminated = false;
+
+    private boolean truncated = false;
+
+    private StateVector currentGlobalState;
+
+    // Communication
+    private Map<String, double[]> messages;
 
     /**
-     * Constructor.
-     *
-     * @param observations agent observations
-     * @param rewards agent rewards
-     * @param terminated episode terminated
-     * @param truncated episode truncated
-     * @param infos agent infos
-     * @param globalState global state
+     * Step result for multi-agent environment.
      */
-    public MultiAgentStepResult(Map<String, double[]> observations, Map<String, Double> rewards, boolean terminated,
-        boolean truncated, Map<String, Map<String, Object>> infos, StateVector globalState) {
-      this.observations = observations;
-      this.rewards = rewards;
-      this.terminated = terminated;
-      this.truncated = truncated;
-      this.infos = infos;
-      this.globalState = globalState;
-    }
-  }
+    public static class MultiAgentStepResult implements Serializable {
 
-  /**
-   * Create a multi-agent environment.
-   *
-   * @param process the process system
-   */
-  public MultiAgentEnvironment(ProcessSystem process) {
-    this.process = process;
-    this.agents = new LinkedHashMap<>();
-    this.agentOrder = new ArrayList<>();
-    this.sharedConstraints = new ConstraintManager();
-    this.messages = new HashMap<>();
-  }
+        private static final long serialVersionUID = 1000L;
 
-  /**
-   * Add an agent to the environment.
-   *
-   * @param agent the agent to add
-   * @return this environment for chaining
-   */
-  public MultiAgentEnvironment addAgent(Agent agent) {
-    agents.put(agent.getAgentId(), agent);
-    agentOrder.add(agent.getAgentId());
-    return this;
-  }
+        /**
+         * Observations for each agent.
+         */
+        public final Map<String, double[]> observations;
 
-  /**
-   * Set shared constraints for all agents.
-   *
-   * @param constraints shared constraint manager
-   * @return this environment for chaining
-   */
-  public MultiAgentEnvironment setSharedConstraints(ConstraintManager constraints) {
-    this.sharedConstraints = constraints;
-    return this;
-  }
+        /**
+         * Rewards for each agent (or shared if cooperative).
+         */
+        public final Map<String, Double> rewards;
 
-  /**
-   * Set coordination mode.
-   *
-   * @param mode coordination mode
-   * @return this environment for chaining
-   */
-  public MultiAgentEnvironment setCoordinationMode(CoordinationMode mode) {
-    this.coordinationMode = mode;
-    return this;
-  }
+        /**
+         * Whether episode terminated.
+         */
+        public final boolean terminated;
 
-  /**
-   * Set maximum episode steps.
-   *
-   * @param maxSteps maximum steps
-   * @return this environment for chaining
-   */
-  public MultiAgentEnvironment setMaxEpisodeSteps(int maxSteps) {
-    this.maxEpisodeSteps = maxSteps;
-    return this;
-  }
+        /**
+         * Whether episode truncated.
+         */
+        public final boolean truncated;
 
-  /**
-   * Reset the environment.
-   *
-   * @return initial observations for each agent
-   */
-  public Map<String, double[]> reset() {
-    currentStep = 0;
-    terminated = false;
-    truncated = false;
-    messages.clear();
+        /**
+         * Info for each agent.
+         */
+        public final Map<String, Map<String, Object>> infos;
 
-    // Reset process to initial state
-    process.run();
+        /**
+         * Global state (for centralized critic).
+         */
+        public final StateVector globalState;
 
-    // Get global state
-    currentGlobalState = getGlobalState();
-
-    // Get initial observations
-    Map<String, double[]> observations = new LinkedHashMap<>();
-    for (String agentId : agentOrder) {
-      Agent agent = agents.get(agentId);
-      observations.put(agentId, agent.getLocalObservation(currentGlobalState));
-    }
-
-    return observations;
-  }
-
-  /**
-   * Take a step with all agents' actions.
-   *
-   * @param actions map of agent ID to action array
-   * @return step result
-   */
-  public MultiAgentStepResult step(Map<String, double[]> actions) {
-    currentStep++;
-
-    // Phase 1: Communication (if enabled)
-    if (coordinationMode == CoordinationMode.COMMUNICATING) {
-      messages.clear();
-      for (String agentId : agentOrder) {
-        Agent agent = agents.get(agentId);
-        double[] msg = agent.getMessage(currentGlobalState);
-        if (msg.length > 0) {
-          messages.put(agentId, msg);
+        /**
+         * Constructor.
+         *
+         * @param observations agent observations
+         * @param rewards agent rewards
+         * @param terminated episode terminated
+         * @param truncated episode truncated
+         * @param infos agent infos
+         * @param globalState global state
+         */
+        public MultiAgentStepResult(Map<String, double[]> observations, Map<String, Double> rewards, boolean terminated, boolean truncated, Map<String, Map<String, Object>> infos, StateVector globalState) {
+            this.observations = observations;
+            this.rewards = rewards;
+            this.terminated = terminated;
+            this.truncated = truncated;
+            this.infos = infos;
+            this.globalState = globalState;
         }
-      }
-      // Distribute messages
-      for (Agent agent : agents.values()) {
-        agent.receiveMessages(messages);
-      }
     }
 
-    // Phase 2: Apply all actions
-    for (String agentId : agentOrder) {
-      Agent agent = agents.get(agentId);
-      double[] action = actions.getOrDefault(agentId, new double[agent.getActionDim()]);
-      agent.applyAction(action);
+    /**
+     * Create a multi-agent environment.
+     *
+     * @param process the process system
+     */
+    public MultiAgentEnvironment(ProcessSystem process) {
+        this.process = process;
+        this.agents = new LinkedHashMap<>();
+        this.agentOrder = new ArrayList<>();
+        this.sharedConstraints = new ConstraintManager();
+        this.messages = new HashMap<>();
     }
 
-    // Phase 3: Run process simulation
-    process.run();
-
-    // Phase 4: Get new global state
-    currentGlobalState = getGlobalState();
-
-    // Phase 5: Evaluate constraints
-    sharedConstraints.evaluate(currentGlobalState);
-    boolean constraintViolation = sharedConstraints.hasHardViolation();
-
-    // Phase 6: Compute rewards
-    Map<String, Double> rewards = new LinkedHashMap<>();
-    if (coordinationMode == CoordinationMode.COOPERATIVE) {
-      // Shared team reward
-      double teamReward = computeTeamReward(currentGlobalState, actions);
-      for (String agentId : agentOrder) {
-        rewards.put(agentId, teamReward);
-      }
-    } else {
-      // Individual rewards
-      for (String agentId : agentOrder) {
-        Agent agent = agents.get(agentId);
-        double[] action = actions.getOrDefault(agentId, new double[agent.getActionDim()]);
-        double reward = agent.computeReward(currentGlobalState, action);
-        // Add constraint penalty
-        if (constraintViolation) {
-          reward -= 100.0;
-        }
-        rewards.put(agentId, reward);
-      }
+    public MultiAgentEnvironment addAgent(Agent agent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Phase 7: Check termination
-    terminated = constraintViolation;
-    for (Agent agent : agents.values()) {
-      if (agent.isTerminated(currentGlobalState)) {
-        terminated = true;
-        break;
-      }
+    public MultiAgentEnvironment setSharedConstraints(ConstraintManager constraints) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Check truncation
-    truncated = currentStep >= maxEpisodeSteps && !terminated;
-
-    // Phase 8: Get new observations
-    Map<String, double[]> observations = new LinkedHashMap<>();
-    Map<String, Map<String, Object>> infos = new LinkedHashMap<>();
-
-    for (String agentId : agentOrder) {
-      Agent agent = agents.get(agentId);
-      observations.put(agentId, agent.getLocalObservation(currentGlobalState));
-
-      Map<String, Object> info = new HashMap<>();
-      info.put("step", currentStep);
-      info.put("constraint_violations", sharedConstraints.getViolations().size());
-      infos.put(agentId, info);
+    public MultiAgentEnvironment setCoordinationMode(CoordinationMode mode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new MultiAgentStepResult(observations, rewards, terminated, truncated, infos, currentGlobalState);
-  }
-
-  /**
-   * Get global state from process.
-   *
-   * @return global state vector
-   */
-  protected StateVector getGlobalState() {
-    // Override in subclass to collect from all equipment
-    StateVector state = new StateVector();
-    // Basic state from first unit
-    if (process.getUnitOperations().size() > 0) {
-      ProcessEquipmentInterface unit = process.getUnitOperations().get(0);
-      if (unit.getFluid() != null) {
-        state.add("pressure", unit.getFluid().getPressure("bar"), 0.0, 200.0, "bar");
-        state.add("temperature", unit.getFluid().getTemperature("K"), 200.0, 500.0, "K");
-      }
+    public MultiAgentEnvironment setMaxEpisodeSteps(int maxSteps) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return state;
-  }
 
-  /**
-   * Compute team reward for cooperative mode.
-   *
-   * @param state global state
-   * @param actions all agent actions
-   * @return team reward
-   */
-  protected double computeTeamReward(StateVector state, Map<String, double[]> actions) {
-    double reward = 1.0; // Survival reward
-    reward -= sharedConstraints.getTotalViolationPenalty();
-    return reward;
-  }
+    public Map<String, double[]> reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if episode is done.
-   *
-   * @return true if terminated or truncated
-   */
-  public boolean isDone() {
-    return terminated || truncated;
-  }
+    public MultiAgentStepResult step(Map<String, double[]> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of agents.
-   *
-   * @return agent count
-   */
-  public int getNumAgents() {
-    return agents.size();
-  }
+    protected StateVector getGlobalState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get agent IDs in order.
-   *
-   * @return list of agent IDs
-   */
-  public List<String> getAgentIds() {
-    return new ArrayList<>(agentOrder);
-  }
+    protected double computeTeamReward(StateVector state, Map<String, double[]> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get a specific agent.
-   *
-   * @param agentId agent ID
-   * @return the agent
-   */
-  public Agent getAgent(String agentId) {
-    return agents.get(agentId);
-  }
+    public boolean isDone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get current global state.
-   *
-   * @return current state
-   */
-  public StateVector getCurrentGlobalState() {
-    return currentGlobalState;
-  }
+    public int getNumAgents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the process system.
-   *
-   * @return process system
-   */
-  public ProcessSystem getProcess() {
-    return process;
-  }
+    public List<String> getAgentIds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get current step.
-   *
-   * @return step count
-   */
-  public int getCurrentStep() {
-    return currentStep;
-  }
+    public Agent getAgent(String agentId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StateVector getCurrentGlobalState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessSystem getProcess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getCurrentStep() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

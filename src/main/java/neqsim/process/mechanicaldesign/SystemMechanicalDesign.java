@@ -56,1038 +56,585 @@ import neqsim.process.processmodel.ProcessSystem;
  * @version 2.0
  */
 public class SystemMechanicalDesign implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(SystemMechanicalDesign.class);
-
-  ProcessSystem processSystem = null;
-  double totalPlotSpace = 0.0;
-  double totalVolume = 0.0;
-  double totalWeight = 0.0;
-  int numberOfModules = 0;
-
-  // ============================================================================
-  // Enhanced Breakdown Data
-  // ============================================================================
-
-  /** Weight breakdown by equipment type (e.g., "Separator", "Compressor", "Valve"). */
-  private Map<String, Double> weightByEquipmentType = new LinkedHashMap<String, Double>();
-
-  /** Weight breakdown by discipline (Mechanical, Piping, E and I, Structural). */
-  private Map<String, Double> weightByDiscipline = new LinkedHashMap<String, Double>();
-
-  /** Equipment count by type. */
-  private Map<String, Integer> equipmentCountByType = new LinkedHashMap<String, Integer>();
-
-  /** Equipment list with design data. */
-  private List<EquipmentDesignSummary> equipmentList = new ArrayList<EquipmentDesignSummary>();
-
-  // ============================================================================
-  // Utility Requirements
-  // ============================================================================
-
-  /** Total power required (compressors, pumps) [kW]. */
-  private double totalPowerRequired = 0.0;
-
-  /** Total power recovered (expanders) [kW]. */
-  private double totalPowerRecovered = 0.0;
-
-  /** Total heating duty (heaters) [kW]. */
-  private double totalHeatingDuty = 0.0;
-
-  /** Total cooling duty (coolers) [kW]. */
-  private double totalCoolingDuty = 0.0;
-
-  // ============================================================================
-  // Plot/Module Dimensions
-  // ============================================================================
-
-  /** Total footprint length [m]. */
-  private double totalFootprintLength = 0.0;
-
-  /** Total footprint width [m]. */
-  private double totalFootprintWidth = 0.0;
-
-  /** Maximum equipment height [m]. */
-  private double maxEquipmentHeight = 0.0;
-
-  // ============================================================================
-  // Equipment Design Summary Inner Class
-  // ============================================================================
-
-  /**
-   * Summary of key design data for a single equipment item.
-   */
-  public static class EquipmentDesignSummary implements java.io.Serializable {
-    private static final long serialVersionUID = 1000L;
-
-    private String name;
-    private String type;
-    private double weight;
-    private double designPressure;
-    private double designTemperature;
-    private double power;
-    private double duty;
-    private String dimensions;
-    private double length;
-    private double width;
-    private double height;
 
     /**
-     * Constructor for EquipmentDesignSummary.
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001L;
+
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(SystemMechanicalDesign.class);
+
+    ProcessSystem processSystem = null;
+
+    double totalPlotSpace = 0.0;
+
+    double totalVolume = 0.0;
+
+    double totalWeight = 0.0;
+
+    int numberOfModules = 0;
+
+    // ============================================================================
+    // Enhanced Breakdown Data
+    // ============================================================================
+    /**
+     * Weight breakdown by equipment type (e.g., "Separator", "Compressor", "Valve").
+     */
+    private Map<String, Double> weightByEquipmentType = new LinkedHashMap<String, Double>();
+
+    /**
+     * Weight breakdown by discipline (Mechanical, Piping, E and I, Structural).
+     */
+    private Map<String, Double> weightByDiscipline = new LinkedHashMap<String, Double>();
+
+    /**
+     * Equipment count by type.
+     */
+    private Map<String, Integer> equipmentCountByType = new LinkedHashMap<String, Integer>();
+
+    /**
+     * Equipment list with design data.
+     */
+    private List<EquipmentDesignSummary> equipmentList = new ArrayList<EquipmentDesignSummary>();
+
+    // ============================================================================
+    // Utility Requirements
+    // ============================================================================
+    /**
+     * Total power required (compressors, pumps) [kW].
+     */
+    private double totalPowerRequired = 0.0;
+
+    /**
+     * Total power recovered (expanders) [kW].
+     */
+    private double totalPowerRecovered = 0.0;
+
+    /**
+     * Total heating duty (heaters) [kW].
+     */
+    private double totalHeatingDuty = 0.0;
+
+    /**
+     * Total cooling duty (coolers) [kW].
+     */
+    private double totalCoolingDuty = 0.0;
+
+    // ============================================================================
+    // Plot/Module Dimensions
+    // ============================================================================
+    /**
+     * Total footprint length [m].
+     */
+    private double totalFootprintLength = 0.0;
+
+    /**
+     * Total footprint width [m].
+     */
+    private double totalFootprintWidth = 0.0;
+
+    /**
+     * Maximum equipment height [m].
+     */
+    private double maxEquipmentHeight = 0.0;
+
+    // ============================================================================
+    // Equipment Design Summary Inner Class
+    // ============================================================================
+    /**
+     * Summary of key design data for a single equipment item.
+     */
+    public static class EquipmentDesignSummary implements java.io.Serializable {
+
+        private static final long serialVersionUID = 1000L;
+
+        private String name;
+
+        private String type;
+
+        private double weight;
+
+        private double designPressure;
+
+        private double designTemperature;
+
+        private double power;
+
+        private double duty;
+
+        private String dimensions;
+
+        private double length;
+
+        private double width;
+
+        private double height;
+
+        /**
+         * Constructor for EquipmentDesignSummary.
+         *
+         * @param name equipment name
+         * @param type equipment type
+         */
+        public EquipmentDesignSummary(String name, String type) {
+            this.name = name;
+            this.type = type;
+        }
+
+        public String getName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getType() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getWeight() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setWeight(double weight) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDesignPressure() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setDesignPressure(double designPressure) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDesignTemperature() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setDesignTemperature(double designTemperature) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getPower() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setPower(double power) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDuty() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setDuty(double duty) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getDimensions() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setDimensions(String dimensions) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getLength() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setLength(double length) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getWidth() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setWidth(double width) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getHeight() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setHeight(double height) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    /**
+     * Constructor for SystemMechanicalDesign.
      *
-     * @param name equipment name
+     * @param processSystem a {@link neqsim.process.processmodel.ProcessSystem} object
+     */
+    public SystemMechanicalDesign(ProcessSystem processSystem) {
+        this.processSystem = processSystem;
+    }
+
+    public ProcessSystem getProcess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCompanySpecificDesignStandards(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void runDesignCalculation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Reset all accumulators before running calculations.
+     */
+    private void resetAccumulators() {
+        totalPlotSpace = 0.0;
+        totalVolume = 0.0;
+        totalWeight = 0.0;
+        numberOfModules = 0;
+        totalFootprintLength = 0.0;
+        totalFootprintWidth = 0.0;
+        maxEquipmentHeight = 0.0;
+        totalPowerRequired = 0.0;
+        totalPowerRecovered = 0.0;
+        totalHeatingDuty = 0.0;
+        totalCoolingDuty = 0.0;
+        weightByEquipmentType.clear();
+        weightByDiscipline.clear();
+        equipmentCountByType.clear();
+        equipmentList.clear();
+        // Initialize discipline categories
+        weightByDiscipline.put("Mechanical Equipment", 0.0);
+        weightByDiscipline.put("Piping", 0.0);
+        weightByDiscipline.put("Electrical & Instrumentation", 0.0);
+        weightByDiscipline.put("Structural Steel", 0.0);
+    }
+
+    /**
+     * Classify equipment into a type category.
+     *
+     * @param equipment the equipment to classify
+     * @return the equipment type name
+     */
+    private String classifyEquipment(ProcessEquipmentInterface equipment) {
+        String className = equipment.getClass().getSimpleName();
+        // Map specific classes to broader categories
+        if (className.contains("Separator") || className.contains("Scrubber")) {
+            return "Separator";
+        } else if (className.contains("Compressor")) {
+            return "Compressor";
+        } else if (className.contains("Pump")) {
+            return "Pump";
+        } else if (className.contains("Expander")) {
+            return "Expander";
+        } else if (className.contains("HeatExchanger") || className.contains("Cooler") || className.contains("Heater")) {
+            return "Heat Exchanger";
+        } else if (className.contains("Valve")) {
+            return "Valve";
+        } else if (className.contains("Tank")) {
+            return "Tank";
+        } else if (className.contains("Column") || className.contains("Distillation") || className.contains("Absorber")) {
+            return "Column";
+        } else if (className.contains("Mixer") || className.contains("Splitter")) {
+            return "Mixer/Splitter";
+        } else if (className.contains("Stream")) {
+            return "Stream";
+        } else if (className.contains("Pipeline") || className.contains("Pipe")) {
+            return "Pipeline";
+        } else if (className.contains("Well")) {
+            return "Well";
+        } else if (className.contains("Reservoir")) {
+            return "Reservoir";
+        } else {
+            return "Other";
+        }
+    }
+
+    /**
+     * Accumulate weight by equipment type.
+     *
      * @param type equipment type
+     * @param weight weight to add
      */
-    public EquipmentDesignSummary(String name, String type) {
-      this.name = name;
-      this.type = type;
+    private void accumulateByType(String type, double weight) {
+        Double current = weightByEquipmentType.get(type);
+        if (current == null) {
+            current = 0.0;
+        }
+        weightByEquipmentType.put(type, current + weight);
+        Integer count = equipmentCountByType.get(type);
+        if (count == null) {
+            count = 0;
+        }
+        equipmentCountByType.put(type, count + 1);
     }
 
     /**
-     * Get equipment name.
+     * Accumulate weight by discipline.
      *
-     * @return name
+     * @param mecDesign mechanical design object
      */
-    public String getName() {
-      return name;
+    private void accumulateByDiscipline(MechanicalDesign mecDesign) {
+        // Mechanical equipment (vessels, rotating equipment)
+        double mechWeight = mecDesign.getWeightTotal() - mecDesign.getWeightPiping() - mecDesign.getWeightElectroInstrument() - mecDesign.getWeightStructualSteel();
+        weightByDiscipline.put("Mechanical Equipment", weightByDiscipline.get("Mechanical Equipment") + Math.max(0, mechWeight));
+        // Piping
+        weightByDiscipline.put("Piping", weightByDiscipline.get("Piping") + mecDesign.getWeightPiping());
+        // E&I
+        weightByDiscipline.put("Electrical & Instrumentation", weightByDiscipline.get("Electrical & Instrumentation") + mecDesign.getWeightElectroInstrument());
+        // Structural
+        weightByDiscipline.put("Structural Steel", weightByDiscipline.get("Structural Steel") + mecDesign.getWeightStructualSteel());
     }
 
     /**
-     * Get equipment type.
+     * Accumulate utility requirements from equipment.
      *
-     * @return type
+     * @param equipment the equipment to check
      */
-    public String getType() {
-      return type;
+    private void accumulateUtilities(ProcessEquipmentInterface equipment) {
+        try {
+            if (equipment instanceof Compressor) {
+                Compressor comp = (Compressor) equipment;
+                totalPowerRequired += comp.getPower("kW");
+            } else if (equipment instanceof Pump) {
+                Pump pump = (Pump) equipment;
+                totalPowerRequired += pump.getPower("kW");
+            } else if (equipment instanceof Expander) {
+                Expander exp = (Expander) equipment;
+                totalPowerRecovered += Math.abs(exp.getPower("kW"));
+            } else if (equipment instanceof Heater) {
+                Heater heater = (Heater) equipment;
+                double duty = heater.getDuty();
+                if (duty > 0) {
+                    // Convert to kW
+                    totalHeatingDuty += duty / 1000.0;
+                } else {
+                    totalCoolingDuty += Math.abs(duty) / 1000.0;
+                }
+            }
+        } catch (Exception e) {
+            // Ignore if equipment doesn't have power/duty
+        }
     }
 
     /**
-     * Get equipment weight in kg.
+     * Create an equipment design summary.
      *
-     * @return weight in kg
+     * @param equipment the equipment
+     * @param mecDesign the mechanical design
+     * @return equipment design summary
      */
-    public double getWeight() {
-      return weight;
+    private EquipmentDesignSummary createEquipmentSummary(ProcessEquipmentInterface equipment, MechanicalDesign mecDesign) {
+        String type = classifyEquipment(equipment);
+        EquipmentDesignSummary summary = new EquipmentDesignSummary(equipment.getName(), type);
+        summary.setWeight(mecDesign.getWeightTotal());
+        summary.setDesignPressure(mecDesign.getMaxOperationPressure() * 1.1);
+        summary.setDesignTemperature(mecDesign.getMaxOperationTemperature() + 30);
+        // Set power/duty based on equipment type
+        try {
+            if (equipment instanceof Compressor) {
+                summary.setPower(((Compressor) equipment).getPower("kW"));
+            } else if (equipment instanceof Pump) {
+                summary.setPower(((Pump) equipment).getPower("kW"));
+            } else if (equipment instanceof Expander) {
+                summary.setPower(-Math.abs(((Expander) equipment).getPower("kW")));
+            } else if (equipment instanceof Heater) {
+                summary.setDuty(((Heater) equipment).getDuty() / 1000.0);
+            }
+        } catch (Exception e) {
+            // Ignore
+        }
+        // Set dimensions
+        String dims = String.format("%.1fm x %.1fm x %.1fm", mecDesign.getModuleLength(), mecDesign.getModuleWidth(), mecDesign.getModuleHeight());
+        summary.setDimensions(dims);
+        return summary;
+    }
+
+    public void setDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalPlotSpace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getTotalNumberOfModules() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // New Getters for Enhanced Breakdowns
+    // ============================================================================
+    public Map<String, Double> getWeightByEquipmentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> getWeightByDiscipline() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Integer> getEquipmentCountByType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<EquipmentDesignSummary> getEquipmentList() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalPowerRequired() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalPowerRecovered() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getNetPowerRequirement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalHeatingDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalCoolingDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalFootprintLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalFootprintWidth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxEquipmentHeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // Summary Report Generation
+    // ============================================================================
+    public String generateSummaryReport() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Set equipment weight.
+     * Generate a JSON-format summary (legacy method).
      *
-     * @param weight weight in kg
+     * @return JSON string
+     * @deprecated Use {@link #toJson()} instead for proper Gson serialization
      */
-    public void setWeight(double weight) {
-      this.weight = weight;
+    @Deprecated
+    public String generateJsonSummary() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\n");
+        sb.append(String.format("  \"processName\": \"%s\",\n", processSystem.getName()));
+        sb.append(String.format("  \"totalWeight\": %.1f,\n", totalWeight));
+        sb.append(String.format("  \"totalVolume\": %.1f,\n", totalVolume));
+        sb.append(String.format("  \"totalPlotSpace\": %.1f,\n", totalPlotSpace));
+        sb.append(String.format("  \"equipmentCount\": %d,\n", numberOfModules));
+        sb.append(String.format("  \"powerRequired\": %.1f,\n", totalPowerRequired));
+        sb.append(String.format("  \"powerRecovered\": %.1f,\n", totalPowerRecovered));
+        sb.append(String.format("  \"heatingDuty\": %.1f,\n", totalHeatingDuty));
+        sb.append(String.format("  \"coolingDuty\": %.1f,\n", totalCoolingDuty));
+        sb.append("  \"weightByType\": {\n");
+        int i = 0;
+        for (Map.Entry<String, Double> entry : weightByEquipmentType.entrySet()) {
+            sb.append(String.format("    \"%s\": %.1f", entry.getKey(), entry.getValue()));
+            sb.append((++i < weightByEquipmentType.size()) ? ",\n" : "\n");
+        }
+        sb.append("  },\n");
+        sb.append("  \"weightByDiscipline\": {\n");
+        i = 0;
+        for (Map.Entry<String, Double> entry : weightByDiscipline.entrySet()) {
+            sb.append(String.format("    \"%s\": %.1f", entry.getKey(), entry.getValue()));
+            sb.append((++i < weightByDiscipline.size()) ? ",\n" : "\n");
+        }
+        sb.append("  }\n");
+        sb.append("}\n");
+        return sb.toString();
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toCompactJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public MechanicalDesignResponse getResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Get design pressure in bara.
+     * Truncate a string to a maximum length.
      *
-     * @return design pressure in bara
+     * @param str the string
+     * @param maxLen maximum length
+     * @return truncated string
      */
-    public double getDesignPressure() {
-      return designPressure;
+    private String truncate(String str, int maxLen) {
+        if (str == null) {
+            return "";
+        }
+        return (str.length() <= maxLen) ? str : str.substring(0, maxLen - 2) + "..";
     }
 
     /**
-     * Set design pressure.
+     * Repeat a string n times (Java 8 compatible).
      *
-     * @param designPressure pressure in bara
+     * @param str string to repeat
+     * @param count number of times
+     * @return repeated string
      */
-    public void setDesignPressure(double designPressure) {
-      this.designPressure = designPressure;
+    private static String repeat(String str, int count) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            sb.append(str);
+        }
+        return sb.toString();
     }
 
-    /**
-     * Get design temperature in °C.
-     *
-     * @return design temperature in °C
-     */
-    public double getDesignTemperature() {
-      return designTemperature;
+    public double getMechanicalWeight(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set design temperature.
-     *
-     * @param designTemperature temperature in °C
-     */
-    public void setDesignTemperature(double designTemperature) {
-      this.designTemperature = designTemperature;
+    // ============================================================================
+    // Cost Estimation Integration
+    // ============================================================================
+    public neqsim.process.costestimation.ProcessCostEstimate getCostEstimate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get power in kW.
-     *
-     * @return power in kW
-     */
-    public double getPower() {
-      return power;
-    }
-
-    /**
-     * Set power.
-     *
-     * @param power power in kW
-     */
-    public void setPower(double power) {
-      this.power = power;
-    }
-
-    /**
-     * Get duty in kW.
-     *
-     * @return duty in kW
-     */
-    public double getDuty() {
-      return duty;
-    }
-
-    /**
-     * Set duty.
-     *
-     * @param duty duty in kW
-     */
-    public void setDuty(double duty) {
-      this.duty = duty;
-    }
-
-    /**
-     * Get dimensions string.
-     *
-     * @return dimensions description
-     */
-    public String getDimensions() {
-      return dimensions;
-    }
-
-    /**
-     * Set dimensions string.
-     *
-     * @param dimensions dimensions description
-     */
-    public void setDimensions(String dimensions) {
-      this.dimensions = dimensions;
-    }
-
-    /**
-     * Get length in meters.
-     *
-     * @return length in meters
-     */
-    public double getLength() {
-      return length;
-    }
-
-    /**
-     * Set length.
-     *
-     * @param length length in meters
-     */
-    public void setLength(double length) {
-      this.length = length;
-    }
-
-    /**
-     * Get width in meters.
-     *
-     * @return width in meters
-     */
-    public double getWidth() {
-      return width;
-    }
-
-    /**
-     * Set width.
-     *
-     * @param width width in meters
-     */
-    public void setWidth(double width) {
-      this.width = width;
-    }
-
-    /**
-     * Get height in meters.
-     *
-     * @return height in meters
-     */
-    public double getHeight() {
-      return height;
-    }
-
-    /**
-     * Set height.
-     *
-     * @param height height in meters
-     */
-    public void setHeight(double height) {
-      this.height = height;
+    public String toJsonWithCosts() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String toString() {
-      return String.format("%-20s %-15s %10.0f kg", name, type, weight);
-    }
-  }
-
-  /**
-   * Constructor for SystemMechanicalDesign.
-   *
-   * @param processSystem a {@link neqsim.process.processmodel.ProcessSystem} object
-   */
-  public SystemMechanicalDesign(ProcessSystem processSystem) {
-    this.processSystem = processSystem;
-  }
-
-  /**
-   * getProcess.
-   *
-   * @return a {@link neqsim.process.processmodel.ProcessSystem} object
-   */
-  public ProcessSystem getProcess() {
-    return processSystem;
-  }
-
-  /**
-   * setCompanySpecificDesignStandards.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public void setCompanySpecificDesignStandards(String name) {
-    for (int i = 0; i < this.processSystem.getUnitOperations().size(); i++) {
-      this.getProcess().getUnitOperations().get(i).getMechanicalDesign().setCompanySpecificDesignStandards(name);
-    }
-  }
-
-  /**
-   * Run design calculations for all equipment in the process system.
-   *
-   * <p>
-   * This method iterates through all unit operations, initializes their mechanical design, runs calculations, and
-   * aggregates the results. After calling this method, all getters will return updated values.
-   * </p>
-   */
-  public void runDesignCalculation() {
-    // Reset all accumulators
-    resetAccumulators();
-
-    ArrayList<String> names = this.processSystem.getAllUnitNames();
-    for (int i = 0; i < names.size(); i++) {
-      try {
-        ProcessEquipmentInterface equipment = this.processSystem.getUnit(names.get(i));
-        if (equipment == null) {
-          continue;
-        }
-
-        equipment.initMechanicalDesign();
-        MechanicalDesign mecDesign = equipment.getMechanicalDesign();
-        mecDesign.calcDesign();
-
-        // Accumulate totals
-        double plotSpace = mecDesign.getModuleHeight() * mecDesign.getModuleLength();
-        totalPlotSpace += plotSpace;
-        totalVolume += mecDesign.getVolumeTotal();
-        totalWeight += mecDesign.getWeightTotal();
-        numberOfModules++;
-
-        // Track dimensions
-        totalFootprintLength += mecDesign.getModuleLength();
-        totalFootprintWidth = Math.max(totalFootprintWidth, mecDesign.getModuleWidth());
-        maxEquipmentHeight = Math.max(maxEquipmentHeight, mecDesign.getModuleHeight());
-
-        // Classify equipment and accumulate by type
-        String equipmentType = classifyEquipment(equipment);
-        accumulateByType(equipmentType, mecDesign.getWeightTotal());
-
-        // Accumulate by discipline
-        accumulateByDiscipline(mecDesign);
-
-        // Accumulate utility requirements
-        accumulateUtilities(equipment);
-
-        // Create equipment summary
-        EquipmentDesignSummary summary = createEquipmentSummary(equipment, mecDesign);
-        equipmentList.add(summary);
-
-      } catch (Exception ex) {
-        logger.error("Error processing equipment " + names.get(i) + ": " + ex.getMessage(), ex);
-      }
-    }
-  }
-
-  /**
-   * Reset all accumulators before running calculations.
-   */
-  private void resetAccumulators() {
-    totalPlotSpace = 0.0;
-    totalVolume = 0.0;
-    totalWeight = 0.0;
-    numberOfModules = 0;
-    totalFootprintLength = 0.0;
-    totalFootprintWidth = 0.0;
-    maxEquipmentHeight = 0.0;
-    totalPowerRequired = 0.0;
-    totalPowerRecovered = 0.0;
-    totalHeatingDuty = 0.0;
-    totalCoolingDuty = 0.0;
-    weightByEquipmentType.clear();
-    weightByDiscipline.clear();
-    equipmentCountByType.clear();
-    equipmentList.clear();
-
-    // Initialize discipline categories
-    weightByDiscipline.put("Mechanical Equipment", 0.0);
-    weightByDiscipline.put("Piping", 0.0);
-    weightByDiscipline.put("Electrical & Instrumentation", 0.0);
-    weightByDiscipline.put("Structural Steel", 0.0);
-  }
-
-  /**
-   * Classify equipment into a type category.
-   *
-   * @param equipment the equipment to classify
-   * @return the equipment type name
-   */
-  private String classifyEquipment(ProcessEquipmentInterface equipment) {
-    String className = equipment.getClass().getSimpleName();
-
-    // Map specific classes to broader categories
-    if (className.contains("Separator") || className.contains("Scrubber")) {
-      return "Separator";
-    } else if (className.contains("Compressor")) {
-      return "Compressor";
-    } else if (className.contains("Pump")) {
-      return "Pump";
-    } else if (className.contains("Expander")) {
-      return "Expander";
-    } else if (className.contains("HeatExchanger") || className.contains("Cooler") || className.contains("Heater")) {
-      return "Heat Exchanger";
-    } else if (className.contains("Valve")) {
-      return "Valve";
-    } else if (className.contains("Tank")) {
-      return "Tank";
-    } else if (className.contains("Column") || className.contains("Distillation") || className.contains("Absorber")) {
-      return "Column";
-    } else if (className.contains("Mixer") || className.contains("Splitter")) {
-      return "Mixer/Splitter";
-    } else if (className.contains("Stream")) {
-      return "Stream";
-    } else if (className.contains("Pipeline") || className.contains("Pipe")) {
-      return "Pipeline";
-    } else if (className.contains("Well")) {
-      return "Well";
-    } else if (className.contains("Reservoir")) {
-      return "Reservoir";
-    } else {
-      return "Other";
-    }
-  }
-
-  /**
-   * Accumulate weight by equipment type.
-   *
-   * @param type equipment type
-   * @param weight weight to add
-   */
-  private void accumulateByType(String type, double weight) {
-    Double current = weightByEquipmentType.get(type);
-    if (current == null) {
-      current = 0.0;
-    }
-    weightByEquipmentType.put(type, current + weight);
-
-    Integer count = equipmentCountByType.get(type);
-    if (count == null) {
-      count = 0;
-    }
-    equipmentCountByType.put(type, count + 1);
-  }
-
-  /**
-   * Accumulate weight by discipline.
-   *
-   * @param mecDesign mechanical design object
-   */
-  private void accumulateByDiscipline(MechanicalDesign mecDesign) {
-    // Mechanical equipment (vessels, rotating equipment)
-    double mechWeight = mecDesign.getWeightTotal() - mecDesign.getWeightPiping()
-        - mecDesign.getWeightElectroInstrument() - mecDesign.getWeightStructualSteel();
-    weightByDiscipline.put("Mechanical Equipment",
-        weightByDiscipline.get("Mechanical Equipment") + Math.max(0, mechWeight));
-
-    // Piping
-    weightByDiscipline.put("Piping", weightByDiscipline.get("Piping") + mecDesign.getWeightPiping());
-
-    // E&I
-    weightByDiscipline.put("Electrical & Instrumentation",
-        weightByDiscipline.get("Electrical & Instrumentation") + mecDesign.getWeightElectroInstrument());
-
-    // Structural
-    weightByDiscipline.put("Structural Steel",
-        weightByDiscipline.get("Structural Steel") + mecDesign.getWeightStructualSteel());
-  }
-
-  /**
-   * Accumulate utility requirements from equipment.
-   *
-   * @param equipment the equipment to check
-   */
-  private void accumulateUtilities(ProcessEquipmentInterface equipment) {
-    try {
-      if (equipment instanceof Compressor) {
-        Compressor comp = (Compressor) equipment;
-        totalPowerRequired += comp.getPower("kW");
-      } else if (equipment instanceof Pump) {
-        Pump pump = (Pump) equipment;
-        totalPowerRequired += pump.getPower("kW");
-      } else if (equipment instanceof Expander) {
-        Expander exp = (Expander) equipment;
-        totalPowerRecovered += Math.abs(exp.getPower("kW"));
-      } else if (equipment instanceof Heater) {
-        Heater heater = (Heater) equipment;
-        double duty = heater.getDuty();
-        if (duty > 0) {
-          totalHeatingDuty += duty / 1000.0; // Convert to kW
-        } else {
-          totalCoolingDuty += Math.abs(duty) / 1000.0;
-        }
-      }
-    } catch (Exception e) {
-      // Ignore if equipment doesn't have power/duty
-    }
-  }
-
-  /**
-   * Create an equipment design summary.
-   *
-   * @param equipment the equipment
-   * @param mecDesign the mechanical design
-   * @return equipment design summary
-   */
-  private EquipmentDesignSummary createEquipmentSummary(ProcessEquipmentInterface equipment,
-      MechanicalDesign mecDesign) {
-    String type = classifyEquipment(equipment);
-    EquipmentDesignSummary summary = new EquipmentDesignSummary(equipment.getName(), type);
-    summary.setWeight(mecDesign.getWeightTotal());
-    summary.setDesignPressure(mecDesign.getMaxOperationPressure() * 1.1);
-    summary.setDesignTemperature(mecDesign.getMaxOperationTemperature() + 30);
-
-    // Set power/duty based on equipment type
-    try {
-      if (equipment instanceof Compressor) {
-        summary.setPower(((Compressor) equipment).getPower("kW"));
-      } else if (equipment instanceof Pump) {
-        summary.setPower(((Pump) equipment).getPower("kW"));
-      } else if (equipment instanceof Expander) {
-        summary.setPower(-Math.abs(((Expander) equipment).getPower("kW")));
-      } else if (equipment instanceof Heater) {
-        summary.setDuty(((Heater) equipment).getDuty() / 1000.0);
-      }
-    } catch (Exception e) {
-      // Ignore
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Set dimensions
-    String dims = String.format("%.1fm x %.1fm x %.1fm", mecDesign.getModuleLength(), mecDesign.getModuleWidth(),
-        mecDesign.getModuleHeight());
-    summary.setDimensions(dims);
-
-    return summary;
-  }
-
-  /**
-   * setDesign.
-   */
-  public void setDesign() {
-    for (int i = 0; i < this.processSystem.getUnitOperations().size(); i++) {
-      this.processSystem.getUnitOperations().get(i).getMechanicalDesign().setDesign();
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
-
-  /**
-   * Getter for the field <code>totalPlotSpace</code>.
-   *
-   * @return a double
-   */
-  public double getTotalPlotSpace() {
-    return totalPlotSpace;
-  }
-
-  /**
-   * Getter for the field <code>totalVolume</code>.
-   *
-   * @return a double
-   */
-  public double getTotalVolume() {
-    return totalVolume;
-  }
-
-  /**
-   * Getter for the field <code>totalWeight</code>.
-   *
-   * @return a double
-   */
-  public double getTotalWeight() {
-    return totalWeight;
-  }
-
-  /**
-   * Get the total number of modules.
-   *
-   * @return number of modules
-   */
-  public int getTotalNumberOfModules() {
-    return numberOfModules;
-  }
-
-  // ============================================================================
-  // New Getters for Enhanced Breakdowns
-  // ============================================================================
-
-  /**
-   * Get weight breakdown by equipment type.
-   *
-   * @return map of equipment type to total weight in kg
-   */
-  public Map<String, Double> getWeightByEquipmentType() {
-    return new LinkedHashMap<String, Double>(weightByEquipmentType);
-  }
-
-  /**
-   * Get weight breakdown by discipline.
-   *
-   * @return map of discipline to total weight in kg
-   */
-  public Map<String, Double> getWeightByDiscipline() {
-    return new LinkedHashMap<String, Double>(weightByDiscipline);
-  }
-
-  /**
-   * Get equipment count by type.
-   *
-   * @return map of equipment type to count
-   */
-  public Map<String, Integer> getEquipmentCountByType() {
-    return new LinkedHashMap<String, Integer>(equipmentCountByType);
-  }
-
-  /**
-   * Get list of all equipment with design summaries.
-   *
-   * @return list of equipment design summaries
-   */
-  public List<EquipmentDesignSummary> getEquipmentList() {
-    return new ArrayList<EquipmentDesignSummary>(equipmentList);
-  }
-
-  /**
-   * Get total power required (compressors + pumps).
-   *
-   * @return total power in kW
-   */
-  public double getTotalPowerRequired() {
-    return totalPowerRequired;
-  }
-
-  /**
-   * Get total power recovered (expanders).
-   *
-   * @return total recovered power in kW
-   */
-  public double getTotalPowerRecovered() {
-    return totalPowerRecovered;
-  }
-
-  /**
-   * Get net power requirement.
-   *
-   * @return net power (required - recovered) in kW
-   */
-  public double getNetPowerRequirement() {
-    return totalPowerRequired - totalPowerRecovered;
-  }
-
-  /**
-   * Get total heating duty.
-   *
-   * @return total heating duty in kW
-   */
-  public double getTotalHeatingDuty() {
-    return totalHeatingDuty;
-  }
-
-  /**
-   * Get total cooling duty.
-   *
-   * @return total cooling duty in kW
-   */
-  public double getTotalCoolingDuty() {
-    return totalCoolingDuty;
-  }
-
-  /**
-   * Get total footprint length.
-   *
-   * @return total length in meters
-   */
-  public double getTotalFootprintLength() {
-    return totalFootprintLength;
-  }
-
-  /**
-   * Get total footprint width.
-   *
-   * @return maximum width in meters
-   */
-  public double getTotalFootprintWidth() {
-    return totalFootprintWidth;
-  }
-
-  /**
-   * Get maximum equipment height.
-   *
-   * @return maximum height in meters
-   */
-  public double getMaxEquipmentHeight() {
-    return maxEquipmentHeight;
-  }
-
-  // ============================================================================
-  // Summary Report Generation
-  // ============================================================================
-
-  /**
-   * Generate a comprehensive summary report.
-   *
-   * @return formatted summary report string
-   */
-  public String generateSummaryReport() {
-    StringBuilder sb = new StringBuilder();
-    String separator = repeat("=", 70);
-    String subSeparator = repeat("-", 70);
-
-    sb.append(separator).append("\n");
-    sb.append("PROCESS MECHANICAL DESIGN SUMMARY\n");
-    sb.append("Process: ").append(processSystem.getName()).append("\n");
-    sb.append(separator).append("\n\n");
-
-    // Overall Summary
-    sb.append("OVERALL SUMMARY\n");
-    sb.append(subSeparator).append("\n");
-    sb.append(String.format("Total Equipment Count:     %d\n", numberOfModules));
-    sb.append(String.format("Total Weight:              %.0f kg (%.1f tonnes)\n", totalWeight, totalWeight / 1000.0));
-    sb.append(String.format("Total Volume:              %.1f m³\n", totalVolume));
-    sb.append(String.format("Total Plot Space:          %.1f m²\n", totalPlotSpace));
-    sb.append(String.format("Footprint (L x W):         %.1f x %.1f m\n", totalFootprintLength, totalFootprintWidth));
-    sb.append(String.format("Max Equipment Height:      %.1f m\n", maxEquipmentHeight));
-    sb.append("\n");
-
-    // Utility Requirements
-    sb.append("UTILITY REQUIREMENTS\n");
-    sb.append(subSeparator).append("\n");
-    sb.append(String.format("Power Required:            %.0f kW\n", totalPowerRequired));
-    sb.append(String.format("Power Recovered:           %.0f kW\n", totalPowerRecovered));
-    sb.append(String.format("Net Power:                 %.0f kW\n", getNetPowerRequirement()));
-    sb.append(String.format("Heating Duty:              %.0f kW\n", totalHeatingDuty));
-    sb.append(String.format("Cooling Duty:              %.0f kW\n", totalCoolingDuty));
-    sb.append("\n");
-
-    // Weight by Equipment Type
-    sb.append("WEIGHT BY EQUIPMENT TYPE\n");
-    sb.append(subSeparator).append("\n");
-    sb.append(String.format("%-25s %10s %10s %10s\n", "Equipment Type", "Count", "Weight (kg)", "% of Total"));
-    for (Map.Entry<String, Double> entry : weightByEquipmentType.entrySet()) {
-      int count = equipmentCountByType.getOrDefault(entry.getKey(), 0);
-      double percentage = (totalWeight > 0) ? (entry.getValue() / totalWeight * 100.0) : 0.0;
-      sb.append(String.format("%-25s %10d %10.0f %10.1f%%\n", entry.getKey(), count, entry.getValue(), percentage));
-    }
-    sb.append("\n");
-
-    // Weight by Discipline
-    sb.append("WEIGHT BY DISCIPLINE\n");
-    sb.append(subSeparator).append("\n");
-    sb.append(String.format("%-30s %15s %10s\n", "Discipline", "Weight (kg)", "% of Total"));
-    for (Map.Entry<String, Double> entry : weightByDiscipline.entrySet()) {
-      double percentage = (totalWeight > 0) ? (entry.getValue() / totalWeight * 100.0) : 0.0;
-      sb.append(String.format("%-30s %15.0f %10.1f%%\n", entry.getKey(), entry.getValue(), percentage));
-    }
-    sb.append("\n");
-
-    // Equipment List
-    sb.append("EQUIPMENT LIST\n");
-    sb.append(subSeparator).append("\n");
-    sb.append(String.format("%-20s %-15s %12s %12s %12s\n", "Name", "Type", "Weight (kg)", "Power (kW)", "Duty (kW)"));
-    for (EquipmentDesignSummary item : equipmentList) {
-      String powerStr = (item.getPower() != 0) ? String.format("%.0f", item.getPower()) : "-";
-      String dutyStr = (item.getDuty() != 0) ? String.format("%.0f", item.getDuty()) : "-";
-      sb.append(String.format("%-20s %-15s %12.0f %12s %12s\n", truncate(item.getName(), 20),
-          truncate(item.getType(), 15), item.getWeight(), powerStr, dutyStr));
-    }
-    sb.append("\n");
-
-    sb.append(separator).append("\n");
-    sb.append("END OF REPORT\n");
-
-    return sb.toString();
-  }
-
-  /**
-   * Generate a JSON-format summary (legacy method).
-   *
-   * @return JSON string
-   * @deprecated Use {@link #toJson()} instead for proper Gson serialization
-   */
-  @Deprecated
-  public String generateJsonSummary() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("{\n");
-    sb.append(String.format("  \"processName\": \"%s\",\n", processSystem.getName()));
-    sb.append(String.format("  \"totalWeight\": %.1f,\n", totalWeight));
-    sb.append(String.format("  \"totalVolume\": %.1f,\n", totalVolume));
-    sb.append(String.format("  \"totalPlotSpace\": %.1f,\n", totalPlotSpace));
-    sb.append(String.format("  \"equipmentCount\": %d,\n", numberOfModules));
-    sb.append(String.format("  \"powerRequired\": %.1f,\n", totalPowerRequired));
-    sb.append(String.format("  \"powerRecovered\": %.1f,\n", totalPowerRecovered));
-    sb.append(String.format("  \"heatingDuty\": %.1f,\n", totalHeatingDuty));
-    sb.append(String.format("  \"coolingDuty\": %.1f,\n", totalCoolingDuty));
-
-    sb.append("  \"weightByType\": {\n");
-    int i = 0;
-    for (Map.Entry<String, Double> entry : weightByEquipmentType.entrySet()) {
-      sb.append(String.format("    \"%s\": %.1f", entry.getKey(), entry.getValue()));
-      sb.append((++i < weightByEquipmentType.size()) ? ",\n" : "\n");
-    }
-    sb.append("  },\n");
-
-    sb.append("  \"weightByDiscipline\": {\n");
-    i = 0;
-    for (Map.Entry<String, Double> entry : weightByDiscipline.entrySet()) {
-      sb.append(String.format("    \"%s\": %.1f", entry.getKey(), entry.getValue()));
-      sb.append((++i < weightByDiscipline.size()) ? ",\n" : "\n");
-    }
-    sb.append("  }\n");
-
-    sb.append("}\n");
-    return sb.toString();
-  }
-
-  /**
-   * Export mechanical design data to JSON format.
-   *
-   * <p>
-   * This method creates a {@link MechanicalDesignResponse} object and serializes it to JSON using Gson. The JSON
-   * includes system-level totals, weight breakdowns by type and discipline, utility requirements, and an equipment list
-   * with key design parameters.
-   * </p>
-   *
-   * <p>
-   * Usage example:
-   * </p>
-   *
-   * <pre>
-   * {@code
-   * SystemMechanicalDesign mecDesign = new SystemMechanicalDesign(process);
-   * mecDesign.runDesignCalculation();
-   * String json = mecDesign.toJson();
-   * // json contains properly formatted JSON with all design data
-   * }
-   * </pre>
-   *
-   * @return JSON string representation of the mechanical design
-   */
-  public String toJson() {
-    MechanicalDesignResponse response = new MechanicalDesignResponse(this);
-    return response.toJson();
-  }
-
-  /**
-   * Export mechanical design data to compact JSON format (no pretty printing).
-   *
-   * @return compact JSON string
-   */
-  public String toCompactJson() {
-    MechanicalDesignResponse response = new MechanicalDesignResponse(this);
-    return response.toCompactJson();
-  }
-
-  /**
-   * Get the mechanical design response object.
-   *
-   * <p>
-   * This method returns a {@link MechanicalDesignResponse} object that can be further customized or combined with other
-   * data before serialization.
-   * </p>
-   *
-   * @return MechanicalDesignResponse object
-   */
-  public MechanicalDesignResponse getResponse() {
-    return new MechanicalDesignResponse(this);
-  }
-
-  /**
-   * Truncate a string to a maximum length.
-   *
-   * @param str the string
-   * @param maxLen maximum length
-   * @return truncated string
-   */
-  private String truncate(String str, int maxLen) {
-    if (str == null) {
-      return "";
-    }
-    return (str.length() <= maxLen) ? str : str.substring(0, maxLen - 2) + "..";
-  }
-
-  /**
-   * Repeat a string n times (Java 8 compatible).
-   *
-   * @param str string to repeat
-   * @param count number of times
-   * @return repeated string
-   */
-  private static String repeat(String str, int count) {
-    StringBuilder sb = new StringBuilder();
-    for (int i = 0; i < count; i++) {
-      sb.append(str);
-    }
-    return sb.toString();
-  }
-
-  /**
-   * getMechanicalWeight.
-   *
-   * @param unit a {@link java.lang.String} object
-   * @return a double
-   */
-  public double getMechanicalWeight(String unit) {
-    double weight = 0.0;
-    for (int i = 0; i < processSystem.getUnitOperations().size(); i++) {
-      processSystem.getUnitOperations().get(i).getMechanicalDesign().calcDesign();
-      System.out.println("Name " + processSystem.getUnitOperations().get(i).getName() + "  weight "
-          + processSystem.getUnitOperations().get(i).getMechanicalDesign().getWeightTotal());
-      weight += processSystem.getUnitOperations().get(i).getMechanicalDesign().getWeightTotal();
-    }
-    return weight;
-  }
-
-  // ============================================================================
-  // Cost Estimation Integration
-  // ============================================================================
-
-  /**
-   * Get the process cost estimate for this system.
-   *
-   * <p>
-   * This method provides direct access to cost estimation from the mechanical design context. It creates a
-   * ProcessCostEstimate and calculates all costs based on the equipment in the process.
-   * </p>
-   *
-   * <p>
-   * Example:
-   * </p>
-   *
-   * <pre>
-   * {@code
-   * SystemMechanicalDesign mecDesign = new SystemMechanicalDesign(process);
-   * mecDesign.runDesignCalculation();
-   * ProcessCostEstimate costEst = mecDesign.getCostEstimate();
-   * System.out.println("PEC: $" + costEst.getTotalPurchasedEquipmentCost());
-   * }
-   * </pre>
-   *
-   * @return the process cost estimate
-   */
-  public neqsim.process.costestimation.ProcessCostEstimate getCostEstimate() {
-    neqsim.process.costestimation.ProcessCostEstimate costEstimate = new neqsim.process.costestimation.ProcessCostEstimate(
-        processSystem, this);
-    costEstimate.calculateAllCosts();
-    return costEstimate;
-  }
-
-  /**
-   * Get combined mechanical design and cost estimation JSON.
-   *
-   * <p>
-   * This convenience method returns a comprehensive JSON report including both mechanical design data and cost
-   * estimates.
-   * </p>
-   *
-   * @return JSON string with combined data
-   */
-  public String toJsonWithCosts() {
-    neqsim.process.costestimation.ProcessCostEstimate costEst = getCostEstimate();
-
-    Map<String, Object> combined = new LinkedHashMap<String, Object>();
-    combined.put("processName", (processSystem != null) ? processSystem.getName() : "Unknown");
-    combined.put("reportType", "SystemMechanicalDesignWithCosts");
-    combined.put("generatedAt", java.time.Instant.now().toString());
-
-    // Mechanical design summary
-    Map<String, Object> mecSummary = new LinkedHashMap<String, Object>();
-    mecSummary.put("totalWeight_kg", totalWeight);
-    mecSummary.put("totalVolume_m3", totalVolume);
-    mecSummary.put("totalPlotSpace_m2", totalPlotSpace);
-    mecSummary.put("equipmentCount", equipmentList.size());
-    combined.put("mechanicalDesignSummary", mecSummary);
-
-    // Utility requirements
-    Map<String, Object> utilities = new LinkedHashMap<String, Object>();
-    utilities.put("totalPowerRequired_kW", totalPowerRequired);
-    utilities.put("totalPowerRecovered_kW", totalPowerRecovered);
-    utilities.put("netPowerRequired_kW", totalPowerRequired - totalPowerRecovered);
-    utilities.put("totalHeatingDuty_kW", totalHeatingDuty);
-    utilities.put("totalCoolingDuty_kW", totalCoolingDuty);
-    combined.put("utilityRequirements", utilities);
-
-    // Cost summary
-    Map<String, Object> costSummary = new LinkedHashMap<String, Object>();
-    costSummary.put("purchasedEquipmentCost_USD", costEst.getTotalPurchasedEquipmentCost());
-    costSummary.put("bareModuleCost_USD", costEst.getTotalBareModuleCost());
-    costSummary.put("totalModuleCost_USD", costEst.getTotalModuleCost());
-    costSummary.put("grassRootsCost_USD", costEst.getTotalGrassRootsCost());
-    costSummary.put("installationManHours", costEst.getTotalInstallationManHours());
-    combined.put("costSummary", costSummary);
-
-    // Estimate basis and project cost stack
-    combined.put("estimateBasis", costEst.getEstimateBasis().toMap());
-    combined.put("projectCostBreakdown_USD", costEst.getProjectCostBreakdown());
-    combined.put("detailedEstimateResult", costEst.getDetailedEstimateResult().toMap());
-
-    // Breakdowns
-    combined.put("weightByEquipmentType_kg", weightByEquipmentType);
-    combined.put("weightByDiscipline_kg", weightByDiscipline);
-    combined.put("costByEquipmentType_USD", costEst.getCostByEquipmentType());
-
-    return new com.google.gson.GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create()
-        .toJson(combined);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode() {
-    return Objects.hash(numberOfModules, processSystem, totalPlotSpace, totalVolume, totalWeight, totalPowerRequired,
-        totalPowerRecovered, totalHeatingDuty, totalCoolingDuty);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
-    }
-    if (obj == null) {
-      return false;
-    }
-    if (getClass() != obj.getClass()) {
-      return false;
-    }
-    SystemMechanicalDesign other = (SystemMechanicalDesign) obj;
-    return numberOfModules == other.numberOfModules && Objects.equals(processSystem, other.processSystem)
-        && Double.doubleToLongBits(totalPlotSpace) == Double.doubleToLongBits(other.totalPlotSpace)
-        && Double.doubleToLongBits(totalVolume) == Double.doubleToLongBits(other.totalVolume)
-        && Double.doubleToLongBits(totalWeight) == Double.doubleToLongBits(other.totalWeight)
-        && Double.doubleToLongBits(totalPowerRequired) == Double.doubleToLongBits(other.totalPowerRequired)
-        && Double.doubleToLongBits(totalPowerRecovered) == Double.doubleToLongBits(other.totalPowerRecovered);
-  }
 }

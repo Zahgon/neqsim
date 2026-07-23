@@ -23,73 +23,60 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public class ScrewPress extends SolidsSeparator {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Screw speed in RPM. */
-  private double screwSpeed = 5.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Compression ratio. */
-  private double compressionRatio = 3.0;
+    /**
+     * Screw speed in RPM.
+     */
+    private double screwSpeed = 5.0;
 
-  /**
-   * Constructor for ScrewPress.
-   *
-   * @param name name of the screw press
-   */
-  public ScrewPress(String name) {
-    super(name);
-    this.equipmentType = "ScrewPress";
-    setSpecificEnergy(1.0);
-    setMoistureContent(0.65);
-  }
+    /**
+     * Compression ratio.
+     */
+    private double compressionRatio = 3.0;
 
-  /**
-   * Constructor for ScrewPress with inlet stream.
-   *
-   * @param name name of the screw press
-   * @param inletStream the feed stream
-   */
-  public ScrewPress(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    this.equipmentType = "ScrewPress";
-    setSpecificEnergy(1.0);
-    setMoistureContent(0.65);
-  }
+    /**
+     * Constructor for ScrewPress.
+     *
+     * @param name name of the screw press
+     */
+    public ScrewPress(String name) {
+        super(name);
+        this.equipmentType = "ScrewPress";
+        setSpecificEnergy(1.0);
+        setMoistureContent(0.65);
+    }
 
-  /**
-   * Set the screw speed.
-   *
-   * @param rpm screw speed in RPM
-   */
-  public void setScrewSpeed(double rpm) {
-    this.screwSpeed = rpm;
-  }
+    /**
+     * Constructor for ScrewPress with inlet stream.
+     *
+     * @param name name of the screw press
+     * @param inletStream the feed stream
+     */
+    public ScrewPress(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        this.equipmentType = "ScrewPress";
+        setSpecificEnergy(1.0);
+        setMoistureContent(0.65);
+    }
 
-  /**
-   * Get the screw speed.
-   *
-   * @return speed in RPM
-   */
-  public double getScrewSpeed() {
-    return screwSpeed;
-  }
+    public void setScrewSpeed(double rpm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the compression ratio.
-   *
-   * @param ratio compression ratio
-   */
-  public void setCompressionRatio(double ratio) {
-    this.compressionRatio = ratio;
-  }
+    public double getScrewSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the compression ratio.
-   *
-   * @return compression ratio
-   */
-  public double getCompressionRatio() {
-    return compressionRatio;
-  }
+    public void setCompressionRatio(double ratio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCompressionRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

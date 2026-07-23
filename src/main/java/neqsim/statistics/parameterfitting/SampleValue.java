@@ -3,7 +3,6 @@
  *
  * Created on 22. januar 2001, 23:01
  */
-
 package neqsim.statistics.parameterfitting;
 
 import org.apache.logging.log4j.LogManager;
@@ -18,204 +17,127 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public class SampleValue implements Cloneable {
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(SampleValue.class);
-  protected FunctionInterface testFunction;
-  double sampleValue = 0;
-  double[] dependentValues;
-  String reference = "unknown";
-  String description = "unknown";
-  /**
-   * Standard deviation of function value.
-   */
-  double standardDeviation = 0.0001;
-  public SystemInterface system;
-  public ThermodynamicOperations thermoOps;
-  /**
-   * Standard deviation of dependent variables.
-   */
-  double[] standardDeviations;
 
-  /**
-   * Constructor for SampleValue.
-   */
-  public SampleValue() {
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(SampleValue.class);
 
-  /**
-   * Constructor for SampleValue.
-   *
-   * @param sampleValue a double
-   * @param standardDeviation a double
-   * @param dependentValues an array of type double
-   */
-  public SampleValue(double sampleValue, double standardDeviation, double[] dependentValues) {
-    this.dependentValues = new double[dependentValues.length];
-    this.sampleValue = sampleValue;
-    this.standardDeviation = standardDeviation;
-    System.arraycopy(dependentValues, 0, this.dependentValues, 0, dependentValues.length);
-  }
+    protected FunctionInterface testFunction;
 
-  /**
-   * Constructor for SampleValue.
-   *
-   * @param sampleValue a double
-   * @param standardDeviation a double
-   * @param dependentValues an array of type double
-   * @param standardDeviations an array of type double
-   */
-  public SampleValue(double sampleValue, double standardDeviation, double[] dependentValues,
-      double[] standardDeviations) {
-    this(sampleValue, standardDeviation, dependentValues);
-    this.standardDeviations = standardDeviations;
-  }
+    double sampleValue = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public SampleValue clone() {
-    SampleValue clonedValue = null;
-    try {
-      clonedValue = (SampleValue) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    double[] dependentValues;
+
+    String reference = "unknown";
+
+    String description = "unknown";
+
+    /**
+     * Standard deviation of function value.
+     */
+    double standardDeviation = 0.0001;
+
+    public SystemInterface system;
+
+    public ThermodynamicOperations thermoOps;
+
+    /**
+     * Standard deviation of dependent variables.
+     */
+    double[] standardDeviations;
+
+    /**
+     * Constructor for SampleValue.
+     */
+    public SampleValue() {
     }
-    // this was modified 20.05.2002
-    // clonedValue.system = system.clone();
-    clonedValue.testFunction = testFunction.clone();
-    clonedValue.dependentValues = this.dependentValues.clone();
-    System.arraycopy(dependentValues, 0, clonedValue.dependentValues, 0, dependentValues.length);
 
-    return clonedValue;
-  }
+    /**
+     * Constructor for SampleValue.
+     *
+     * @param sampleValue a double
+     * @param standardDeviation a double
+     * @param dependentValues an array of type double
+     */
+    public SampleValue(double sampleValue, double standardDeviation, double[] dependentValues) {
+        this.dependentValues = new double[dependentValues.length];
+        this.sampleValue = sampleValue;
+        this.standardDeviation = standardDeviation;
+        System.arraycopy(dependentValues, 0, this.dependentValues, 0, dependentValues.length);
+    }
 
-  /**
-   * setThermodynamicSystem.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public void setThermodynamicSystem(SystemInterface system) {
-    this.system = system; // system.clone();
-    thermoOps = new ThermodynamicOperations(system);
-    this.getFunction().setThermodynamicSystem(this.system);
-  }
+    /**
+     * Constructor for SampleValue.
+     *
+     * @param sampleValue a double
+     * @param standardDeviation a double
+     * @param dependentValues an array of type double
+     * @param standardDeviations an array of type double
+     */
+    public SampleValue(double sampleValue, double standardDeviation, double[] dependentValues, double[] standardDeviations) {
+        this(sampleValue, standardDeviation, dependentValues);
+        this.standardDeviations = standardDeviations;
+    }
 
-  /**
-   * setFunction.
-   *
-   * @param function a {@link neqsim.statistics.parameterfitting.BaseFunction} object
-   */
-  public void setFunction(BaseFunction function) {
-    testFunction = function;
-  }
+    @Override
+    public SampleValue clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getFunction.
-   *
-   * @return a {@link neqsim.statistics.parameterfitting.FunctionInterface} object
-   */
-  public FunctionInterface getFunction() {
-    return testFunction;
-  }
+    public void setThermodynamicSystem(SystemInterface system) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>standardDeviation</code>.
-   *
-   * @return a double
-   */
-  public double getStandardDeviation() {
-    return standardDeviation;
-  }
+    public void setFunction(BaseFunction function) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>standardDeviation</code>.
-   *
-   * @param i a int
-   * @return a double
-   */
-  public double getStandardDeviation(int i) {
-    return standardDeviations[i];
-  }
+    public FunctionInterface getFunction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>sampleValue</code>.
-   *
-   * @return a double
-   */
-  public double getSampleValue() {
-    return sampleValue;
-  }
+    public double getStandardDeviation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>dependentValues</code>.
-   *
-   * @return an array of type double
-   */
-  public double[] getDependentValues() {
-    return dependentValues;
-  }
+    public double getStandardDeviation(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getDependentValue.
-   *
-   * @param i a int
-   * @return a double
-   */
-  public double getDependentValue(int i) {
-    return dependentValues[i];
-  }
+    public double getSampleValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>dependentValues</code>.
-   *
-   * @param vals an array of type double
-   */
-  public void setDependentValues(double[] vals) {
-    System.arraycopy(vals, 0, this.dependentValues, 0, dependentValues.length);
-  }
+    public double[] getDependentValues() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setDependentValue.
-   *
-   * @param i a int
-   * @param val a double
-   */
-  public void setDependentValue(int i, double val) {
-    this.dependentValues[i] = val;
-  }
+    public double getDependentValue(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for property reference.
-   *
-   * @return Value of property reference.
-   */
-  public java.lang.String getReference() {
-    return reference;
-  }
+    public void setDependentValues(double[] vals) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for property reference.
-   *
-   * @param reference New value of property reference.
-   */
-  public void setReference(java.lang.String reference) {
-    this.reference = reference;
-  }
+    public void setDependentValue(int i, double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for property description.
-   *
-   * @return Value of property description.
-   */
-  public java.lang.String getDescription() {
-    return description;
-  }
+    public java.lang.String getReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for property description.
-   *
-   * @param description New value of property description.
-   */
-  public void setDescription(java.lang.String description) {
-    this.description = description;
-  }
+    public void setReference(java.lang.String reference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public java.lang.String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDescription(java.lang.String description) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

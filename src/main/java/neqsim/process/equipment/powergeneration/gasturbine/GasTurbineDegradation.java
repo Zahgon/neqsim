@@ -26,142 +26,79 @@ import java.io.Serializable;
  * @version $Id: $Id
  */
 public class GasTurbineDegradation implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1L;
 
-  private double hoursSinceWash = 0.0;
-  private double hoursSinceOverhaul = 0.0;
-  private double recoverableRatePerHour = 0.04 / 100.0 / 100.0;
-  private double recoverableCapFraction = 0.04;
-  private double nonRecoverableRatePerHour = 0.01 / 25000.0;
-  private double nonRecoverableCapFraction = 0.05;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1L;
 
-  /** Create a degradation model with default coefficients (aero-derivative). */
-  public GasTurbineDegradation() {
-  }
+    private double hoursSinceWash = 0.0;
 
-  /**
-   * Get the current recoverable heat-rate penalty.
-   *
-   * @return fractional heat-rate increase (e.g. 0.02 = +2 %)
-   */
-  public double getRecoverablePenalty() {
-    return Math.min(recoverableCapFraction, recoverableRatePerHour * hoursSinceWash);
-  }
+    private double hoursSinceOverhaul = 0.0;
 
-  /**
-   * Get the current non-recoverable heat-rate penalty.
-   *
-   * @return fractional heat-rate increase
-   */
-  public double getNonRecoverablePenalty() {
-    return Math.min(nonRecoverableCapFraction, nonRecoverableRatePerHour * hoursSinceOverhaul);
-  }
+    private double recoverableRatePerHour = 0.04 / 100.0 / 100.0;
 
-  /**
-   * Get the combined heat-rate penalty.
-   *
-   * @return fractional heat-rate increase
-   */
-  public double getTotalHeatRatePenalty() {
-    return getRecoverablePenalty() + getNonRecoverablePenalty();
-  }
+    private double recoverableCapFraction = 0.04;
 
-  /**
-   * Available-power derate factor (combined fouling and wear effect on compressor mass flow and turbine inlet
-   * temperature margin).
-   *
-   * @return multiplier on rated power (≤ 1)
-   */
-  public double getPowerDerateFactor() {
-    // Each 1 % heat-rate penalty costs about 0.5 % power capacity
-    double total = getTotalHeatRatePenalty();
-    double factor = 1.0 - 0.5 * total;
-    if (factor < 0.8) {
-      factor = 0.8;
+    private double nonRecoverableRatePerHour = 0.01 / 25000.0;
+
+    private double nonRecoverableCapFraction = 0.05;
+
+    /**
+     * Create a degradation model with default coefficients (aero-derivative).
+     */
+    public GasTurbineDegradation() {
     }
-    return factor;
-  }
 
-  /**
-   * Advance the simulated operating hours.
-   *
-   * @param hours fired hours to add
-   */
-  public void addFiredHours(double hours) {
-    if (hours <= 0.0) {
-      return;
+    public double getRecoverablePenalty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.hoursSinceWash += hours;
-    this.hoursSinceOverhaul += hours;
-  }
 
-  /** Perform an offline water wash — resets recoverable losses to zero. */
-  public void offlineWash() {
-    this.hoursSinceWash = 0.0;
-  }
+    public double getNonRecoverablePenalty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Perform a major / hot-section overhaul — resets both loss counters. */
-  public void majorOverhaul() {
-    this.hoursSinceWash = 0.0;
-    this.hoursSinceOverhaul = 0.0;
-  }
+    public double getTotalHeatRatePenalty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get hours since the last offline wash.
-   *
-   * @return hours since last wash
-   */
-  public double getHoursSinceWash() {
-    return hoursSinceWash;
-  }
+    public double getPowerDerateFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set hours since the last offline wash.
-   *
-   * @param hoursSinceWash hours since last wash
-   */
-  public void setHoursSinceWash(double hoursSinceWash) {
-    this.hoursSinceWash = hoursSinceWash;
-  }
+    public void addFiredHours(double hours) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get hours since the last major overhaul.
-   *
-   * @return hours since last overhaul
-   */
-  public double getHoursSinceOverhaul() {
-    return hoursSinceOverhaul;
-  }
+    public void offlineWash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set hours since the last major overhaul.
-   *
-   * @param hoursSinceOverhaul hours since last overhaul
-   */
-  public void setHoursSinceOverhaul(double hoursSinceOverhaul) {
-    this.hoursSinceOverhaul = hoursSinceOverhaul;
-  }
+    public void majorOverhaul() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Override recoverable degradation rate.
-   *
-   * @param ratePerHour fractional heat-rate penalty per fired hour
-   * @param capFraction maximum total recoverable penalty
-   */
-  public void setRecoverableRates(double ratePerHour, double capFraction) {
-    this.recoverableRatePerHour = ratePerHour;
-    this.recoverableCapFraction = capFraction;
-  }
+    public double getHoursSinceWash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Override non-recoverable degradation rate.
-   *
-   * @param ratePerHour fractional heat-rate penalty per fired hour
-   * @param capFraction maximum total non-recoverable penalty
-   */
-  public void setNonRecoverableRates(double ratePerHour, double capFraction) {
-    this.nonRecoverableRatePerHour = ratePerHour;
-    this.nonRecoverableCapFraction = capFraction;
-  }
+    public void setHoursSinceWash(double hoursSinceWash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getHoursSinceOverhaul() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHoursSinceOverhaul(double hoursSinceOverhaul) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRecoverableRates(double ratePerHour, double capFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNonRecoverableRates(double ratePerHour, double capFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

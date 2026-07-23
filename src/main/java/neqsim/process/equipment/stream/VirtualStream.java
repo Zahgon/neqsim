@@ -12,137 +12,96 @@ import neqsim.process.equipment.ProcessEquipmentBaseClass;
  * @version $Id: $Id
  */
 public class VirtualStream extends ProcessEquipmentBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(VirtualStream.class);
 
-  protected StreamInterface refStream = null;
-  protected StreamInterface outStream = null;
-  protected double flowRate;
-  protected String flowUnit;
-  protected boolean setFlowRate = false;
-  protected double temperature;
-  protected String temperatureUnit;
-  protected boolean setTemperature = false;
-  protected double pressure;
-  protected String pressureUnit;
-  protected boolean setPressure = false;
-  protected double[] composition;
-  protected String compositionUnit;
-  protected boolean setComposition = false;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for VirtualStream.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public VirtualStream(String name, StreamInterface stream) {
-    super(name);
-    refStream = stream;
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(VirtualStream.class);
 
-  /**
-   * Constructor for VirtualStream.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public VirtualStream(String name) {
-    super(name);
-  }
+    protected StreamInterface refStream = null;
 
-  /**
-   * setReferenceStream.
-   *
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public void setReferenceStream(StreamInterface stream) {
-    refStream = stream;
-  }
+    protected StreamInterface outStream = null;
 
-  /**
-   * Setter for the field <code>flowRate</code>.
-   *
-   * @param rate a double
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setFlowRate(double rate, String unit) {
-    flowRate = rate;
-    flowUnit = unit;
-    setFlowRate = true;
-  }
+    protected double flowRate;
 
-  /**
-   * Setter for the field <code>composition</code>.
-   *
-   * @param comps an array of type double
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setComposition(double[] comps, String unit) {
-    composition = comps;
-    compositionUnit = unit;
-    setComposition = true;
-  }
+    protected String flowUnit;
 
-  /**
-   * Setter for the field <code>temperature</code>.
-   *
-   * @param temp a double
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setTemperature(double temp, String unit) {
-    temperature = temp;
-    temperatureUnit = unit;
-    setTemperature = true;
-  }
+    protected boolean setFlowRate = false;
 
-  /**
-   * Setter for the field <code>pressure</code>.
-   *
-   * @param pres a double
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setPressure(double pres, String unit) {
-    pressure = pres;
-    pressureUnit = unit;
-    setPressure = true;
-  }
+    protected double temperature;
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    outStream = new Stream("new stram", refStream.getFluid().clone());
+    protected String temperatureUnit;
 
-    if (setFlowRate) {
-      outStream.setFlowRate(flowRate, flowUnit);
+    protected boolean setTemperature = false;
+
+    protected double pressure;
+
+    protected String pressureUnit;
+
+    protected boolean setPressure = false;
+
+    protected double[] composition;
+
+    protected String compositionUnit;
+
+    protected boolean setComposition = false;
+
+    /**
+     * Constructor for VirtualStream.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public VirtualStream(String name, StreamInterface stream) {
+        super(name);
+        refStream = stream;
     }
-    if (setTemperature) {
-      outStream.setTemperature(temperature, temperatureUnit);
-    }
-    if (setPressure) {
-      outStream.setPressure(pressure, pressureUnit);
-    }
-    if (setComposition) {
-      outStream.getFluid().setMolarComposition(composition);
-    }
-    outStream.run(id);
 
-    isSolved = outStream.solved();
-  }
+    /**
+     * Constructor for VirtualStream.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public VirtualStream(String name) {
+        super(name);
+    }
 
-  /**
-   * Getter for the field <code>outStream</code>.
-   *
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface getOutStream() {
-    return outStream;
-  }
+    public void setReferenceStream(StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean solved() {
-    return outStream != null ? outStream.solved() : super.solved();
-  }
+    public void setFlowRate(double rate, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setComposition(double[] comps, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTemperature(double temp, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPressure(double pres, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamInterface getOutStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean solved() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

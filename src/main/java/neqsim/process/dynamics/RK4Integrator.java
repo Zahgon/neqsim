@@ -23,28 +23,19 @@ package neqsim.process.dynamics;
  * @version 1.0
  */
 public class RK4Integrator implements IntegratorStrategy {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** {@inheritDoc} */
-  @Override
-  public String getName() {
-    return "RK4 (classical Runge-Kutta 4)";
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** {@inheritDoc} */
-  @Override
-  public double step(double time, double state, Slope slope, double dt) {
-    if (slope == null) {
-      throw new IllegalArgumentException("slope must not be null");
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (!(dt > 0.0)) {
-      throw new IllegalArgumentException("dt must be > 0, got " + dt);
+
+    @Override
+    public double step(double time, double state, Slope slope, double dt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double k1 = slope.dxdt(time, state);
-    double k2 = slope.dxdt(time + 0.5 * dt, state + 0.5 * dt * k1);
-    double k3 = slope.dxdt(time + 0.5 * dt, state + 0.5 * dt * k2);
-    double k4 = slope.dxdt(time + dt, state + dt * k3);
-    return state + dt * (k1 + 2.0 * k2 + 2.0 * k3 + k4) / 6.0;
-  }
 }

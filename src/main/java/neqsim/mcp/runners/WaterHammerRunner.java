@@ -15,19 +15,13 @@ import neqsim.process.operations.WaterHammerStudy;
  */
 public final class WaterHammerRunner {
 
-  /**
-   * Private constructor for utility class.
-   */
-  private WaterHammerRunner() {
-  }
+    /**
+     * Private constructor for utility class.
+     */
+    private WaterHammerRunner() {
+    }
 
-  /**
-   * Runs a water-hammer study from JSON.
-   *
-   * @param waterHammerJson JSON input with fluid, pipe or STID route, tag data, and event schedule
-   * @return JSON result with surge metrics, envelopes, validation, and warnings
-   */
-  public static String run(String waterHammerJson) {
-    return WaterHammerStudy.run(waterHammerJson);
-  }
+    public static String run(String waterHammerJson) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

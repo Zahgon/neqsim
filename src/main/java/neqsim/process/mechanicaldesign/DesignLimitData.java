@@ -7,128 +7,124 @@ import java.util.Objects;
  * Immutable mechanical design limits for a unit of equipment.
  */
 public final class DesignLimitData implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /** Empty data set with undefined limits. */
-  public static final DesignLimitData EMPTY = DesignLimitData.builder().build();
+    private static final long serialVersionUID = 1L;
 
-  private final double maxPressure;
-  private final double minPressure;
-  private final double maxTemperature;
-  private final double minTemperature;
-  private final double corrosionAllowance;
-  private final double jointEfficiency;
+    /**
+     * Empty data set with undefined limits.
+     */
+    public static final DesignLimitData EMPTY = DesignLimitData.builder().build();
 
-  private DesignLimitData(Builder builder) {
-    this.maxPressure = builder.maxPressure;
-    this.minPressure = builder.minPressure;
-    this.maxTemperature = builder.maxTemperature;
-    this.minTemperature = builder.minTemperature;
-    this.corrosionAllowance = builder.corrosionAllowance;
-    this.jointEfficiency = builder.jointEfficiency;
-  }
+    private final double maxPressure;
 
-  public static Builder builder() {
-    return new Builder();
-  }
+    private final double minPressure;
 
-  public double getMaxPressure() {
-    return maxPressure;
-  }
+    private final double maxTemperature;
 
-  public double getMinPressure() {
-    return minPressure;
-  }
+    private final double minTemperature;
 
-  public double getMaxTemperature() {
-    return maxTemperature;
-  }
+    private final double corrosionAllowance;
 
-  public double getMinTemperature() {
-    return minTemperature;
-  }
+    private final double jointEfficiency;
 
-  public double getCorrosionAllowance() {
-    return corrosionAllowance;
-  }
-
-  public double getJointEfficiency() {
-    return jointEfficiency;
-  }
-
-  /** Builder for {@link DesignLimitData}. */
-  public static final class Builder {
-    private double maxPressure = Double.NaN;
-    private double minPressure = Double.NaN;
-    private double maxTemperature = Double.NaN;
-    private double minTemperature = Double.NaN;
-    private double corrosionAllowance = Double.NaN;
-    private double jointEfficiency = Double.NaN;
-
-    private Builder() {
+    private DesignLimitData(Builder builder) {
+        this.maxPressure = builder.maxPressure;
+        this.minPressure = builder.minPressure;
+        this.maxTemperature = builder.maxTemperature;
+        this.minTemperature = builder.minTemperature;
+        this.corrosionAllowance = builder.corrosionAllowance;
+        this.jointEfficiency = builder.jointEfficiency;
     }
 
-    public Builder maxPressure(double value) {
-      this.maxPressure = value;
-      return this;
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder minPressure(double value) {
-      this.minPressure = value;
-      return this;
+    public double getMaxPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder maxTemperature(double value) {
-      this.maxTemperature = value;
-      return this;
+    public double getMinPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder minTemperature(double value) {
-      this.minTemperature = value;
-      return this;
+    public double getMaxTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder corrosionAllowance(double value) {
-      this.corrosionAllowance = value;
-      return this;
+    public double getMinTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder jointEfficiency(double value) {
-      this.jointEfficiency = value;
-      return this;
+    public double getCorrosionAllowance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public DesignLimitData build() {
-      return new DesignLimitData(this);
+    public double getJointEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(maxPressure, minPressure, maxTemperature, minTemperature, corrosionAllowance, jointEfficiency);
-  }
+    /**
+     * Builder for {@link DesignLimitData}.
+     */
+    public static final class Builder {
 
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
+        private double maxPressure = Double.NaN;
+
+        private double minPressure = Double.NaN;
+
+        private double maxTemperature = Double.NaN;
+
+        private double minTemperature = Double.NaN;
+
+        private double corrosionAllowance = Double.NaN;
+
+        private double jointEfficiency = Double.NaN;
+
+        private Builder() {
+        }
+
+        public Builder maxPressure(double value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder minPressure(double value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder maxTemperature(double value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder minTemperature(double value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder corrosionAllowance(double value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder jointEfficiency(double value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public DesignLimitData build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-    if (!(obj instanceof DesignLimitData)) {
-      return false;
-    }
-    DesignLimitData other = (DesignLimitData) obj;
-    return Double.doubleToLongBits(maxPressure) == Double.doubleToLongBits(other.maxPressure)
-        && Double.doubleToLongBits(minPressure) == Double.doubleToLongBits(other.minPressure)
-        && Double.doubleToLongBits(maxTemperature) == Double.doubleToLongBits(other.maxTemperature)
-        && Double.doubleToLongBits(minTemperature) == Double.doubleToLongBits(other.minTemperature)
-        && Double.doubleToLongBits(corrosionAllowance) == Double.doubleToLongBits(other.corrosionAllowance)
-        && Double.doubleToLongBits(jointEfficiency) == Double.doubleToLongBits(other.jointEfficiency);
-  }
 
-  @Override
-  public String toString() {
-    return "DesignLimitData{" + "maxPressure=" + maxPressure + ", minPressure=" + minPressure + ", maxTemperature="
-        + maxTemperature + ", minTemperature=" + minTemperature + ", corrosionAllowance=" + corrosionAllowance
-        + ", jointEfficiency=" + jointEfficiency + '}';
-  }
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

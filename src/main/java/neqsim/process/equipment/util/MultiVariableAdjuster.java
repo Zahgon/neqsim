@@ -72,429 +72,323 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @see BroydenAccelerator
  */
 public class MultiVariableAdjuster extends ProcessEquipmentBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(MultiVariableAdjuster.class);
 
-  /** List of adjusted (manipulated) variable definitions. */
-  private List<AdjustedVariable> adjustedVariables = new ArrayList<AdjustedVariable>();
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** List of target specification definitions. */
-  private List<TargetSpecification> targetSpecifications = new ArrayList<TargetSpecification>();
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(MultiVariableAdjuster.class);
 
-  /** Maximum number of outer iterations. */
-  private int maxIterations = 50;
+    /**
+     * List of adjusted (manipulated) variable definitions.
+     */
+    private List<AdjustedVariable> adjustedVariables = new ArrayList<AdjustedVariable>();
 
-  /** Convergence tolerance on the residual norm. */
-  private double tolerance = 1e-4;
+    /**
+     * List of target specification definitions.
+     */
+    private List<TargetSpecification> targetSpecifications = new ArrayList<TargetSpecification>();
 
-  /** Current iteration count. */
-  private int iterations = 0;
+    /**
+     * Maximum number of outer iterations.
+     */
+    private int maxIterations = 50;
 
-  /** Current maximum residual. */
-  private double maxResidual = 1e10;
+    /**
+     * Convergence tolerance on the residual norm.
+     */
+    private double tolerance = 1e-4;
 
-  /** Whether the adjuster has converged. */
-  private boolean converged = false;
+    /**
+     * Current iteration count.
+     */
+    private int iterations = 0;
 
-  /**
-   * Definition of a single adjusted (manipulated) variable.
-   *
-   * @author NeqSim
-   * @version 1.0
-   */
-  private static class AdjustedVariable implements java.io.Serializable {
-    /** Serialization version UID. */
-    private static final long serialVersionUID = 1L;
-    /** Equipment whose variable is manipulated. */
-    ProcessEquipmentInterface equipment;
-    /** Variable name (pressure, temperature, flow, etc.). */
-    String variable;
-    /** Unit string. */
-    String unit;
-    /** Lower bound. */
-    double lowerBound = -1e10;
-    /** Upper bound. */
-    double upperBound = 1e10;
-  }
+    /**
+     * Current maximum residual.
+     */
+    private double maxResidual = 1e10;
 
-  /**
-   * Definition of a single target specification.
-   *
-   * @author NeqSim
-   * @version 1.0
-   */
-  private static class TargetSpecification implements java.io.Serializable {
-    /** Serialization version UID. */
-    private static final long serialVersionUID = 1L;
-    /** Equipment whose variable is observed. */
-    ProcessEquipmentInterface equipment;
-    /** Variable name (pressure, temperature, flow, etc.). */
-    String variable;
-    /** Desired target value. */
-    double targetValue;
-    /** Unit string. */
-    String unit;
-    /** Phase name (optional). */
-    String phase = "";
-    /** Component name (optional). */
-    String component = "";
-  }
+    /**
+     * Whether the adjuster has converged.
+     */
+    private boolean converged = false;
 
-  /**
-   * Default constructor for MultiVariableAdjuster.
-   */
-  public MultiVariableAdjuster() {
-    super("MultiVariableAdjuster");
-  }
+    /**
+     * Definition of a single adjusted (manipulated) variable.
+     *
+     * @author NeqSim
+     * @version 1.0
+     */
+    private static class AdjustedVariable implements java.io.Serializable {
 
-  /**
-   * Constructor with name.
-   *
-   * @param name equipment name
-   */
-  public MultiVariableAdjuster(String name) {
-    super(name);
-  }
+        /**
+         * Serialization version UID.
+         */
+        private static final long serialVersionUID = 1L;
 
-  /**
-   * Add an adjusted (manipulated) variable.
-   *
-   * @param equipment the equipment whose variable is manipulated
-   * @param variable the variable name (pressure, temperature, flow)
-   * @param unit the unit string (bara, C, kg/hr, etc.)
-   */
-  public void addAdjustedVariable(ProcessEquipmentInterface equipment, String variable, String unit) {
-    AdjustedVariable av = new AdjustedVariable();
-    av.equipment = equipment;
-    av.variable = variable;
-    av.unit = unit;
-    adjustedVariables.add(av);
-  }
+        /**
+         * Equipment whose variable is manipulated.
+         */
+        ProcessEquipmentInterface equipment;
 
-  /**
-   * Add a target specification.
-   *
-   * @param equipment the equipment whose variable is observed
-   * @param variable the variable name (pressure, temperature, flow, volume)
-   * @param targetValue the desired target value
-   * @param unit the unit string
-   */
-  public void addTargetSpecification(ProcessEquipmentInterface equipment, String variable, double targetValue,
-      String unit) {
-    TargetSpecification ts = new TargetSpecification();
-    ts.equipment = equipment;
-    ts.variable = variable;
-    ts.targetValue = targetValue;
-    ts.unit = unit;
-    targetSpecifications.add(ts);
-  }
+        /**
+         * Variable name (pressure, temperature, flow, etc.).
+         */
+        String variable;
 
-  /**
-   * Add a target specification with phase and component.
-   *
-   * @param equipment the equipment whose variable is observed
-   * @param variable the variable name
-   * @param targetValue the desired target value
-   * @param unit the unit string
-   * @param phase the phase name (gas, oil, aqueous)
-   * @param component the component name
-   */
-  public void addTargetSpecification(ProcessEquipmentInterface equipment, String variable, double targetValue,
-      String unit, String phase, String component) {
-    TargetSpecification ts = new TargetSpecification();
-    ts.equipment = equipment;
-    ts.variable = variable;
-    ts.targetValue = targetValue;
-    ts.unit = unit;
-    ts.phase = phase;
-    ts.component = component;
-    targetSpecifications.add(ts);
-  }
+        /**
+         * Unit string.
+         */
+        String unit;
 
-  /**
-   * Set bounds on an adjusted variable.
-   *
-   * @param index zero-based index of the adjusted variable
-   * @param lower lower bound
-   * @param upper upper bound
-   */
-  public void setVariableBounds(int index, double lower, double upper) {
-    if (index < 0 || index >= adjustedVariables.size()) {
-      throw new IndexOutOfBoundsException(
-          "Variable index " + index + " out of range [0, " + adjustedVariables.size() + ")");
-    }
-    AdjustedVariable av = adjustedVariables.get(index);
-    av.lowerBound = lower;
-    av.upperBound = upper;
-  }
+        /**
+         * Lower bound.
+         */
+        double lowerBound = -1e10;
 
-  /**
-   * Set maximum number of iterations.
-   *
-   * @param maxIter maximum iterations
-   */
-  public void setMaxIterations(int maxIter) {
-    this.maxIterations = maxIter;
-  }
-
-  /**
-   * Set convergence tolerance.
-   *
-   * @param tol convergence tolerance on max residual
-   */
-  public void setTolerance(double tol) {
-    this.tolerance = tol;
-  }
-
-  /**
-   * Get the number of iterations performed in the last run.
-   *
-   * @return iteration count
-   */
-  public int getIterations() {
-    return iterations;
-  }
-
-  /**
-   * Get the maximum residual from the last run.
-   *
-   * @return maximum residual value
-   */
-  public double getMaxResidual() {
-    return maxResidual;
-  }
-
-  /**
-   * Check if the adjuster converged in the last run.
-   *
-   * @return true if converged
-   */
-  public boolean isConverged() {
-    return converged;
-  }
-
-  /**
-   * Get the number of adjusted variables.
-   *
-   * @return number of adjusted variables
-   */
-  public int getNumberOfVariables() {
-    return adjustedVariables.size();
-  }
-
-  /**
-   * Run one step of the multi-variable adjustment.
-   *
-   * <p>
-   * Unlike an internal iteration loop, this method performs a single damped step per call. The
-   * {@link neqsim.process.processmodel.ProcessSystem} provides the outer iteration loop: it runs all equipment, calls
-   * this method, checks {@link #solved()}, and re-runs the process if needed. This ensures downstream equipment is
-   * re-evaluated between adjustment steps.
-   * </p>
-   *
-   * @param id calculation identifier for tracking
-   */
-  @Override
-  public void run(UUID id) {
-    int n = adjustedVariables.size();
-    if (n == 0) {
-      logger.warn("MultiVariableAdjuster {}: no adjusted variables defined", getName());
-      setCalculationIdentifier(id);
-      return;
-    }
-    if (n != targetSpecifications.size()) {
-      throw new RuntimeException("MultiVariableAdjuster " + getName() + ": number of adjusted variables (" + n
-          + ") must equal number of target specifications (" + targetSpecifications.size() + ")");
+        /**
+         * Upper bound.
+         */
+        double upperBound = 1e10;
     }
 
-    // Read current adjusted variable values
-    double[] x = new double[n];
-    for (int i = 0; i < n; i++) {
-      x[i] = readAdjustedValue(i);
+    /**
+     * Definition of a single target specification.
+     *
+     * @author NeqSim
+     * @version 1.0
+     */
+    private static class TargetSpecification implements java.io.Serializable {
+
+        /**
+         * Serialization version UID.
+         */
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * Equipment whose variable is observed.
+         */
+        ProcessEquipmentInterface equipment;
+
+        /**
+         * Variable name (pressure, temperature, flow, etc.).
+         */
+        String variable;
+
+        /**
+         * Desired target value.
+         */
+        double targetValue;
+
+        /**
+         * Unit string.
+         */
+        String unit;
+
+        /**
+         * Phase name (optional).
+         */
+        String phase = "";
+
+        /**
+         * Component name (optional).
+         */
+        String component = "";
     }
 
-    // Compute residuals from current process state
-    double[] residuals = computeResiduals();
-    maxResidual = maxAbsValue(residuals);
-
-    if (maxResidual <= tolerance) {
-      converged = true;
-      setCalculationIdentifier(id);
-      return;
+    /**
+     * Default constructor for MultiVariableAdjuster.
+     */
+    public MultiVariableAdjuster() {
+        super("MultiVariableAdjuster");
     }
 
-    // Perform one adjustment step
-    iterations++;
-
-    // Damped successive substitution: x_{n+1} = x_n + alpha * residuals
-    // This is a robust first-order method that converges when the process
-    // gain (d output / d input) is bounded. The damping factor alpha must be
-    // small enough that |1 - alpha * gain| < 1 for all variables.
-    // For typical process equipment (compressors, heaters, valves), gains
-    // range from 0.5 to 5, so alpha = 0.1 ensures convergence.
-    double dampingFactor = 0.1;
-    double[] xNew = new double[n];
-    for (int i = 0; i < n; i++) {
-      xNew[i] = x[i] + dampingFactor * residuals[i];
+    /**
+     * Constructor with name.
+     *
+     * @param name equipment name
+     */
+    public MultiVariableAdjuster(String name) {
+        super(name);
     }
 
-    // Apply bounds clamping
-    for (int i = 0; i < n; i++) {
-      AdjustedVariable av = adjustedVariables.get(i);
-      xNew[i] = Math.max(av.lowerBound, Math.min(av.upperBound, xNew[i]));
+    public void addAdjustedVariable(ProcessEquipmentInterface equipment, String variable, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Write new values to adjusted equipment streams
-    for (int i = 0; i < n; i++) {
-      writeAdjustedValue(i, xNew[i]);
+    public void addTargetSpecification(ProcessEquipmentInterface equipment, String variable, double targetValue, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (logger.isDebugEnabled()) {
-      logger.debug("MultiVariableAdjuster {} step {}: maxResidual = {}", getName(), iterations, maxResidual);
+    public void addTargetSpecification(ProcessEquipmentInterface equipment, String variable, double targetValue, String unit, String phase, String component) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // converged will be checked on next call after process re-runs
-    converged = false;
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * Compute the residual vector (target - current) for all specifications.
-   *
-   * @return array of residuals
-   */
-  private double[] computeResiduals() {
-    int n = targetSpecifications.size();
-    double[] res = new double[n];
-    for (int i = 0; i < n; i++) {
-      TargetSpecification ts = targetSpecifications.get(i);
-      double current = readTargetValue(ts);
-      res[i] = ts.targetValue - current;
-    }
-    return res;
-  }
-
-  /**
-   * Read the current value of an adjusted variable from its equipment.
-   *
-   * @param index index of the adjusted variable
-   * @return current value in the specified unit
-   */
-  private double readAdjustedValue(int index) {
-    AdjustedVariable av = adjustedVariables.get(index);
-    StreamInterface stream = getStreamFromEquipment(av.equipment);
-    if (stream == null) {
-      logger.error("Cannot get stream from adjusted equipment: {}", av.equipment.getName());
-      return 0.0;
+    public void setVariableBounds(int index, double lower, double upper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if ("pressure".equals(av.variable)) {
-      return stream.getPressure(av.unit);
-    } else if ("temperature".equals(av.variable)) {
-      return stream.getTemperature(av.unit);
-    } else if ("flow".equals(av.variable) || "mass flow".equals(av.variable)) {
-      return stream.getFlowRate(av.unit);
-    } else {
-      return stream.getThermoSystem().getNumberOfMoles();
-    }
-  }
-
-  /**
-   * Write a new value to an adjusted variable's equipment.
-   *
-   * @param index index of the adjusted variable
-   * @param value new value to set
-   */
-  private void writeAdjustedValue(int index, double value) {
-    AdjustedVariable av = adjustedVariables.get(index);
-    StreamInterface stream = getStreamFromEquipment(av.equipment);
-    if (stream == null) {
-      logger.error("Cannot get stream from adjusted equipment: {}", av.equipment.getName());
-      return;
+    public void setMaxIterations(int maxIter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if ("pressure".equals(av.variable)) {
-      stream.setPressure(value, av.unit);
-    } else if ("temperature".equals(av.variable)) {
-      stream.setTemperature(value, av.unit);
-    } else if ("flow".equals(av.variable) || "mass flow".equals(av.variable)) {
-      stream.setFlowRate(value, av.unit);
-    } else {
-      stream.getThermoSystem().setTotalNumberOfMoles(value);
-    }
-  }
-
-  /**
-   * Read the current value of a target specification from its equipment.
-   *
-   * @param ts target specification
-   * @return current value in the specified unit
-   */
-  private double readTargetValue(TargetSpecification ts) {
-    StreamInterface stream = getStreamFromEquipment(ts.equipment);
-    if (stream == null) {
-      logger.error("Cannot get stream from target equipment: {}", ts.equipment.getName());
-      return 0.0;
+    public void setTolerance(double tol) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if ("pressure".equals(ts.variable)) {
-      return stream.getThermoSystem().getPressure(ts.unit);
-    } else if ("temperature".equals(ts.variable)) {
-      return stream.getTemperature(ts.unit);
-    } else if ("flow".equals(ts.variable) || "mass flow".equals(ts.variable) || "gasVolumeFlow".equals(ts.variable)) {
-      return stream.getThermoSystem().getFlowRate(ts.unit);
-    } else if ("volume".equals(ts.variable)) {
-      return stream.getThermoSystem().getVolume(ts.unit);
-    } else if ("mass fraction".equals(ts.variable) && !ts.phase.isEmpty() && !ts.component.isEmpty()) {
-      return stream.getThermoSystem().getPhase(ts.phase).getWtFrac(ts.component);
-    } else {
-      return stream.getThermoSystem().getVolume(ts.unit);
+    public int getIterations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Get a stream interface from equipment, handling various equipment types.
-   *
-   * @param equipment the equipment to get the stream from
-   * @return stream interface, or null if not available
-   */
-  private StreamInterface getStreamFromEquipment(ProcessEquipmentInterface equipment) {
-    if (equipment instanceof StreamInterface) {
-      return (StreamInterface) equipment;
-    } else if (equipment instanceof TwoPortInterface) {
-      return ((TwoPortInterface) equipment).getOutletStream();
-    } else if (equipment instanceof MixerInterface) {
-      return ((MixerInterface) equipment).getOutletStream();
+    public double getMaxResidual() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
 
-  /**
-   * Compute the maximum absolute value in an array.
-   *
-   * @param arr the array
-   * @return maximum absolute value
-   */
-  private double maxAbsValue(double[] arr) {
-    double maxVal = 0.0;
-    for (double v : arr) {
-      double abs = Math.abs(v);
-      if (abs > maxVal) {
-        maxVal = abs;
-      }
+    public boolean isConverged() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return maxVal;
-  }
 
-  /**
-   * Check if the adjuster is solved (converged).
-   *
-   * @return true if the maximum residual is within tolerance
-   */
-  @Override
-  public boolean solved() {
-    return converged || maxResidual <= tolerance;
-  }
+    public int getNumberOfVariables() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Compute the residual vector (target - current) for all specifications.
+     *
+     * @return array of residuals
+     */
+    private double[] computeResiduals() {
+        int n = targetSpecifications.size();
+        double[] res = new double[n];
+        for (int i = 0; i < n; i++) {
+            TargetSpecification ts = targetSpecifications.get(i);
+            double current = readTargetValue(ts);
+            res[i] = ts.targetValue - current;
+        }
+        return res;
+    }
+
+    /**
+     * Read the current value of an adjusted variable from its equipment.
+     *
+     * @param index index of the adjusted variable
+     * @return current value in the specified unit
+     */
+    private double readAdjustedValue(int index) {
+        AdjustedVariable av = adjustedVariables.get(index);
+        StreamInterface stream = getStreamFromEquipment(av.equipment);
+        if (stream == null) {
+            logger.error("Cannot get stream from adjusted equipment: {}", av.equipment.getName());
+            return 0.0;
+        }
+        if ("pressure".equals(av.variable)) {
+            return stream.getPressure(av.unit);
+        } else if ("temperature".equals(av.variable)) {
+            return stream.getTemperature(av.unit);
+        } else if ("flow".equals(av.variable) || "mass flow".equals(av.variable)) {
+            return stream.getFlowRate(av.unit);
+        } else {
+            return stream.getThermoSystem().getNumberOfMoles();
+        }
+    }
+
+    /**
+     * Write a new value to an adjusted variable's equipment.
+     *
+     * @param index index of the adjusted variable
+     * @param value new value to set
+     */
+    private void writeAdjustedValue(int index, double value) {
+        AdjustedVariable av = adjustedVariables.get(index);
+        StreamInterface stream = getStreamFromEquipment(av.equipment);
+        if (stream == null) {
+            logger.error("Cannot get stream from adjusted equipment: {}", av.equipment.getName());
+            return;
+        }
+        if ("pressure".equals(av.variable)) {
+            stream.setPressure(value, av.unit);
+        } else if ("temperature".equals(av.variable)) {
+            stream.setTemperature(value, av.unit);
+        } else if ("flow".equals(av.variable) || "mass flow".equals(av.variable)) {
+            stream.setFlowRate(value, av.unit);
+        } else {
+            stream.getThermoSystem().setTotalNumberOfMoles(value);
+        }
+    }
+
+    /**
+     * Read the current value of a target specification from its equipment.
+     *
+     * @param ts target specification
+     * @return current value in the specified unit
+     */
+    private double readTargetValue(TargetSpecification ts) {
+        StreamInterface stream = getStreamFromEquipment(ts.equipment);
+        if (stream == null) {
+            logger.error("Cannot get stream from target equipment: {}", ts.equipment.getName());
+            return 0.0;
+        }
+        if ("pressure".equals(ts.variable)) {
+            return stream.getThermoSystem().getPressure(ts.unit);
+        } else if ("temperature".equals(ts.variable)) {
+            return stream.getTemperature(ts.unit);
+        } else if ("flow".equals(ts.variable) || "mass flow".equals(ts.variable) || "gasVolumeFlow".equals(ts.variable)) {
+            return stream.getThermoSystem().getFlowRate(ts.unit);
+        } else if ("volume".equals(ts.variable)) {
+            return stream.getThermoSystem().getVolume(ts.unit);
+        } else if ("mass fraction".equals(ts.variable) && !ts.phase.isEmpty() && !ts.component.isEmpty()) {
+            return stream.getThermoSystem().getPhase(ts.phase).getWtFrac(ts.component);
+        } else {
+            return stream.getThermoSystem().getVolume(ts.unit);
+        }
+    }
+
+    /**
+     * Get a stream interface from equipment, handling various equipment types.
+     *
+     * @param equipment the equipment to get the stream from
+     * @return stream interface, or null if not available
+     */
+    private StreamInterface getStreamFromEquipment(ProcessEquipmentInterface equipment) {
+        if (equipment instanceof StreamInterface) {
+            return (StreamInterface) equipment;
+        } else if (equipment instanceof TwoPortInterface) {
+            return ((TwoPortInterface) equipment).getOutletStream();
+        } else if (equipment instanceof MixerInterface) {
+            return ((MixerInterface) equipment).getOutletStream();
+        }
+        return null;
+    }
+
+    /**
+     * Compute the maximum absolute value in an array.
+     *
+     * @param arr the array
+     * @return maximum absolute value
+     */
+    private double maxAbsValue(double[] arr) {
+        double maxVal = 0.0;
+        for (double v : arr) {
+            double abs = Math.abs(v);
+            if (abs > maxVal) {
+                maxVal = abs;
+            }
+        }
+        return maxVal;
+    }
+
+    @Override
+    public boolean solved() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

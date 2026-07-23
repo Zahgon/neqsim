@@ -47,353 +47,218 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version 1.0
  */
 public class MultiEffectEvaporator extends ProcessEquipmentBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(MultiEffectEvaporator.class);
 
-  /** Inlet feed stream. */
-  private StreamInterface inletStream;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Concentrated liquid outlet stream. */
-  private StreamInterface concentrateStream;
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(MultiEffectEvaporator.class);
 
-  /** Combined vapor/condensate outlet stream. */
-  private StreamInterface vaporCondensateStream;
+    /**
+     * Inlet feed stream.
+     */
+    private StreamInterface inletStream;
 
-  /** Number of evaporator effects. */
-  private int numberOfEffects = 3;
+    /**
+     * Concentrated liquid outlet stream.
+     */
+    private StreamInterface concentrateStream;
 
-  /** Pressure of the first (highest pressure) effect in bara. */
-  private double firstEffectPressure = 2.0;
+    /**
+     * Combined vapor/condensate outlet stream.
+     */
+    private StreamInterface vaporCondensateStream;
 
-  /** Pressure of the last (lowest pressure) effect in bara. */
-  private double lastEffectPressure = 0.2;
+    /**
+     * Number of evaporator effects.
+     */
+    private int numberOfEffects = 3;
 
-  /** Target concentration factor (ratio of feed to concentrate flow). */
-  private double targetConcentrationFactor = 3.0;
+    /**
+     * Pressure of the first (highest pressure) effect in bara.
+     */
+    private double firstEffectPressure = 2.0;
 
-  /** Overall heat transfer coefficient in W/(m2*K). */
-  private double overallHeatTransferCoefficient = 2000.0;
+    /**
+     * Pressure of the last (lowest pressure) effect in bara.
+     */
+    private double lastEffectPressure = 0.2;
 
-  /** Total heat transfer area in m2 (calculated). */
-  private double totalHeatTransferArea = 0.0;
+    /**
+     * Target concentration factor (ratio of feed to concentrate flow).
+     */
+    private double targetConcentrationFactor = 3.0;
 
-  /** Total steam consumption in kg/hr (calculated). */
-  private double steamConsumption = 0.0;
+    /**
+     * Overall heat transfer coefficient in W/(m2*K).
+     */
+    private double overallHeatTransferCoefficient = 2000.0;
 
-  /** Steam economy (kg water evaporated / kg steam used). */
-  private double steamEconomy = 0.0;
+    /**
+     * Total heat transfer area in m2 (calculated).
+     */
+    private double totalHeatTransferArea = 0.0;
 
-  /** Pressures for each effect (calculated from first/last). */
-  private List<Double> effectPressures = new ArrayList<Double>();
+    /**
+     * Total steam consumption in kg/hr (calculated).
+     */
+    private double steamConsumption = 0.0;
 
-  /**
-   * Constructor for MultiEffectEvaporator.
-   *
-   * @param name name of the evaporator
-   */
-  public MultiEffectEvaporator(String name) {
-    super(name);
-  }
+    /**
+     * Steam economy (kg water evaporated / kg steam used).
+     */
+    private double steamEconomy = 0.0;
 
-  /**
-   * Constructor for MultiEffectEvaporator with inlet stream.
-   *
-   * @param name name of the evaporator
-   * @param inletStream the feed stream
-   */
-  public MultiEffectEvaporator(String name, StreamInterface inletStream) {
-    super(name);
-    setInletStream(inletStream);
-  }
+    /**
+     * Pressures for each effect (calculated from first/last).
+     */
+    private List<Double> effectPressures = new ArrayList<Double>();
 
-  /**
-   * Set the inlet feed stream.
-   *
-   * @param inletStream the feed stream
-   */
-  public void setInletStream(StreamInterface inletStream) {
-    this.inletStream = inletStream;
-    SystemInterface sys = inletStream.getThermoSystem().clone();
-    concentrateStream = new Stream(getName() + " concentrate", sys);
-    vaporCondensateStream = new Stream(getName() + " vapor condensate", sys.clone());
-  }
-
-  /**
-   * Get the inlet stream.
-   *
-   * @return inlet stream
-   */
-  public StreamInterface getInletStream() {
-    return inletStream;
-  }
-
-  /**
-   * Get the concentrated liquid outlet stream.
-   *
-   * @return concentrate stream
-   */
-  public StreamInterface getConcentrateStream() {
-    return concentrateStream;
-  }
-
-  /**
-   * Get the combined vapor condensate stream.
-   *
-   * @return vapor condensate stream
-   */
-  public StreamInterface getVaporCondensateStream() {
-    return vaporCondensateStream;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public java.util.List<StreamInterface> getInletStreams() {
-    if (inletStream == null) {
-      return java.util.Collections.emptyList();
+    /**
+     * Constructor for MultiEffectEvaporator.
+     *
+     * @param name name of the evaporator
+     */
+    public MultiEffectEvaporator(String name) {
+        super(name);
     }
-    return java.util.Collections.singletonList(inletStream);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public java.util.List<StreamInterface> getOutletStreams() {
-    java.util.List<StreamInterface> out = new java.util.ArrayList<>();
-    if (concentrateStream != null) {
-      out.add(concentrateStream);
+    /**
+     * Constructor for MultiEffectEvaporator with inlet stream.
+     *
+     * @param name name of the evaporator
+     * @param inletStream the feed stream
+     */
+    public MultiEffectEvaporator(String name, StreamInterface inletStream) {
+        super(name);
+        setInletStream(inletStream);
     }
-    if (vaporCondensateStream != null) {
-      out.add(vaporCondensateStream);
+
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return out;
-  }
 
-  /**
-   * Set the number of evaporator effects.
-   *
-   * @param effects number of effects (1-7 typically)
-   */
-  public void setNumberOfEffects(int effects) {
-    if (effects < 1) {
-      throw new IllegalArgumentException("Number of effects must be at least 1");
+    public StreamInterface getInletStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.numberOfEffects = effects;
-  }
 
-  /**
-   * Get the number of effects.
-   *
-   * @return number of effects
-   */
-  public int getNumberOfEffects() {
-    return numberOfEffects;
-  }
-
-  /**
-   * Set the first (highest) effect pressure.
-   *
-   * @param pressure pressure in bara
-   */
-  public void setFirstEffectPressure(double pressure) {
-    this.firstEffectPressure = pressure;
-  }
-
-  /**
-   * Get the first effect pressure.
-   *
-   * @return pressure in bara
-   */
-  public double getFirstEffectPressure() {
-    return firstEffectPressure;
-  }
-
-  /**
-   * Set the last (lowest) effect pressure.
-   *
-   * @param pressure pressure in bara
-   */
-  public void setLastEffectPressure(double pressure) {
-    this.lastEffectPressure = pressure;
-  }
-
-  /**
-   * Get the last effect pressure.
-   *
-   * @return pressure in bara
-   */
-  public double getLastEffectPressure() {
-    return lastEffectPressure;
-  }
-
-  /**
-   * Set the target concentration factor.
-   *
-   * @param factor ratio of feed mass flow to concentrate mass flow
-   */
-  public void setTargetConcentrationFactor(double factor) {
-    this.targetConcentrationFactor = factor;
-  }
-
-  /**
-   * Get the target concentration factor.
-   *
-   * @return concentration factor
-   */
-  public double getTargetConcentrationFactor() {
-    return targetConcentrationFactor;
-  }
-
-  /**
-   * Set the overall heat transfer coefficient.
-   *
-   * @param u heat transfer coefficient in W/(m2*K)
-   */
-  public void setOverallHeatTransferCoefficient(double u) {
-    this.overallHeatTransferCoefficient = u;
-  }
-
-  /**
-   * Get the overall heat transfer coefficient.
-   *
-   * @return U in W/(m2*K)
-   */
-  public double getOverallHeatTransferCoefficient() {
-    return overallHeatTransferCoefficient;
-  }
-
-  /**
-   * Get the total heat transfer area (calculated after run).
-   *
-   * @return area in m2
-   */
-  public double getTotalHeatTransferArea() {
-    return totalHeatTransferArea;
-  }
-
-  /**
-   * Get the steam economy.
-   *
-   * @return kg water evaporated per kg steam
-   */
-  public double getSteamEconomy() {
-    return steamEconomy;
-  }
-
-  /**
-   * Get the steam consumption.
-   *
-   * @return steam consumption in kg/hr
-   */
-  public double getSteamConsumption() {
-    return steamConsumption;
-  }
-
-  /**
-   * Calculate the pressure distribution across effects using geometric spacing.
-   */
-  private void calculateEffectPressures() {
-    effectPressures.clear();
-    if (numberOfEffects == 1) {
-      effectPressures.add(lastEffectPressure);
-      return;
+    public StreamInterface getConcentrateStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    for (int i = 0; i < numberOfEffects; i++) {
-      double fraction = (double) i / (numberOfEffects - 1);
-      // Geometric interpolation
-      double pressure = firstEffectPressure * Math.pow(lastEffectPressure / firstEffectPressure, fraction);
-      effectPressures.add(pressure);
+
+    public StreamInterface getVaporCondensateStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    calculateEffectPressures();
+    @Override
+    public java.util.List<StreamInterface> getInletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    SystemInterface currentLiquid = inletStream.getThermoSystem().clone();
-    SystemInterface totalVapor = null;
-    double totalVaporMoles = 0.0;
+    @Override
+    public java.util.List<StreamInterface> getOutletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Process through each effect
-    for (int effect = 0; effect < numberOfEffects; effect++) {
-      double effectPressure = effectPressures.get(effect);
-      currentLiquid.setPressure(effectPressure);
+    public void setNumberOfEffects(int effects) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      // Flash at the effect pressure (isenthalpic for realistic modeling)
-      ThermodynamicOperations ops = new ThermodynamicOperations(currentLiquid);
-      try {
-        ops.TPflash();
-      } catch (Exception ex) {
-        logger.warn("Flash failed at effect {} (P={} bara): {}", effect + 1, effectPressure, ex.getMessage());
-        continue;
-      }
+    public int getNumberOfEffects() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      currentLiquid.init(3);
+    public void setFirstEffectPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      // Separate gas phase from liquid
-      if (currentLiquid.getNumberOfPhases() > 1 && currentLiquid.hasPhaseType("gas")) {
-        // Extract vapor phase
-        SystemInterface vaporPhase = currentLiquid.phaseToSystem(currentLiquid.getPhases()[0]);
+    public double getFirstEffectPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        // Keep only liquid for next effect
-        currentLiquid = currentLiquid.phaseToSystem(currentLiquid.getPhases()[1]);
+    public void setLastEffectPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        // Accumulate total vapor
-        if (totalVapor == null) {
-          totalVapor = vaporPhase;
-        } else {
-          // Add the vapor components to total
-          for (int i = 0; i < vaporPhase.getNumberOfComponents(); i++) {
-            String compName = vaporPhase.getComponent(i).getComponentName();
-            double moles = vaporPhase.getComponent(i).getNumberOfmoles();
-            try {
-              totalVapor.addComponent(compName, moles);
-            } catch (Exception ex) {
-              // Skip if component can't be added
-            }
-          }
+    public double getLastEffectPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTargetConcentrationFactor(double factor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTargetConcentrationFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOverallHeatTransferCoefficient(double u) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOverallHeatTransferCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalHeatTransferArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSteamEconomy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSteamConsumption() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Calculate the pressure distribution across effects using geometric spacing.
+     */
+    private void calculateEffectPressures() {
+        effectPressures.clear();
+        if (numberOfEffects == 1) {
+            effectPressures.add(lastEffectPressure);
+            return;
         }
-      }
+        for (int i = 0; i < numberOfEffects; i++) {
+            double fraction = (double) i / (numberOfEffects - 1);
+            // Geometric interpolation
+            double pressure = firstEffectPressure * Math.pow(lastEffectPressure / firstEffectPressure, fraction);
+            effectPressures.add(pressure);
+        }
     }
 
-    // Set output streams
-    currentLiquid.initProperties();
-    concentrateStream.setThermoSystem(currentLiquid);
-
-    if (totalVapor != null) {
-      totalVapor.initProperties();
-      vaporCondensateStream.setThermoSystem(totalVapor);
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Estimate steam economy (simplified: number of effects approximates economy)
-    steamEconomy = numberOfEffects * 0.8; // Typical: 0.8 * N
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    setCalculationIdentifier(id);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson() {
-    return new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(toMap());
-  }
-
-  /**
-   * Get a map representation of the evaporator.
-   *
-   * @return map of properties
-   */
-  private Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("name", getName());
-    map.put("type", "MultiEffectEvaporator");
-    map.put("numberOfEffects", numberOfEffects);
-    map.put("firstEffectPressure_bara", firstEffectPressure);
-    map.put("lastEffectPressure_bara", lastEffectPressure);
-    map.put("targetConcentrationFactor", targetConcentrationFactor);
-    map.put("steamEconomy", steamEconomy);
-    map.put("overallHeatTransferCoefficient_W_m2K", overallHeatTransferCoefficient);
-    map.put("effectPressures_bara", effectPressures);
-    return map;
-  }
+    /**
+     * Get a map representation of the evaporator.
+     *
+     * @return map of properties
+     */
+    private Map<String, Object> toMap() {
+        Map<String, Object> map = new LinkedHashMap<String, Object>();
+        map.put("name", getName());
+        map.put("type", "MultiEffectEvaporator");
+        map.put("numberOfEffects", numberOfEffects);
+        map.put("firstEffectPressure_bara", firstEffectPressure);
+        map.put("lastEffectPressure_bara", lastEffectPressure);
+        map.put("targetConcentrationFactor", targetConcentrationFactor);
+        map.put("steamEconomy", steamEconomy);
+        map.put("overallHeatTransferCoefficient_W_m2K", overallHeatTransferCoefficient);
+        map.put("effectPressures_bara", effectPressures);
+        return map;
+    }
 }

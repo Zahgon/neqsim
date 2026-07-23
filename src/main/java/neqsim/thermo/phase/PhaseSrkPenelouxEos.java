@@ -9,32 +9,25 @@ import neqsim.thermo.component.ComponentSrkPeneloux;
  * @version $Id: $Id
  */
 public class PhaseSrkPenelouxEos extends PhaseSrkEos {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for PhaseSrkPenelouxEos.
-   */
-  public PhaseSrkPenelouxEos() {
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public PhaseSrkPenelouxEos clone() {
-    PhaseSrkPenelouxEos clonedPhase = null;
-    try {
-      clonedPhase = (PhaseSrkPenelouxEos) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for PhaseSrkPenelouxEos.
+     */
+    public PhaseSrkPenelouxEos() {
     }
 
-    return clonedPhase;
-  }
+    @Override
+    public PhaseSrkPenelouxEos clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
-    super.addComponent(name, molesInPhase, compNumber);
-    componentArray[compNumber] = new ComponentSrkPeneloux(name, moles, molesInPhase, compNumber);
-  }
+    @Override
+    public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

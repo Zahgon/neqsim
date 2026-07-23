@@ -25,88 +25,71 @@ import neqsim.process.logic.LogicCondition;
  * @version 1.0
  */
 public class PressureCondition implements LogicCondition {
-  private final ProcessEquipmentInterface equipment;
-  private final double setpoint;
-  private final String operator;
-  private final double tolerance;
 
-  /**
-   * Creates a pressure condition with default tolerance (0.1 bara).
-   *
-   * @param equipment equipment with stream to check
-   * @param setpoint pressure setpoint in bara
-   * @param operator comparison operator (&gt;, &gt;=, &lt;, &lt;=, ==, !=)
-   */
-  public PressureCondition(ProcessEquipmentInterface equipment, double setpoint, String operator) {
-    this(equipment, setpoint, operator, 0.1);
-  }
+    private final ProcessEquipmentInterface equipment;
 
-  /**
-   * Creates a pressure condition with specified tolerance.
-   *
-   * @param equipment equipment with stream to check
-   * @param setpoint pressure setpoint in bara
-   * @param operator comparison operator (&gt;, &gt;=, &lt;, &lt;=, ==, !=)
-   * @param tolerance tolerance for equality checks (bara)
-   */
-  public PressureCondition(ProcessEquipmentInterface equipment, double setpoint, String operator, double tolerance) {
-    this.equipment = equipment;
-    this.setpoint = setpoint;
-    this.operator = operator;
-    this.tolerance = tolerance;
-  }
+    private final double setpoint;
 
-  @Override
-  public boolean evaluate() {
-    double pressure = getPressure();
-    if (Double.isNaN(pressure)) {
-      return false;
+    private final String operator;
+
+    private final double tolerance;
+
+    /**
+     * Creates a pressure condition with default tolerance (0.1 bara).
+     *
+     * @param equipment equipment with stream to check
+     * @param setpoint pressure setpoint in bara
+     * @param operator comparison operator (&gt;, &gt;=, &lt;, &lt;=, ==, !=)
+     */
+    public PressureCondition(ProcessEquipmentInterface equipment, double setpoint, String operator) {
+        this(equipment, setpoint, operator, 0.1);
     }
 
-    switch (operator) {
-    case ">":
-      return pressure > setpoint;
-    case ">=":
-      return pressure >= setpoint;
-    case "<":
-      return pressure < setpoint;
-    case "<=":
-      return pressure <= setpoint;
-    case "==":
-      return Math.abs(pressure - setpoint) <= tolerance;
-    case "!=":
-      return Math.abs(pressure - setpoint) > tolerance;
-    default:
-      throw new IllegalArgumentException("Unknown operator: " + operator);
+    /**
+     * Creates a pressure condition with specified tolerance.
+     *
+     * @param equipment equipment with stream to check
+     * @param setpoint pressure setpoint in bara
+     * @param operator comparison operator (&gt;, &gt;=, &lt;, &lt;=, ==, !=)
+     * @param tolerance tolerance for equality checks (bara)
+     */
+    public PressureCondition(ProcessEquipmentInterface equipment, double setpoint, String operator, double tolerance) {
+        this.equipment = equipment;
+        this.setpoint = setpoint;
+        this.operator = operator;
+        this.tolerance = tolerance;
     }
-  }
 
-  private double getPressure() {
-    if (equipment instanceof StreamInterface) {
-      return ((StreamInterface) equipment).getPressure();
+    @Override
+    public boolean evaluate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // Equipment doesn't directly expose streams in interface
-    return Double.NaN;
-  }
 
-  @Override
-  public String getDescription() {
-    return String.format("Pressure %s %.1f bara", operator, setpoint);
-  }
+    private double getPressure() {
+        if (equipment instanceof StreamInterface) {
+            return ((StreamInterface) equipment).getPressure();
+        }
+        // Equipment doesn't directly expose streams in interface
+        return Double.NaN;
+    }
 
-  @Override
-  public ProcessEquipmentInterface getTargetEquipment() {
-    return equipment;
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getCurrentValue() {
-    double pressure = getPressure();
-    return Double.isNaN(pressure) ? "N/A" : String.format("%.1f bara", pressure);
-  }
+    @Override
+    public ProcessEquipmentInterface getTargetEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getExpectedValue() {
-    return String.format("%s %.1f bara", operator, setpoint);
-  }
+    @Override
+    public String getCurrentValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getExpectedValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -50,411 +50,206 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @see neqsim.process.design.template.GasCompressionTemplate
  */
 public class CompressorTrain extends TwoPortEquipment implements CapacityConstrainedEquipment {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
 
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(CompressorTrain.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001L;
 
-  /** Inlet scrubber for liquid knockout. */
-  private Separator inletScrubber;
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(CompressorTrain.class);
 
-  /** The compressor stage. */
-  private Compressor compressor;
+    /**
+     * Inlet scrubber for liquid knockout.
+     */
+    private Separator inletScrubber;
 
-  /** Aftercooler. */
-  private Cooler aftercooler;
+    /**
+     * The compressor stage.
+     */
+    private Compressor compressor;
 
-  /** Whether to include an inlet scrubber. */
-  private boolean useInletScrubber = true;
+    /**
+     * Aftercooler.
+     */
+    private Cooler aftercooler;
 
-  /** Whether to include an aftercooler. */
-  private boolean useAftercooler = true;
+    /**
+     * Whether to include an inlet scrubber.
+     */
+    private boolean useInletScrubber = true;
 
-  /** Default aftercooler outlet temperature in Kelvin. */
-  private double aftercoolerTemperature = 273.15 + 35.0;
+    /**
+     * Whether to include an aftercooler.
+     */
+    private boolean useAftercooler = true;
 
-  /**
-   * Constructor with name and inlet stream.
-   *
-   * @param name train name
-   * @param inletStream inlet stream
-   */
-  public CompressorTrain(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    buildTrain();
-  }
+    /**
+     * Default aftercooler outlet temperature in Kelvin.
+     */
+    private double aftercoolerTemperature = 273.15 + 35.0;
 
-  /**
-   * Constructor with name only.
-   *
-   * @param name train name
-   */
-  public CompressorTrain(String name) {
-    super(name);
-  }
-
-  /**
-   * Builds the internal equipment chain based on current configuration.
-   */
-  private void buildTrain() {
-    StreamInterface feed = getInletStream();
-    if (feed == null) {
-      return;
+    /**
+     * Constructor with name and inlet stream.
+     *
+     * @param name train name
+     * @param inletStream inlet stream
+     */
+    public CompressorTrain(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        buildTrain();
     }
 
-    StreamInterface compressorInlet = feed;
-
-    if (useInletScrubber) {
-      inletScrubber = new Separator(getName() + " scrubber", feed);
-      compressorInlet = inletScrubber.getGasOutStream();
+    /**
+     * Constructor with name only.
+     *
+     * @param name train name
+     */
+    public CompressorTrain(String name) {
+        super(name);
     }
 
-    compressor = new Compressor(getName() + " compressor", compressorInlet);
-
-    if (useAftercooler) {
-      aftercooler = new Cooler(getName() + " aftercooler", compressor.getOutletStream());
-      aftercooler.setOutTemperature(aftercoolerTemperature);
-      setOutletStream(aftercooler.getOutletStream());
-    } else {
-      setOutletStream(compressor.getOutletStream());
-    }
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setInletStream(StreamInterface inStream) {
-    super.setInletStream(inStream);
-    buildTrain();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    if (getInletStream() == null) {
-      logger.warn("CompressorTrain '{}' has no inlet stream set.", getName());
-      return;
+    /**
+     * Builds the internal equipment chain based on current configuration.
+     */
+    private void buildTrain() {
+        StreamInterface feed = getInletStream();
+        if (feed == null) {
+            return;
+        }
+        StreamInterface compressorInlet = feed;
+        if (useInletScrubber) {
+            inletScrubber = new Separator(getName() + " scrubber", feed);
+            compressorInlet = inletScrubber.getGasOutStream();
+        }
+        compressor = new Compressor(getName() + " compressor", compressorInlet);
+        if (useAftercooler) {
+            aftercooler = new Cooler(getName() + " aftercooler", compressor.getOutletStream());
+            aftercooler.setOutTemperature(aftercoolerTemperature);
+            setOutletStream(aftercooler.getOutletStream());
+        } else {
+            setOutletStream(compressor.getOutletStream());
+        }
     }
 
-    // Rebuild if needed (e.g., after deserialization)
-    if (compressor == null) {
-      buildTrain();
+    @Override
+    public void setInletStream(StreamInterface inStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (useInletScrubber && inletScrubber != null) {
-      inletScrubber.run(id);
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    compressor.run(id);
-
-    if (useAftercooler && aftercooler != null) {
-      aftercooler.run(id);
-      outStream = aftercooler.getOutletStream();
-    } else {
-      outStream = compressor.getOutletStream();
+    public Compressor getCompressor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * Get the compressor.
-   *
-   * @return the compressor stage
-   */
-  public Compressor getCompressor() {
-    return compressor;
-  }
-
-  /**
-   * Get the inlet scrubber.
-   *
-   * @return the inlet scrubber, or null if not enabled
-   */
-  public Separator getInletScrubber() {
-    return inletScrubber;
-  }
-
-  /**
-   * Get the aftercooler.
-   *
-   * @return the aftercooler, or null if not enabled
-   */
-  public Cooler getAftercooler() {
-    return aftercooler;
-  }
-
-  /**
-   * Set whether to include an inlet scrubber for liquid knockout.
-   *
-   * @param useInletScrubber true to include inlet scrubber
-   */
-  public void setUseInletScrubber(boolean useInletScrubber) {
-    this.useInletScrubber = useInletScrubber;
-    buildTrain();
-  }
-
-  /**
-   * Set whether to include an aftercooler.
-   *
-   * @param useAftercooler true to include aftercooler
-   */
-  public void setUseAftercooler(boolean useAftercooler) {
-    this.useAftercooler = useAftercooler;
-    buildTrain();
-  }
-
-  /**
-   * Set the aftercooler outlet temperature.
-   *
-   * @param temperature temperature in Kelvin
-   */
-  public void setAftercoolerTemperature(double temperature) {
-    this.aftercoolerTemperature = temperature;
-    if (aftercooler != null) {
-      aftercooler.setOutTemperature(temperature);
-    }
-  }
-
-  /**
-   * Set the aftercooler outlet temperature with units.
-   *
-   * @param temperature temperature value
-   * @param unit temperature unit ("C" or "K")
-   */
-  public void setAftercoolerTemperature(double temperature, String unit) {
-    if ("C".equalsIgnoreCase(unit)) {
-      setAftercoolerTemperature(temperature + 273.15);
-    } else {
-      setAftercoolerTemperature(temperature);
-    }
-  }
-
-  /**
-   * Get the total power consumption of the compressor stage.
-   *
-   * @param unit power unit ("W", "kW", or "MW")
-   * @return power in the requested unit
-   */
-  public double getPower(String unit) {
-    if (compressor == null) {
-      return 0.0;
-    }
-    return compressor.getPower(unit);
-  }
-
-  /**
-   * Get the total power consumption in watts.
-   *
-   * @return power in watts
-   */
-  public double getPower() {
-    if (compressor == null) {
-      return 0.0;
-    }
-    return compressor.getPower();
-  }
-
-  /**
-   * Get the outlet temperature.
-   *
-   * @param unit temperature unit ("C" or "K")
-   * @return outlet temperature
-   */
-  @Override
-  public double getOutletTemperature(String unit) {
-    StreamInterface outStr = getOutletStream();
-    if (outStr == null || outStr.getThermoSystem() == null) {
-      return Double.NaN;
-    }
-    if ("C".equalsIgnoreCase(unit)) {
-      return outStr.getTemperature("C");
-    }
-    return outStr.getTemperature("K");
-  }
-
-  /**
-   * Get the compressor polytropic efficiency.
-   *
-   * @return polytropic efficiency (0-1)
-   */
-  public double getPolytropicEfficiency() {
-    if (compressor == null) {
-      return 0.0;
-    }
-    return compressor.getPolytropicEfficiency();
-  }
-
-  /**
-   * Get the actual compression ratio across the compressor.
-   *
-   * @return compression ratio (outlet pressure / inlet pressure)
-   */
-  public double getCompressionRatio() {
-    if (compressor == null) {
-      return 1.0;
-    }
-    return compressor.getActualCompressionRatio();
-  }
-
-  /**
-   * Get the polytropic head in kJ/kg.
-   *
-   * @return polytropic head
-   */
-  public double getPolytropicHead() {
-    if (compressor == null) {
-      return 0.0;
-    }
-    return compressor.getPolytropicFluidHead();
-  }
-
-  /**
-   * Check if the compressor is in surge.
-   *
-   * @return true if operating point is at or below surge line
-   */
-  public boolean isSurging() {
-    if (compressor == null) {
-      return false;
-    }
-    return compressor.getAntiSurge().isSurge();
-  }
-
-  /**
-   * Get the distance to surge as a fraction.
-   *
-   * @return surge margin ratio (currentFlow/surgeFlow - 1)
-   */
-  public double getDistanceToSurge() {
-    if (compressor == null) {
-      return Double.NaN;
-    }
-    return compressor.getDistanceToSurge();
-  }
-
-  /**
-   * Get all internal equipment as an ordered list.
-   *
-   * @return list of internal equipment (scrubber, compressor, cooler)
-   */
-  public List<ProcessEquipmentInterface> getInternalEquipment() {
-    List<ProcessEquipmentInterface> equipment = new ArrayList<ProcessEquipmentInterface>();
-    if (useInletScrubber && inletScrubber != null) {
-      equipment.add(inletScrubber);
-    }
-    if (compressor != null) {
-      equipment.add(compressor);
-    }
-    if (useAftercooler && aftercooler != null) {
-      equipment.add(aftercooler);
-    }
-    return Collections.unmodifiableList(equipment);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, CapacityConstraint> getCapacityConstraints() {
-    if (compressor == null) {
-      return Collections.emptyMap();
-    }
-    return compressor.getCapacityConstraints();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public CapacityConstraint getBottleneckConstraint() {
-    if (compressor == null) {
-      return null;
-    }
-    return compressor.getBottleneckConstraint();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isCapacityExceeded() {
-    if (compressor == null) {
-      return false;
-    }
-    return compressor.isCapacityExceeded();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isHardLimitExceeded() {
-    if (compressor == null) {
-      return false;
-    }
-    return compressor.isHardLimitExceeded();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMaxUtilization() {
-    if (compressor == null) {
-      return 0.0;
-    }
-    return compressor.getMaxUtilization();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void addCapacityConstraint(CapacityConstraint constraint) {
-    if (compressor != null) {
-      compressor.addCapacityConstraint(constraint);
-    }
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean removeCapacityConstraint(String constraintName) {
-    if (compressor != null) {
-      return compressor.removeCapacityConstraint(constraintName);
-    }
-    return false;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void clearCapacityConstraints() {
-    if (compressor != null) {
-      compressor.clearCapacityConstraints();
-    }
-  }
-
-  /**
-   * Get a summary of the compressor train performance.
-   *
-   * @return formatted summary string
-   */
-  public String getPerformanceSummary() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("CompressorTrain: ").append(getName()).append("\n");
-
-    if (compressor != null) {
-      sb.append(String.format("  Inlet P: %.2f bara, Outlet P: %.2f bara%n", compressor.getInletPressure(),
-          compressor.getOutletPressure()));
-      sb.append(String.format("  Compression Ratio: %.3f%n", getCompressionRatio()));
-      sb.append(String.format("  Polytropic Efficiency: %.1f%%%n", getPolytropicEfficiency() * 100.0));
-      sb.append(String.format("  Power: %.1f kW%n", getPower("kW")));
-      sb.append(String.format("  Polytropic Head: %.1f kJ/kg%n", getPolytropicHead()));
-      sb.append(String.format("  Speed: %.0f RPM%n", compressor.getSpeed()));
+    public Separator getInletScrubber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    StreamInterface outStr = getOutletStream();
-    if (outStr != null && outStr.getThermoSystem() != null) {
-      sb.append(String.format("  Outlet T: %.1f C%n", outStr.getTemperature("C")));
+    public Cooler getAftercooler() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (isSurging()) {
-      sb.append("  ** WARNING: COMPRESSOR IS IN SURGE **\n");
+    public void setUseInletScrubber(boolean useInletScrubber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double surgeMargin = getDistanceToSurge();
-    if (!Double.isNaN(surgeMargin)) {
-      sb.append(String.format("  Surge Margin: %.1f%%%n", surgeMargin * 100.0));
+    public void setUseAftercooler(boolean useAftercooler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return sb.toString();
-  }
+    public void setAftercoolerTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setAftercoolerTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPower(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getOutletTemperature(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPolytropicEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCompressionRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPolytropicHead() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSurging() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDistanceToSurge() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ProcessEquipmentInterface> getInternalEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Map<String, CapacityConstraint> getCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CapacityConstraint getBottleneckConstraint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isCapacityExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isHardLimitExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMaxUtilization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addCapacityConstraint(CapacityConstraint constraint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean removeCapacityConstraint(String constraintName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void clearCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getPerformanceSummary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

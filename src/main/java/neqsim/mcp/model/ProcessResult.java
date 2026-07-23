@@ -20,106 +20,76 @@ import neqsim.process.processmodel.ProcessSystem;
  */
 public class ProcessResult {
 
-  private final String processSystemName;
-  private final transient ProcessSystem processSystem;
-  private final String processModelName;
-  private final transient ProcessModel processModel;
-  private final List<String> areaNames;
-  private final String reportJson;
+    private final String processSystemName;
 
-  /**
-   * Creates a process result.
-   *
-   * @param processSystemName the process system name
-   * @param processSystem the process system reference (transient - not serialized)
-   * @param reportJson the simulation report as JSON string
-   */
-  public ProcessResult(String processSystemName, ProcessSystem processSystem, String reportJson) {
-    this.processSystemName = processSystemName;
-    this.processSystem = processSystem;
-    this.processModelName = null;
-    this.processModel = null;
-    this.areaNames = Collections.emptyList();
-    this.reportJson = reportJson;
-  }
+    private final transient ProcessSystem processSystem;
 
-  /**
-   * Creates a process-model result.
-   *
-   * @param processModelName the process model name
-   * @param processModel the process model reference (transient - not serialized)
-   * @param reportJson the simulation report as JSON string
-   * @param areaNames area names included in the model
-   */
-  public ProcessResult(String processModelName, ProcessModel processModel, String reportJson, List<String> areaNames) {
-    this.processSystemName = null;
-    this.processSystem = null;
-    this.processModelName = processModelName;
-    this.processModel = processModel;
-    this.areaNames = areaNames != null ? new ArrayList<String>(areaNames) : Collections.<String>emptyList();
-    this.reportJson = reportJson;
-  }
+    private final String processModelName;
 
-  /**
-   * Gets the process system name.
-   *
-   * @return the name
-   */
-  public String getProcessSystemName() {
-    return processSystemName;
-  }
+    private final transient ProcessModel processModel;
 
-  /**
-   * Gets the process system reference for further Java-side access.
-   *
-   * @return the process system, or null if not available
-   */
-  public ProcessSystem getProcessSystem() {
-    return processSystem;
-  }
+    private final List<String> areaNames;
 
-  /**
-   * Gets the process model name for multi-area simulations.
-   *
-   * @return the process model name, or null for single-process results
-   */
-  public String getProcessModelName() {
-    return processModelName;
-  }
+    private final String reportJson;
 
-  /**
-   * Gets the process model reference for further Java-side access.
-   *
-   * @return the process model, or null if this result contains a single ProcessSystem
-   */
-  public ProcessModel getProcessModel() {
-    return processModel;
-  }
+    /**
+     * Creates a process result.
+     *
+     * @param processSystemName the process system name
+     * @param processSystem the process system reference (transient - not serialized)
+     * @param reportJson the simulation report as JSON string
+     */
+    public ProcessResult(String processSystemName, ProcessSystem processSystem, String reportJson) {
+        this.processSystemName = processSystemName;
+        this.processSystem = processSystem;
+        this.processModelName = null;
+        this.processModel = null;
+        this.areaNames = Collections.emptyList();
+        this.reportJson = reportJson;
+    }
 
-  /**
-   * Gets area names for process-model results.
-   *
-   * @return unmodifiable list of area names, empty for single-process results
-   */
-  public List<String> getAreaNames() {
-    return Collections.unmodifiableList(areaNames);
-  }
+    /**
+     * Creates a process-model result.
+     *
+     * @param processModelName the process model name
+     * @param processModel the process model reference (transient - not serialized)
+     * @param reportJson the simulation report as JSON string
+     * @param areaNames area names included in the model
+     */
+    public ProcessResult(String processModelName, ProcessModel processModel, String reportJson, List<String> areaNames) {
+        this.processSystemName = null;
+        this.processSystem = null;
+        this.processModelName = processModelName;
+        this.processModel = processModel;
+        this.areaNames = areaNames != null ? new ArrayList<String>(areaNames) : Collections.<String>emptyList();
+        this.reportJson = reportJson;
+    }
 
-  /**
-   * Indicates whether this result contains a multi-area ProcessModel.
-   *
-   * @return true if a ProcessModel is present
-   */
-  public boolean isProcessModel() {
-    return processModel != null;
-  }
+    public String getProcessSystemName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the simulation report as a JSON string.
-   *
-   * @return the report JSON
-   */
-  public String getReportJson() {
-    return reportJson;
-  }
+    public ProcessSystem getProcessSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getProcessModelName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessModel getProcessModel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getAreaNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isProcessModel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getReportJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

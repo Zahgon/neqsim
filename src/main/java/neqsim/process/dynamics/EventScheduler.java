@@ -34,144 +34,93 @@ import java.util.List;
  * @version 1.0
  */
 public class EventScheduler implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /**
-   * A scheduled event: trigger time, label, and payload.
-   */
-  public static final class ScheduledEvent implements Serializable, Comparable<ScheduledEvent> {
-    /** Serialization version UID. */
+    /**
+     * Serialization version UID.
+     */
     private static final long serialVersionUID = 1000L;
 
-    private final double time;
-    private final String label;
-    private final Runnable action;
+    /**
+     * A scheduled event: trigger time, label, and payload.
+     */
+    public static final class ScheduledEvent implements Serializable, Comparable<ScheduledEvent> {
+
+        /**
+         * Serialization version UID.
+         */
+        private static final long serialVersionUID = 1000L;
+
+        private final double time;
+
+        private final String label;
+
+        private final Runnable action;
+
+        /**
+         * Constructor.
+         *
+         * @param time absolute simulation time in seconds (must be finite and {@code >= 0})
+         * @param label short tag for diagnostics
+         * @param action payload (must be non-null and serializable)
+         */
+        public ScheduledEvent(double time, String label, Runnable action) {
+            if (Double.isNaN(time) || Double.isInfinite(time) || time < 0.0) {
+                throw new IllegalArgumentException("time must be finite and >= 0, got " + time);
+            }
+            if (action == null) {
+                throw new IllegalArgumentException("action must not be null");
+            }
+            this.time = time;
+            this.label = (label == null) ? "" : label;
+            this.action = action;
+        }
+
+        public double getTime() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getLabel() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Runnable getAction() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public int compareTo(ScheduledEvent other) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    private final List<ScheduledEvent> queue = new ArrayList<ScheduledEvent>();
+
+    private final List<ScheduledEvent> fired = new ArrayList<ScheduledEvent>();
 
     /**
-     * Constructor.
-     *
-     * @param time absolute simulation time in seconds (must be finite and {@code >= 0})
-     * @param label short tag for diagnostics
-     * @param action payload (must be non-null and serializable)
+     * Default constructor; empty queue.
      */
-    public ScheduledEvent(double time, String label, Runnable action) {
-      if (Double.isNaN(time) || Double.isInfinite(time) || time < 0.0) {
-        throw new IllegalArgumentException("time must be finite and >= 0, got " + time);
-      }
-      if (action == null) {
-        throw new IllegalArgumentException("action must not be null");
-      }
-      this.time = time;
-      this.label = (label == null) ? "" : label;
-      this.action = action;
+    public EventScheduler() {
+        // empty
     }
 
-    /**
-     * Returns the scheduled time in seconds.
-     *
-     * @return time
-     */
-    public double getTime() {
-      return time;
+    public ScheduledEvent scheduleEvent(double time, String label, Runnable action) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the event label.
-     *
-     * @return label
-     */
-    public String getLabel() {
-      return label;
+    public int fireDueEvents(double now) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the payload.
-     *
-     * @return action
-     */
-    public Runnable getAction() {
-      return action;
+    public List<ScheduledEvent> getPendingEvents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public int compareTo(ScheduledEvent other) {
-      return Double.compare(this.time, other.time);
+    public List<ScheduledEvent> getFiredEvents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private final List<ScheduledEvent> queue = new ArrayList<ScheduledEvent>();
-  private final List<ScheduledEvent> fired = new ArrayList<ScheduledEvent>();
-
-  /**
-   * Default constructor; empty queue.
-   */
-  public EventScheduler() {
-    // empty
-  }
-
-  /**
-   * Schedules an event at absolute time {@code time}.
-   *
-   * @param time absolute simulation time in seconds
-   * @param label short tag (may be null)
-   * @param action serializable payload
-   * @return the scheduled event
-   */
-  public ScheduledEvent scheduleEvent(double time, String label, Runnable action) {
-    ScheduledEvent e = new ScheduledEvent(time, label, action);
-    queue.add(e);
-    Collections.sort(queue);
-    return e;
-  }
-
-  /**
-   * Fires all events with {@code time <= now} in time order. Each event is removed from the pending queue and appended
-   * to the fired log.
-   *
-   * @param now current simulation time in seconds
-   * @return number of events fired in this call
-   */
-  public int fireDueEvents(double now) {
-    int count = 0;
-    while (!queue.isEmpty() && queue.get(0).time <= now) {
-      ScheduledEvent e = queue.remove(0);
-      try {
-        e.action.run();
-      } catch (RuntimeException ex) {
-        // surface but do not propagate — dynamic loop must keep running
-        System.err.println("EventScheduler: event '" + e.label + "' threw: " + ex.getMessage());
-      }
-      fired.add(e);
-      count++;
+    public void clear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return count;
-  }
-
-  /**
-   * Returns the pending queue (read-only view).
-   *
-   * @return pending events sorted by time
-   */
-  public List<ScheduledEvent> getPendingEvents() {
-    return Collections.unmodifiableList(queue);
-  }
-
-  /**
-   * Returns the log of fired events in firing order.
-   *
-   * @return fired events
-   */
-  public List<ScheduledEvent> getFiredEvents() {
-    return Collections.unmodifiableList(fired);
-  }
-
-  /**
-   * Removes all pending and fired events.
-   */
-  public void clear() {
-    queue.clear();
-    fired.clear();
-  }
 }

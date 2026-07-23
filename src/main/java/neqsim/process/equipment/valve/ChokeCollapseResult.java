@@ -19,284 +19,215 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class ChokeCollapseResult implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Flow regime through the choke.
-   */
-  public enum FlowRegime {
-    /** Critical (choked / sonic) flow — mass flow independent of downstream pressure. */
-    CRITICAL,
-    /** Subcritical flow — mass flow depends on downstream pressure. */
-    SUBCRITICAL,
-    /** Within the configured margin of the critical pressure ratio. */
-    TRANSITION,
-    /** Reverse flow (downstream pressure exceeds upstream pressure). */
-    REVERSE
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Collapse-mode classification.
-   */
-  public enum CollapseMode {
-    /** No collapse risk detected. */
-    NONE,
-    /** Operating point is within the configured margin of the critical pressure ratio. */
-    NEAR_COLLAPSE,
-    /** Choked flow has collapsed (regime now subcritical). */
-    COLLAPSED,
-    /** Liquid flashing across the trim (p2 below vapour pressure). */
-    FLASHING,
-    /** Cavitation index below threshold — incipient/active cavitation. */
-    CAVITATION
-  }
+    /**
+     * Flow regime through the choke.
+     */
+    public enum FlowRegime {
 
-  private FlowRegime flowRegime = FlowRegime.SUBCRITICAL;
-  private CollapseMode collapseMode = CollapseMode.NONE;
-  private double pressureRatio = Double.NaN;
-  private double criticalPressureRatio = Double.NaN;
-  private double marginToCollapse = Double.NaN;
-  private double gamma = Double.NaN;
-  private double inletPressureBara = Double.NaN;
-  private double outletPressureBara = Double.NaN;
-  private double inletTemperatureK = Double.NaN;
-  private double massFlowKgPerSec = Double.NaN;
-  private double machNumber = Double.NaN;
-  private double cavitationIndex = Double.NaN;
-  private boolean flashing = false;
-  private String fluidPhase = "unknown";
-  private final List<String> recommendations = new ArrayList<>();
+        /**
+         * Critical (choked / sonic) flow — mass flow independent of downstream pressure.
+         */
+        CRITICAL,
+        /**
+         * Subcritical flow — mass flow depends on downstream pressure.
+         */
+        SUBCRITICAL,
+        /**
+         * Within the configured margin of the critical pressure ratio.
+         */
+        TRANSITION,
+        /**
+         * Reverse flow (downstream pressure exceeds upstream pressure).
+         */
+        REVERSE
+    }
 
-  /** Default constructor. */
-  public ChokeCollapseResult() {
-  }
+    /**
+     * Collapse-mode classification.
+     */
+    public enum CollapseMode {
 
-  /**
-   * @return diagnosed flow regime
-   */
-  public FlowRegime getFlowRegime() {
-    return flowRegime;
-  }
+        /**
+         * No collapse risk detected.
+         */
+        NONE,
+        /**
+         * Operating point is within the configured margin of the critical pressure ratio.
+         */
+        NEAR_COLLAPSE,
+        /**
+         * Choked flow has collapsed (regime now subcritical).
+         */
+        COLLAPSED,
+        /**
+         * Liquid flashing across the trim (p2 below vapour pressure).
+         */
+        FLASHING,
+        /**
+         * Cavitation index below threshold — incipient/active cavitation.
+         */
+        CAVITATION
+    }
 
-  /**
-   * @param regime flow regime
-   */
-  public void setFlowRegime(FlowRegime regime) {
-    this.flowRegime = regime;
-  }
+    private FlowRegime flowRegime = FlowRegime.SUBCRITICAL;
 
-  /**
-   * @return collapse mode
-   */
-  public CollapseMode getCollapseMode() {
-    return collapseMode;
-  }
+    private CollapseMode collapseMode = CollapseMode.NONE;
 
-  /**
-   * @param mode collapse mode
-   */
-  public void setCollapseMode(CollapseMode mode) {
-    this.collapseMode = mode;
-  }
+    private double pressureRatio = Double.NaN;
 
-  /**
-   * @return actual pressure ratio p2/p1
-   */
-  public double getPressureRatio() {
-    return pressureRatio;
-  }
+    private double criticalPressureRatio = Double.NaN;
 
-  /**
-   * @param r pressure ratio p2/p1
-   */
-  public void setPressureRatio(double r) {
-    this.pressureRatio = r;
-  }
+    private double marginToCollapse = Double.NaN;
 
-  /**
-   * @return critical pressure ratio r_c
-   */
-  public double getCriticalPressureRatio() {
-    return criticalPressureRatio;
-  }
+    private double gamma = Double.NaN;
 
-  /**
-   * @param rc critical pressure ratio
-   */
-  public void setCriticalPressureRatio(double rc) {
-    this.criticalPressureRatio = rc;
-  }
+    private double inletPressureBara = Double.NaN;
 
-  /**
-   * @return signed margin (r_c - r); positive means choked, negative means subcritical
-   */
-  public double getMarginToCollapse() {
-    return marginToCollapse;
-  }
+    private double outletPressureBara = Double.NaN;
 
-  /**
-   * @param m margin
-   */
-  public void setMarginToCollapse(double m) {
-    this.marginToCollapse = m;
-  }
+    private double inletTemperatureK = Double.NaN;
 
-  /**
-   * @return heat capacity ratio used
-   */
-  public double getGamma() {
-    return gamma;
-  }
+    private double massFlowKgPerSec = Double.NaN;
 
-  /**
-   * @param g heat capacity ratio
-   */
-  public void setGamma(double g) {
-    this.gamma = g;
-  }
+    private double machNumber = Double.NaN;
 
-  /**
-   * @return inlet pressure in bara
-   */
-  public double getInletPressureBara() {
-    return inletPressureBara;
-  }
+    private double cavitationIndex = Double.NaN;
 
-  /**
-   * @param p inlet pressure in bara
-   */
-  public void setInletPressureBara(double p) {
-    this.inletPressureBara = p;
-  }
+    private boolean flashing = false;
 
-  /**
-   * @return outlet pressure in bara
-   */
-  public double getOutletPressureBara() {
-    return outletPressureBara;
-  }
+    private String fluidPhase = "unknown";
 
-  /**
-   * @param p outlet pressure in bara
-   */
-  public void setOutletPressureBara(double p) {
-    this.outletPressureBara = p;
-  }
+    private final List<String> recommendations = new ArrayList<>();
 
-  /**
-   * @return inlet temperature in K
-   */
-  public double getInletTemperatureK() {
-    return inletTemperatureK;
-  }
+    /**
+     * Default constructor.
+     */
+    public ChokeCollapseResult() {
+    }
 
-  /**
-   * @param t inlet temperature in K
-   */
-  public void setInletTemperatureK(double t) {
-    this.inletTemperatureK = t;
-  }
+    public FlowRegime getFlowRegime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return mass flow in kg/s
-   */
-  public double getMassFlowKgPerSec() {
-    return massFlowKgPerSec;
-  }
+    public void setFlowRegime(FlowRegime regime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @param m mass flow in kg/s
-   */
-  public void setMassFlowKgPerSec(double m) {
-    this.massFlowKgPerSec = m;
-  }
+    public CollapseMode getCollapseMode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return throat Mach number estimate (1.0 at choke)
-   */
-  public double getMachNumber() {
-    return machNumber;
-  }
+    public void setCollapseMode(CollapseMode mode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @param m Mach number
-   */
-  public void setMachNumber(double m) {
-    this.machNumber = m;
-  }
+    public double getPressureRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return cavitation index sigma = (p2 - pv) / (p1 - p2); NaN for gas service
-   */
-  public double getCavitationIndex() {
-    return cavitationIndex;
-  }
+    public void setPressureRatio(double r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @param s cavitation index
-   */
-  public void setCavitationIndex(double s) {
-    this.cavitationIndex = s;
-  }
+    public double getCriticalPressureRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return true if liquid is flashing across the trim
-   */
-  public boolean isFlashing() {
-    return flashing;
-  }
+    public void setCriticalPressureRatio(double rc) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @param f flashing flag
-   */
-  public void setFlashing(boolean f) {
-    this.flashing = f;
-  }
+    public double getMarginToCollapse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return fluid phase label ("gas", "liquid", "two-phase", "unknown")
-   */
-  public String getFluidPhase() {
-    return fluidPhase;
-  }
+    public void setMarginToCollapse(double m) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @param phase fluid phase label
-   */
-  public void setFluidPhase(String phase) {
-    this.fluidPhase = phase;
-  }
+    public double getGamma() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return mutable list of remediation recommendations
-   */
-  public List<String> getRecommendations() {
-    return recommendations;
-  }
+    public void setGamma(double g) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Convert the result to a JSON document.
-   *
-   * @return pretty-printed JSON string
-   */
-  public String toJson() {
-    Map<String, Object> map = new LinkedHashMap<>();
-    map.put("flowRegime", flowRegime.name());
-    map.put("collapseMode", collapseMode.name());
-    map.put("fluidPhase", fluidPhase);
-    map.put("inletPressureBara", inletPressureBara);
-    map.put("outletPressureBara", outletPressureBara);
-    map.put("inletTemperatureK", inletTemperatureK);
-    map.put("pressureRatio", pressureRatio);
-    map.put("criticalPressureRatio", criticalPressureRatio);
-    map.put("marginToCollapse", marginToCollapse);
-    map.put("gamma", gamma);
-    map.put("massFlowKgPerSec", massFlowKgPerSec);
-    map.put("machNumber", machNumber);
-    map.put("cavitationIndex", cavitationIndex);
-    map.put("flashing", flashing);
-    map.put("recommendations", recommendations);
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(map);
-  }
+    public double getInletPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInletPressureBara(double p) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOutletPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOutletPressureBara(double p) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInletTemperatureK() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInletTemperatureK(double t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMassFlowKgPerSec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMassFlowKgPerSec(double m) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMachNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMachNumber(double m) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCavitationIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCavitationIndex(double s) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isFlashing() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFlashing(boolean f) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getFluidPhase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFluidPhase(String phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getRecommendations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

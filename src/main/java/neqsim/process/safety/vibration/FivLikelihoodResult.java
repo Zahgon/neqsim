@@ -13,71 +13,56 @@ import com.google.gson.GsonBuilder;
  */
 public class FivLikelihoodResult implements Serializable {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  private final String circuitName;
-  private final double lofScore;
-  private final PipingFivLikelihood likelihood;
-  private final Map<String, Double> contributingFactors;
-  private final String recommendation;
+    private final String circuitName;
 
-  /**
-   * Creates a FIV LOF screening result.
-   *
-   * @param circuitName circuit identifier
-   * @param lofScore normalised likelihood of failure
-   * @param likelihood derived likelihood band
-   * @param contributingFactors factor name to factor value
-   * @param recommendation recommended action
-   */
-  public FivLikelihoodResult(String circuitName, double lofScore, PipingFivLikelihood likelihood,
-      Map<String, Double> contributingFactors, String recommendation) {
-    this.circuitName = circuitName;
-    this.lofScore = lofScore;
-    this.likelihood = likelihood;
-    this.contributingFactors = new LinkedHashMap<String, Double>(contributingFactors);
-    this.recommendation = recommendation;
-  }
+    private final double lofScore;
 
-  /**
-   * @return circuit name
-   */
-  public String getCircuitName() {
-    return circuitName;
-  }
+    private final PipingFivLikelihood likelihood;
 
-  /**
-   * @return normalised LOF score
-   */
-  public double getLofScore() {
-    return lofScore;
-  }
+    private final Map<String, Double> contributingFactors;
 
-  /**
-   * @return likelihood band
-   */
-  public PipingFivLikelihood getLikelihood() {
-    return likelihood;
-  }
+    private final String recommendation;
 
-  /**
-   * @return contributing factors (defensive copy)
-   */
-  public Map<String, Double> getContributingFactors() {
-    return new LinkedHashMap<String, Double>(contributingFactors);
-  }
+    /**
+     * Creates a FIV LOF screening result.
+     *
+     * @param circuitName circuit identifier
+     * @param lofScore normalised likelihood of failure
+     * @param likelihood derived likelihood band
+     * @param contributingFactors factor name to factor value
+     * @param recommendation recommended action
+     */
+    public FivLikelihoodResult(String circuitName, double lofScore, PipingFivLikelihood likelihood, Map<String, Double> contributingFactors, String recommendation) {
+        this.circuitName = circuitName;
+        this.lofScore = lofScore;
+        this.likelihood = likelihood;
+        this.contributingFactors = new LinkedHashMap<String, Double>(contributingFactors);
+        this.recommendation = recommendation;
+    }
 
-  /**
-   * @return recommended action
-   */
-  public String getRecommendation() {
-    return recommendation;
-  }
+    public String getCircuitName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return result as pretty JSON
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public double getLofScore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public PipingFivLikelihood getLikelihood() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> getContributingFactors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRecommendation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

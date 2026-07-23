@@ -3,7 +3,6 @@
  *
  * Created on 24. januar 2001, 19:49
  */
-
 package neqsim.physicalproperties.methods.liquidphysicalproperties.density;
 
 import org.apache.logging.log4j.LogManager;
@@ -19,47 +18,33 @@ import neqsim.physicalproperties.system.PhysicalProperties;
  * @version $Id: $Id
  */
 public class Density extends LiquidPhysicalPropertyMethod implements DensityInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(Density.class);
 
-  /**
-   * Constructor for Density.
-   *
-   * @param liquidPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
-   */
-  public Density(PhysicalProperties liquidPhase) {
-    super(liquidPhase);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public Density clone() {
-    Density properties = null;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(Density.class);
 
-    try {
-      properties = (Density) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for Density.
+     *
+     * @param liquidPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
+     */
+    public Density(PhysicalProperties liquidPhase) {
+        super(liquidPhase);
     }
 
-    return properties;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double calcDensity() {
-    double tempVar = 0.0;
-    if (liquidPhase.getPhase().useVolumeCorrection()) {
-      for (int i = 0; i < liquidPhase.getPhase().getNumberOfComponents(); i++) {
-        tempVar += liquidPhase.getPhase().getComponent(i).getx()
-            * (liquidPhase.getPhase().getComponent(i).getVolumeCorrection()
-                + liquidPhase.getPhase().getComponent(i).getVolumeCorrectionT()
-                    * (liquidPhase.getPhase().getTemperature() - 288.15));
-      }
+    @Override
+    public Density clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // System.out.println("density correction tempvar " + tempVar);
-    return 1.0 / (liquidPhase.getPhase().getMolarVolume() - tempVar) * liquidPhase.getPhase().getMolarMass() * 1.0e5;
-  }
+
+    @Override
+    public double calcDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

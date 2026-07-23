@@ -1,7 +1,6 @@
 /*
  * PhaseUMRCPAvolcor.java
  */
-
 package neqsim.thermo.phase;
 
 import neqsim.thermo.component.ComponentEosInterface;
@@ -44,538 +43,312 @@ import neqsim.thermo.component.ComponentUMRCPAvolcor;
  * @version $Id: $Id
  */
 public class PhaseUMRCPAvolcor extends PhaseUMRCPA {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /** Extensive volume translation parameter C [m^3]. */
-  double loc_C = 0;
-  /** Temperature derivative of the extensive translation parameter dC/dT. */
-  private double CT;
-  /** Extensive volume translation parameter (mixing-rule result). */
-  public double C;
-  /** Total extensive volume translation parameter. */
-  public double Ctot = 0;
-  private double[] cachedCi;
-  private double[] cachedCiT;
-  private double[][] cachedCij;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Creates new PhaseUMRCPAvolcor.
-   */
-  public PhaseUMRCPAvolcor() {
-    thermoPropertyModelName = "UMR-CPA-volcorr";
-  }
+    /**
+     * Extensive volume translation parameter C [m^3].
+     */
+    double loc_C = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void init(double totalNumberOfMoles, int numberOfComponents, int initType, PhaseType pt, double beta) {
-    super.init(totalNumberOfMoles, numberOfComponents, initType, pt, beta);
-    cachedCi = null;
-    cachedCiT = null;
-    cachedCij = null;
-    loc_C = calcC(this, temperature, pressure, numberOfComponents);
-    CT = calcCT(this, temperature, pressure, numberOfComponents);
-    if (initType >= 1) {
-      ensureCiCache(numberOfComponents);
+    /**
+     * Temperature derivative of the extensive translation parameter dC/dT.
+     */
+    private double CT;
+
+    /**
+     * Extensive volume translation parameter (mixing-rule result).
+     */
+    public double C;
+
+    /**
+     * Total extensive volume translation parameter.
+     */
+    public double Ctot = 0;
+
+    private double[] cachedCi;
+
+    private double[] cachedCiT;
+
+    private double[][] cachedCij;
+
+    /**
+     * Creates new PhaseUMRCPAvolcor.
+     */
+    public PhaseUMRCPAvolcor() {
+        thermoPropertyModelName = "UMR-CPA-volcorr";
     }
-    if (initType >= 2) {
-      ensureCiTCache(numberOfComponents);
+
+    @Override
+    public void init(double totalNumberOfMoles, int numberOfComponents, int initType, PhaseType pt, double beta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (initType >= 3) {
-      ensureCijCache(numberOfComponents);
+
+    @Override
+    public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
-    super.addComponent(name, moles, molesInPhase, compNumber);
-    componentArray[compNumber] = new ComponentUMRCPAvolcor(name, moles, molesInPhase, compNumber);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public PhaseUMRCPAvolcor clone() {
-    PhaseUMRCPAvolcor clonedPhase = null;
-    try {
-      clonedPhase = (PhaseUMRCPAvolcor) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    @Override
+    public PhaseUMRCPAvolcor clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return clonedPhase;
-  }
 
-  /**
-   * getCT.
-   *
-   * @return dC/dT
-   */
-  public double getCT() {
-    return CT;
-  }
-
-  /**
-   * getCTT.
-   *
-   * @return d2C/dT2 (zero for a linear, temperature-independent translation mixing rule)
-   */
-  public double getCTT() {
-    return 0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double calcg() {
-    return Math.log(1.0 - (getb() - getc()) / molarVolume);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double calcf() {
-    return (1.0 / (R * getB() * (delta1 - delta2)) * Math
-        .log((1.0 + (delta1 * getb() + getc()) / molarVolume) / (1.0 + (delta2 * getb() + getc()) / (molarVolume))));
-  }
-
-  /**
-   * getcij - linear translation mixing rule c_ij = (c_i + c_j)/2.
-   *
-   * @param compArray a {@link neqsim.thermo.component.ComponentEosInterface} object
-   * @param compArray2 a {@link neqsim.thermo.component.ComponentEosInterface} object
-   * @return a double
-   */
-  public double getcij(ComponentEosInterface compArray, ComponentEosInterface compArray2) {
-    return ((((ComponentUMRCPAvolcor) compArray).getc()) + (((ComponentUMRCPAvolcor) compArray2).getc())) * 0.5;
-  }
-
-  /**
-   * getcijT - temperature derivative of the translation mixing rule.
-   *
-   * @param compArray a {@link neqsim.thermo.component.ComponentEosInterface} object
-   * @param compArray2 a {@link neqsim.thermo.component.ComponentEosInterface} object
-   * @return a double
-   */
-  public double getcijT(ComponentEosInterface compArray, ComponentEosInterface compArray2) {
-    return (((ComponentUMRCPAvolcor) compArray).getcT() + ((ComponentUMRCPAvolcor) compArray2).getcT()) * 0.5;
-  }
-
-  /**
-   * calcCi.
-   *
-   * @param compNumb a int
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @param temperature a double
-   * @param pressure a double
-   * @param numbcomp a int
-   * @return a double
-   */
-  public double calcCi(int compNumb, PhaseInterface phase, double temperature, double pressure, int numbcomp) {
-    ensureCiCache(numbcomp);
-    return cachedCi[compNumb];
-  }
-
-  /**
-   * calcCij.
-   *
-   * @param compNumb a int
-   * @param compNumbj a int
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @param temperature a double
-   * @param pressure a double
-   * @param numbcomp a int
-   * @return a double
-   */
-  public double calcCij(int compNumb, int compNumbj, PhaseInterface phase, double temperature, double pressure,
-      int numbcomp) {
-    ensureCijCache(numbcomp);
-    return cachedCij[compNumb][compNumbj];
-  }
-
-  /**
-   * calcCiT.
-   *
-   * @param compNumb a int
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @param temperature a double
-   * @param pressure a double
-   * @param numbcomp a int
-   * @return a double
-   */
-  public double calcCiT(int compNumb, PhaseInterface phase, double temperature, double pressure, int numbcomp) {
-    ensureCiTCache(numbcomp);
-    return cachedCiT[compNumb];
-  }
-
-  /**
-   * calcCT.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @param temperature a double
-   * @param pressure a double
-   * @param numbcomp a int
-   * @return a double
-   */
-  public double calcCT(PhaseInterface phase, double temperature, double pressure, int numbcomp) {
-    double locCT = 0.0;
-    ComponentEosInterface[] compArray = (ComponentEosInterface[]) phase.getcomponentArray();
-    for (int i = 0; i < numbcomp; i++) {
-      for (int j = 0; j < numbcomp; j++) {
-        locCT += compArray[i].getNumberOfMolesInPhase() * compArray[j].getNumberOfMolesInPhase()
-            * getcijT(compArray[i], compArray[j]);
-      }
+    public double getCT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return locCT / phase.getNumberOfMolesInPhase();
-  }
 
-  private void ensureCiCache(int numbcomp) {
-    if (cachedCi != null && cachedCi.length >= numbcomp) {
-      return;
+    public double getCTT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    cachedCi = new double[numbcomp];
-    ComponentEosInterface[] compArray = (ComponentEosInterface[]) this.getcomponentArray();
-    double totalMolesInPhase = getNumberOfMolesInPhase();
-    for (int i = 0; i < numbcomp; i++) {
-      double CiVal = 0.0;
-      for (int j = 0; j < numbcomp; j++) {
-        CiVal += compArray[j].getNumberOfMolesInPhase() * getcij(compArray[i], compArray[j]);
-      }
-      cachedCi[i] = (2.0 * CiVal - getC()) / totalMolesInPhase;
+
+    @Override
+    public double calcg() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void ensureCiTCache(int numbcomp) {
-    if (cachedCiT != null && cachedCiT.length >= numbcomp) {
-      return;
+    @Override
+    public double calcf() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    cachedCiT = new double[numbcomp];
-    ComponentEosInterface[] compArray = (ComponentEosInterface[]) this.getcomponentArray();
-    double totalMolesInPhase = getNumberOfMolesInPhase();
-    for (int i = 0; i < numbcomp; i++) {
-      double CiTVal = 0.0;
-      for (int j = 0; j < numbcomp; j++) {
-        CiTVal += compArray[j].getNumberOfMolesInPhase() * getcijT(compArray[i], compArray[j]);
-      }
-      cachedCiT[i] = (2.0 * CiTVal - getCT()) / totalMolesInPhase;
+
+    public double getcij(ComponentEosInterface compArray, ComponentEosInterface compArray2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void ensureCijCache(int numbcomp) {
-    if (cachedCij != null && cachedCij.length >= numbcomp) {
-      return;
+    public double getcijT(ComponentEosInterface compArray, ComponentEosInterface compArray2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    cachedCij = new double[numbcomp][numbcomp];
-    ComponentEosInterface[] compArray = (ComponentEosInterface[]) this.getcomponentArray();
-    double totalMolesInPhase = getNumberOfMolesInPhase();
-    for (int i = 0; i < numbcomp; i++) {
-      for (int j = 0; j < numbcomp; j++) {
-        double cij = getcij(compArray[i], compArray[j]);
-        cachedCij[i][j] = (2.0 * cij - ((ComponentUMRCPAvolcor) compArray[i]).getCi()
-            - ((ComponentUMRCPAvolcor) compArray[j]).getCi()) / totalMolesInPhase;
-      }
+
+    public double calcCi(int compNumb, PhaseInterface phase, double temperature, double pressure, int numbcomp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * calcC.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @param temperature a double
-   * @param pressure a double
-   * @param numbcomp a int
-   * @return a double
-   */
-  public double calcC(PhaseInterface phase, double temperature, double pressure, int numbcomp) {
-    C = 0.0;
-    ComponentEosInterface[] compArray = (ComponentEosInterface[]) phase.getcomponentArray();
-    for (int i = 0; i < numbcomp; i++) {
-      for (int j = 0; j < numbcomp; j++) {
-        C += compArray[i].getNumberOfMolesInPhase() * compArray[j].getNumberOfMolesInPhase()
-            * getcij(compArray[i], compArray[j]);
-      }
+    public double calcCij(int compNumb, int compNumbj, PhaseInterface phase, double temperature, double pressure, int numbcomp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    C /= phase.getNumberOfMolesInPhase();
-    Ctot = C;
-    loc_C = C;
-    return C;
-  }
 
-  private double loc_C() {
-    return loc_C;
-  }
+    public double calcCiT(int compNumb, PhaseInterface phase, double temperature, double pressure, int numbcomp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getc - intensive (molar) volume translation parameter.
-   *
-   * @return a double
-   */
-  public double getc() {
-    return loc_C() / numberOfMolesInPhase;
-  }
+    public double calcCT(PhaseInterface phase, double temperature, double pressure, int numbcomp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getC - extensive volume translation parameter.
-   *
-   * @return a double
-   */
-  public double getC() {
-    return loc_C();
-  }
+    private void ensureCiCache(int numbcomp) {
+        if (cachedCi != null && cachedCi.length >= numbcomp) {
+            return;
+        }
+        cachedCi = new double[numbcomp];
+        ComponentEosInterface[] compArray = (ComponentEosInterface[]) this.getcomponentArray();
+        double totalMolesInPhase = getNumberOfMolesInPhase();
+        for (int i = 0; i < numbcomp; i++) {
+            double CiVal = 0.0;
+            for (int j = 0; j < numbcomp; j++) {
+                CiVal += compArray[j].getNumberOfMolesInPhase() * getcij(compArray[i], compArray[j]);
+            }
+            cachedCi[i] = (2.0 * CiVal - getC()) / totalMolesInPhase;
+        }
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double gV() {
-    return (getb() - getc()) / (molarVolume * (numberOfMolesInPhase * molarVolume + loc_C() - getB()));
-  }
+    private void ensureCiTCache(int numbcomp) {
+        if (cachedCiT != null && cachedCiT.length >= numbcomp) {
+            return;
+        }
+        cachedCiT = new double[numbcomp];
+        ComponentEosInterface[] compArray = (ComponentEosInterface[]) this.getcomponentArray();
+        double totalMolesInPhase = getNumberOfMolesInPhase();
+        for (int i = 0; i < numbcomp; i++) {
+            double CiTVal = 0.0;
+            for (int j = 0; j < numbcomp; j++) {
+                CiTVal += compArray[j].getNumberOfMolesInPhase() * getcijT(compArray[i], compArray[j]);
+            }
+            cachedCiT[i] = (2.0 * CiTVal - getCT()) / totalMolesInPhase;
+        }
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double gVV() {
-    double val1 = numberOfMolesInPhase * getMolarVolume();
-    double val2 = val1 + getC() - getB();
-    return -1.0 / (val2 * val2) + 1.0 / (val1 * val1);
-  }
+    private void ensureCijCache(int numbcomp) {
+        if (cachedCij != null && cachedCij.length >= numbcomp) {
+            return;
+        }
+        cachedCij = new double[numbcomp][numbcomp];
+        ComponentEosInterface[] compArray = (ComponentEosInterface[]) this.getcomponentArray();
+        double totalMolesInPhase = getNumberOfMolesInPhase();
+        for (int i = 0; i < numbcomp; i++) {
+            for (int j = 0; j < numbcomp; j++) {
+                double cij = getcij(compArray[i], compArray[j]);
+                cachedCij[i][j] = (2.0 * cij - ((ComponentUMRCPAvolcor) compArray[i]).getCi() - ((ComponentUMRCPAvolcor) compArray[j]).getCi()) / totalMolesInPhase;
+            }
+        }
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double gVVV() {
-    double val1 = numberOfMolesInPhase * getMolarVolume();
-    double val2 = val1 + getC() - getB();
-    return 2.0 / (val2 * val2 * val2) - 2.0 / (val1 * val1 * val1);
-  }
+    public double calcC(PhaseInterface phase, double temperature, double pressure, int numbcomp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double fv() {
-    return -1.0 / (R * (numberOfMolesInPhase * molarVolume + delta1 * getB() + loc_C())
-        * (numberOfMolesInPhase * molarVolume + delta2 * getB() + loc_C()));
-  }
+    private double loc_C() {
+        return loc_C;
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double fVV() {
-    double val1 = (numberOfMolesInPhase * molarVolume + delta1 * getB() + loc_C());
-    double val2 = (numberOfMolesInPhase * molarVolume + delta2 * getB() + loc_C());
-    return 1.0 / (R * getB() * (delta1 - delta2)) * (-1.0 / (val1 * val1) + 1.0 / (val2 * val2));
-  }
+    public double getc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double fVVV() {
-    double val1 = numberOfMolesInPhase * molarVolume + getB() * delta1 + getC();
-    double val2 = numberOfMolesInPhase * molarVolume + getB() * delta2 + getC();
-    return 1.0 / (R * getB() * (delta1 - delta2)) * (2.0 / (val1 * val1 * val1) - 2.0 / (val2 * val2 * val2));
-  }
+    public double getC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double gb() {
-    return -1.0 / (numberOfMolesInPhase * molarVolume - getB() + getC());
-  }
+    @Override
+    public double gV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * gc - derivative of small g with respect to the translation parameter c.
-   *
-   * @return a double
-   */
-  public double gc() {
-    return 1.0 / (numberOfMolesInPhase * molarVolume - getB() + getC());
-  }
+    @Override
+    public double gVV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * fc - derivative of small f with respect to the translation parameter c.
-   *
-   * @return a double
-   */
-  public double fc() {
-    return -1.0 / (R * (numberOfMolesInPhase * molarVolume + delta1 * getB() + loc_C())
-        * (numberOfMolesInPhase * molarVolume + delta2 * getB() + loc_C()));
-  }
+    @Override
+    public double gVVV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double fb() {
-    return -(calcf() + (numberOfMolesInPhase * molarVolume + getC()) * fv()) / getB();
-  }
+    @Override
+    public double fv() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * fcc - second derivative of small f with respect to c.
-   *
-   * @return a double
-   */
-  public double fcc() {
-    return fVV();
-  }
+    @Override
+    public double fVV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * fbc - second cross derivative of small f with respect to b and c.
-   *
-   * @return a double
-   */
-  public double fbc() {
-    return fBV();
-  }
+    @Override
+    public double fVVV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * fcv - second cross derivative of small f with respect to c and V.
-   *
-   * @return a double
-   */
-  public double fcv() {
-    return fVV();
-  }
+    @Override
+    public double gb() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double fBV() {
-    return -(2.0 * fv() + (numberOfMolesInPhase * molarVolume + getC()) * fVV()) / getB();
-  }
+    public double gc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double fBB() {
-    return -(2.0 * fb() + (numberOfMolesInPhase * molarVolume + getC()) * fBV()) / getB();
-  }
+    public double fc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double gBV() {
-    double val = numberOfMolesInPhase * getMolarVolume() - getB() + getC();
-    return 1.0 / (val * val);
-  }
+    @Override
+    public double fb() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double gBB() {
-    double val = numberOfMolesInPhase * getMolarVolume() - getB() + getC();
-    return -1.0 / (val * val);
-  }
+    public double fcc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * gBC - second cross derivative of small g with respect to b and c.
-   *
-   * @return a double
-   */
-  public double gBC() {
-    double val = numberOfMolesInPhase * getMolarVolume() - getB() + getC();
-    return 1.0 / (val * val);
-  }
+    public double fbc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * gCV - second cross derivative of small g with respect to c and V.
-   *
-   * @return a double
-   */
-  public double gCV() {
-    double val = numberOfMolesInPhase * getMolarVolume() - getB() + getC();
-    return -1.0 / (val * val);
-  }
+    public double fcv() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * gCC - second derivative of small g with respect to c.
-   *
-   * @return a double
-   */
-  public double gCC() {
-    double val = numberOfMolesInPhase * getMolarVolume() - getB() + getC();
-    return -1.0 / (val * val);
-  }
+    @Override
+    public double fBV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * FC - derivative of the reduced residual Helmholtz energy F with respect to C.
-   *
-   * @return a double
-   */
-  public double FC() {
-    return -numberOfMolesInPhase * gc() - getA() / temperature * fc();
-  }
+    @Override
+    public double fBB() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * FnC.
-   *
-   * @return a double
-   */
-  public double FnC() {
-    return -gc();
-  }
+    @Override
+    public double gBV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * FTC.
-   *
-   * @return a double
-   */
-  public double FTC() {
-    return getA() * fc() / temperature / temperature;
-  }
+    @Override
+    public double gBB() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * FBC.
-   *
-   * @return a double
-   */
-  public double FBC() {
-    return -numberOfMolesInPhase * gBC() - getA() * fbc() / temperature;
-  }
+    public double gBC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * FCV.
-   *
-   * @return a double
-   */
-  public double FCV() {
-    return -numberOfMolesInPhase * gCV() - getA() * fcv() / temperature;
-  }
+    public double gCV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * FCC.
-   *
-   * @return a double
-   */
-  public double FCC() {
-    return -numberOfMolesInPhase * gCC() - getA() * fcc() / temperature;
-  }
+    public double gCC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * FCD.
-   *
-   * @return a double
-   */
-  public double FCD() {
-    return -fc() / temperature;
-  }
+    public double FC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdV() {
-    return (-numberOfMolesInPhase * gV() - getA() / temperature * fv()) + cpaon * dFCPAdV();
-  }
+    public double FnC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdVdV() {
-    return (-numberOfMolesInPhase * gVV() - getA() * fVV() / temperature) + cpaon * dFCPAdVdV();
-  }
+    public double FTC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdVdVdV() {
-    return (-numberOfMolesInPhase * gVVV() - getA() * fVVV() / temperature) + cpaon * dFCPAdVdVdV();
-  }
+    public double FBC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdT() {
-    return (FT() + FD() * getAT() + FC() * getCT()) + cpaon * dFCPAdT();
-  }
+    public double FCV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdTdV() {
-    return (FTV() + FDV() * getAT() + FCV() * getCT()) + cpaon * dFCPAdTdV();
-  }
+    public double FCC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdTdT() {
-    return (FTT() + 2.0 * FDT() * getAT() + FD() * getATT() + 2.0 * FTC() * getCT() + FCC() * getCT() * getCT()
-        + FC() * getCTT() + 2.0 * FCD() * getCT() * getAT()) + cpaon * dFCPAdTdT();
-  }
+    public double FCD() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdVdV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdVdVdV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdTdV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdTdT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

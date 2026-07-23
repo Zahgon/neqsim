@@ -7,36 +7,34 @@ package neqsim.fluidmechanics.geometrydefinitions.surrounding;
  * @version $Id: $Id
  */
 public class SurroundingEnvironmentBaseClass implements SurroundingEnvironment {
-  private double heatTransferCoefficient = 20.0;
-  private double temperature = 298.15;
 
-  /**
-   * Constructor for SurroundingEnvironmentBaseClass.
-   */
-  public SurroundingEnvironmentBaseClass() {
-  }
+    private double heatTransferCoefficient = 20.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getTemperature() {
-    return temperature;
-  }
+    private double temperature = 298.15;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setTemperature(double temperature) {
-    this.temperature = temperature;
-  }
+    /**
+     * Constructor for SurroundingEnvironmentBaseClass.
+     */
+    public SurroundingEnvironmentBaseClass() {
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getHeatTransferCoefficient() {
-    return heatTransferCoefficient;
-  }
+    @Override
+    public double getTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setHeatTransferCoefficient(double heatTransferCoefficient) {
-    this.heatTransferCoefficient = heatTransferCoefficient;
-  }
+    @Override
+    public void setTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getHeatTransferCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setHeatTransferCoefficient(double heatTransferCoefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

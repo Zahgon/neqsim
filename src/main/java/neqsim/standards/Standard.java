@@ -3,7 +3,6 @@
  *
  * Created on 13. juni 2004, 23:56
  */
-
 package neqsim.standards;
 
 import java.awt.BorderLayout;
@@ -28,186 +27,120 @@ import neqsim.util.NamedBaseClass;
  * @version $Id: $Id
  */
 public abstract class Standard extends NamedBaseClass implements StandardInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  protected String standardDescription = "Base Description";
-  protected ContractInterface salesContract = new BaseContract();
-  protected String[][] resultTable = null;
-  protected SystemInterface thermoSystem;
-  protected ThermodynamicOperations thermoOps;
-  private String referenceState = "real"; // "ideal"real
-  private double referencePressure = 70.0;
 
-  /**
-   * Constructor for Standard.
-   *
-   * @param name name of standard
-   * @param description description
-   */
-  public Standard(String name, String description) {
-    super(name);
-    standardDescription = description;
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for Standard.
-   *
-   * @param name name of standard
-   * @param thermoSyst input fluid
-   * @param description description of standard
-   */
-  public Standard(String name, String description, SystemInterface thermoSyst) {
-    this(name, description);
-    setThermoSystem(thermoSyst);
-  }
+    protected String standardDescription = "Base Description";
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getThermoSystem() {
-    return thermoSystem;
-  }
+    protected ContractInterface salesContract = new BaseContract();
 
-  /** {@inheritDoc} */
-  @Override
-  public void setThermoSystem(SystemInterface thermoSystem) {
-    this.thermoSystem = thermoSystem;
-  }
+    protected String[][] resultTable = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setSalesContract(String name) {
-    if (name.equals("baseContract")) {
-      salesContract = new BaseContract();
-    }
-  }
+    protected SystemInterface thermoSystem;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setSalesContract(ContractInterface salesContract) {
-    this.salesContract = salesContract;
-  }
+    protected ThermodynamicOperations thermoOps;
 
-  /** {@inheritDoc} */
-  @Override
-  public ContractInterface getSalesContract() {
-    return salesContract;
-  }
+    // "ideal"real
+    private String referenceState = "real";
 
-  /** {@inheritDoc} */
-  @Override
-  public String getStandardDescription() {
-    return standardDescription;
-  }
+    private double referencePressure = 70.0;
 
-  /**
-   * Setter for property standardDescription.
-   *
-   * @param standardDescription New value of property standardDescription.
-   */
-  public void setStandardDescription(String standardDescription) {
-    this.standardDescription = standardDescription;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String[][] createTable(String name) {
-    if (thermoSystem == null) {
-      String[][] table = new String[0][6];
-      return table;
-    }
-    thermoSystem.setNumberOfPhases(1);
-    thermoSystem.createTable(name);
-
-    DecimalFormat nf = new DecimalFormat();
-    nf.setMaximumFractionDigits(5);
-    nf.applyPattern("#.#####E0");
-
-    int rows = thermoSystem.getPhases()[0].getNumberOfComponents() + 30;
-    String[][] table = new String[rows][6];
-    // String[] names = {"", "Phase 1", "Phase 2", "Phase 3", "Unit"};
-    table[0][0] = ""; // getPhases()[0].getType(); //"";
-
-    for (int i = 0; i < thermoSystem.getPhases()[0].getNumberOfComponents() + 30; i++) {
-      for (int j = 0; j < 6; j++) {
-        table[i][j] = "";
-      }
-    }
-    for (int i = 0; i < thermoSystem.getNumberOfPhases(); i++) {
-      table[0][i + 1] = thermoSystem.getPhase(i).getType().toString();
+    /**
+     * Constructor for Standard.
+     *
+     * @param name name of standard
+     * @param description description
+     */
+    public Standard(String name, String description) {
+        super(name);
+        standardDescription = description;
     }
 
-    StringBuffer buf = new StringBuffer();
-    FieldPosition test = new FieldPosition(0);
-    for (int i = 0; i < thermoSystem.getNumberOfPhases(); i++) {
-      for (int j = 0; j < thermoSystem.getPhases()[0].getNumberOfComponents(); j++) {
-        table[j + 1][0] = thermoSystem.getPhases()[0].getComponent(j).getName();
-        buf = new StringBuffer();
-        table[j + 1][i + 1] = nf
-            .format(thermoSystem.getPhase(thermoSystem.getPhaseIndex(i)).getComponent(j).getx(), buf, test).toString();
-        table[j + 1][4] = "[-]";
-      }
+    /**
+     * Constructor for Standard.
+     *
+     * @param name name of standard
+     * @param thermoSyst input fluid
+     * @param description description of standard
+     */
+    public Standard(String name, String description, SystemInterface thermoSyst) {
+        this(name, description);
+        setThermoSystem(thermoSyst);
     }
 
-    resultTable = table;
-    return table;
-  }
+    @Override
+    public SystemInterface getThermoSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void display(String name) {
-    JDialog dialog = new JDialog(new JFrame(), "Standard-Report");
-    Container dialogContentPane = dialog.getContentPane();
-    dialogContentPane.setLayout(new BorderLayout());
+    @Override
+    public void setThermoSystem(SystemInterface thermoSystem) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    String[] names = { "", "Phase 1", "Phase 2", "Phase 3", "Unit" };
-    String[][] table = createTable(name);
-    JTable Jtab = new JTable(table, names);
-    JScrollPane scrollpane = new JScrollPane(Jtab);
-    dialogContentPane.add(scrollpane);
-    dialog.pack();
-    dialog.setVisible(true);
-  }
+    @Override
+    public void setSalesContract(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String[][] getResultTable() {
-    return resultTable;
-  }
+    @Override
+    public void setSalesContract(ContractInterface salesContract) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setResultTable(String[][] resultTable) {
-    this.resultTable = resultTable;
-  }
+    @Override
+    public ContractInterface getSalesContract() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>referenceState</code>.
-   *
-   * @return the referenceState
-   */
-  public String getReferenceState() {
-    return referenceState;
-  }
+    @Override
+    public String getStandardDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>referenceState</code>.
-   *
-   * @param referenceState the referenceState to set
-   */
-  public void setReferenceState(String referenceState) {
-    this.referenceState = referenceState;
-  }
+    public void setStandardDescription(String standardDescription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getReferencePressure() {
-    return referencePressure;
-  }
+    @Override
+    public String[][] createTable(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setReferencePressure(double referencePressure) {
-    this.referencePressure = referencePressure;
-  }
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void display(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String[][] getResultTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setResultTable(String[][] resultTable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getReferenceState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setReferenceState(String referenceState) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getReferencePressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setReferencePressure(double referencePressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -11,62 +11,39 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class CompressorPropertyProfile implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  private ArrayList<SystemInterface> fluid = new ArrayList<SystemInterface>();
-  private boolean isActive = false;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for CompressorPropertyProfile.
-   */
-  public CompressorPropertyProfile() {
-  }
+    private ArrayList<SystemInterface> fluid = new ArrayList<SystemInterface>();
 
-  /**
-   * addFluid.
-   *
-   * @param inputFLuid a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public void addFluid(SystemInterface inputFLuid) {
-    inputFLuid.initPhysicalProperties();
-    fluid.add(inputFLuid);
-  }
+    private boolean isActive = false;
 
-  /**
-   * isActive.
-   *
-   * @return a boolean
-   */
-  public boolean isActive() {
-    return isActive;
-  }
+    /**
+     * Constructor for CompressorPropertyProfile.
+     */
+    public CompressorPropertyProfile() {
+    }
 
-  /**
-   * setActive.
-   *
-   * @param isActive a boolean
-   */
-  public void setActive(boolean isActive) {
-    this.isActive = isActive;
-    fluid.clear();
-  }
+    public void addFluid(SystemInterface inputFLuid) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>fluid</code>.
-   *
-   * @return a {@link java.util.ArrayList} object
-   */
-  public ArrayList<SystemInterface> getFluid() {
-    return fluid;
-  }
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>fluid</code>.
-   *
-   * @param fluid a {@link java.util.ArrayList} object
-   */
-  public void setFluid(ArrayList<SystemInterface> fluid) {
-    this.fluid = fluid;
-  }
+    public void setActive(boolean isActive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ArrayList<SystemInterface> getFluid() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFluid(ArrayList<SystemInterface> fluid) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

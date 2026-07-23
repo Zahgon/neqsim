@@ -20,170 +20,113 @@ import neqsim.process.util.fire.ReliefValveSizing;
  * @version 1.0
  */
 public final class OverpressureStudyResult implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final ProtectedItem item;
-  private final ReliefScenario governingScenario;
-  private final List<ReliefScenario> scenarios;
-  private final double requiredAreaM2;
-  private final double requiredAreaIn2;
-  private final String recommendedOrifice;
-  private final double selectedAreaIn2;
-  private final double selectedOrificeCapacityKgPerS;
-  private final boolean capacityAdequate;
-  private final AcceptanceResult acceptance;
-  private final List<String> warnings;
-  private final transient ReliefValveSizing.PSVSizingResult sizingResult;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Creates an immutable overpressure study result.
-   *
-   * @param item the protected item; not null
-   * @param governingScenario the governing relief scenario; may be null when no credible scenario exists
-   * @param scenarios the full list of documented scenarios; not null
-   * @param requiredAreaM2 the required relief orifice area in m^2, or NaN when not sized
-   * @param requiredAreaIn2 the required relief orifice area in in^2, or NaN when not sized
-   * @param recommendedOrifice the recommended standard orifice letter, or null when not sized
-   * @param selectedAreaIn2 the selected standard orifice area in in^2, or NaN when not sized
-   * @param selectedOrificeCapacityKgPerS the selected orifice mass-flow capacity in kg/s, or NaN
-   * @param capacityAdequate true if the selected orifice capacity meets the governing relief rate
-   * @param acceptance the accumulated-pressure acceptance result; may be null when not checked
-   * @param warnings the list of warnings raised during evaluation; not null
-   * @param sizingResult the full PSV sizing result (transient), or null when not sized
-   */
-  public OverpressureStudyResult(ProtectedItem item, ReliefScenario governingScenario, List<ReliefScenario> scenarios,
-      double requiredAreaM2, double requiredAreaIn2, String recommendedOrifice, double selectedAreaIn2,
-      double selectedOrificeCapacityKgPerS, boolean capacityAdequate, AcceptanceResult acceptance,
-      List<String> warnings, ReliefValveSizing.PSVSizingResult sizingResult) {
-    this.item = item;
-    this.governingScenario = governingScenario;
-    this.scenarios = Collections.unmodifiableList(new ArrayList<ReliefScenario>(scenarios));
-    this.requiredAreaM2 = requiredAreaM2;
-    this.requiredAreaIn2 = requiredAreaIn2;
-    this.recommendedOrifice = recommendedOrifice;
-    this.selectedAreaIn2 = selectedAreaIn2;
-    this.selectedOrificeCapacityKgPerS = selectedOrificeCapacityKgPerS;
-    this.capacityAdequate = capacityAdequate;
-    this.acceptance = acceptance;
-    this.warnings = Collections.unmodifiableList(new ArrayList<String>(warnings));
-    this.sizingResult = sizingResult;
-  }
+    private final ProtectedItem item;
 
-  /**
-   * Gets the protected item.
-   *
-   * @return the protected item
-   */
-  public ProtectedItem getItem() {
-    return item;
-  }
+    private final ReliefScenario governingScenario;
 
-  /**
-   * Gets the governing (worst-case) relief scenario.
-   *
-   * @return the governing scenario, or null when no credible scenario exists
-   */
-  public ReliefScenario getGoverningScenario() {
-    return governingScenario;
-  }
+    private final List<ReliefScenario> scenarios;
 
-  /**
-   * Gets the full list of documented relief scenarios.
-   *
-   * @return an unmodifiable list of scenarios
-   */
-  public List<ReliefScenario> getScenarios() {
-    return scenarios;
-  }
+    private final double requiredAreaM2;
 
-  /**
-   * Gets the required relief orifice area for the governing case.
-   *
-   * @return the required area in m^2, or NaN when not sized
-   */
-  public double getRequiredAreaM2() {
-    return requiredAreaM2;
-  }
+    private final double requiredAreaIn2;
 
-  /**
-   * Gets the required relief orifice area for the governing case.
-   *
-   * @return the required area in in^2, or NaN when not sized
-   */
-  public double getRequiredAreaIn2() {
-    return requiredAreaIn2;
-  }
+    private final String recommendedOrifice;
 
-  /**
-   * Gets the recommended standard orifice letter for the governing case.
-   *
-   * @return the recommended orifice letter, or null when not sized
-   */
-  public String getRecommendedOrifice() {
-    return recommendedOrifice;
-  }
+    private final double selectedAreaIn2;
 
-  /**
-   * Gets the selected standard orifice area.
-   *
-   * @return the selected area in in^2, or NaN when not sized
-   */
-  public double getSelectedAreaIn2() {
-    return selectedAreaIn2;
-  }
+    private final double selectedOrificeCapacityKgPerS;
 
-  /**
-   * Gets the mass-flow capacity of the selected standard orifice at the relieving conditions.
-   *
-   * @return the selected orifice capacity in kg/s, or NaN when not sized
-   */
-  public double getSelectedOrificeCapacityKgPerS() {
-    return selectedOrificeCapacityKgPerS;
-  }
+    private final boolean capacityAdequate;
 
-  /**
-   * Indicates whether the selected standard orifice has adequate capacity for the governing case.
-   *
-   * @return true if the selected orifice capacity meets the governing relief rate
-   */
-  public boolean isCapacityAdequate() {
-    return capacityAdequate;
-  }
+    private final AcceptanceResult acceptance;
 
-  /**
-   * Gets the accumulated-pressure acceptance result.
-   *
-   * @return the acceptance result, or null when not checked
-   */
-  public AcceptanceResult getAcceptance() {
-    return acceptance;
-  }
+    private final List<String> warnings;
 
-  /**
-   * Gets the warnings raised during the study evaluation.
-   *
-   * @return an unmodifiable list of warning strings
-   */
-  public List<String> getWarnings() {
-    return warnings;
-  }
+    private final transient ReliefValveSizing.PSVSizingResult sizingResult;
 
-  /**
-   * Gets the full pressure relief device sizing result for the governing case.
-   *
-   * @return the PSV sizing result, or null when not sized or after deserialization
-   */
-  public ReliefValveSizing.PSVSizingResult getSizingResult() {
-    return sizingResult;
-  }
+    /**
+     * Creates an immutable overpressure study result.
+     *
+     * @param item the protected item; not null
+     * @param governingScenario the governing relief scenario; may be null when no credible scenario exists
+     * @param scenarios the full list of documented scenarios; not null
+     * @param requiredAreaM2 the required relief orifice area in m^2, or NaN when not sized
+     * @param requiredAreaIn2 the required relief orifice area in in^2, or NaN when not sized
+     * @param recommendedOrifice the recommended standard orifice letter, or null when not sized
+     * @param selectedAreaIn2 the selected standard orifice area in in^2, or NaN when not sized
+     * @param selectedOrificeCapacityKgPerS the selected orifice mass-flow capacity in kg/s, or NaN
+     * @param capacityAdequate true if the selected orifice capacity meets the governing relief rate
+     * @param acceptance the accumulated-pressure acceptance result; may be null when not checked
+     * @param warnings the list of warnings raised during evaluation; not null
+     * @param sizingResult the full PSV sizing result (transient), or null when not sized
+     */
+    public OverpressureStudyResult(ProtectedItem item, ReliefScenario governingScenario, List<ReliefScenario> scenarios, double requiredAreaM2, double requiredAreaIn2, String recommendedOrifice, double selectedAreaIn2, double selectedOrificeCapacityKgPerS, boolean capacityAdequate, AcceptanceResult acceptance, List<String> warnings, ReliefValveSizing.PSVSizingResult sizingResult) {
+        this.item = item;
+        this.governingScenario = governingScenario;
+        this.scenarios = Collections.unmodifiableList(new ArrayList<ReliefScenario>(scenarios));
+        this.requiredAreaM2 = requiredAreaM2;
+        this.requiredAreaIn2 = requiredAreaIn2;
+        this.recommendedOrifice = recommendedOrifice;
+        this.selectedAreaIn2 = selectedAreaIn2;
+        this.selectedOrificeCapacityKgPerS = selectedOrificeCapacityKgPerS;
+        this.capacityAdequate = capacityAdequate;
+        this.acceptance = acceptance;
+        this.warnings = Collections.unmodifiableList(new ArrayList<String>(warnings));
+        this.sizingResult = sizingResult;
+    }
 
-  /**
-   * Serializes this overpressure study result to a human-readable JSON string. The transient PSV sizing result is
-   * omitted; NaN fields (when a quantity is not sized) are written as {@code NaN}.
-   *
-   * @return JSON representation of this result
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(this);
-  }
+    public ProtectedItem getItem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReliefScenario getGoverningScenario() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ReliefScenario> getScenarios() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRequiredAreaM2() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRequiredAreaIn2() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRecommendedOrifice() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSelectedAreaIn2() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSelectedOrificeCapacityKgPerS() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isCapacityAdequate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public AcceptanceResult getAcceptance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReliefValveSizing.PSVSizingResult getSizingResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

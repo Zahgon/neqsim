@@ -7,100 +7,81 @@ package neqsim.thermo.characterization;
  * @version $Id: $Id
  */
 public interface LumpingModelInterface {
-  /**
-   * setNumberOfLumpedComponents.
-   *
-   * @param numb a int
-   */
-  public void setNumberOfLumpedComponents(int numb);
 
-  /**
-   * getName.
-   *
-   * @return a {@link java.lang.String} object
-   */
-  public String getName();
+    /**
+     * setNumberOfLumpedComponents.
+     *
+     * @param numb a int
+     */
+    public void setNumberOfLumpedComponents(int numb);
 
-  /**
-   * generateLumpedComposition.
-   *
-   * @param charac a {@link neqsim.thermo.characterization.Characterise} object
-   */
-  public void generateLumpedComposition(Characterise charac);
+    /**
+     * getName.
+     *
+     * @return a {@link java.lang.String} object
+     */
+    public String getName();
 
-  /**
-   * getNumberOfLumpedComponents.
-   *
-   * @return a int
-   */
-  public int getNumberOfLumpedComponents();
+    /**
+     * generateLumpedComposition.
+     *
+     * @param charac a {@link neqsim.thermo.characterization.Characterise} object
+     */
+    public void generateLumpedComposition(Characterise charac);
 
-  /**
-   * getFractionOfHeavyEnd.
-   *
-   * @param i a int
-   * @return a double
-   */
-  public double getFractionOfHeavyEnd(int i);
+    /**
+     * getNumberOfLumpedComponents.
+     *
+     * @return a int
+     */
+    public int getNumberOfLumpedComponents();
 
-  /**
-   * setNumberOfPseudoComponents.
-   *
-   * @param lumpedNumb a int
-   */
-  public void setNumberOfPseudoComponents(int lumpedNumb);
+    /**
+     * getFractionOfHeavyEnd.
+     *
+     * @param i a int
+     * @return a double
+     */
+    public double getFractionOfHeavyEnd(int i);
 
-  /**
-   * getNumberOfPseudoComponents.
-   *
-   * @return a int
-   */
-  public int getNumberOfPseudoComponents();
+    /**
+     * setNumberOfPseudoComponents.
+     *
+     * @param lumpedNumb a int
+     */
+    public void setNumberOfPseudoComponents(int lumpedNumb);
 
-  /**
-   * getLumpedComponentName.
-   *
-   * @param i a int
-   * @return a {@link java.lang.String} object
-   */
-  public String getLumpedComponentName(int i);
+    /**
+     * getNumberOfPseudoComponents.
+     *
+     * @return a int
+     */
+    public int getNumberOfPseudoComponents();
 
-  /**
-   * getLumpedComponentNames.
-   *
-   * @return an array of {@link java.lang.String} objects
-   */
-  public String[] getLumpedComponentNames();
+    /**
+     * getLumpedComponentName.
+     *
+     * @param i a int
+     * @return a {@link java.lang.String} object
+     */
+    public String getLumpedComponentName(int i);
 
-  /**
-   * Set custom carbon number boundaries for lumping.
-   *
-   * <p>
-   * This allows matching specific PVT lab report groupings. For example, boundaries [6, 10, 15, 20] would create
-   * groups: C6-C9, C10-C14, C15-C19, C20+
-   * </p>
-   *
-   * @param boundaries array of starting carbon numbers for each group
-   */
-  default void setCustomBoundaries(int[] boundaries) {
-    // Default implementation does nothing - override in specific models
-  }
+    /**
+     * getLumpedComponentNames.
+     *
+     * @return an array of {@link java.lang.String} objects
+     */
+    public String[] getLumpedComponentNames();
 
-  /**
-   * Get the custom carbon number boundaries if set.
-   *
-   * @return array of carbon number boundaries, or null if using automatic calculation
-   */
-  default int[] getCustomBoundaries() {
-    return null;
-  }
+    default void setCustomBoundaries(int[] boundaries) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if custom boundaries are being used.
-   *
-   * @return true if custom boundaries were set
-   */
-  default boolean hasCustomBoundaries() {
-    return getCustomBoundaries() != null;
-  }
+    default int[] getCustomBoundaries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default boolean hasCustomBoundaries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

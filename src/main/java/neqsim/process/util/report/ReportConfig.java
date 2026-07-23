@@ -9,56 +9,60 @@ import java.util.Map;
  * @author esol
  */
 public class ReportConfig {
-  /** Level of detail to include in reports. */
-  public enum DetailLevel {
-    /** Include only tag/name and minimal key fields. */
-    MINIMUM,
-    /** Include a small subset of data, omitting composition and detailed properties. */
-    SUMMARY,
-    /** Include all available information. */
-    FULL,
-    /** Do not include the unit in reports. */
-    HIDE
-  }
 
-  /** Selected detail level. Defaults to FULL. */
-  public DetailLevel detailLevel = DetailLevel.FULL;
+    /**
+     * Level of detail to include in reports.
+     */
+    public enum DetailLevel {
 
-  /** Optional overrides per equipment name. */
-  private Map<String, DetailLevel> unitDetailLevel = new HashMap<>();
+        /**
+         * Include only tag/name and minimal key fields.
+         */
+        MINIMUM,
+        /**
+         * Include a small subset of data, omitting composition and detailed properties.
+         */
+        SUMMARY,
+        /**
+         * Include all available information.
+         */
+        FULL,
+        /**
+         * Do not include the unit in reports.
+         */
+        HIDE
+    }
 
-  /**
-   * Constructor for ReportConfig.
-   */
-  public ReportConfig() {
-  }
+    /**
+     * Selected detail level. Defaults to FULL.
+     */
+    public DetailLevel detailLevel = DetailLevel.FULL;
 
-  /**
-   * Constructor for ReportConfig.
-   *
-   * @param detailLevel a {@link neqsim.process.util.report.ReportConfig.DetailLevel} object
-   */
-  public ReportConfig(DetailLevel detailLevel) {
-    this.detailLevel = detailLevel;
-  }
+    /**
+     * Optional overrides per equipment name.
+     */
+    private Map<String, DetailLevel> unitDetailLevel = new HashMap<>();
 
-  /**
-   * Set detail level for a specific unit.
-   *
-   * @param unitName name of equipment
-   * @param level desired detail level
-   */
-  public void setDetailLevel(String unitName, DetailLevel level) {
-    unitDetailLevel.put(unitName, level);
-  }
+    /**
+     * Constructor for ReportConfig.
+     */
+    public ReportConfig() {
+    }
 
-  /**
-   * Get detail level for a specific unit, falling back to the global level.
-   *
-   * @param unitName name of equipment
-   * @return detail level for the unit
-   */
-  public DetailLevel getDetailLevel(String unitName) {
-    return unitDetailLevel.getOrDefault(unitName, detailLevel);
-  }
+    /**
+     * Constructor for ReportConfig.
+     *
+     * @param detailLevel a {@link neqsim.process.util.report.ReportConfig.DetailLevel} object
+     */
+    public ReportConfig(DetailLevel detailLevel) {
+        this.detailLevel = detailLevel;
+    }
+
+    public void setDetailLevel(String unitName, DetailLevel level) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DetailLevel getDetailLevel(String unitName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

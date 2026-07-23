@@ -18,239 +18,123 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class OilInWaterAnalyzerDriftModel implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  /** Analyzer zero offset at calibration in mg/L. */
-  private double zeroOffsetMgL = 0.0;
+    private static final long serialVersionUID = 1000L;
 
-  /** Analyzer span factor at calibration. */
-  private double spanFactor = 1.0;
+    /**
+     * Analyzer zero offset at calibration in mg/L.
+     */
+    private double zeroOffsetMgL = 0.0;
 
-  /** Zero drift rate in mg/L per day. */
-  private double zeroDriftMgLPerDay = 0.0;
+    /**
+     * Analyzer span factor at calibration.
+     */
+    private double spanFactor = 1.0;
 
-  /** Span drift rate as fraction per day. */
-  private double spanDriftFractionPerDay = 0.0;
+    /**
+     * Zero drift rate in mg/L per day.
+     */
+    private double zeroDriftMgLPerDay = 0.0;
 
-  /** One-standard-deviation analyzer noise in mg/L. */
-  private double noiseStandardDeviationMgL = 0.0;
+    /**
+     * Span drift rate as fraction per day.
+     */
+    private double spanDriftFractionPerDay = 0.0;
 
-  /** Recommended calibration interval in days. */
-  private double calibrationIntervalDays = 30.0;
+    /**
+     * One-standard-deviation analyzer noise in mg/L.
+     */
+    private double noiseStandardDeviationMgL = 0.0;
 
-  /** Last measured OIW value in mg/L. */
-  private double lastMeasuredOilInWaterMgL = Double.NaN;
+    /**
+     * Recommended calibration interval in days.
+     */
+    private double calibrationIntervalDays = 30.0;
 
-  /**
-   * Creates an analyzer drift model with no bias or drift.
-   */
-  public OilInWaterAnalyzerDriftModel() {
-  }
+    /**
+     * Last measured OIW value in mg/L.
+     */
+    private double lastMeasuredOilInWaterMgL = Double.NaN;
 
-  /**
-   * Calculates the expected analyzer reading for a true OIW concentration.
-   *
-   * @param trueOilInWaterMgL true OIW concentration in mg/L
-   * @param daysSinceCalibration days since analyzer calibration
-   * @return expected analyzer reading in mg/L
-   */
-  public double measure(double trueOilInWaterMgL, double daysSinceCalibration) {
-    double safeDays = Math.max(0.0, daysSinceCalibration);
-    double effectiveSpan = spanFactor + spanDriftFractionPerDay * safeDays;
-    double effectiveOffset = zeroOffsetMgL + zeroDriftMgLPerDay * safeDays;
-    lastMeasuredOilInWaterMgL = Math.max(0.0, trueOilInWaterMgL * effectiveSpan + effectiveOffset);
-    return lastMeasuredOilInWaterMgL;
-  }
-
-  /**
-   * Calculates a conservative analyzer reading including a deterministic uncertainty margin.
-   *
-   * @param trueOilInWaterMgL true OIW concentration in mg/L
-   * @param daysSinceCalibration days since analyzer calibration
-   * @param confidenceMultiplier multiplier on noise standard deviation
-   * @return conservative analyzer reading in mg/L
-   */
-  public double measureConservative(double trueOilInWaterMgL, double daysSinceCalibration,
-      double confidenceMultiplier) {
-    return measure(trueOilInWaterMgL, daysSinceCalibration)
-        + Math.max(0.0, confidenceMultiplier) * noiseStandardDeviationMgL;
-  }
-
-  /**
-   * Corrects a measured OIW value back to estimated true OIW.
-   *
-   * @param measuredOilInWaterMgL measured OIW concentration in mg/L
-   * @param daysSinceCalibration days since analyzer calibration
-   * @return corrected OIW concentration in mg/L
-   */
-  public double correctMeasuredValue(double measuredOilInWaterMgL, double daysSinceCalibration) {
-    double safeDays = Math.max(0.0, daysSinceCalibration);
-    double effectiveSpan = spanFactor + spanDriftFractionPerDay * safeDays;
-    double effectiveOffset = zeroOffsetMgL + zeroDriftMgLPerDay * safeDays;
-    if (Math.abs(effectiveSpan) < 1.0e-12) {
-      return Math.max(0.0, measuredOilInWaterMgL);
+    /**
+     * Creates an analyzer drift model with no bias or drift.
+     */
+    public OilInWaterAnalyzerDriftModel() {
     }
-    return Math.max(0.0, (measuredOilInWaterMgL - effectiveOffset) / effectiveSpan);
-  }
 
-  /**
-   * Updates zero and span factors from a two-point field calibration.
-   *
-   * @param measuredZeroMgL analyzer reading for a zero reference in mg/L
-   * @param measuredSpanMgL analyzer reading for a span reference in mg/L
-   * @param referenceSpanMgL true span reference concentration in mg/L
-   * @throws IllegalArgumentException if referenceSpanMgL is not positive
-   */
-  public void calibrate(double measuredZeroMgL, double measuredSpanMgL, double referenceSpanMgL) {
-    if (referenceSpanMgL <= 0.0) {
-      throw new IllegalArgumentException("Reference span must be positive");
+    public double measure(double trueOilInWaterMgL, double daysSinceCalibration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    zeroOffsetMgL = measuredZeroMgL;
-    spanFactor = (measuredSpanMgL - measuredZeroMgL) / referenceSpanMgL;
-  }
 
-  /**
-   * Checks if the analyzer is beyond the recommended calibration interval.
-   *
-   * @param daysSinceCalibration days since analyzer calibration
-   * @return true if calibration is due
-   */
-  public boolean isCalibrationDue(double daysSinceCalibration) {
-    return daysSinceCalibration >= calibrationIntervalDays;
-  }
+    public double measureConservative(double trueOilInWaterMgL, double daysSinceCalibration, double confidenceMultiplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serializes the analyzer model state to JSON.
-   *
-   * @return JSON representation
-   */
-  public String toJson() {
-    Map<String, Object> data = new LinkedHashMap<String, Object>();
-    data.put("zeroOffsetMgL", zeroOffsetMgL);
-    data.put("spanFactor", spanFactor);
-    data.put("zeroDriftMgLPerDay", zeroDriftMgLPerDay);
-    data.put("spanDriftFractionPerDay", spanDriftFractionPerDay);
-    data.put("noiseStandardDeviationMgL", noiseStandardDeviationMgL);
-    data.put("calibrationIntervalDays", calibrationIntervalDays);
-    data.put("lastMeasuredOilInWaterMgL", lastMeasuredOilInWaterMgL);
-    Gson gson = new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create();
-    return gson.toJson(data);
-  }
+    public double correctMeasuredValue(double measuredOilInWaterMgL, double daysSinceCalibration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets zero offset.
-   *
-   * @param zeroOffsetMgL zero offset in mg/L
-   */
-  public void setZeroOffsetMgL(double zeroOffsetMgL) {
-    this.zeroOffsetMgL = zeroOffsetMgL;
-  }
+    public void calibrate(double measuredZeroMgL, double measuredSpanMgL, double referenceSpanMgL) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets zero offset.
-   *
-   * @return zero offset in mg/L
-   */
-  public double getZeroOffsetMgL() {
-    return zeroOffsetMgL;
-  }
+    public boolean isCalibrationDue(double daysSinceCalibration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets span factor.
-   *
-   * @param spanFactor span factor
-   */
-  public void setSpanFactor(double spanFactor) {
-    this.spanFactor = spanFactor;
-  }
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets span factor.
-   *
-   * @return span factor
-   */
-  public double getSpanFactor() {
-    return spanFactor;
-  }
+    public void setZeroOffsetMgL(double zeroOffsetMgL) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets zero drift rate.
-   *
-   * @param zeroDriftMgLPerDay zero drift in mg/L per day
-   */
-  public void setZeroDriftMgLPerDay(double zeroDriftMgLPerDay) {
-    this.zeroDriftMgLPerDay = zeroDriftMgLPerDay;
-  }
+    public double getZeroOffsetMgL() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets zero drift rate.
-   *
-   * @return zero drift in mg/L per day
-   */
-  public double getZeroDriftMgLPerDay() {
-    return zeroDriftMgLPerDay;
-  }
+    public void setSpanFactor(double spanFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets span drift rate.
-   *
-   * @param spanDriftFractionPerDay span drift fraction per day
-   */
-  public void setSpanDriftFractionPerDay(double spanDriftFractionPerDay) {
-    this.spanDriftFractionPerDay = spanDriftFractionPerDay;
-  }
+    public double getSpanFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets span drift rate.
-   *
-   * @return span drift fraction per day
-   */
-  public double getSpanDriftFractionPerDay() {
-    return spanDriftFractionPerDay;
-  }
+    public void setZeroDriftMgLPerDay(double zeroDriftMgLPerDay) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets analyzer noise standard deviation.
-   *
-   * @param noiseStandardDeviationMgL noise standard deviation in mg/L
-   */
-  public void setNoiseStandardDeviationMgL(double noiseStandardDeviationMgL) {
-    this.noiseStandardDeviationMgL = Math.max(0.0, noiseStandardDeviationMgL);
-  }
+    public double getZeroDriftMgLPerDay() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets analyzer noise standard deviation.
-   *
-   * @return noise standard deviation in mg/L
-   */
-  public double getNoiseStandardDeviationMgL() {
-    return noiseStandardDeviationMgL;
-  }
+    public void setSpanDriftFractionPerDay(double spanDriftFractionPerDay) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets calibration interval.
-   *
-   * @param calibrationIntervalDays calibration interval in days
-   */
-  public void setCalibrationIntervalDays(double calibrationIntervalDays) {
-    this.calibrationIntervalDays = Math.max(0.0, calibrationIntervalDays);
-  }
+    public double getSpanDriftFractionPerDay() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets calibration interval.
-   *
-   * @return calibration interval in days
-   */
-  public double getCalibrationIntervalDays() {
-    return calibrationIntervalDays;
-  }
+    public void setNoiseStandardDeviationMgL(double noiseStandardDeviationMgL) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets last measured OIW value.
-   *
-   * @return last measured OIW in mg/L
-   */
-  public double getLastMeasuredOilInWaterMgL() {
-    return lastMeasuredOilInWaterMgL;
-  }
+    public double getNoiseStandardDeviationMgL() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCalibrationIntervalDays(double calibrationIntervalDays) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCalibrationIntervalDays() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLastMeasuredOilInWaterMgL() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

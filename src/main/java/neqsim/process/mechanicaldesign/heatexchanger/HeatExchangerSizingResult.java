@@ -6,247 +6,254 @@ import java.util.Objects;
  * Result structure capturing calculated geometry and performance indicators for a candidate heat exchanger type.
  */
 public final class HeatExchangerSizingResult {
-  private final HeatExchangerType type;
-  private final double requiredArea;
-  private final double requiredUA;
-  private final double overallHeatTransferCoefficient;
-  private final double approachTemperature;
-  private final double estimatedLength;
-  private final double innerDiameter;
-  private final double outerDiameter;
-  private final double wallThickness;
-  private final int tubeCount;
-  private final int tubePasses;
-  private final double finSurfaceArea;
-  private final double estimatedPressureDrop;
-  private final double estimatedWeight;
-  private final double moduleLength;
-  private final double moduleWidth;
-  private final double moduleHeight;
 
-  private HeatExchangerSizingResult(Builder builder) {
-    this.type = Objects.requireNonNull(builder.type, "type");
-    this.requiredArea = builder.requiredArea;
-    this.requiredUA = builder.requiredUA;
-    this.overallHeatTransferCoefficient = builder.overallHeatTransferCoefficient;
-    this.approachTemperature = builder.approachTemperature;
-    this.estimatedLength = builder.estimatedLength;
-    this.innerDiameter = builder.innerDiameter;
-    this.outerDiameter = builder.outerDiameter;
-    this.wallThickness = builder.wallThickness;
-    this.tubeCount = builder.tubeCount;
-    this.tubePasses = builder.tubePasses;
-    this.finSurfaceArea = builder.finSurfaceArea;
-    this.estimatedPressureDrop = builder.estimatedPressureDrop;
-    this.estimatedWeight = builder.estimatedWeight;
-    this.moduleLength = builder.moduleLength;
-    this.moduleWidth = builder.moduleWidth;
-    this.moduleHeight = builder.moduleHeight;
-  }
+    private final HeatExchangerType type;
 
-  public static Builder builder() {
-    return new Builder();
-  }
+    private final double requiredArea;
 
-  public HeatExchangerType getType() {
-    return type;
-  }
+    private final double requiredUA;
 
-  public double getRequiredArea() {
-    return requiredArea;
-  }
+    private final double overallHeatTransferCoefficient;
 
-  public double getRequiredUA() {
-    return requiredUA;
-  }
+    private final double approachTemperature;
 
-  public double getOverallHeatTransferCoefficient() {
-    return overallHeatTransferCoefficient;
-  }
+    private final double estimatedLength;
 
-  public double getApproachTemperature() {
-    return approachTemperature;
-  }
+    private final double innerDiameter;
 
-  public double getEstimatedLength() {
-    return estimatedLength;
-  }
+    private final double outerDiameter;
 
-  public double getInnerDiameter() {
-    return innerDiameter;
-  }
+    private final double wallThickness;
 
-  public double getOuterDiameter() {
-    return outerDiameter;
-  }
+    private final int tubeCount;
 
-  public double getWallThickness() {
-    return wallThickness;
-  }
+    private final int tubePasses;
 
-  public int getTubeCount() {
-    return tubeCount;
-  }
+    private final double finSurfaceArea;
 
-  public int getTubePasses() {
-    return tubePasses;
-  }
+    private final double estimatedPressureDrop;
 
-  public double getFinSurfaceArea() {
-    return finSurfaceArea;
-  }
+    private final double estimatedWeight;
 
-  public double getEstimatedPressureDrop() {
-    return estimatedPressureDrop;
-  }
+    private final double moduleLength;
 
-  public double getEstimatedWeight() {
-    return estimatedWeight;
-  }
+    private final double moduleWidth;
 
-  public double getModuleLength() {
-    return moduleLength;
-  }
+    private final double moduleHeight;
 
-  public double getModuleWidth() {
-    return moduleWidth;
-  }
-
-  public double getModuleHeight() {
-    return moduleHeight;
-  }
-
-  public double getMetric(HeatExchangerMechanicalDesign.SelectionCriterion criterion) {
-    switch (Objects.requireNonNull(criterion, "criterion")) {
-    case MIN_AREA:
-      return requiredArea;
-    case MIN_WEIGHT:
-      return estimatedWeight;
-    case MIN_PRESSURE_DROP:
-      return estimatedPressureDrop;
-    default:
-      throw new IllegalStateException("Unknown selection criterion: " + criterion);
-    }
-  }
-
-  @Override
-  public String toString() {
-    return "HeatExchangerSizingResult{" + "type=" + type + ", requiredArea=" + requiredArea + ", estimatedWeight="
-        + estimatedWeight + ", estimatedPressureDrop=" + estimatedPressureDrop + '}';
-  }
-
-  /**
-   * Builder for {@link HeatExchangerSizingResult}.
-   */
-  public static final class Builder {
-    private HeatExchangerType type;
-    private double requiredArea;
-    private double requiredUA;
-    private double overallHeatTransferCoefficient;
-    private double approachTemperature;
-    private double estimatedLength;
-    private double innerDiameter;
-    private double outerDiameter;
-    private double wallThickness;
-    private int tubeCount;
-    private int tubePasses;
-    private double finSurfaceArea;
-    private double estimatedPressureDrop;
-    private double estimatedWeight;
-    private double moduleLength;
-    private double moduleWidth;
-    private double moduleHeight;
-
-    private Builder() {
+    private HeatExchangerSizingResult(Builder builder) {
+        this.type = Objects.requireNonNull(builder.type, "type");
+        this.requiredArea = builder.requiredArea;
+        this.requiredUA = builder.requiredUA;
+        this.overallHeatTransferCoefficient = builder.overallHeatTransferCoefficient;
+        this.approachTemperature = builder.approachTemperature;
+        this.estimatedLength = builder.estimatedLength;
+        this.innerDiameter = builder.innerDiameter;
+        this.outerDiameter = builder.outerDiameter;
+        this.wallThickness = builder.wallThickness;
+        this.tubeCount = builder.tubeCount;
+        this.tubePasses = builder.tubePasses;
+        this.finSurfaceArea = builder.finSurfaceArea;
+        this.estimatedPressureDrop = builder.estimatedPressureDrop;
+        this.estimatedWeight = builder.estimatedWeight;
+        this.moduleLength = builder.moduleLength;
+        this.moduleWidth = builder.moduleWidth;
+        this.moduleHeight = builder.moduleHeight;
     }
 
-    public Builder type(HeatExchangerType type) {
-      this.type = type;
-      return this;
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder requiredArea(double requiredArea) {
-      this.requiredArea = requiredArea;
-      return this;
+    public HeatExchangerType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder requiredUA(double requiredUA) {
-      this.requiredUA = requiredUA;
-      return this;
+    public double getRequiredArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder overallHeatTransferCoefficient(double overallHeatTransferCoefficient) {
-      this.overallHeatTransferCoefficient = overallHeatTransferCoefficient;
-      return this;
+    public double getRequiredUA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder approachTemperature(double approachTemperature) {
-      this.approachTemperature = approachTemperature;
-      return this;
+    public double getOverallHeatTransferCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder estimatedLength(double estimatedLength) {
-      this.estimatedLength = estimatedLength;
-      return this;
+    public double getApproachTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder innerDiameter(double innerDiameter) {
-      this.innerDiameter = innerDiameter;
-      return this;
+    public double getEstimatedLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder outerDiameter(double outerDiameter) {
-      this.outerDiameter = outerDiameter;
-      return this;
+    public double getInnerDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder wallThickness(double wallThickness) {
-      this.wallThickness = wallThickness;
-      return this;
+    public double getOuterDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder tubeCount(int tubeCount) {
-      this.tubeCount = tubeCount;
-      return this;
+    public double getWallThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder tubePasses(int tubePasses) {
-      this.tubePasses = tubePasses;
-      return this;
+    public int getTubeCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder finSurfaceArea(double finSurfaceArea) {
-      this.finSurfaceArea = finSurfaceArea;
-      return this;
+    public int getTubePasses() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder estimatedPressureDrop(double estimatedPressureDrop) {
-      this.estimatedPressureDrop = estimatedPressureDrop;
-      return this;
+    public double getFinSurfaceArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder estimatedWeight(double estimatedWeight) {
-      this.estimatedWeight = estimatedWeight;
-      return this;
+    public double getEstimatedPressureDrop() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder moduleLength(double moduleLength) {
-      this.moduleLength = moduleLength;
-      return this;
+    public double getEstimatedWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder moduleWidth(double moduleWidth) {
-      this.moduleWidth = moduleWidth;
-      return this;
+    public double getModuleLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder moduleHeight(double moduleHeight) {
-      this.moduleHeight = moduleHeight;
-      return this;
+    public double getModuleWidth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public HeatExchangerSizingResult build() {
-      return new HeatExchangerSizingResult(this);
+    public double getModuleHeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public double getMetric(HeatExchangerMechanicalDesign.SelectionCriterion criterion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Builder for {@link HeatExchangerSizingResult}.
+     */
+    public static final class Builder {
+
+        private HeatExchangerType type;
+
+        private double requiredArea;
+
+        private double requiredUA;
+
+        private double overallHeatTransferCoefficient;
+
+        private double approachTemperature;
+
+        private double estimatedLength;
+
+        private double innerDiameter;
+
+        private double outerDiameter;
+
+        private double wallThickness;
+
+        private int tubeCount;
+
+        private int tubePasses;
+
+        private double finSurfaceArea;
+
+        private double estimatedPressureDrop;
+
+        private double estimatedWeight;
+
+        private double moduleLength;
+
+        private double moduleWidth;
+
+        private double moduleHeight;
+
+        private Builder() {
+        }
+
+        public Builder type(HeatExchangerType type) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder requiredArea(double requiredArea) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder requiredUA(double requiredUA) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder overallHeatTransferCoefficient(double overallHeatTransferCoefficient) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder approachTemperature(double approachTemperature) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder estimatedLength(double estimatedLength) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder innerDiameter(double innerDiameter) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder outerDiameter(double outerDiameter) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder wallThickness(double wallThickness) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder tubeCount(int tubeCount) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder tubePasses(int tubePasses) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder finSurfaceArea(double finSurfaceArea) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder estimatedPressureDrop(double estimatedPressureDrop) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder estimatedWeight(double estimatedWeight) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder moduleLength(double moduleLength) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder moduleWidth(double moduleWidth) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder moduleHeight(double moduleHeight) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public HeatExchangerSizingResult build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

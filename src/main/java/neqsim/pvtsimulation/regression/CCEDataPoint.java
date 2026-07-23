@@ -7,112 +7,67 @@ package neqsim.pvtsimulation.regression;
  * @version 1.0
  */
 public class CCEDataPoint {
-  private double pressure;
-  private double relativeVolume;
-  private double temperature;
-  private double yFactor = Double.NaN;
-  private double compressibility = Double.NaN;
 
-  /**
-   * Create a CCE data point.
-   *
-   * @param pressure pressure in bar
-   * @param relativeVolume relative volume V/Vsat
-   * @param temperature temperature in K
-   */
-  public CCEDataPoint(double pressure, double relativeVolume, double temperature) {
-    this.pressure = pressure;
-    this.relativeVolume = relativeVolume;
-    this.temperature = temperature;
-  }
+    private double pressure;
 
-  /**
-   * Get pressure.
-   *
-   * @return pressure in bar
-   */
-  public double getPressure() {
-    return pressure;
-  }
+    private double relativeVolume;
 
-  /**
-   * Set pressure.
-   *
-   * @param pressure pressure in bar
-   */
-  public void setPressure(double pressure) {
-    this.pressure = pressure;
-  }
+    private double temperature;
 
-  /**
-   * Get relative volume.
-   *
-   * @return relative volume V/Vsat
-   */
-  public double getRelativeVolume() {
-    return relativeVolume;
-  }
+    private double yFactor = Double.NaN;
 
-  /**
-   * Set relative volume.
-   *
-   * @param relativeVolume relative volume V/Vsat
-   */
-  public void setRelativeVolume(double relativeVolume) {
-    this.relativeVolume = relativeVolume;
-  }
+    private double compressibility = Double.NaN;
 
-  /**
-   * Get temperature.
-   *
-   * @return temperature in K
-   */
-  public double getTemperature() {
-    return temperature;
-  }
+    /**
+     * Create a CCE data point.
+     *
+     * @param pressure pressure in bar
+     * @param relativeVolume relative volume V/Vsat
+     * @param temperature temperature in K
+     */
+    public CCEDataPoint(double pressure, double relativeVolume, double temperature) {
+        this.pressure = pressure;
+        this.relativeVolume = relativeVolume;
+        this.temperature = temperature;
+    }
 
-  /**
-   * Set temperature.
-   *
-   * @param temperature temperature in K
-   */
-  public void setTemperature(double temperature) {
-    this.temperature = temperature;
-  }
+    public double getPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get Y-factor (gas phase compressibility above saturation).
-   *
-   * @return Y-factor
-   */
-  public double getYFactor() {
-    return yFactor;
-  }
+    public void setPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set Y-factor.
-   *
-   * @param yFactor Y-factor
-   */
-  public void setYFactor(double yFactor) {
-    this.yFactor = yFactor;
-  }
+    public double getRelativeVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get isothermal compressibility.
-   *
-   * @return compressibility in 1/bar
-   */
-  public double getCompressibility() {
-    return compressibility;
-  }
+    public void setRelativeVolume(double relativeVolume) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set isothermal compressibility.
-   *
-   * @param compressibility compressibility in 1/bar
-   */
-  public void setCompressibility(double compressibility) {
-    this.compressibility = compressibility;
-  }
+    public double getTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getYFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setYFactor(double yFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCompressibility() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCompressibility(double compressibility) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

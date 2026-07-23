@@ -22,69 +22,44 @@ import neqsim.thermo.component.ComponentWonWax;
  * @version $Id: $Id
  */
 public class PhaseWax extends PhaseSolid {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /** The selected wax component model name. Default is Pedersen (ComponentWax). */
-  private String waxComponentModelName = "Pedersen";
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for PhaseWax.
-   */
-  public PhaseWax() {
-    setType(PhaseType.WAX);
-  }
+    /**
+     * The selected wax component model name. Default is Pedersen (ComponentWax).
+     */
+    private String waxComponentModelName = "Pedersen";
 
-  /** {@inheritDoc} */
-  @Override
-  public PhaseWax clone() {
-    PhaseWax clonedPhase = null;
-    try {
-      clonedPhase = (PhaseWax) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for PhaseWax.
+     */
+    public PhaseWax() {
+        setType(PhaseType.WAX);
     }
 
-    return clonedPhase;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void init(double totalNumberOfMoles, int numberOfComponents, int initType, PhaseType pt, double beta) {
-    super.init(totalNumberOfMoles, numberOfComponents, initType, pt, beta);
-    setType(PhaseType.WAX);
-  }
-
-  /**
-   * Sets the wax component model to use for fugacity calculations.
-   *
-   * @param modelName one of "Pedersen", "Won", "Wilson", "Coutinho"
-   */
-  public void setWaxComponentModel(String modelName) {
-    this.waxComponentModelName = modelName;
-  }
-
-  /**
-   * Gets the name of the currently selected wax component model.
-   *
-   * @return the wax component model name
-   */
-  public String getWaxComponentModel() {
-    return waxComponentModelName;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
-    super.addComponent(name, molesInPhase, compNumber);
-    if ("Won".equalsIgnoreCase(waxComponentModelName)) {
-      componentArray[compNumber] = new ComponentWonWax(name, moles, molesInPhase, compNumber);
-    } else if ("Wilson".equalsIgnoreCase(waxComponentModelName)) {
-      componentArray[compNumber] = new ComponentWaxWilson(name, moles, molesInPhase, compNumber);
-    } else if ("Coutinho".equalsIgnoreCase(waxComponentModelName)) {
-      componentArray[compNumber] = new ComponentCoutinhoWax(name, moles, molesInPhase, compNumber);
-    } else {
-      componentArray[compNumber] = new ComponentWax(name, moles, molesInPhase, compNumber);
+    @Override
+    public PhaseWax clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void init(double totalNumberOfMoles, int numberOfComponents, int initType, PhaseType pt, double beta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaxComponentModel(String modelName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getWaxComponentModel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -43,295 +43,185 @@ import org.apache.logging.log4j.Logger;
  * @version 1.0
  */
 public class DemistingInternal implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(DemistingInternal.class);
 
-  /** Name identifier for this internal. */
-  private String name = "";
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** Cross-sectional area available for gas flow [m2]. */
-  private double area = 0.0;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(DemistingInternal.class);
 
-  /** Euler number used for pressure drop calculation [-]. */
-  private double euNumber = 150.0;
+    /**
+     * Name identifier for this internal.
+     */
+    private String name = "";
 
-  /**
-   * Souders-Brown K-factor for maximum allowable gas velocity [m/s]. Typical values: wire mesh 0.05-0.12, vane pack
-   * 0.10-0.20, cyclone 0.15-0.30.
-   */
-  private double kFactor = 0.107;
+    /**
+     * Cross-sectional area available for gas flow [m2].
+     */
+    private double area = 0.0;
 
-  /** Void fraction of the demisting element [-]. */
-  private double voidFraction = 0.97;
+    /**
+     * Euler number used for pressure drop calculation [-].
+     */
+    private double euNumber = 150.0;
 
-  /** Thickness of the demisting pad [m]. */
-  private double thickness = 0.15;
+    /**
+     * Souders-Brown K-factor for maximum allowable gas velocity [m/s]. Typical values: wire mesh 0.05-0.12, vane pack
+     * 0.10-0.20, cyclone 0.15-0.30.
+     */
+    private double kFactor = 0.107;
 
-  /** Wire diameter for wire mesh type [m]. */
-  private double wireDiameter = 0.00028;
+    /**
+     * Void fraction of the demisting element [-].
+     */
+    private double voidFraction = 0.97;
 
-  /** Demister type: "wire_mesh", "vane_pack", or "cyclone". */
-  private String type = "wire_mesh";
+    /**
+     * Thickness of the demisting pad [m].
+     */
+    private double thickness = 0.15;
 
-  /**
-   * Constructs a DemistingInternal with default parameters.
-   */
-  public DemistingInternal() {
-  }
+    /**
+     * Wire diameter for wire mesh type [m].
+     */
+    private double wireDiameter = 0.00028;
 
-  /**
-   * Constructs a DemistingInternal with a name.
-   *
-   * @param name the name of this demisting internal
-   */
-  public DemistingInternal(String name) {
-    this.name = name;
-  }
+    /**
+     * Demister type: "wire_mesh", "vane_pack", or "cyclone".
+     */
+    private String type = "wire_mesh";
 
-  /**
-   * Constructs a DemistingInternal with a name and type.
-   *
-   * @param name the name of this demisting internal
-   * @param type the demister type ("wire_mesh", "vane_pack", or "cyclone")
-   */
-  public DemistingInternal(String name, String type) {
-    this.name = name;
-    this.type = type;
-    applyTypeDefaults(type);
-  }
-
-  /**
-   * Applies default parameters based on the demister type.
-   *
-   * @param demisterType the demister type string
-   */
-  private void applyTypeDefaults(String demisterType) {
-    if ("wire_mesh".equalsIgnoreCase(demisterType)) {
-      this.kFactor = 0.107;
-      this.voidFraction = 0.97;
-      this.thickness = 0.15;
-      this.wireDiameter = 0.00028;
-      this.euNumber = 150.0;
-    } else if ("vane_pack".equalsIgnoreCase(demisterType)) {
-      this.kFactor = 0.15;
-      this.voidFraction = 0.90;
-      this.thickness = 0.30;
-      this.wireDiameter = 0.0;
-      this.euNumber = 40.0;
-    } else if ("cyclone".equalsIgnoreCase(demisterType)) {
-      this.kFactor = 0.20;
-      this.voidFraction = 0.85;
-      this.thickness = 0.50;
-      this.wireDiameter = 0.0;
-      this.euNumber = 60.0;
+    /**
+     * Constructs a DemistingInternal with default parameters.
+     */
+    public DemistingInternal() {
     }
-  }
 
-  /**
-   * Calculates the maximum allowable gas velocity through the demister using the Souders-Brown equation.
-   *
-   * <p>
-   * $$ v_{gas,max} = K \sqrt{\frac{\rho_L - \rho_G}{\rho_G}} $$
-   * </p>
-   *
-   * @param gasVelocitySuperficial superficial gas velocity [m/s] (not used in max calc, but retained for signature
-   * compatibility)
-   * @param gasDensity gas phase density [kg/m3]
-   * @param liquidDensity liquid phase density [kg/m3]
-   * @return maximum allowable gas velocity [m/s]
-   */
-  public double calcGasVelocity(double gasVelocitySuperficial, double gasDensity, double liquidDensity) {
-    if (gasDensity <= 0 || liquidDensity <= gasDensity) {
-      logger.warn("Invalid densities for gas velocity calculation: gasRho={}, liqRho={}", gasDensity, liquidDensity);
-      return 0.0;
+    /**
+     * Constructs a DemistingInternal with a name.
+     *
+     * @param name the name of this demisting internal
+     */
+    public DemistingInternal(String name) {
+        this.name = name;
     }
-    return kFactor * Math.sqrt((liquidDensity - gasDensity) / gasDensity);
-  }
 
-  /**
-   * Calculates the pressure drop across the demister using the Euler number correlation.
-   *
-   * <p>
-   * $$ \Delta P = Eu \cdot \frac{1}{2} \rho_G v_{gas}^2 $$
-   * </p>
-   *
-   * @param gasVelocity gas velocity through the demister [m/s]
-   * @param gasDensity gas phase density [kg/m3]
-   * @return pressure drop [Pa]
-   */
-  public double calcPressureDrop(double gasVelocity, double gasDensity) {
-    return euNumber * 0.5 * gasDensity * gasVelocity * gasVelocity;
-  }
-
-  /**
-   * Calculates the liquid carry-over fraction past the demister. Uses a simple exponential decay model based on the
-   * ratio of actual velocity to maximum velocity.
-   *
-   * <p>
-   * For velocity ratios below 1.0, carry-over is near zero. Above 1.0, carry-over rises rapidly towards 1.0 (flooding).
-   * </p>
-   *
-   * @param gasVelocity actual gas velocity [m/s]
-   * @param maxGasVelocity maximum allowable gas velocity [m/s]
-   * @return liquid carry-over fraction [0..1], where 0 = no carry-over, 1 = total flooding
-   */
-  public double calcLiquidCarryOver(double gasVelocity, double maxGasVelocity) {
-    if (maxGasVelocity <= 0) {
-      return 1.0;
+    /**
+     * Constructs a DemistingInternal with a name and type.
+     *
+     * @param name the name of this demisting internal
+     * @param type the demister type ("wire_mesh", "vane_pack", or "cyclone")
+     */
+    public DemistingInternal(String name, String type) {
+        this.name = name;
+        this.type = type;
+        applyTypeDefaults(type);
     }
-    double ratio = gasVelocity / maxGasVelocity;
-    if (ratio < 0.8) {
-      return 0.0;
+
+    /**
+     * Applies default parameters based on the demister type.
+     *
+     * @param demisterType the demister type string
+     */
+    private void applyTypeDefaults(String demisterType) {
+        if ("wire_mesh".equalsIgnoreCase(demisterType)) {
+            this.kFactor = 0.107;
+            this.voidFraction = 0.97;
+            this.thickness = 0.15;
+            this.wireDiameter = 0.00028;
+            this.euNumber = 150.0;
+        } else if ("vane_pack".equalsIgnoreCase(demisterType)) {
+            this.kFactor = 0.15;
+            this.voidFraction = 0.90;
+            this.thickness = 0.30;
+            this.wireDiameter = 0.0;
+            this.euNumber = 40.0;
+        } else if ("cyclone".equalsIgnoreCase(demisterType)) {
+            this.kFactor = 0.20;
+            this.voidFraction = 0.85;
+            this.thickness = 0.50;
+            this.wireDiameter = 0.0;
+            this.euNumber = 60.0;
+        }
     }
-    // Exponential rise from 80% to 120% of max velocity
-    double exponent = 5.0 * (ratio - 0.8);
-    return Math.min(1.0, 1.0 - Math.exp(-exponent));
-  }
 
-  /**
-   * Gets the name of this demisting internal.
-   *
-   * @return the name
-   */
-  public String getName() {
-    return name;
-  }
+    public double calcGasVelocity(double gasVelocitySuperficial, double gasDensity, double liquidDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the name of this demisting internal.
-   *
-   * @param name the name to set
-   */
-  public void setName(String name) {
-    this.name = name;
-  }
+    public double calcPressureDrop(double gasVelocity, double gasDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the cross-sectional area available for gas flow.
-   *
-   * @return area [m2]
-   */
-  public double getArea() {
-    return area;
-  }
+    public double calcLiquidCarryOver(double gasVelocity, double maxGasVelocity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the cross-sectional area available for gas flow.
-   *
-   * @param area area [m2]
-   */
-  public void setArea(double area) {
-    this.area = area;
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the Euler number for pressure drop calculation.
-   *
-   * @return Euler number [-]
-   */
-  public double getEuNumber() {
-    return euNumber;
-  }
+    public void setName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the Euler number for pressure drop calculation.
-   *
-   * @param euNumber Euler number [-]
-   */
-  public void setEuNumber(double euNumber) {
-    this.euNumber = euNumber;
-  }
+    public double getArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the Souders-Brown K-factor.
-   *
-   * @return K-factor [m/s]
-   */
-  public double getKFactor() {
-    return kFactor;
-  }
+    public void setArea(double area) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the Souders-Brown K-factor.
-   *
-   * @param kFactor K-factor [m/s]
-   */
-  public void setKFactor(double kFactor) {
-    this.kFactor = kFactor;
-  }
+    public double getEuNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the void fraction of the demisting element.
-   *
-   * @return void fraction [-]
-   */
-  public double getVoidFraction() {
-    return voidFraction;
-  }
+    public void setEuNumber(double euNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the void fraction of the demisting element.
-   *
-   * @param voidFraction void fraction [-]
-   */
-  public void setVoidFraction(double voidFraction) {
-    this.voidFraction = voidFraction;
-  }
+    public double getKFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the thickness of the demisting pad.
-   *
-   * @return thickness [m]
-   */
-  public double getThickness() {
-    return thickness;
-  }
+    public void setKFactor(double kFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the thickness of the demisting pad.
-   *
-   * @param thickness thickness [m]
-   */
-  public void setThickness(double thickness) {
-    this.thickness = thickness;
-  }
+    public double getVoidFraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the wire diameter for wire mesh type.
-   *
-   * @return wire diameter [m]
-   */
-  public double getWireDiameter() {
-    return wireDiameter;
-  }
+    public void setVoidFraction(double voidFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the wire diameter for wire mesh type.
-   *
-   * @param wireDiameter wire diameter [m]
-   */
-  public void setWireDiameter(double wireDiameter) {
-    this.wireDiameter = wireDiameter;
-  }
+    public double getThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the demister type.
-   *
-   * @return demister type string
-   */
-  public String getType() {
-    return type;
-  }
+    public void setThickness(double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the demister type and applies default parameters for that type.
-   *
-   * @param type demister type ("wire_mesh", "vane_pack", or "cyclone")
-   */
-  public void setType(String type) {
-    this.type = type;
-    applyTypeDefaults(type);
-  }
+    public double getWireDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWireDiameter(double wireDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setType(String type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

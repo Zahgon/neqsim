@@ -34,308 +34,300 @@ import java.util.Map;
  * @version 1.0
  */
 public class ModelMetadata implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  /**
-   * Lifecycle phases for a process model.
-   */
-  public enum LifecyclePhase {
-    /** Early concept screening and feasibility studies. */
-    CONCEPT,
-    /** Detailed engineering design (FEED, Detailed Design). */
-    DESIGN,
-    /** Construction and commissioning phase. */
-    COMMISSIONING,
-    /** Normal operation phase - model is a live digital twin. */
-    OPERATION,
-    /** Late-life operations, decommissioning planning. */
-    LATE_LIFE,
-    /** Archived model, no longer in active use. */
-    ARCHIVED
-  }
-
-  /**
-   * Calibration status of the model.
-   */
-  public enum CalibrationStatus {
-    /** Model has never been calibrated against real data. */
-    UNCALIBRATED,
-    /** Model was calibrated but may be outdated. */
-    CALIBRATED,
-    /** Calibration is in progress. */
-    IN_PROGRESS,
-    /** Recent calibration, high confidence. */
-    FRESHLY_CALIBRATED,
-    /** Calibration failed or model diverged from plant. */
-    NEEDS_RECALIBRATION
-  }
-
-  private String assetId;
-  private String assetName;
-  private String facility;
-  private String region;
-  private LifecyclePhase lifecyclePhase = LifecyclePhase.CONCEPT;
-  private String responsibleEngineer;
-  private String responsibleTeam;
-  private Instant lastValidated;
-  private Instant lastCalibrated;
-  private CalibrationStatus calibrationStatus = CalibrationStatus.UNCALIBRATED;
-  private double calibrationAccuracy = Double.NaN; // Relative error
-  private List<ValidationRecord> validationHistory = new ArrayList<>();
-  private List<ModificationRecord> modificationHistory = new ArrayList<>();
-  private Map<String, String> tags = new HashMap<>();
-  private String dataSource;
-  private String regulatoryBasis;
-
-  /**
-   * Default constructor.
-   */
-  public ModelMetadata() {
-  }
-
-  /**
-   * Records a validation event.
-   *
-   * @param description what was validated and the outcome
-   * @param referenceId reference to validation data (e.g., well test ID)
-   */
-  public void recordValidation(String description, String referenceId) {
-    ValidationRecord record = new ValidationRecord(description, referenceId);
-    validationHistory.add(record);
-    lastValidated = Instant.now();
-  }
-
-  /**
-   * Records a model modification.
-   *
-   * @param description what was changed
-   */
-  public void recordModification(String description) {
-    recordModification(description, null);
-  }
-
-  /**
-   * Records a model modification with author.
-   *
-   * @param description what was changed
-   * @param author who made the change
-   */
-  public void recordModification(String description, String author) {
-    ModificationRecord record = new ModificationRecord(description, author);
-    modificationHistory.add(record);
-  }
-
-  /**
-   * Updates calibration status.
-   *
-   * @param status new calibration status
-   * @param accuracy relative accuracy achieved (e.g., 0.02 for 2%)
-   */
-  public void updateCalibration(CalibrationStatus status, double accuracy) {
-    this.calibrationStatus = status;
-    this.calibrationAccuracy = accuracy;
-    if (status == CalibrationStatus.CALIBRATED || status == CalibrationStatus.FRESHLY_CALIBRATED) {
-      this.lastCalibrated = Instant.now();
-    }
-  }
-
-  /**
-   * Gets the number of days since last validation.
-   *
-   * @return days since validation, or -1 if never validated
-   */
-  public long getDaysSinceValidation() {
-    if (lastValidated == null) {
-      return -1;
-    }
-    return java.time.Duration.between(lastValidated, Instant.now()).toDays();
-  }
-
-  /**
-   * Gets the number of days since last calibration.
-   *
-   * @return days since calibration, or -1 if never calibrated
-   */
-  public long getDaysSinceCalibration() {
-    if (lastCalibrated == null) {
-      return -1;
-    }
-    return java.time.Duration.between(lastCalibrated, Instant.now()).toDays();
-  }
-
-  /**
-   * Checks if the model needs revalidation (e.g., more than 90 days old).
-   *
-   * @param maxDays maximum days allowed since last validation
-   * @return true if revalidation is recommended
-   */
-  public boolean needsRevalidation(long maxDays) {
-    long days = getDaysSinceValidation();
-    return days < 0 || days > maxDays;
-  }
-
-  // Getters and setters
-
-  public String getAssetId() {
-    return assetId;
-  }
-
-  public void setAssetId(String assetId) {
-    this.assetId = assetId;
-  }
-
-  public String getAssetName() {
-    return assetName;
-  }
-
-  public void setAssetName(String assetName) {
-    this.assetName = assetName;
-  }
-
-  public String getFacility() {
-    return facility;
-  }
-
-  public void setFacility(String facility) {
-    this.facility = facility;
-  }
-
-  public String getRegion() {
-    return region;
-  }
-
-  public void setRegion(String region) {
-    this.region = region;
-  }
-
-  public LifecyclePhase getLifecyclePhase() {
-    return lifecyclePhase;
-  }
-
-  public void setLifecyclePhase(LifecyclePhase lifecyclePhase) {
-    this.lifecyclePhase = lifecyclePhase;
-    recordModification("Lifecycle phase changed to " + lifecyclePhase);
-  }
-
-  public String getResponsibleEngineer() {
-    return responsibleEngineer;
-  }
-
-  public void setResponsibleEngineer(String responsibleEngineer) {
-    this.responsibleEngineer = responsibleEngineer;
-  }
-
-  public String getResponsibleTeam() {
-    return responsibleTeam;
-  }
-
-  public void setResponsibleTeam(String responsibleTeam) {
-    this.responsibleTeam = responsibleTeam;
-  }
-
-  public Instant getLastValidated() {
-    return lastValidated;
-  }
-
-  public Instant getLastCalibrated() {
-    return lastCalibrated;
-  }
-
-  public CalibrationStatus getCalibrationStatus() {
-    return calibrationStatus;
-  }
-
-  public double getCalibrationAccuracy() {
-    return calibrationAccuracy;
-  }
-
-  public List<ValidationRecord> getValidationHistory() {
-    return validationHistory;
-  }
-
-  public List<ModificationRecord> getModificationHistory() {
-    return modificationHistory;
-  }
-
-  public Map<String, String> getTags() {
-    return tags;
-  }
-
-  public void addTag(String key, String value) {
-    tags.put(key, value);
-  }
-
-  public String getDataSource() {
-    return dataSource;
-  }
-
-  public void setDataSource(String dataSource) {
-    this.dataSource = dataSource;
-  }
-
-  public String getRegulatoryBasis() {
-    return regulatoryBasis;
-  }
-
-  public void setRegulatoryBasis(String regulatoryBasis) {
-    this.regulatoryBasis = regulatoryBasis;
-  }
-
-  /**
-   * Record of a validation event.
-   */
-  public static class ValidationRecord implements Serializable {
     private static final long serialVersionUID = 1000L;
 
-    private final Instant timestamp;
-    private final String description;
-    private final String referenceId;
+    /**
+     * Lifecycle phases for a process model.
+     */
+    public enum LifecyclePhase {
 
-    public ValidationRecord(String description, String referenceId) {
-      this.timestamp = Instant.now();
-      this.description = description;
-      this.referenceId = referenceId;
+        /**
+         * Early concept screening and feasibility studies.
+         */
+        CONCEPT,
+        /**
+         * Detailed engineering design (FEED, Detailed Design).
+         */
+        DESIGN,
+        /**
+         * Construction and commissioning phase.
+         */
+        COMMISSIONING,
+        /**
+         * Normal operation phase - model is a live digital twin.
+         */
+        OPERATION,
+        /**
+         * Late-life operations, decommissioning planning.
+         */
+        LATE_LIFE,
+        /**
+         * Archived model, no longer in active use.
+         */
+        ARCHIVED
     }
 
-    public Instant getTimestamp() {
-      return timestamp;
+    /**
+     * Calibration status of the model.
+     */
+    public enum CalibrationStatus {
+
+        /**
+         * Model has never been calibrated against real data.
+         */
+        UNCALIBRATED,
+        /**
+         * Model was calibrated but may be outdated.
+         */
+        CALIBRATED,
+        /**
+         * Calibration is in progress.
+         */
+        IN_PROGRESS,
+        /**
+         * Recent calibration, high confidence.
+         */
+        FRESHLY_CALIBRATED,
+        /**
+         * Calibration failed or model diverged from plant.
+         */
+        NEEDS_RECALIBRATION
     }
 
-    public String getDescription() {
-      return description;
+    private String assetId;
+
+    private String assetName;
+
+    private String facility;
+
+    private String region;
+
+    private LifecyclePhase lifecyclePhase = LifecyclePhase.CONCEPT;
+
+    private String responsibleEngineer;
+
+    private String responsibleTeam;
+
+    private Instant lastValidated;
+
+    private Instant lastCalibrated;
+
+    private CalibrationStatus calibrationStatus = CalibrationStatus.UNCALIBRATED;
+
+    // Relative error
+    private double calibrationAccuracy = Double.NaN;
+
+    private List<ValidationRecord> validationHistory = new ArrayList<>();
+
+    private List<ModificationRecord> modificationHistory = new ArrayList<>();
+
+    private Map<String, String> tags = new HashMap<>();
+
+    private String dataSource;
+
+    private String regulatoryBasis;
+
+    /**
+     * Default constructor.
+     */
+    public ModelMetadata() {
     }
 
-    public String getReferenceId() {
-      return referenceId;
-    }
-  }
-
-  /**
-   * Record of a model modification.
-   */
-  public static class ModificationRecord implements Serializable {
-    private static final long serialVersionUID = 1000L;
-
-    private final Instant timestamp;
-    private final String description;
-    private final String author;
-
-    public ModificationRecord(String description, String author) {
-      this.timestamp = Instant.now();
-      this.description = description;
-      this.author = author;
+    public void recordValidation(String description, String referenceId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Instant getTimestamp() {
-      return timestamp;
+    public void recordModification(String description) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public String getDescription() {
-      return description;
+    public void recordModification(String description, String author) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public String getAuthor() {
-      return author;
+    public void updateCalibration(CalibrationStatus status, double accuracy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public long getDaysSinceValidation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public long getDaysSinceCalibration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean needsRevalidation(long maxDays) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // Getters and setters
+    public String getAssetId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setAssetId(String assetId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getAssetName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setAssetName(String assetName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getFacility() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFacility(String facility) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRegion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRegion(String region) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public LifecyclePhase getLifecyclePhase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLifecyclePhase(LifecyclePhase lifecyclePhase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getResponsibleEngineer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setResponsibleEngineer(String responsibleEngineer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getResponsibleTeam() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setResponsibleTeam(String responsibleTeam) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Instant getLastValidated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Instant getLastCalibrated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public CalibrationStatus getCalibrationStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCalibrationAccuracy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ValidationRecord> getValidationHistory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ModificationRecord> getModificationHistory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, String> getTags() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addTag(String key, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getDataSource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDataSource(String dataSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRegulatoryBasis() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRegulatoryBasis(String regulatoryBasis) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Record of a validation event.
+     */
+    public static class ValidationRecord implements Serializable {
+
+        private static final long serialVersionUID = 1000L;
+
+        private final Instant timestamp;
+
+        private final String description;
+
+        private final String referenceId;
+
+        public ValidationRecord(String description, String referenceId) {
+            this.timestamp = Instant.now();
+            this.description = description;
+            this.referenceId = referenceId;
+        }
+
+        public Instant getTimestamp() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getDescription() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getReferenceId() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    /**
+     * Record of a model modification.
+     */
+    public static class ModificationRecord implements Serializable {
+
+        private static final long serialVersionUID = 1000L;
+
+        private final Instant timestamp;
+
+        private final String description;
+
+        private final String author;
+
+        public ModificationRecord(String description, String author) {
+            this.timestamp = Instant.now();
+            this.description = description;
+            this.author = author;
+        }
+
+        public Instant getTimestamp() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getDescription() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getAuthor() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

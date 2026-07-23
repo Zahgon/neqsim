@@ -3,7 +3,6 @@
  *
  * Created on 1. februar 2001, 12:19
  */
-
 package neqsim.statistics.experimentalsamplecreation.readdatafromfile.wettedwallcolumnreader;
 
 import java.sql.Time;
@@ -16,200 +15,110 @@ import neqsim.statistics.experimentalsamplecreation.readdatafromfile.DataObject;
  * @version $Id: $Id
  */
 public class WettedWallColumnDataObject extends DataObject {
-  double pressure = 0;
-  double inletGasTemperature = 0;
-  double outletGasTemperature = 0;
-  double inletLiquidTemperature = 0;
-  double outletLiquidTemperature = 0;
-  double columnWallTemperature = 0;
-  double totalGasFlow = 0;
-  double co2SupplyFlow = 0;
-  double inletLiquidFlow = 0;
-  Time time = null;
 
-  /**
-   * Constructor for WettedWallColumnDataObject.
-   */
-  public WettedWallColumnDataObject() {
-  }
+    double pressure = 0;
 
-  /**
-   * Setter for the field <code>time</code>.
-   *
-   * @param time a {@link java.lang.String} object
-   */
-  public void setTime(String time) {
-    this.time = Time.valueOf(time);
-  }
+    double inletGasTemperature = 0;
 
-  /**
-   * Getter for the field <code>time</code>.
-   *
-   * @return a long
-   */
-  public long getTime() {
-    return this.time.getTime();
-  }
+    double outletGasTemperature = 0;
 
-  /**
-   * Setter for the field <code>pressure</code>.
-   *
-   * @param pressure a double
-   */
-  public void setPressure(double pressure) {
-    this.pressure = pressure;
-  }
+    double inletLiquidTemperature = 0;
 
-  /**
-   * Getter for the field <code>pressure</code>.
-   *
-   * @return a double
-   */
-  public double getPressure() {
-    return this.pressure;
-  }
+    double outletLiquidTemperature = 0;
 
-  /**
-   * Setter for the field <code>inletGasTemperature</code>.
-   *
-   * @param temperature a double
-   */
-  public void setInletGasTemperature(double temperature) {
-    this.inletGasTemperature = temperature;
-  }
+    double columnWallTemperature = 0;
 
-  /**
-   * Getter for the field <code>inletGasTemperature</code>.
-   *
-   * @return a double
-   */
-  public double getInletGasTemperature() {
-    return this.inletGasTemperature;
-  }
+    double totalGasFlow = 0;
 
-  /**
-   * Setter for the field <code>inletLiquidTemperature</code>.
-   *
-   * @param temperature a double
-   */
-  public void setInletLiquidTemperature(double temperature) {
-    this.inletLiquidTemperature = temperature;
-  }
+    double co2SupplyFlow = 0;
 
-  /**
-   * Getter for the field <code>inletLiquidTemperature</code>.
-   *
-   * @return a double
-   */
-  public double getInletLiquidTemperature() {
-    return this.inletLiquidTemperature;
-  }
+    double inletLiquidFlow = 0;
 
-  /**
-   * Setter for the field <code>outletGasTemperature</code>.
-   *
-   * @param temperature a double
-   */
-  public void setOutletGasTemperature(double temperature) {
-    this.outletGasTemperature = temperature;
-  }
+    Time time = null;
 
-  /**
-   * Getter for the field <code>outletGasTemperature</code>.
-   *
-   * @return a double
-   */
-  public double getOutletGasTemperature() {
-    return this.outletGasTemperature;
-  }
+    /**
+     * Constructor for WettedWallColumnDataObject.
+     */
+    public WettedWallColumnDataObject() {
+    }
 
-  /**
-   * Setter for the field <code>outletLiquidTemperature</code>.
-   *
-   * @param temperature a double
-   */
-  public void setOutletLiquidTemperature(double temperature) {
-    this.outletLiquidTemperature = temperature;
-  }
+    public void setTime(String time) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>outletLiquidTemperature</code>.
-   *
-   * @return a double
-   */
-  public double getOutletLiquidTemperature() {
-    return this.outletLiquidTemperature;
-  }
+    public long getTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>columnWallTemperature</code>.
-   *
-   * @param temperature a double
-   */
-  public void setColumnWallTemperature(double temperature) {
-    this.columnWallTemperature = temperature;
-  }
+    public void setPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>columnWallTemperature</code>.
-   *
-   * @return a double
-   */
-  public double getColumnWallTemperature() {
-    return this.columnWallTemperature;
-  }
+    public double getPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setInletTotalGasFlow.
-   *
-   * @param totalGasFlow a double
-   */
-  public void setInletTotalGasFlow(double totalGasFlow) {
-    this.totalGasFlow = totalGasFlow;
-  }
+    public void setInletGasTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getInletTotalGasFlow.
-   *
-   * @return a double
-   */
-  public double getInletTotalGasFlow() {
-    return this.totalGasFlow;
-  }
+    public double getInletGasTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>co2SupplyFlow</code>.
-   *
-   * @param co2Flow a double
-   */
-  public void setCo2SupplyFlow(double co2Flow) {
-    this.co2SupplyFlow = co2Flow;
-  }
+    public void setInletLiquidTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>co2SupplyFlow</code>.
-   *
-   * @return a double
-   */
-  public double getCo2SupplyFlow() {
-    return this.co2SupplyFlow;
-  }
+    public double getInletLiquidTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>inletLiquidFlow</code>.
-   *
-   * @param inletLiquidFlow a double
-   */
-  public void setInletLiquidFlow(double inletLiquidFlow) {
-    this.inletLiquidFlow = inletLiquidFlow;
-  }
+    public void setOutletGasTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>inletLiquidFlow</code>.
-   *
-   * @return a double
-   */
-  public double getInletLiquidFlow() {
-    return this.inletLiquidFlow;
-  }
+    public double getOutletGasTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOutletLiquidTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOutletLiquidTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setColumnWallTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getColumnWallTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInletTotalGasFlow(double totalGasFlow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInletTotalGasFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCo2SupplyFlow(double co2Flow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCo2SupplyFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInletLiquidFlow(double inletLiquidFlow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInletLiquidFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

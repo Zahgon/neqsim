@@ -3,7 +3,6 @@
  *
  * Created on 10. desember 2000, 18:47
  */
-
 package neqsim.fluidmechanics.geometrydefinitions;
 
 import org.apache.logging.log4j.LogManager;
@@ -19,221 +18,193 @@ import neqsim.fluidmechanics.geometrydefinitions.surrounding.SurroundingEnvironm
  * @author Even Solbraa
  * @version $Id: $Id
  */
-public abstract class GeometryDefinition
-    implements GeometryDefinitionInterface, neqsim.thermo.ThermodynamicConstantsInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(GeometryDefinition.class);
+public abstract class GeometryDefinition implements GeometryDefinitionInterface, neqsim.thermo.ThermodynamicConstantsInterface {
 
-  /** {@inheritDoc} */
-  @Override
-  public SurroundingEnvironment getSurroundingEnvironment() {
-    return surroundingEnvironment;
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setSurroundingEnvironment(SurroundingEnvironment surroundingEnvironment) {
-    this.surroundingEnvironment = surroundingEnvironment;
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(GeometryDefinition.class);
 
-  /**
-   * Getter for the field <code>wall</code>.
-   *
-   * @return the wall
-   */
-  public Wall getWall() {
-    return wall;
-  }
-
-  /**
-   * Setter for the field <code>wall</code>.
-   *
-   * @param wall the wall to set
-   */
-  public void setWall(Wall wall) {
-    this.wall = wall;
-  }
-
-  double wallHeatTransferCoefficient = 20.0;
-  private double innerWallTemperature = 276.5;
-  protected PackingInterface packing = null;
-
-  public double diameter = 0;
-  public double radius = 0;
-  public double innerSurfaceRoughness = 0.000005;
-  public double nodeLength = 0;
-  public double area = 0;
-  public double relativeRoughnes = 0;
-  public double[] layerConductivity;
-  public double[] layerThickness;
-  public Wall wall = new Wall();
-
-  private SurroundingEnvironment surroundingEnvironment = new SurroundingEnvironmentBaseClass();
-
-  /**
-   * Constructor for GeometryDefinition.
-   */
-  public GeometryDefinition() {
-  }
-
-  /**
-   * Constructor for GeometryDefinition.
-   *
-   * @param diameter a double
-   */
-  public GeometryDefinition(double diameter) {
-    this.diameter = diameter;
-    this.radius = diameter / 2.0;
-    this.area = pi * Math.pow(radius, 2);
-  }
-
-  /**
-   * Constructor for GeometryDefinition.
-   *
-   * @param diameter a double
-   * @param roughness a double
-   */
-  public GeometryDefinition(double diameter, double roughness) {
-    this(diameter);
-    this.relativeRoughnes = roughness / diameter;
-    this.innerSurfaceRoughness = roughness;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public GeometryDefinitionInterface clone() {
-    GeometryDefinitionInterface clonedGeometry = null;
-    try {
-      clonedGeometry = (GeometryDefinition) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    @Override
+    public SurroundingEnvironment getSurroundingEnvironment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return clonedGeometry;
-  }
+    @Override
+    public void setSurroundingEnvironment(SurroundingEnvironment surroundingEnvironment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setNodeLength(double nodeLength) {
-    this.nodeLength = nodeLength;
-  }
+    public Wall getWall() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setInnerSurfaceRoughness(double innerSurfaceRoughness) {
-    this.innerSurfaceRoughness = innerSurfaceRoughness;
-  }
+    public void setWall(Wall wall) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void init() {
-    this.radius = diameter / 2.0;
-    this.area = pi * Math.pow(radius, 2.0);
-    this.relativeRoughnes = innerSurfaceRoughness / diameter;
-  }
+    double wallHeatTransferCoefficient = 20.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setDiameter(double diameter) {
-    this.diameter = diameter;
-    this.radius = diameter / 2.0;
-    this.area = pi * Math.pow(radius, 2);
-  }
+    private double innerWallTemperature = 276.5;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getWallHeatTransferCoefficient() {
-    return wall.getHeatTransferCoefficient();
-  }
+    protected PackingInterface packing = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getDiameter() {
-    return diameter;
-  }
+    public double diameter = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getArea() {
-    return area;
-  }
+    public double radius = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getRadius() {
-    return radius;
-  }
+    public double innerSurfaceRoughness = 0.000005;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getInnerSurfaceRoughness() {
-    return innerSurfaceRoughness;
-  }
+    public double nodeLength = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getRelativeRoughnes() {
-    return relativeRoughnes;
-  }
+    public double area = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getRelativeRoughnes(double diameter) {
-    return innerSurfaceRoughness / diameter;
-  }
+    public double relativeRoughnes = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getCircumference() {
-    return 2 * pi * radius;
-  }
+    public double[] layerConductivity;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getNodeLength() {
-    return nodeLength;
-  }
+    public double[] layerThickness;
 
-  /** {@inheritDoc} */
-  @Override
-  public GeometryDefinitionInterface getGeometry() {
-    return this;
-  }
+    public Wall wall = new Wall();
 
-  /** {@inheritDoc} */
-  @Override
-  public void setPackingType(int i) {
-  }
+    private SurroundingEnvironment surroundingEnvironment = new SurroundingEnvironmentBaseClass();
 
-  /** {@inheritDoc} */
-  @Override
-  public void setPackingType(String name, String material, int size) {
-    System.out.println("error - packing set in Geometry definition class");
-  }
+    /**
+     * Constructor for GeometryDefinition.
+     */
+    public GeometryDefinition() {
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public PackingInterface getPacking() {
-    return packing;
-  }
+    /**
+     * Constructor for GeometryDefinition.
+     *
+     * @param diameter a double
+     */
+    public GeometryDefinition(double diameter) {
+        this.diameter = diameter;
+        this.radius = diameter / 2.0;
+        this.area = pi * Math.pow(radius, 2);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getInnerWallTemperature() {
-    return innerWallTemperature;
-  }
+    /**
+     * Constructor for GeometryDefinition.
+     *
+     * @param diameter a double
+     * @param roughness a double
+     */
+    public GeometryDefinition(double diameter, double roughness) {
+        this(diameter);
+        this.relativeRoughnes = roughness / diameter;
+        this.innerSurfaceRoughness = roughness;
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setInnerWallTemperature(double temperature) {
-    this.innerWallTemperature = temperature;
-  }
+    @Override
+    public GeometryDefinitionInterface clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setWallHeatTransferCoefficient(double wallHeatTransferCoefficient) {
-    this.wallHeatTransferCoefficient = wallHeatTransferCoefficient;
-  }
+    @Override
+    public void setNodeLength(double nodeLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setInnerSurfaceRoughness(double innerSurfaceRoughness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void init() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setDiameter(double diameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getWallHeatTransferCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getRadius() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getInnerSurfaceRoughness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getRelativeRoughnes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getRelativeRoughnes(double diameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getCircumference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getNodeLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GeometryDefinitionInterface getGeometry() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setPackingType(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setPackingType(String name, String material, int size) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public PackingInterface getPacking() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getInnerWallTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setInnerWallTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setWallHeatTransferCoefficient(double wallHeatTransferCoefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

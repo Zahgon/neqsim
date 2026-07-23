@@ -14,117 +14,81 @@ import neqsim.process.equipment.ProcessEquipmentBaseClass;
  * @author esol
  */
 public class WindTurbine extends ProcessEquipmentBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  private double windSpeed; // m/s
-  private double rotorArea; // m^2
-  private double powerCoefficient; // 0-1
-  private double airDensity = 1.225; // kg/m3
-  private double power; // W
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Default constructor.
-   */
-  public WindTurbine() {
-    this("WindTurbine");
-  }
+    // m/s
+    private double windSpeed;
 
-  /**
-   * Construct a wind turbine with a given name.
-   *
-   * @param name name of the unit
-   */
-  public WindTurbine(String name) {
-    super(name);
-  }
+    // m^2
+    private double rotorArea;
 
-  /**
-   * Set wind speed in m/s.
-   *
-   * @param windSpeed wind speed [m/s]
-   */
-  public void setWindSpeed(double windSpeed) {
-    this.windSpeed = windSpeed;
-  }
+    // 0-1
+    private double powerCoefficient;
 
-  /**
-   * Get wind speed in m/s.
-   *
-   * @return wind speed [m/s]
-   */
-  public double getWindSpeed() {
-    return windSpeed;
-  }
+    // kg/m3
+    private double airDensity = 1.225;
 
-  /**
-   * Set rotor swept area in m^2.
-   *
-   * @param rotorArea swept area [m^2]
-   */
-  public void setRotorArea(double rotorArea) {
-    this.rotorArea = rotorArea;
-  }
+    // W
+    private double power;
 
-  /**
-   * Get rotor swept area in m^2.
-   *
-   * @return rotor area [m^2]
-   */
-  public double getRotorArea() {
-    return rotorArea;
-  }
+    /**
+     * Default constructor.
+     */
+    public WindTurbine() {
+        this("WindTurbine");
+    }
 
-  /**
-   * Set power coefficient (aerodynamic efficiency).
-   *
-   * @param powerCoefficient power coefficient [-]
-   */
-  public void setPowerCoefficient(double powerCoefficient) {
-    this.powerCoefficient = powerCoefficient;
-  }
+    /**
+     * Construct a wind turbine with a given name.
+     *
+     * @param name name of the unit
+     */
+    public WindTurbine(String name) {
+        super(name);
+    }
 
-  /**
-   * Get power coefficient.
-   *
-   * @return power coefficient [-]
-   */
-  public double getPowerCoefficient() {
-    return powerCoefficient;
-  }
+    public void setWindSpeed(double windSpeed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set air density used in the model.
-   *
-   * @param airDensity air density [kg/m^3]
-   */
-  public void setAirDensity(double airDensity) {
-    this.airDensity = airDensity;
-  }
+    public double getWindSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get air density used in the model.
-   *
-   * @return air density [kg/m^3]
-   */
-  public double getAirDensity() {
-    return airDensity;
-  }
+    public void setRotorArea(double rotorArea) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get calculated power output in W.
-   *
-   * @return power [W]
-   */
-  public double getPower() {
-    return power;
-  }
+    public double getRotorArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    power = 0.5 * airDensity * rotorArea * Math.pow(windSpeed, 3.0) * powerCoefficient;
-    getEnergyStream().setDuty(-power);
-    setCalculationIdentifier(id);
-  }
+    public void setPowerCoefficient(double powerCoefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPowerCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setAirDensity(double airDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getAirDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

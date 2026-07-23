@@ -25,80 +25,39 @@ import com.google.gson.JsonObject;
  */
 public class ValueWithUnit {
 
-  private final double value;
-  private final String unit;
+    private final double value;
 
-  /**
-   * Creates a value with unit.
-   *
-   * @param value the numeric value
-   * @param unit the unit string
-   */
-  public ValueWithUnit(double value, String unit) {
-    this.value = value;
-    this.unit = unit;
-  }
+    private final String unit;
 
-  /**
-   * Gets the numeric value.
-   *
-   * @return the value
-   */
-  public double getValue() {
-    return value;
-  }
-
-  /**
-   * Gets the unit string.
-   *
-   * @return the unit
-   */
-  public String getUnit() {
-    return unit;
-  }
-
-  /**
-   * Parses a ValueWithUnit from a JSON element. Accepts either a bare number (using defaultUnit) or an object with
-   * "value" and optional "unit" fields.
-   *
-   * @param element the JSON element to parse
-   * @param defaultUnit the unit to use if not specified
-   * @return the parsed ValueWithUnit, or null if parsing fails
-   */
-  public static ValueWithUnit fromJson(JsonElement element, String defaultUnit) {
-    if (element == null) {
-      return null;
+    /**
+     * Creates a value with unit.
+     *
+     * @param value the numeric value
+     * @param unit the unit string
+     */
+    public ValueWithUnit(double value, String unit) {
+        this.value = value;
+        this.unit = unit;
     }
-    try {
-      if (element.isJsonPrimitive()) {
-        return new ValueWithUnit(element.getAsDouble(), defaultUnit);
-      }
-      if (element.isJsonObject()) {
-        JsonObject obj = element.getAsJsonObject();
-        double val = obj.get("value").getAsDouble();
-        String unit = obj.has("unit") ? obj.get("unit").getAsString() : defaultUnit;
-        return new ValueWithUnit(val, unit);
-      }
-    } catch (Exception e) {
-      // fall through to null
+
+    public double getValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
 
-  /**
-   * Converts this value to a JSON element. Returns a JsonObject with "value" and "unit" fields.
-   *
-   * @return the JSON representation
-   */
-  public JsonElement toJson() {
-    JsonObject obj = new JsonObject();
-    obj.addProperty("value", value);
-    obj.addProperty("unit", unit);
-    return obj;
-  }
+    public String getUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return value + " " + unit;
-  }
+    public static ValueWithUnit fromJson(JsonElement element, String defaultUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public JsonElement toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

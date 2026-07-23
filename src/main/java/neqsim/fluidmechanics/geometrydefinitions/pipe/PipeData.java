@@ -39,288 +39,130 @@ import neqsim.fluidmechanics.geometrydefinitions.surrounding.PipeSurroundingEnvi
  * @version $Id: $Id
  */
 public class PipeData extends GeometryDefinition {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(PipeData.class);
 
-  /**
-   * Default constructor.
-   */
-  public PipeData() {
-    this.wall = new PipeWall();
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor with diameter.
-   *
-   * @param diameter Pipe inner diameter in meters
-   */
-  public PipeData(double diameter) {
-    super(diameter);
-    PipeWall pipeWall = new PipeWall(diameter / 2.0);
-    this.wall = pipeWall;
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(PipeData.class);
 
-  /**
-   * Constructor with diameter and roughness.
-   *
-   * @param diameter Pipe inner diameter in meters
-   * @param roughness Pipe inner surface roughness in meters
-   */
-  public PipeData(double diameter, double roughness) {
-    super(diameter, roughness);
-    PipeWall pipeWall = new PipeWall(diameter / 2.0);
-    this.wall = pipeWall;
-  }
-
-  /**
-   * Creates a PipeData instance from a PipeWallBuilder.
-   *
-   * @param builder Configured PipeWallBuilder
-   * @return PipeData with wall and environment from builder
-   */
-  public static PipeData createFromBuilder(PipeWallBuilder builder) {
-    PipeWall pipeWall = builder.build();
-    double innerDiameter = pipeWall.getInnerRadius() * 2.0;
-    PipeData pipeData = new PipeData(innerDiameter);
-    pipeData.wall = pipeWall;
-    pipeData.setSurroundingEnvironment(builder.buildEnvironment());
-    return pipeData;
-  }
-
-  // ===== Convenience methods for wall configuration =====
-
-  /**
-   * Sets the primary pipe wall material.
-   *
-   * <p>
-   * This clears any existing wall layers and sets a single pipe wall layer.
-   * </p>
-   *
-   * @param material Pipe material
-   * @param thickness Wall thickness in meters
-   */
-  public void setPipeWallMaterial(PipeMaterial material, double thickness) {
-    PipeWall pipeWall = getPipeWall();
-    pipeWall.clearLayers();
-    pipeWall.setInnerRadius(radius);
-    pipeWall.addMaterialLayer(new MaterialLayer(material, thickness));
-  }
-
-  /**
-   * Sets the pipe wall as carbon steel.
-   *
-   * @param thickness Wall thickness in meters
-   */
-  public void setCarbonSteelWall(double thickness) {
-    setPipeWallMaterial(PipeMaterial.CARBON_STEEL, thickness);
-  }
-
-  /**
-   * Sets the pipe wall as stainless steel 316.
-   *
-   * @param thickness Wall thickness in meters
-   */
-  public void setStainlessSteel316Wall(double thickness) {
-    setPipeWallMaterial(PipeMaterial.STAINLESS_STEEL_316, thickness);
-  }
-
-  /**
-   * Adds an insulation layer to the pipe wall.
-   *
-   * @param material Insulation material
-   * @param thickness Insulation thickness in meters
-   */
-  public void addInsulation(PipeMaterial material, double thickness) {
-    getPipeWall().addMaterialLayer(new MaterialLayer(material, thickness));
-  }
-
-  /**
-   * Adds mineral wool insulation.
-   *
-   * @param thickness Insulation thickness in meters
-   */
-  public void addMineralWoolInsulation(double thickness) {
-    addInsulation(PipeMaterial.MINERAL_WOOL, thickness);
-  }
-
-  /**
-   * Adds polyurethane foam insulation.
-   *
-   * @param thickness Insulation thickness in meters
-   */
-  public void addPolyurethaneFoamInsulation(double thickness) {
-    addInsulation(PipeMaterial.POLYURETHANE_FOAM, thickness);
-  }
-
-  /**
-   * Adds a coating layer to the pipe wall.
-   *
-   * @param material Coating material
-   * @param thickness Coating thickness in meters
-   */
-  public void addCoating(PipeMaterial material, double thickness) {
-    getPipeWall().addMaterialLayer(new MaterialLayer(material, thickness));
-  }
-
-  /**
-   * Adds a concrete weight coating.
-   *
-   * @param thickness Coating thickness in meters
-   */
-  public void addConcreteCoating(double thickness) {
-    addCoating(PipeMaterial.CONCRETE, thickness);
-  }
-
-  // ===== Environment configuration =====
-
-  /**
-   * Configures for air exposure.
-   *
-   * @param airTemperatureK Air temperature in Kelvin
-   * @param windVelocityMs Wind velocity in m/s
-   */
-  public void setAirEnvironment(double airTemperatureK, double windVelocityMs) {
-    setSurroundingEnvironment(PipeSurroundingEnvironment.exposedToAir(airTemperatureK, windVelocityMs));
-  }
-
-  /**
-   * Configures for seawater environment.
-   *
-   * @param seawaterTemperatureK Seawater temperature in Kelvin
-   * @param currentVelocityMs Current velocity in m/s
-   */
-  public void setSeawaterEnvironment(double seawaterTemperatureK, double currentVelocityMs) {
-    setSurroundingEnvironment(PipeSurroundingEnvironment.subseaPipe(seawaterTemperatureK, currentVelocityMs));
-  }
-
-  /**
-   * Configures for buried pipe.
-   *
-   * @param groundTemperatureK Ground temperature in Kelvin
-   * @param burialDepthM Burial depth to centerline in meters
-   * @param soilType Soil material type
-   */
-  public void setBuriedEnvironment(double groundTemperatureK, double burialDepthM, PipeMaterial soilType) {
-    double outerRadius = getPipeWall().getOuterRadius();
-    if (outerRadius <= 0) {
-      outerRadius = radius; // Use inner radius if no wall layers defined
-    }
-    setSurroundingEnvironment(
-        PipeSurroundingEnvironment.buriedPipe(groundTemperatureK, burialDepthM, outerRadius, soilType));
-  }
-
-  // ===== Accessor methods =====
-
-  /**
-   * Gets the pipe wall as PipeWall type for cylindrical calculations.
-   *
-   * @return PipeWall instance
-   */
-  public PipeWall getPipeWall() {
-    if (wall instanceof PipeWall) {
-      return (PipeWall) wall;
-    }
-    // Convert to PipeWall if needed
-    PipeWall pipeWall = new PipeWall(radius);
-    // Copy layers if possible
-    for (int i = 0; i < wall.getNumberOfLayers(); i++) {
-      pipeWall.addMaterialLayer(wall.getWallMaterialLayer(i));
-    }
-    this.wall = pipeWall;
-    return pipeWall;
-  }
-
-  /**
-   * Gets the pipe surrounding environment.
-   *
-   * @return PipeSurroundingEnvironment instance
-   */
-  public PipeSurroundingEnvironment getPipeSurroundingEnvironment() {
-    if (getSurroundingEnvironment() instanceof PipeSurroundingEnvironment) {
-      return (PipeSurroundingEnvironment) getSurroundingEnvironment();
-    }
-    return new PipeSurroundingEnvironment();
-  }
-
-  /**
-   * Gets the outer radius of the pipe (including wall and coatings).
-   *
-   * @return Outer radius in meters
-   */
-  public double getOuterRadius() {
-    return getPipeWall().getOuterRadius();
-  }
-
-  /**
-   * Gets the total wall thickness.
-   *
-   * @return Total wall thickness in meters
-   */
-  public double getTotalWallThickness() {
-    return getPipeWall().getTotalThickness();
-  }
-
-  /**
-   * Calculates the overall heat transfer coefficient using cylindrical coordinates.
-   *
-   * <p>
-   * This includes the wall thermal resistance (cylindrical) and outer environment coefficient.
-   * </p>
-   *
-   * @return Overall U-value in W/(m²·K) referenced to inner surface
-   */
-  public double calcOverallHeatTransferCoefficient() {
-    PipeWall pipeWall = getPipeWall();
-    if (pipeWall.getNumberOfLayers() == 0) {
-      return getSurroundingEnvironment().getHeatTransferCoefficient();
+    /**
+     * Default constructor.
+     */
+    public PipeData() {
+        this.wall = new PipeWall();
     }
 
-    double innerRadius = pipeWall.getInnerRadius();
-    double outerRadius = pipeWall.getOuterRadius();
-
-    // Wall thermal resistance per unit length
-    double wallResistance = pipeWall.calcCylindricalThermalResistancePerLength();
-
-    // Outer environment resistance per unit length
-    double outerResistance = 1.0
-        / (2.0 * Math.PI * outerRadius * getSurroundingEnvironment().getHeatTransferCoefficient());
-
-    // Total resistance per unit length
-    double totalResistance = wallResistance + outerResistance;
-
-    // U-value referenced to inner surface
-    return 1.0 / (2.0 * Math.PI * innerRadius * totalResistance);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setDiameter(double diameter) {
-    super.setDiameter(diameter);
-    if (wall instanceof PipeWall) {
-      ((PipeWall) wall).setInnerRadius(diameter / 2.0);
+    /**
+     * Constructor with diameter.
+     *
+     * @param diameter Pipe inner diameter in meters
+     */
+    public PipeData(double diameter) {
+        super(diameter);
+        PipeWall pipeWall = new PipeWall(diameter / 2.0);
+        this.wall = pipeWall;
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public PipeData clone() {
-    PipeData clonedPipe = null;
-    try {
-      clonedPipe = (PipeData) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    /**
+     * Constructor with diameter and roughness.
+     *
+     * @param diameter Pipe inner diameter in meters
+     * @param roughness Pipe inner surface roughness in meters
+     */
+    public PipeData(double diameter, double roughness) {
+        super(diameter, roughness);
+        PipeWall pipeWall = new PipeWall(diameter / 2.0);
+        this.wall = pipeWall;
     }
-    return clonedPipe;
-  }
 
-  @Override
-  public String toString() {
-    StringBuilder sb = new StringBuilder();
-    sb.append(String.format("PipeData[ID=%.4f m, OD=%.4f m]%n", diameter, getOuterRadius() * 2.0));
-    sb.append(getPipeWall().toString());
-    sb.append("Environment: ").append(getSurroundingEnvironment().toString());
-    return sb.toString();
-  }
+    public static PipeData createFromBuilder(PipeWallBuilder builder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ===== Convenience methods for wall configuration =====
+    public void setPipeWallMaterial(PipeMaterial material, double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCarbonSteelWall(double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStainlessSteel316Wall(double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addInsulation(PipeMaterial material, double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addMineralWoolInsulation(double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addPolyurethaneFoamInsulation(double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addCoating(PipeMaterial material, double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addConcreteCoating(double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ===== Environment configuration =====
+    public void setAirEnvironment(double airTemperatureK, double windVelocityMs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSeawaterEnvironment(double seawaterTemperatureK, double currentVelocityMs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setBuriedEnvironment(double groundTemperatureK, double burialDepthM, PipeMaterial soilType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ===== Accessor methods =====
+    public PipeWall getPipeWall() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public PipeSurroundingEnvironment getPipeSurroundingEnvironment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOuterRadius() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalWallThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double calcOverallHeatTransferCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setDiameter(double diameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public PipeData clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -141,3 +141,8 @@ neqsim_profile.jfr
 .release-run-status.json
 benchmark_results.txt
 .vscode/settings.json
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

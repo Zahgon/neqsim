@@ -31,101 +31,83 @@ import neqsim.process.safety.hazid.HAZOPTemplate.Parameter;
  * @version 1.0
  */
 public final class HazopConsequenceMapping implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /** Guide-word the mapping applies to. */
-  private final GuideWord guideWord;
-  /** Process parameter the mapping applies to. */
-  private final Parameter parameter;
-  /** Physical consequence mechanism description. */
-  private final String consequenceMechanism;
-  /** Recommended NeqSim calculator (class or facade name) that quantifies the scenario. */
-  private final String recommendedCalculator;
-  /** Governing industry standard reference. */
-  private final String standardReference;
-  /** Typical engineered safeguard for the deviation. */
-  private final String typicalSafeguard;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Construct an immutable consequence mapping.
-   *
-   * @param guideWord HAZOP guide-word (must not be null)
-   * @param parameter HAZOP process parameter (must not be null)
-   * @param consequenceMechanism physical consequence mechanism description (must not be null)
-   * @param recommendedCalculator recommended NeqSim calculator name (must not be null)
-   * @param standardReference governing industry standard reference (must not be null)
-   * @param typicalSafeguard typical engineered safeguard (must not be null)
-   */
-  public HazopConsequenceMapping(GuideWord guideWord, Parameter parameter, String consequenceMechanism,
-      String recommendedCalculator, String standardReference, String typicalSafeguard) {
-    this.guideWord = guideWord;
-    this.parameter = parameter;
-    this.consequenceMechanism = consequenceMechanism;
-    this.recommendedCalculator = recommendedCalculator;
-    this.standardReference = standardReference;
-    this.typicalSafeguard = typicalSafeguard;
-  }
+    /**
+     * Guide-word the mapping applies to.
+     */
+    private final GuideWord guideWord;
 
-  /**
-   * Get the guide-word the mapping applies to.
-   *
-   * @return the guide-word
-   */
-  public GuideWord getGuideWord() {
-    return guideWord;
-  }
+    /**
+     * Process parameter the mapping applies to.
+     */
+    private final Parameter parameter;
 
-  /**
-   * Get the process parameter the mapping applies to.
-   *
-   * @return the parameter
-   */
-  public Parameter getParameter() {
-    return parameter;
-  }
+    /**
+     * Physical consequence mechanism description.
+     */
+    private final String consequenceMechanism;
 
-  /**
-   * Get the physical consequence mechanism description.
-   *
-   * @return the consequence mechanism
-   */
-  public String getConsequenceMechanism() {
-    return consequenceMechanism;
-  }
+    /**
+     * Recommended NeqSim calculator (class or facade name) that quantifies the scenario.
+     */
+    private final String recommendedCalculator;
 
-  /**
-   * Get the recommended NeqSim calculator name that quantifies the scenario.
-   *
-   * @return the recommended calculator name
-   */
-  public String getRecommendedCalculator() {
-    return recommendedCalculator;
-  }
+    /**
+     * Governing industry standard reference.
+     */
+    private final String standardReference;
 
-  /**
-   * Get the governing industry standard reference.
-   *
-   * @return the standard reference
-   */
-  public String getStandardReference() {
-    return standardReference;
-  }
+    /**
+     * Typical engineered safeguard for the deviation.
+     */
+    private final String typicalSafeguard;
 
-  /**
-   * Get the typical engineered safeguard for the deviation.
-   *
-   * @return the typical safeguard
-   */
-  public String getTypicalSafeguard() {
-    return typicalSafeguard;
-  }
+    /**
+     * Construct an immutable consequence mapping.
+     *
+     * @param guideWord HAZOP guide-word (must not be null)
+     * @param parameter HAZOP process parameter (must not be null)
+     * @param consequenceMechanism physical consequence mechanism description (must not be null)
+     * @param recommendedCalculator recommended NeqSim calculator name (must not be null)
+     * @param standardReference governing industry standard reference (must not be null)
+     * @param typicalSafeguard typical engineered safeguard (must not be null)
+     */
+    public HazopConsequenceMapping(GuideWord guideWord, Parameter parameter, String consequenceMechanism, String recommendedCalculator, String standardReference, String typicalSafeguard) {
+        this.guideWord = guideWord;
+        this.parameter = parameter;
+        this.consequenceMechanism = consequenceMechanism;
+        this.recommendedCalculator = recommendedCalculator;
+        this.standardReference = standardReference;
+        this.typicalSafeguard = typicalSafeguard;
+    }
 
-  /**
-   * Serialise this mapping to a pretty-printed JSON object.
-   *
-   * @return JSON representation of this mapping
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public GuideWord getGuideWord() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Parameter getParameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getConsequenceMechanism() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRecommendedCalculator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getStandardReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getTypicalSafeguard() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

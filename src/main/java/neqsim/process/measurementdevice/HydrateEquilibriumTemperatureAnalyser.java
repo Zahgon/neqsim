@@ -14,72 +14,46 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class HydrateEquilibriumTemperatureAnalyser extends StreamMeasurementDeviceBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(HydrateEquilibriumTemperatureAnalyser.class);
 
-  private double referencePressure = 0;
-
-  /**
-   * Constructor for HydrateEquilibriumTemperatureAnalyser.
-   *
-   * @param name Name of HydrateEquilibriumTemperatureAnalyser
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public HydrateEquilibriumTemperatureAnalyser(String name, StreamInterface stream) {
-    super(name, "K", stream);
-    setConditionAnalysisMaxDeviation(1.0);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    /*
-     * try { // System.out.println("total water production [kg/dag]" + //
-     * stream.getThermoSystem().getPhase(0).getComponent("water").getNumberOfmoles() * //
-     * stream.getThermoSystem().getPhase(0).getComponent("water").getMolarMass()*3600*24); //
-     * System.out.println("water in phase 1 (ppm) " + //
-     * stream.getThermoSystem().getPhase(0).getComponent("water").getx()*1e6); } finally { }
+    /**
+     * Serialization version UID.
      */
-  }
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMeasuredValue(String unit) {
-    SystemInterface tempFluid = stream.getThermoSystem().clone();
-    if (!tempFluid.getHydrateCheck()) {
-      tempFluid.setHydrateCheck(true);
-    }
-    tempFluid.setTemperature(10.0, "C");
-    if (referencePressure > 1e-10) {
-      tempFluid.setPressure(referencePressure);
-    }
-    ThermodynamicOperations thermoOps = new ThermodynamicOperations(tempFluid);
-    try {
-      thermoOps.hydrateFormationTemperature();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
-    }
-    return tempFluid.getTemperature(unit);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(HydrateEquilibriumTemperatureAnalyser.class);
 
-  /**
-   * Getter for the field <code>referencePressure</code>.
-   *
-   * @return Reference pressure in bara
-   */
-  public double getReferencePressure() {
-    return referencePressure;
-  }
+    private double referencePressure = 0;
 
-  /**
-   * Setter for the field <code>referencePressure</code>.
-   *
-   * @param referencePressure Reference pressure to set in in bara
-   */
-  public void setReferencePressure(double referencePressure) {
-    this.referencePressure = referencePressure;
-  }
+    /**
+     * Constructor for HydrateEquilibriumTemperatureAnalyser.
+     *
+     * @param name Name of HydrateEquilibriumTemperatureAnalyser
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public HydrateEquilibriumTemperatureAnalyser(String name, StreamInterface stream) {
+        super(name, "K", stream);
+        setConditionAnalysisMaxDeviation(1.0);
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMeasuredValue(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getReferencePressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setReferencePressure(double referencePressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

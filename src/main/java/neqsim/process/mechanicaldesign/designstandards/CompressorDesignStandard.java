@@ -11,58 +11,50 @@ import neqsim.process.mechanicaldesign.MechanicalDesign;
  * @version $Id: $Id
  */
 public class CompressorDesignStandard extends DesignStandard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(CompressorDesignStandard.class);
 
-  private double compressorFactor = 0.11;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for CompressorDesignStandard.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
-   */
-  public CompressorDesignStandard(String name, MechanicalDesign equipmentInn) {
-    super(name, equipmentInn);
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(CompressorDesignStandard.class);
 
-    try (
-        neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase()) {
-      try (java.sql.ResultSet dataSet = database
-          .getResultSet(("SELECT * FROM technicalrequirements_process WHERE EQUIPMENTTYPE='Compressor' AND Company='"
-              + standardName + "'"))) {
-        while (dataSet.next()) {
-          String specName = dataSet.getString("SPECIFICATION");
-          if (specName.equals("compressorFactor")) {
-            compressorFactor = Double.parseDouble(dataSet.getString("MAXVALUE"));
-          }
+    private double compressorFactor = 0.11;
+
+    /**
+     * Constructor for CompressorDesignStandard.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
+     */
+    public CompressorDesignStandard(String name, MechanicalDesign equipmentInn) {
+        super(name, equipmentInn);
+        try (neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase()) {
+            try (java.sql.ResultSet dataSet = database.getResultSet(("SELECT * FROM technicalrequirements_process WHERE EQUIPMENTTYPE='Compressor' AND Company='" + standardName + "'"))) {
+                while (dataSet.next()) {
+                    String specName = dataSet.getString("SPECIFICATION");
+                    if (specName.equals("compressorFactor")) {
+                        compressorFactor = Double.parseDouble(dataSet.getString("MAXVALUE"));
+                    }
+                }
+            } catch (Exception ex) {
+                logger.error(ex.getMessage(), ex);
+            }
+            // gasLoadFactor = Double.parseDouble(dataSet.getString("gasloadfactor"));
+        } catch (Exception e) {
+            // TODO Auto-generated catch block
+            logger.error(e.getMessage());
         }
-      } catch (Exception ex) {
-        logger.error(ex.getMessage(), ex);
-      }
-      // gasLoadFactor = Double.parseDouble(dataSet.getString("gasloadfactor"));
-    } catch (Exception e) {
-      // TODO Auto-generated catch block
-      logger.error(e.getMessage());
     }
-  }
 
-  /**
-   * Getter for the field <code>compressorFactor</code>.
-   *
-   * @return the compressorFactor
-   */
-  public double getCompressorFactor() {
-    return compressorFactor;
-  }
+    public double getCompressorFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>compressorFactor</code>.
-   *
-   * @param compressorFactor the compressorFactor to set
-   */
-  public void setCompressorFactor(double compressorFactor) {
-    this.compressorFactor = compressorFactor;
-  }
+    public void setCompressorFactor(double compressorFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -18,311 +18,105 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class NeqSimUnit extends TwoPortEquipment {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  SystemInterface thermoSystem;
-  private String equipment = "pipeline";
-  String flowPattern = "stratified";
-  private double length = 1.0;
-  public int numberOfNodes = 100;
-  private double ID = 0.5;
-  private double outerTemperature = 283.15;
-  public double interfacialArea = 0.0;
-
-  /**
-   * Constructor for NeqSimUnit.
-   *
-   * @param inletStream a {@link neqsim.process.equipment.stream.Stream} object
-   * @param equipment a {@link java.lang.String} object
-   * @param flowPattern a {@link java.lang.String} object
-   */
-  public NeqSimUnit(StreamInterface inletStream, String equipment, String flowPattern) {
-    super("NeqSimUnit");
-    this.flowPattern = flowPattern;
-    this.setEquipment(equipment);
-    setInletStream(inletStream);
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Setter for the field <code>inletStream</code>.
-   * </p>
-   */
-  @Override
-  public void setInletStream(StreamInterface inletStream) {
-    this.inStream = inletStream;
-
-    thermoSystem = inletStream.getThermoSystem().clone();
-    outStream = new Stream("outStream", thermoSystem);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    thermoSystem = inStream.getThermoSystem().clone();
-    if (equipment.equals("pipeline") && flowPattern.equals("stratified")) {
-      runStratified();
-    } else if (equipment.equals("pipeline") && flowPattern.equals("annular")) {
-      runAnnular();
-    } else if (equipment.equals("pipeline") && flowPattern.equals("droplet")) {
-      runDroplet();
-    } else {
-      runStratified();
-    }
-    // outStream.setThermoSystem(thermoSystem);
-    outStream.setCalculationIdentifier(id);
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * runDroplet.
-   */
-  public void runDroplet() {
-    PipeData pipe1 = new PipeData(getID(), 0.00025);
-    FlowNodeInterface test = new DropletFlowNode(thermoSystem, pipe1);
-    test.setInterphaseModelType(1);
-    test.setLengthOfNode(getLength() / (numberOfNodes * 1.0));
-    test.getGeometry().getSurroundingEnvironment().setTemperature(getOuterTemperature());
-
-    test.getFluidBoundary().setHeatTransferCalc(false);
-    test.getFluidBoundary().setMassTransferCalc(true);
-    double length = 0;
-    test.initFlowCalc();
-    double[][] temperatures2 = new double[3][1000];
-    int k = 0;
-    interfacialArea = 0.0;
-    for (int i = 0; i < numberOfNodes; i++) {
-      interfacialArea = getInterfacialArea() + test.getInterphaseContactArea();
-      length += test.getLengthOfNode();
-      test.initFlowCalc();
-      test.calcFluxes();
-      if (i > 1 && (i % 1) == 0) {
-        k++;
-        // test.display("length " + length);
-        // test.getBulkSystem().display("length " + length);
-        // test.getInterphaseSystem().display("length " + length);
-        // test.getFluidBounsdary().display("length " + length);
-        // test.setLengthOfNode(0.000005 + test.getLengthOfNode() / 2.0);
-        temperatures2[0][k] = length;
-        temperatures2[1][k] = test.getGeometry().getInnerWallTemperature();
-        // test.getFluidBoundary().display("test");
-      }
-
-      // test.getBulkSystem().display();
-      test.update();
-      // test.getFluidBoundary().display("length " + length);
-      // test.getInterphaseSystem().display("length " + length);
-
-      // test.getFluidBoundary().display("test");
-    }
-
-    /*
-     * for (int i = 0; i < k; i++) { System.out.println("len temp " + temperatures2[0][i] + " " + temperatures2[1][i]);
-     * }
+    /**
+     * Serialization version UID.
      */
-    // test.display("length " + length);
-    outStream.setThermoSystem(test.getBulkSystem());
-  }
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * runStratified.
-   */
-  public void runStratified() {
-    PipeData pipe1 = new PipeData(getID(), 0.00025);
-    FlowNodeInterface test = new StratifiedFlowNode(thermoSystem, pipe1);
-    test.setInterphaseModelType(1);
-    test.setLengthOfNode(getLength() / (numberOfNodes * 1.0));
-    test.getGeometry().getSurroundingEnvironment().setTemperature(getOuterTemperature());
+    SystemInterface thermoSystem;
 
-    test.getFluidBoundary().setHeatTransferCalc(false);
-    test.getFluidBoundary().setMassTransferCalc(true);
-    double length = 0;
-    test.initFlowCalc();
-    double[][] temperatures2 = new double[3][1000];
-    int k = 0;
-    interfacialArea = 0.0;
-    for (int i = 0; i < numberOfNodes; i++) {
-      interfacialArea = getInterfacialArea() + test.getInterphaseContactArea();
-      length += test.getLengthOfNode();
-      test.initFlowCalc();
-      test.calcFluxes();
-      if (i > 1 && (i % 1) == 0) {
-        k++;
-        // test.display("length " + length);
-        // test.getBulkSystem().display("length " + length);
-        // test.getInterphaseSystem().display("length " + length);
-        // test.getFluidBounsdary().display("length " + length);
-        // test.setLengthOfNode(0.000005 + test.getLengthOfNode() / 2.0);
-        temperatures2[0][k] = length;
-        temperatures2[1][k] = test.getGeometry().getInnerWallTemperature();
-        // test.getFluidBoundary().display("test");
-      }
+    private String equipment = "pipeline";
 
-      // test.getBulkSystem().display();
-      test.update();
-      // test.getFluidBoundary().display("length " + length);
-      // test.getInterphaseSystem().display("length " + length);
+    String flowPattern = "stratified";
 
-      // test.getFluidBoundary().display("test");
+    private double length = 1.0;
+
+    public int numberOfNodes = 100;
+
+    private double ID = 0.5;
+
+    private double outerTemperature = 283.15;
+
+    public double interfacialArea = 0.0;
+
+    /**
+     * Constructor for NeqSimUnit.
+     *
+     * @param inletStream a {@link neqsim.process.equipment.stream.Stream} object
+     * @param equipment a {@link java.lang.String} object
+     * @param flowPattern a {@link java.lang.String} object
+     */
+    public NeqSimUnit(StreamInterface inletStream, String equipment, String flowPattern) {
+        super("NeqSimUnit");
+        this.flowPattern = flowPattern;
+        this.setEquipment(equipment);
+        setInletStream(inletStream);
     }
 
-    /*
-     * for (int i = 0; i < k; i++) { System.out.println("len temp " + temperatures2[0][i] + " " + temperatures2[1][i]);
-     * }
-     */
-    // test.display("length " + length);
-    outStream.setThermoSystem(test.getBulkSystem());
-  }
-
-  /**
-   * runAnnular.
-   */
-  public void runAnnular() {
-    PipeData pipe1 = new PipeData(getID(), 0.00025);
-    FlowNodeInterface test = new AnnularFlow(thermoSystem, pipe1);
-    test.setInterphaseModelType(1);
-    test.setLengthOfNode(getLength() / (numberOfNodes * 1.0));
-    test.getGeometry().getSurroundingEnvironment().setTemperature(getOuterTemperature());
-
-    test.getFluidBoundary().setHeatTransferCalc(false);
-    test.getFluidBoundary().setMassTransferCalc(true);
-    double length = 0;
-    test.initFlowCalc();
-    double[][] temperatures2 = new double[3][1000];
-    int k = 0;
-    interfacialArea = 0.0;
-    for (int i = 0; i < numberOfNodes; i++) {
-      interfacialArea = getInterfacialArea() + test.getInterphaseContactArea();
-      length += test.getLengthOfNode();
-      test.initFlowCalc();
-      test.calcFluxes();
-      if (i > 1 && (i % 1) == 0) {
-        k++;
-        // test.display("length " + length);
-        // test.getBulkSystem().display("length " + length);
-        // test.getInterphaseSystem().display("length " + length);
-        // test.getFluidBounsdary().display("length " + length);
-        // test.setLengthOfNode(0.000005 + test.getLengthOfNode() / 2.0);
-        temperatures2[0][k] = length;
-        temperatures2[1][k] = test.getGeometry().getInnerWallTemperature();
-        // test.getFluidBoundary().display("test");
-      }
-
-      // test.getBulkSystem().display();
-      test.update();
-      // test.getFluidBoundary().display("length " + length);
-      // test.getInterphaseSystem().display("length " + length);
-
-      // test.getFluidBoundary().display("test");
+    @Override
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /*
-     * for (int i = 0; i < k; i++) { System.out.println("len temp " + temperatures2[0][i] + " " + temperatures2[1][i]);
-     * }
-     */
-    // test.display("length " + length);
-    outStream.setThermoSystem(test.getBulkSystem());
-  }
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>length</code>.
-   *
-   * @return a double
-   */
-  public double getLength() {
-    return length;
-  }
+    public void runDroplet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>length</code>.
-   *
-   * @param length a double
-   */
-  public void setLength(double length) {
-    this.length = length;
-  }
+    public void runStratified() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getID.
-   *
-   * @return a double
-   */
-  public double getID() {
-    return ID;
-  }
+    public void runAnnular() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setID.
-   *
-   * @param iD a double
-   */
-  public void setID(double iD) {
-    ID = iD;
-  }
+    public double getLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>outerTemperature</code>.
-   *
-   * @return a double
-   */
-  public double getOuterTemperature() {
-    return outerTemperature;
-  }
+    public void setLength(double length) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>outerTemperature</code>.
-   *
-   * @param outerTemperature a double
-   */
-  public void setOuterTemperature(double outerTemperature) {
-    this.outerTemperature = outerTemperature;
-  }
+    public double getID() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>equipment</code>.
-   *
-   * @return a {@link java.lang.String} object
-   */
-  public String getEquipment() {
-    return equipment;
-  }
+    public void setID(double iD) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>equipment</code>.
-   *
-   * @param equipment a {@link java.lang.String} object
-   */
-  public void setEquipment(String equipment) {
-    this.equipment = equipment;
-  }
+    public double getOuterTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>interfacialArea</code>.
-   *
-   * @return a double
-   */
-  public double getInterfacialArea() {
-    return interfacialArea;
-  }
+    public void setOuterTemperature(double outerTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>numberOfNodes</code>.
-   *
-   * @return a int
-   */
-  public int getNumberOfNodes() {
-    return numberOfNodes;
-  }
+    public String getEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>numberOfNodes</code>.
-   *
-   * @param numberOfNodes a int
-   */
-  public void setNumberOfNodes(int numberOfNodes) {
-    this.numberOfNodes = numberOfNodes;
-  }
+    public void setEquipment(String equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInterfacialArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getNumberOfNodes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNumberOfNodes(int numberOfNodes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

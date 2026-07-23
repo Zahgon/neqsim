@@ -35,125 +35,90 @@ import org.apache.logging.log4j.Logger;
  * @version 1.0
  */
 public class OrificeWellTester implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1L;
 
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(OrificeWellTester.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1L;
 
-  /** Orifice coefficient C from the prover plate table (Mscf/day per psia). */
-  private double orificeCoefficient = 0.0;
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(OrificeWellTester.class);
 
-  /** Upstream static (flowing) pressure in psia. */
-  private double staticPressurePsia = 100.0;
+    /**
+     * Orifice coefficient C from the prover plate table (Mscf/day per psia).
+     */
+    private double orificeCoefficient = 0.0;
 
-  /** Flowing temperature in degrees Rankine. */
-  private double flowingTemperatureRankine = 520.0;
+    /**
+     * Upstream static (flowing) pressure in psia.
+     */
+    private double staticPressurePsia = 100.0;
 
-  /** Gas specific gravity (air = 1). */
-  private double specificGravity = 0.65;
+    /**
+     * Flowing temperature in degrees Rankine.
+     */
+    private double flowingTemperatureRankine = 520.0;
 
-  /** Gas compressibility factor Z at flowing conditions. */
-  private double compressibilityFactor = 1.0;
+    /**
+     * Gas specific gravity (air = 1).
+     */
+    private double specificGravity = 0.65;
 
-  // ====================== Results ======================
-  private double temperatureFactor = 0.0;
-  private double gravityFactor = 0.0;
-  private double supercompressibilityFactor = 0.0;
-  private double gasRate = 0.0;
+    /**
+     * Gas compressibility factor Z at flowing conditions.
+     */
+    private double compressibilityFactor = 1.0;
 
-  /**
-   * Default constructor for OrificeWellTester.
-   */
-  public OrificeWellTester() {
-  }
+    // ====================== Results ======================
+    private double temperatureFactor = 0.0;
 
-  /**
-   * Sets the orifice coefficient from the prover plate table.
-   *
-   * @param coefficient orifice coefficient C in Mscf/day per psia (must be &gt; 0)
-   */
-  public void setOrificeCoefficient(double coefficient) {
-    this.orificeCoefficient = coefficient;
-  }
+    private double gravityFactor = 0.0;
 
-  /**
-   * Sets the flowing conditions.
-   *
-   * @param pressurePsia upstream static pressure in psia (must be &gt; 0)
-   * @param temperatureRankine flowing temperature in degrees Rankine (must be &gt; 0)
-   */
-  public void setFlowingConditions(double pressurePsia, double temperatureRankine) {
-    this.staticPressurePsia = pressurePsia;
-    this.flowingTemperatureRankine = temperatureRankine;
-  }
+    private double supercompressibilityFactor = 0.0;
 
-  /**
-   * Sets the gas properties.
-   *
-   * @param gravity gas specific gravity (air = 1, must be &gt; 0)
-   * @param zFactor compressibility factor Z at flowing conditions (must be &gt; 0)
-   */
-  public void setGasProperties(double gravity, double zFactor) {
-    this.specificGravity = gravity;
-    this.compressibilityFactor = zFactor;
-  }
+    private double gasRate = 0.0;
 
-  /**
-   * Runs the GPSA critical-flow prover rate calculation.
-   */
-  public void calcRate() {
-    temperatureFactor = Math.sqrt(520.0 / flowingTemperatureRankine);
-    gravityFactor = Math.sqrt(1.0 / specificGravity);
-    supercompressibilityFactor = 1.0 / Math.sqrt(compressibilityFactor);
-    gasRate = orificeCoefficient * staticPressurePsia * temperatureFactor * gravityFactor * supercompressibilityFactor;
+    /**
+     * Default constructor for OrificeWellTester.
+     */
+    public OrificeWellTester() {
+    }
 
-    logger.debug("Orifice well tester: Ftf={}, Fg={}, Fpv={}, Qg={} Mscf/day", temperatureFactor, gravityFactor,
-        supercompressibilityFactor, gasRate);
-  }
+    public void setOrificeCoefficient(double coefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the flowing-temperature factor F<sub>tf</sub>.
-   *
-   * @return temperature factor (dimensionless)
-   */
-  public double getTemperatureFactor() {
-    return temperatureFactor;
-  }
+    public void setFlowingConditions(double pressurePsia, double temperatureRankine) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the specific-gravity factor F<sub>g</sub>.
-   *
-   * @return gravity factor (dimensionless)
-   */
-  public double getGravityFactor() {
-    return gravityFactor;
-  }
+    public void setGasProperties(double gravity, double zFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the supercompressibility factor F<sub>pv</sub>.
-   *
-   * @return supercompressibility factor (dimensionless)
-   */
-  public double getSupercompressibilityFactor() {
-    return supercompressibilityFactor;
-  }
+    public void calcRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the calculated gas rate.
-   *
-   * @return gas rate in Mscf/day
-   */
-  public double getGasRate() {
-    return gasRate;
-  }
+    public double getTemperatureFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serializes the calculation results to a pretty-printed JSON string.
-   *
-   * @return JSON representation of the results
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public double getGravityFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSupercompressibilityFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

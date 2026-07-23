@@ -20,65 +20,52 @@ import org.apache.logging.log4j.Logger;
  * @version 1.0
  */
 public class InletVaneWithMeshpad extends PrimarySeparation {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(InletVaneWithMeshpad.class);
 
-  /** K-factor for the downstream mesh pad [m/s]. */
-  private double meshPadKFactor = 0.107;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructs an InletVaneWithMeshpad with default parameters.
-   */
-  public InletVaneWithMeshpad() {
-    super();
-    setMaxInletMomentum(6000.0);
-    setBulkSeparationEfficiency(0.92);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(InletVaneWithMeshpad.class);
 
-  /**
-   * Constructs an InletVaneWithMeshpad with a name.
-   *
-   * @param name the name of this inlet device
-   */
-  public InletVaneWithMeshpad(String name) {
-    super(name);
-    setMaxInletMomentum(6000.0);
-    setBulkSeparationEfficiency(0.92);
-  }
+    /**
+     * K-factor for the downstream mesh pad [m/s].
+     */
+    private double meshPadKFactor = 0.107;
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Overrides to provide improved carry-over due to the mesh pad. The mesh pad further reduces carry-over by capturing
-   * fine droplets.
-   * </p>
-   */
-  @Override
-  public double calcLiquidCarryOver(double mixtureDensity, double volumetricFlowRate) {
-    double baseCarryOver = super.calcLiquidCarryOver(mixtureDensity, volumetricFlowRate);
-    // Mesh pad captures an additional fraction of what passes the vane
-    double meshPadEfficiency = 0.90;
-    return baseCarryOver * (1.0 - meshPadEfficiency);
-  }
+    /**
+     * Constructs an InletVaneWithMeshpad with default parameters.
+     */
+    public InletVaneWithMeshpad() {
+        super();
+        setMaxInletMomentum(6000.0);
+        setBulkSeparationEfficiency(0.92);
+    }
 
-  /**
-   * Gets the K-factor for the downstream mesh pad.
-   *
-   * @return mesh pad K-factor [m/s]
-   */
-  public double getMeshPadKFactor() {
-    return meshPadKFactor;
-  }
+    /**
+     * Constructs an InletVaneWithMeshpad with a name.
+     *
+     * @param name the name of this inlet device
+     */
+    public InletVaneWithMeshpad(String name) {
+        super(name);
+        setMaxInletMomentum(6000.0);
+        setBulkSeparationEfficiency(0.92);
+    }
 
-  /**
-   * Sets the K-factor for the downstream mesh pad.
-   *
-   * @param meshPadKFactor mesh pad K-factor [m/s]
-   */
-  public void setMeshPadKFactor(double meshPadKFactor) {
-    this.meshPadKFactor = meshPadKFactor;
-  }
+    @Override
+    public double calcLiquidCarryOver(double mixtureDensity, double volumetricFlowRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMeshPadKFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMeshPadKFactor(double meshPadKFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

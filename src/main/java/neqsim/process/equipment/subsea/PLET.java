@@ -55,631 +55,436 @@ import neqsim.thermo.system.SystemInterface;
  */
 public class PLET extends TwoPortEquipment {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Connection type for PLET interfaces.
-   */
-  public enum ConnectionType {
-    /** Vertical connection hub (standard). */
-    VERTICAL_HUB("Vertical Hub"),
-    /** Horizontal connection hub. */
-    HORIZONTAL_HUB("Horizontal Hub"),
-    /** Clamp connector. */
-    CLAMP_CONNECTOR("Clamp Connector"),
-    /** Collet connector. */
-    COLLET_CONNECTOR("Collet Connector"),
-    /** Diver-operated flange. */
-    DIVER_FLANGE("Diver Flange");
+    /**
+     * Connection type for PLET interfaces.
+     */
+    public enum ConnectionType {
 
-    private final String displayName;
+        /**
+         * Vertical connection hub (standard).
+         */
+        VERTICAL_HUB("Vertical Hub"),
+        /**
+         * Horizontal connection hub.
+         */
+        HORIZONTAL_HUB("Horizontal Hub"),
+        /**
+         * Clamp connector.
+         */
+        CLAMP_CONNECTOR("Clamp Connector"),
+        /**
+         * Collet connector.
+         */
+        COLLET_CONNECTOR("Collet Connector"),
+        /**
+         * Diver-operated flange.
+         */
+        DIVER_FLANGE("Diver Flange");
 
-    ConnectionType(String displayName) {
-      this.displayName = displayName;
+        private final String displayName;
+
+        ConnectionType(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Get display name.
-     *
-     * @return display name
+     * PLET structure type.
      */
-    public String getDisplayName() {
-      return displayName;
+    public enum StructureType {
+
+        /**
+         * Gravity-based foundation.
+         */
+        GRAVITY_BASE("Gravity Base"),
+        /**
+         * Pile-founded structure.
+         */
+        PILED("Piled"),
+        /**
+         * Suction anchor foundation.
+         */
+        SUCTION_ANCHOR("Suction Anchor"),
+        /**
+         * Mudmat foundation.
+         */
+        MUDMAT("Mudmat");
+
+        private final String displayName;
+
+        StructureType(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  /**
-   * PLET structure type.
-   */
-  public enum StructureType {
-    /** Gravity-based foundation. */
-    GRAVITY_BASE("Gravity Base"),
-    /** Pile-founded structure. */
-    PILED("Piled"),
-    /** Suction anchor foundation. */
-    SUCTION_ANCHOR("Suction Anchor"),
-    /** Mudmat foundation. */
-    MUDMAT("Mudmat");
+    // ============ Configuration ============
+    /**
+     * Water depth in meters.
+     */
+    private double waterDepth = 350.0;
 
-    private final String displayName;
+    /**
+     * Design pressure in bara.
+     */
+    private double designPressure = 150.0;
 
-    StructureType(String displayName) {
-      this.displayName = displayName;
+    /**
+     * Design temperature in Celsius.
+     */
+    private double designTemperature = 80.0;
+
+    /**
+     * Nominal bore size in inches.
+     */
+    private double nominalBoreInches = 10.0;
+
+    /**
+     * Connection type.
+     */
+    private ConnectionType connectionType = ConnectionType.VERTICAL_HUB;
+
+    /**
+     * Structure type.
+     */
+    private StructureType structureType = StructureType.GRAVITY_BASE;
+
+    /**
+     * Number of connection hubs.
+     */
+    private int numberOfHubs = 2;
+
+    // ============ Valve Configuration ============
+    /**
+     * Whether PLET has isolation valve.
+     */
+    private boolean hasIsolationValve = true;
+
+    /**
+     * Internal isolation valve.
+     */
+    private ThrottlingValve isolationValve;
+
+    /**
+     * Valve type (ball, gate).
+     */
+    private String valveType = "Ball";
+
+    /**
+     * Valve actuator type (ROV, hydraulic).
+     */
+    private String actuatorType = "Hydraulic";
+
+    // ============ Pigging Facilities ============
+    /**
+     * Whether PLET has pigging facilities.
+     */
+    private boolean hasPiggingFacility = false;
+
+    /**
+     * Pig launcher/receiver type.
+     */
+    private String piggingType = "none";
+
+    // ============ Future Tie-in ============
+    /**
+     * Whether PLET is configured for future tie-in.
+     */
+    private boolean hasFutureTieIn = false;
+
+    /**
+     * Number of spare hubs for future connections.
+     */
+    private int spareHubs = 0;
+
+    // ============ Structure Dimensions ============
+    /**
+     * Structure length in meters.
+     */
+    private double structureLength = 6.0;
+
+    /**
+     * Structure width in meters.
+     */
+    private double structureWidth = 4.0;
+
+    /**
+     * Structure height in meters.
+     */
+    private double structureHeight = 3.0;
+
+    /**
+     * Dry weight in tonnes.
+     */
+    private double dryWeight = 25.0;
+
+    /**
+     * Submerged weight in tonnes.
+     */
+    private double submergedWeight = 21.0;
+
+    /**
+     * Mechanical design instance.
+     */
+    private PLETMechanicalDesign mechanicalDesign;
+
+    /**
+     * Default constructor.
+     */
+    public PLET() {
+        super("PLET");
     }
 
     /**
-     * Get display name.
+     * Constructor with name.
      *
-     * @return display name
+     * @param name equipment name
      */
-    public String getDisplayName() {
-      return displayName;
-    }
-  }
-
-  // ============ Configuration ============
-  /** Water depth in meters. */
-  private double waterDepth = 350.0;
-
-  /** Design pressure in bara. */
-  private double designPressure = 150.0;
-
-  /** Design temperature in Celsius. */
-  private double designTemperature = 80.0;
-
-  /** Nominal bore size in inches. */
-  private double nominalBoreInches = 10.0;
-
-  /** Connection type. */
-  private ConnectionType connectionType = ConnectionType.VERTICAL_HUB;
-
-  /** Structure type. */
-  private StructureType structureType = StructureType.GRAVITY_BASE;
-
-  /** Number of connection hubs. */
-  private int numberOfHubs = 2;
-
-  // ============ Valve Configuration ============
-  /** Whether PLET has isolation valve. */
-  private boolean hasIsolationValve = true;
-
-  /** Internal isolation valve. */
-  private ThrottlingValve isolationValve;
-
-  /** Valve type (ball, gate). */
-  private String valveType = "Ball";
-
-  /** Valve actuator type (ROV, hydraulic). */
-  private String actuatorType = "Hydraulic";
-
-  // ============ Pigging Facilities ============
-  /** Whether PLET has pigging facilities. */
-  private boolean hasPiggingFacility = false;
-
-  /** Pig launcher/receiver type. */
-  private String piggingType = "none";
-
-  // ============ Future Tie-in ============
-  /** Whether PLET is configured for future tie-in. */
-  private boolean hasFutureTieIn = false;
-
-  /** Number of spare hubs for future connections. */
-  private int spareHubs = 0;
-
-  // ============ Structure Dimensions ============
-  /** Structure length in meters. */
-  private double structureLength = 6.0;
-
-  /** Structure width in meters. */
-  private double structureWidth = 4.0;
-
-  /** Structure height in meters. */
-  private double structureHeight = 3.0;
-
-  /** Dry weight in tonnes. */
-  private double dryWeight = 25.0;
-
-  /** Submerged weight in tonnes. */
-  private double submergedWeight = 21.0;
-
-  /** Mechanical design instance. */
-  private PLETMechanicalDesign mechanicalDesign;
-
-  /**
-   * Default constructor.
-   */
-  public PLET() {
-    super("PLET");
-  }
-
-  /**
-   * Constructor with name.
-   *
-   * @param name equipment name
-   */
-  public PLET(String name) {
-    super(name);
-  }
-
-  /**
-   * Constructor with name and inlet stream.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream
-   */
-  public PLET(String name, StreamInterface inStream) {
-    super(name, inStream);
-    if (hasIsolationValve) {
-      initializeIsolationValve();
-    }
-  }
-
-  /**
-   * Initialize the internal isolation valve.
-   */
-  private void initializeIsolationValve() {
-    if (inStream != null) {
-      isolationValve = new ThrottlingValve(getName() + " Isolation Valve", inStream);
-      isolationValve.setPercentValveOpening(100.0); // Fully open by default
-    }
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    if (inStream == null) {
-      return;
+    public PLET(String name) {
+        super(name);
     }
 
-    SystemInterface outFluid;
-
-    if (hasIsolationValve && isolationValve != null) {
-      // Run through isolation valve
-      isolationValve.setInletStream(inStream);
-      isolationValve.run(id);
-      outFluid = isolationValve.getOutletStream().getFluid().clone();
-    } else {
-      // Pass through
-      outFluid = inStream.getFluid().clone();
+    /**
+     * Constructor with name and inlet stream.
+     *
+     * @param name equipment name
+     * @param inStream inlet stream
+     */
+    public PLET(String name, StreamInterface inStream) {
+        super(name, inStream);
+        if (hasIsolationValve) {
+            initializeIsolationValve();
+        }
     }
 
-    // Apply any pressure drop through PLET (typically minimal)
-    double pletPressureDrop = calculatePressureDrop();
-    double outPressure = outFluid.getPressure() - pletPressureDrop;
-    if (outPressure > 0) {
-      outFluid.setPressure(outPressure);
+    /**
+     * Initialize the internal isolation valve.
+     */
+    private void initializeIsolationValve() {
+        if (inStream != null) {
+            isolationValve = new ThrottlingValve(getName() + " Isolation Valve", inStream);
+            // Fully open by default
+            isolationValve.setPercentValveOpening(100.0);
+        }
     }
 
-    outStream.setFluid(outFluid);
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * Calculate pressure drop through PLET.
-   *
-   * @return pressure drop in bar
-   */
-  private double calculatePressureDrop() {
-    // Minimal pressure drop for PLET (primarily piping losses)
-    // Approximately 0.1-0.5 bar depending on configuration
-    double baseDrop = 0.1;
-    if (hasIsolationValve) {
-      baseDrop += 0.1; // Additional drop for valve
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (hasPiggingFacility) {
-      baseDrop += 0.1; // Additional drop for pigging loop
+
+    /**
+     * Calculate pressure drop through PLET.
+     *
+     * @return pressure drop in bar
+     */
+    private double calculatePressureDrop() {
+        // Minimal pressure drop for PLET (primarily piping losses)
+        // Approximately 0.1-0.5 bar depending on configuration
+        double baseDrop = 0.1;
+        if (hasIsolationValve) {
+            // Additional drop for valve
+            baseDrop += 0.1;
+        }
+        if (hasPiggingFacility) {
+            // Additional drop for pigging loop
+            baseDrop += 0.1;
+        }
+        return baseDrop;
     }
-    return baseDrop;
-  }
 
-  /**
-   * Set isolation valve opening percentage.
-   *
-   * @param percentOpen valve opening (0-100%)
-   */
-  public void setIsolationValveOpening(double percentOpen) {
-    if (isolationValve != null) {
-      isolationValve.setPercentValveOpening(percentOpen);
+    public void setIsolationValveOpening(double percentOpen) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Get isolation valve opening percentage.
-   *
-   * @return valve opening (0-100%)
-   */
-  public double getIsolationValveOpening() {
-    if (isolationValve != null) {
-      return isolationValve.getPercentValveOpening();
+    public double getIsolationValveOpening() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return 100.0;
-  }
 
-  /**
-   * Close the isolation valve.
-   */
-  public void closeIsolationValve() {
-    setIsolationValveOpening(0.0);
-  }
-
-  /**
-   * Open the isolation valve.
-   */
-  public void openIsolationValve() {
-    setIsolationValveOpening(100.0);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public PLETMechanicalDesign getMechanicalDesign() {
-    if (mechanicalDesign == null) {
-      mechanicalDesign = new PLETMechanicalDesign(this);
+    public void closeIsolationValve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return mechanicalDesign;
-  }
 
-  /**
-   * Initialize mechanical design.
-   */
-  @Override
-  public void initMechanicalDesign() {
-    mechanicalDesign = new PLETMechanicalDesign(this);
-  }
-
-  // ============ Getters and Setters ============
-
-  /**
-   * Get water depth.
-   *
-   * @return water depth in meters
-   */
-  public double getWaterDepth() {
-    return waterDepth;
-  }
-
-  /**
-   * Set water depth.
-   *
-   * @param waterDepth water depth in meters
-   */
-  public void setWaterDepth(double waterDepth) {
-    this.waterDepth = waterDepth;
-  }
-
-  /**
-   * Get design pressure.
-   *
-   * @return design pressure in bara
-   */
-  public double getDesignPressure() {
-    return designPressure;
-  }
-
-  /**
-   * Set design pressure.
-   *
-   * @param designPressure design pressure in bara
-   */
-  public void setDesignPressure(double designPressure) {
-    this.designPressure = designPressure;
-  }
-
-  /**
-   * Get design temperature.
-   *
-   * @return design temperature in Celsius
-   */
-  public double getDesignTemperature() {
-    return designTemperature;
-  }
-
-  /**
-   * Set design temperature.
-   *
-   * @param designTemperature design temperature in Celsius
-   */
-  public void setDesignTemperature(double designTemperature) {
-    this.designTemperature = designTemperature;
-  }
-
-  /**
-   * Get nominal bore size.
-   *
-   * @return nominal bore in inches
-   */
-  public double getNominalBoreInches() {
-    return nominalBoreInches;
-  }
-
-  /**
-   * Set nominal bore size.
-   *
-   * @param nominalBoreInches nominal bore in inches
-   */
-  public void setNominalBoreInches(double nominalBoreInches) {
-    this.nominalBoreInches = nominalBoreInches;
-  }
-
-  /**
-   * Get connection type.
-   *
-   * @return connection type
-   */
-  public ConnectionType getConnectionType() {
-    return connectionType;
-  }
-
-  /**
-   * Set connection type.
-   *
-   * @param connectionType connection type
-   */
-  public void setConnectionType(ConnectionType connectionType) {
-    this.connectionType = connectionType;
-  }
-
-  /**
-   * Get structure type.
-   *
-   * @return structure type
-   */
-  public StructureType getStructureType() {
-    return structureType;
-  }
-
-  /**
-   * Set structure type.
-   *
-   * @param structureType structure type
-   */
-  public void setStructureType(StructureType structureType) {
-    this.structureType = structureType;
-  }
-
-  /**
-   * Get number of hubs.
-   *
-   * @return number of connection hubs
-   */
-  public int getNumberOfHubs() {
-    return numberOfHubs;
-  }
-
-  /**
-   * Set number of hubs.
-   *
-   * @param numberOfHubs number of connection hubs
-   */
-  public void setNumberOfHubs(int numberOfHubs) {
-    this.numberOfHubs = numberOfHubs;
-  }
-
-  /**
-   * Check if has isolation valve.
-   *
-   * @return true if has isolation valve
-   */
-  public boolean hasIsolationValve() {
-    return hasIsolationValve;
-  }
-
-  /**
-   * Set whether has isolation valve.
-   *
-   * @param hasIsolationValve true to include isolation valve
-   */
-  public void setHasIsolationValve(boolean hasIsolationValve) {
-    this.hasIsolationValve = hasIsolationValve;
-    if (hasIsolationValve && isolationValve == null && inStream != null) {
-      initializeIsolationValve();
+    public void openIsolationValve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Get valve type.
-   *
-   * @return valve type
-   */
-  public String getValveType() {
-    return valveType;
-  }
+    @Override
+    public PLETMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set valve type.
-   *
-   * @param valveType valve type (Ball, Gate)
-   */
-  public void setValveType(String valveType) {
-    this.valveType = valveType;
-  }
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get actuator type.
-   *
-   * @return actuator type
-   */
-  public String getActuatorType() {
-    return actuatorType;
-  }
+    // ============ Getters and Setters ============
+    public double getWaterDepth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set actuator type.
-   *
-   * @param actuatorType actuator type (ROV, Hydraulic)
-   */
-  public void setActuatorType(String actuatorType) {
-    this.actuatorType = actuatorType;
-  }
+    public void setWaterDepth(double waterDepth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if has pigging facility.
-   *
-   * @return true if has pigging facility
-   */
-  public boolean hasPiggingFacility() {
-    return hasPiggingFacility;
-  }
+    public double getDesignPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether has pigging facility.
-   *
-   * @param hasPiggingFacility true to include pigging
-   */
-  public void setHasPiggingFacility(boolean hasPiggingFacility) {
-    this.hasPiggingFacility = hasPiggingFacility;
-  }
+    public void setDesignPressure(double designPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get pigging type.
-   *
-   * @return pigging type
-   */
-  public String getPiggingType() {
-    return piggingType;
-  }
+    public double getDesignTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set pigging type.
-   *
-   * @param piggingType pigging type (launcher, receiver, bidirectional)
-   */
-  public void setPiggingType(String piggingType) {
-    this.piggingType = piggingType;
-  }
+    public void setDesignTemperature(double designTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if has future tie-in capability.
-   *
-   * @return true if configured for future tie-in
-   */
-  public boolean hasFutureTieIn() {
-    return hasFutureTieIn;
-  }
+    public double getNominalBoreInches() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether has future tie-in capability.
-   *
-   * @param hasFutureTieIn true for future tie-in capability
-   */
-  public void setHasFutureTieIn(boolean hasFutureTieIn) {
-    this.hasFutureTieIn = hasFutureTieIn;
-  }
+    public void setNominalBoreInches(double nominalBoreInches) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get spare hubs.
-   *
-   * @return number of spare hubs
-   */
-  public int getSpareHubs() {
-    return spareHubs;
-  }
+    public ConnectionType getConnectionType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set spare hubs.
-   *
-   * @param spareHubs number of spare hubs for future connections
-   */
-  public void setSpareHubs(int spareHubs) {
-    this.spareHubs = spareHubs;
-  }
+    public void setConnectionType(ConnectionType connectionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get structure length.
-   *
-   * @return structure length in meters
-   */
-  public double getStructureLength() {
-    return structureLength;
-  }
+    public StructureType getStructureType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set structure length.
-   *
-   * @param structureLength structure length in meters
-   */
-  public void setStructureLength(double structureLength) {
-    this.structureLength = structureLength;
-  }
+    public void setStructureType(StructureType structureType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get structure width.
-   *
-   * @return structure width in meters
-   */
-  public double getStructureWidth() {
-    return structureWidth;
-  }
+    public int getNumberOfHubs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set structure width.
-   *
-   * @param structureWidth structure width in meters
-   */
-  public void setStructureWidth(double structureWidth) {
-    this.structureWidth = structureWidth;
-  }
+    public void setNumberOfHubs(int numberOfHubs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get structure height.
-   *
-   * @return structure height in meters
-   */
-  public double getStructureHeight() {
-    return structureHeight;
-  }
+    public boolean hasIsolationValve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set structure height.
-   *
-   * @param structureHeight structure height in meters
-   */
-  public void setStructureHeight(double structureHeight) {
-    this.structureHeight = structureHeight;
-  }
+    public void setHasIsolationValve(boolean hasIsolationValve) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get dry weight.
-   *
-   * @return dry weight in tonnes
-   */
-  public double getDryWeight() {
-    return dryWeight;
-  }
+    public String getValveType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set dry weight.
-   *
-   * @param dryWeight dry weight in tonnes
-   */
-  public void setDryWeight(double dryWeight) {
-    this.dryWeight = dryWeight;
-  }
+    public void setValveType(String valveType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get submerged weight.
-   *
-   * @return submerged weight in tonnes
-   */
-  public double getSubmergedWeight() {
-    return submergedWeight;
-  }
+    public String getActuatorType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set submerged weight.
-   *
-   * @param submergedWeight submerged weight in tonnes
-   */
-  public void setSubmergedWeight(double submergedWeight) {
-    this.submergedWeight = submergedWeight;
-  }
+    public void setActuatorType(String actuatorType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the internal isolation valve.
-   *
-   * @return isolation valve or null if not configured
-   */
-  public ThrottlingValve getIsolationValve() {
-    return isolationValve;
-  }
+    public boolean hasPiggingFacility() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHasPiggingFacility(boolean hasPiggingFacility) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getPiggingType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPiggingType(String piggingType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasFutureTieIn() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHasFutureTieIn(boolean hasFutureTieIn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getSpareHubs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSpareHubs(int spareHubs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getStructureLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStructureLength(double structureLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getStructureWidth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStructureWidth(double structureWidth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getStructureHeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStructureHeight(double structureHeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDryWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDryWeight(double dryWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSubmergedWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSubmergedWeight(double submergedWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ThrottlingValve getIsolationValve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

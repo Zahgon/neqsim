@@ -16,41 +16,28 @@ import neqsim.process.equipment.pump.Pump;
  * @version 1.0
  */
 public class PumpElectricalDesign extends ElectricalDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /**
-   * Constructor for PumpElectricalDesign.
-   *
-   * @param processEquipment the pump equipment
-   */
-  public PumpElectricalDesign(ProcessEquipmentInterface processEquipment) {
-    super(processEquipment);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** {@inheritDoc} */
-  @Override
-  protected double getProcessShaftPowerKW() {
-    if (getProcessEquipment() instanceof Pump) {
-      Pump pump = (Pump) getProcessEquipment();
-      return pump.getPower("kW");
+    /**
+     * Constructor for PumpElectricalDesign.
+     *
+     * @param processEquipment the pump equipment
+     */
+    public PumpElectricalDesign(ProcessEquipmentInterface processEquipment) {
+        super(processEquipment);
     }
-    return getShaftPowerKW();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void readDesignSpecifications() {
-    double power = getProcessShaftPowerKW();
-    if (power > 200) {
-      setRatedVoltageV(6600);
-    } else if (power > 75) {
-      setRatedVoltageV(690);
-    } else if (power > 2.2) {
-      setRatedVoltageV(400);
-    } else {
-      setRatedVoltageV(230);
-      setPhases(1);
+    @Override
+    protected double getProcessShaftPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void readDesignSpecifications() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

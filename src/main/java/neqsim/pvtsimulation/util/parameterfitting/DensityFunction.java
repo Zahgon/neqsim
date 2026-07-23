@@ -9,29 +9,23 @@ import neqsim.statistics.parameterfitting.nonlinearparameterfitting.LevenbergMar
  * @version $Id: $Id
  */
 public class DensityFunction extends LevenbergMarquardtFunction {
-  double molarMass = 0.0;
 
-  /**
-   * Constructor for DensityFunction.
-   */
-  public DensityFunction() {
-    params = new double[1];
-  }
+    double molarMass = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcValue(double[] dependentValues) {
-    system.setTemperature(dependentValues[0]);
-    thermoOps.TPflash();
-    system.initPhysicalProperties();
+    /**
+     * Constructor for DensityFunction.
+     */
+    public DensityFunction() {
+        params = new double[1];
+    }
 
-    // system.display();
-    return system.getPhase(0).getPhysicalProperties().getDensity();
-  }
+    @Override
+    public double calcValue(double[] dependentValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setFittingParams(int i, double value) {
-    params[i] = value;
-  }
+    @Override
+    public void setFittingParams(int i, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

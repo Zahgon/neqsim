@@ -13,144 +13,114 @@ package neqsim.process.equipment.distillation;
  * @version 1.0
  */
 final class ColumnSolveResult {
-  /** Solver used for the run. */
-  private final DistillationColumn.SolverType solverType;
-  /** Whether the column satisfies its convergence contract. */
-  private final boolean solved;
-  /** Number of outer iterations run by the solver. */
-  private final int iterationCount;
-  /** Latest temperature residual in Kelvin. */
-  private final double temperatureResidual;
-  /** Latest relative mass residual. */
-  private final double massResidual;
-  /** Latest relative energy residual. */
-  private final double energyResidual;
-  /** Latest MESH residual infinity norm. */
-  private final double meshResidualNorm;
-  /** Latest product-draw residual infinity norm. */
-  private final double productDrawResidualNorm;
-  /** Solver wall time in seconds. */
-  private final double solveTimeSeconds;
 
-  /**
-   * Create a solve result.
-   *
-   * @param solverType solver used for the run
-   * @param solved whether the column satisfies its convergence contract
-   * @param iterationCount number of iterations used
-   * @param temperatureResidual latest temperature residual in Kelvin
-   * @param massResidual latest relative mass residual
-   * @param energyResidual latest relative energy residual
-   * @param meshResidualNorm latest MESH residual infinity norm
-   * @param productDrawResidualNorm latest product-draw residual infinity norm
-   * @param solveTimeSeconds solver wall time in seconds
-   */
-  private ColumnSolveResult(DistillationColumn.SolverType solverType, boolean solved, int iterationCount,
-      double temperatureResidual, double massResidual, double energyResidual, double meshResidualNorm,
-      double productDrawResidualNorm, double solveTimeSeconds) {
-    this.solverType = solverType;
-    this.solved = solved;
-    this.iterationCount = iterationCount;
-    this.temperatureResidual = temperatureResidual;
-    this.massResidual = massResidual;
-    this.energyResidual = energyResidual;
-    this.meshResidualNorm = meshResidualNorm;
-    this.productDrawResidualNorm = productDrawResidualNorm;
-    this.solveTimeSeconds = solveTimeSeconds;
-  }
+    /**
+     * Solver used for the run.
+     */
+    private final DistillationColumn.SolverType solverType;
 
-  /**
-   * Build a result from the current column diagnostics.
-   *
-   * @param column solved column to summarize
-   * @param solverType solver used for the run
-   * @return immutable solve result
-   */
-  static ColumnSolveResult from(DistillationColumn column, DistillationColumn.SolverType solverType) {
-    return new ColumnSolveResult(solverType, column.solved(), column.getLastIterationCount(),
-        column.getLastTemperatureResidual(), column.getLastMassResidual(), column.getLastEnergyResidual(),
-        column.getLastMeshResidualNorm(), column.getLastMeshProductDrawResidualNorm(),
-        column.getLastSolveTimeSeconds());
-  }
+    /**
+     * Whether the column satisfies its convergence contract.
+     */
+    private final boolean solved;
 
-  /**
-   * Get the solver type used for this result.
-   *
-   * @return solver type
-   */
-  DistillationColumn.SolverType getSolverType() {
-    return solverType;
-  }
+    /**
+     * Number of outer iterations run by the solver.
+     */
+    private final int iterationCount;
 
-  /**
-   * Check whether the column satisfied its convergence contract.
-   *
-   * @return {@code true} if the solve converged
-   */
-  boolean isSolved() {
-    return solved;
-  }
+    /**
+     * Latest temperature residual in Kelvin.
+     */
+    private final double temperatureResidual;
 
-  /**
-   * Get the iteration count.
-   *
-   * @return number of solver iterations
-   */
-  int getIterationCount() {
-    return iterationCount;
-  }
+    /**
+     * Latest relative mass residual.
+     */
+    private final double massResidual;
 
-  /**
-   * Get the latest temperature residual.
-   *
-   * @return residual in Kelvin
-   */
-  double getTemperatureResidual() {
-    return temperatureResidual;
-  }
+    /**
+     * Latest relative energy residual.
+     */
+    private final double energyResidual;
 
-  /**
-   * Get the latest relative mass residual.
-   *
-   * @return mass residual
-   */
-  double getMassResidual() {
-    return massResidual;
-  }
+    /**
+     * Latest MESH residual infinity norm.
+     */
+    private final double meshResidualNorm;
 
-  /**
-   * Get the latest relative energy residual.
-   *
-   * @return energy residual
-   */
-  double getEnergyResidual() {
-    return energyResidual;
-  }
+    /**
+     * Latest product-draw residual infinity norm.
+     */
+    private final double productDrawResidualNorm;
 
-  /**
-   * Get the latest MESH residual infinity norm.
-   *
-   * @return MESH residual infinity norm
-   */
-  double getMeshResidualNorm() {
-    return meshResidualNorm;
-  }
+    /**
+     * Solver wall time in seconds.
+     */
+    private final double solveTimeSeconds;
 
-  /**
-   * Get the latest product-draw residual infinity norm.
-   *
-   * @return product-draw residual infinity norm
-   */
-  double getProductDrawResidualNorm() {
-    return productDrawResidualNorm;
-  }
+    /**
+     * Create a solve result.
+     *
+     * @param solverType solver used for the run
+     * @param solved whether the column satisfies its convergence contract
+     * @param iterationCount number of iterations used
+     * @param temperatureResidual latest temperature residual in Kelvin
+     * @param massResidual latest relative mass residual
+     * @param energyResidual latest relative energy residual
+     * @param meshResidualNorm latest MESH residual infinity norm
+     * @param productDrawResidualNorm latest product-draw residual infinity norm
+     * @param solveTimeSeconds solver wall time in seconds
+     */
+    private ColumnSolveResult(DistillationColumn.SolverType solverType, boolean solved, int iterationCount, double temperatureResidual, double massResidual, double energyResidual, double meshResidualNorm, double productDrawResidualNorm, double solveTimeSeconds) {
+        this.solverType = solverType;
+        this.solved = solved;
+        this.iterationCount = iterationCount;
+        this.temperatureResidual = temperatureResidual;
+        this.massResidual = massResidual;
+        this.energyResidual = energyResidual;
+        this.meshResidualNorm = meshResidualNorm;
+        this.productDrawResidualNorm = productDrawResidualNorm;
+        this.solveTimeSeconds = solveTimeSeconds;
+    }
 
-  /**
-   * Get the solver wall time.
-   *
-   * @return solve time in seconds
-   */
-  double getSolveTimeSeconds() {
-    return solveTimeSeconds;
-  }
+    static ColumnSolveResult from(DistillationColumn column, DistillationColumn.SolverType solverType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    DistillationColumn.SolverType getSolverType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    boolean isSolved() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    int getIterationCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    double getTemperatureResidual() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    double getMassResidual() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    double getEnergyResidual() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    double getMeshResidualNorm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    double getProductDrawResidualNorm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    double getSolveTimeSeconds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

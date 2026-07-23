@@ -23,58 +23,54 @@ package neqsim.process.fielddevelopment.integrated;
  * @see ReservoirDrive
  */
 public class MaterialBalanceGasDrive implements ReservoirDrive {
-  private static final long serialVersionUID = 1000L;
 
-  private final double initialPressure; // bara
-  private final double giipSm3; // initial gas in place, surface Sm3
-  private final double zFactor; // average gas deviation factor
-  private double cumulativeProduction; // Sm3
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Creates a volumetric gas-drive model.
-   *
-   * @param initialPressureBara initial reservoir pressure in bara
-   * @param giipSm3 initial gas in place in surface Sm3
-   * @param averageZ average gas deviation factor (dimensionless, &gt; 0)
-   */
-  public MaterialBalanceGasDrive(double initialPressureBara, double giipSm3, double averageZ) {
-    if (initialPressureBara <= 0.0 || giipSm3 <= 0.0 || averageZ <= 0.0) {
-      throw new IllegalArgumentException("pressure, GIIP and z must be positive");
+    // bara
+    private final double initialPressure;
+
+    // initial gas in place, surface Sm3
+    private final double giipSm3;
+
+    // average gas deviation factor
+    private final double zFactor;
+
+    // Sm3
+    private double cumulativeProduction;
+
+    /**
+     * Creates a volumetric gas-drive model.
+     *
+     * @param initialPressureBara initial reservoir pressure in bara
+     * @param giipSm3 initial gas in place in surface Sm3
+     * @param averageZ average gas deviation factor (dimensionless, &gt; 0)
+     */
+    public MaterialBalanceGasDrive(double initialPressureBara, double giipSm3, double averageZ) {
+        if (initialPressureBara <= 0.0 || giipSm3 <= 0.0 || averageZ <= 0.0) {
+            throw new IllegalArgumentException("pressure, GIIP and z must be positive");
+        }
+        this.initialPressure = initialPressureBara;
+        this.giipSm3 = giipSm3;
+        this.zFactor = averageZ;
     }
-    this.initialPressure = initialPressureBara;
-    this.giipSm3 = giipSm3;
-    this.zFactor = averageZ;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getReservoirPressure() {
-    double recovery = cumulativeProduction / giipSm3;
-    double pOverZ = (initialPressure / zFactor) * (1.0 - recovery);
-    double p = pOverZ * zFactor;
-    return Math.max(0.0, p);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void produce(double producedVolumeSm3, double dtDays) {
-    if (producedVolumeSm3 > 0.0) {
-      cumulativeProduction += producedVolumeSm3;
-      if (cumulativeProduction > giipSm3) {
-        cumulativeProduction = giipSm3;
-      }
+    @Override
+    public double getReservoirPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getCumulativeProduction() {
-    return cumulativeProduction;
-  }
+    @Override
+    public void produce(double producedVolumeSm3, double dtDays) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getInPlaceVolume() {
-    return giipSm3;
-  }
+    @Override
+    public double getCumulativeProduction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getInPlaceVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -9,50 +9,40 @@ import org.apache.logging.log4j.Logger;
  * @author esol
  */
 public class StoneWallCurve extends BoundaryCurve {
-  private static final long serialVersionUID = 1000L;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(StoneWallCurve.class);
 
-  /**
-   * Default constructor.
-   */
-  public StoneWallCurve() {
-  }
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Create a stone wall curve from flow and head arrays.
-   *
-   * @param flow array of flow values
-   * @param head array of head values
-   */
-  public StoneWallCurve(double[] flow, double[] head) {
-    super(flow, head);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(StoneWallCurve.class);
 
-  /**
-   * Get the stone wall flow for a given head.
-   *
-   * @param head head value
-   * @return stone wall flow
-   */
-  public double getStoneWallFlow(double head) {
-    return getFlow(head);
-  }
+    /**
+     * Default constructor.
+     */
+    public StoneWallCurve() {
+    }
 
-  /**
-   * Check if the given point is beyond the stone wall limit.
-   *
-   * @param head head value
-   * @param flow flow value
-   * @return true if the point is beyond the stone wall limit
-   */
-  public boolean isStoneWall(double head, double flow) {
-    return isLimit(head, flow);
-  }
+    /**
+     * Create a stone wall curve from flow and head arrays.
+     *
+     * @param flow array of flow values
+     * @param head array of head values
+     */
+    public StoneWallCurve(double[] flow, double[] head) {
+        super(flow, head);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isLimit(double head, double flow) {
-    return getFlow(head) < flow;
-  }
+    public double getStoneWallFlow(double head) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isStoneWall(double head, double flow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isLimit(double head, double flow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -10,38 +10,37 @@ import neqsim.process.logic.LogicAction;
  * @version 1.0
  */
 public class TripValveAction implements LogicAction {
-  private final ESDValve valve;
-  private boolean executed = false;
 
-  /**
-   * Creates a trip valve action.
-   *
-   * @param valve ESD valve to trip
-   */
-  public TripValveAction(ESDValve valve) {
-    this.valve = valve;
-  }
+    private final ESDValve valve;
 
-  @Override
-  public void execute() {
-    if (!executed) {
-      valve.trip();
-      executed = true;
+    private boolean executed = false;
+
+    /**
+     * Creates a trip valve action.
+     *
+     * @param valve ESD valve to trip
+     */
+    public TripValveAction(ESDValve valve) {
+        this.valve = valve;
     }
-  }
 
-  @Override
-  public String getDescription() {
-    return "Trip ESD valve " + valve.getName();
-  }
+    @Override
+    public void execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean isComplete() {
-    return executed && valve.hasTripCompleted();
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getTargetName() {
-    return valve.getName();
-  }
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getTargetName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

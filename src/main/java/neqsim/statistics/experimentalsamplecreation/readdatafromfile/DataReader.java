@@ -3,7 +3,6 @@
  *
  * Created on 1. februar 2001, 11:38
  */
-
 package neqsim.statistics.experimentalsamplecreation.readdatafromfile;
 
 import java.io.RandomAccessFile;
@@ -20,73 +19,44 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class DataReader implements DataReaderInterface {
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(DataReader.class);
 
-  protected String fileName;
-  protected ArrayList<DataObject> sampleObjectList = new ArrayList<DataObject>();
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(DataReader.class);
 
-  /**
-   * Constructor for DataReader.
-   */
-  public DataReader() {
-  }
+    protected String fileName;
 
-  /**
-   * Constructor for DataReader.
-   *
-   * @param fileName a {@link java.lang.String} object
-   */
-  public DataReader(String fileName) {
-    this.fileName = fileName;
-    readData();
-  }
+    protected ArrayList<DataObject> sampleObjectList = new ArrayList<DataObject>();
 
-  /** {@inheritDoc} */
-  @Override
-  public void readData() {
-    StringTokenizer tokenizer;
-
-    String path = "c:/logdata/" + this.fileName + ".log";
-    System.out.println(path);
-
-    try (RandomAccessFile file = new RandomAccessFile(path, "r")) {
-      long filepointer = 0;
-      long length = file.length();
-      for (int i = 0; i < 6; i++) {
-        file.readLine();
-      }
-      do {
-        String s = file.readLine();
-        tokenizer = new StringTokenizer(s);
-        tokenizer.nextToken();
-
-        filepointer = file.getFilePointer();
-        tokenizer.nextToken();
-      } while (filepointer < length);
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    /**
+     * Constructor for DataReader.
+     */
+    public DataReader() {
     }
-  }
 
-  /**
-   * Getter for the field <code>sampleObjectList</code>.
-   *
-   * @return a {@link java.util.ArrayList} of
-   * {@link neqsim.statistics.experimentalsamplecreation.readdatafromfile.DataObject}
-   */
-  public ArrayList<DataObject> getSampleObjectList() {
-    return sampleObjectList;
-  }
+    /**
+     * Constructor for DataReader.
+     *
+     * @param fileName a {@link java.lang.String} object
+     */
+    public DataReader(String fileName) {
+        this.fileName = fileName;
+        readData();
+    }
 
-  /**
-   * main.
-   *
-   * @param args an array of {@link java.lang.String} objects
-   */
-  @SuppressWarnings("unused")
-  @ExcludeFromJacocoGeneratedReport
-  public static void main(String[] args) {
-    DataReader reader = new DataReader("31011222");
-  }
+    @Override
+    public void readData() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ArrayList<DataObject> getSampleObjectList() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unused")
+    @ExcludeFromJacocoGeneratedReport
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

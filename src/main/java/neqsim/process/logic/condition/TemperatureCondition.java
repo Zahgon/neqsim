@@ -25,88 +25,73 @@ import neqsim.process.logic.LogicCondition;
  * @version 1.0
  */
 public class TemperatureCondition implements LogicCondition {
-  private final ProcessEquipmentInterface equipment;
-  private final double setpoint; // °C
-  private final String operator;
-  private final double tolerance; // °C
 
-  /**
-   * Creates a temperature condition with default tolerance (1.0°C).
-   *
-   * @param equipment equipment with stream to check
-   * @param setpoint temperature setpoint in °C
-   * @param operator comparison operator (&gt;, &gt;=, &lt;, &lt;=, ==, !=)
-   */
-  public TemperatureCondition(ProcessEquipmentInterface equipment, double setpoint, String operator) {
-    this(equipment, setpoint, operator, 1.0);
-  }
+    private final ProcessEquipmentInterface equipment;
 
-  /**
-   * Creates a temperature condition with specified tolerance.
-   *
-   * @param equipment equipment with stream to check
-   * @param setpoint temperature setpoint in °C
-   * @param operator comparison operator (&gt;, &gt;=, &lt;, &lt;=, ==, !=)
-   * @param tolerance tolerance for equality checks (°C)
-   */
-  public TemperatureCondition(ProcessEquipmentInterface equipment, double setpoint, String operator, double tolerance) {
-    this.equipment = equipment;
-    this.setpoint = setpoint;
-    this.operator = operator;
-    this.tolerance = tolerance;
-  }
+    // °C
+    private final double setpoint;
 
-  @Override
-  public boolean evaluate() {
-    double temperature = getTemperature();
-    if (Double.isNaN(temperature)) {
-      return false;
+    private final String operator;
+
+    // °C
+    private final double tolerance;
+
+    /**
+     * Creates a temperature condition with default tolerance (1.0°C).
+     *
+     * @param equipment equipment with stream to check
+     * @param setpoint temperature setpoint in °C
+     * @param operator comparison operator (&gt;, &gt;=, &lt;, &lt;=, ==, !=)
+     */
+    public TemperatureCondition(ProcessEquipmentInterface equipment, double setpoint, String operator) {
+        this(equipment, setpoint, operator, 1.0);
     }
 
-    switch (operator) {
-    case ">":
-      return temperature > setpoint;
-    case ">=":
-      return temperature >= setpoint;
-    case "<":
-      return temperature < setpoint;
-    case "<=":
-      return temperature <= setpoint;
-    case "==":
-      return Math.abs(temperature - setpoint) <= tolerance;
-    case "!=":
-      return Math.abs(temperature - setpoint) > tolerance;
-    default:
-      throw new IllegalArgumentException("Unknown operator: " + operator);
+    /**
+     * Creates a temperature condition with specified tolerance.
+     *
+     * @param equipment equipment with stream to check
+     * @param setpoint temperature setpoint in °C
+     * @param operator comparison operator (&gt;, &gt;=, &lt;, &lt;=, ==, !=)
+     * @param tolerance tolerance for equality checks (°C)
+     */
+    public TemperatureCondition(ProcessEquipmentInterface equipment, double setpoint, String operator, double tolerance) {
+        this.equipment = equipment;
+        this.setpoint = setpoint;
+        this.operator = operator;
+        this.tolerance = tolerance;
     }
-  }
 
-  private double getTemperature() {
-    if (equipment instanceof StreamInterface) {
-      return ((StreamInterface) equipment).getTemperature("C");
+    @Override
+    public boolean evaluate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // Equipment doesn't directly expose streams in interface
-    return Double.NaN;
-  }
 
-  @Override
-  public String getDescription() {
-    return String.format("Temperature %s %.1f°C", operator, setpoint);
-  }
+    private double getTemperature() {
+        if (equipment instanceof StreamInterface) {
+            return ((StreamInterface) equipment).getTemperature("C");
+        }
+        // Equipment doesn't directly expose streams in interface
+        return Double.NaN;
+    }
 
-  @Override
-  public ProcessEquipmentInterface getTargetEquipment() {
-    return equipment;
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getCurrentValue() {
-    double temperature = getTemperature();
-    return Double.isNaN(temperature) ? "N/A" : String.format("%.1f°C", temperature);
-  }
+    @Override
+    public ProcessEquipmentInterface getTargetEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getExpectedValue() {
-    return String.format("%s %.1f°C", operator, setpoint);
-  }
+    @Override
+    public String getCurrentValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getExpectedValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

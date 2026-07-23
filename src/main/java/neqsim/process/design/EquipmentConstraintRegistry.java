@@ -40,246 +40,139 @@ import neqsim.process.equipment.valve.ThrottlingValve;
  */
 public class EquipmentConstraintRegistry {
 
-  private static volatile EquipmentConstraintRegistry instance;
+    private static volatile EquipmentConstraintRegistry instance;
 
-  private Map<String, List<ConstraintTemplate>> defaultConstraints = new HashMap<>();
-  private Map<String, List<CapacityConstraint>> customConstraints = new ConcurrentHashMap<>();
+    private Map<String, List<ConstraintTemplate>> defaultConstraints = new HashMap<>();
 
-  /**
-   * Private constructor for singleton pattern.
-   */
-  private EquipmentConstraintRegistry() {
-    initializeDefaults();
-  }
+    private Map<String, List<CapacityConstraint>> customConstraints = new ConcurrentHashMap<>();
 
-  /**
-   * Get the singleton instance of the registry.
-   *
-   * @return the registry instance
-   */
-  public static synchronized EquipmentConstraintRegistry getInstance() {
-    if (instance == null) {
-      instance = new EquipmentConstraintRegistry();
+    /**
+     * Private constructor for singleton pattern.
+     */
+    private EquipmentConstraintRegistry() {
+        initializeDefaults();
     }
-    return instance;
-  }
 
-  /**
-   * Initialize default constraint templates for each equipment type.
-   */
-  private void initializeDefaults() {
-    // Separator defaults
-    List<ConstraintTemplate> separatorConstraints = new ArrayList<>();
-    separatorConstraints.add(new ConstraintTemplate("gasLoadFactor", "Gas Load Factor (K)", "m/s",
-        "Current gas load factor must be below design K-factor"));
-    separatorConstraints.add(new ConstraintTemplate("liquidResidenceTime", "Liquid Residence Time", "min",
-        "Liquid residence time must meet minimum requirement"));
-    defaultConstraints.put("Separator", separatorConstraints);
-
-    // Compressor defaults
-    List<ConstraintTemplate> compressorConstraints = new ArrayList<>();
-    compressorConstraints
-        .add(new ConstraintTemplate("surgeLine", "Surge Margin", "%", "Operating point must be above surge line"));
-    compressorConstraints.add(new ConstraintTemplate("stonewallLine", "Stonewall Margin", "%",
-        "Operating point must be below stonewall line"));
-    compressorConstraints
-        .add(new ConstraintTemplate("maxSpeed", "Maximum Speed", "rpm", "Speed must be below maximum design speed"));
-    compressorConstraints
-        .add(new ConstraintTemplate("maxPower", "Maximum Power", "kW", "Power must be below driver capacity"));
-    defaultConstraints.put("Compressor", compressorConstraints);
-
-    // Valve defaults
-    List<ConstraintTemplate> valveConstraints = new ArrayList<>();
-    valveConstraints.add(new ConstraintTemplate("maxOpening", "Max Valve Opening", "%",
-        "Valve opening must be below maximum design opening"));
-    valveConstraints
-        .add(new ConstraintTemplate("maxCv", "Max Cv Capacity", "", "Required Cv must be below valve rated Cv"));
-    defaultConstraints.put("Valve", valveConstraints);
-
-    // Pipeline defaults
-    List<ConstraintTemplate> pipelineConstraints = new ArrayList<>();
-    pipelineConstraints.add(new ConstraintTemplate("maxVelocity", "Max Velocity", "m/s",
-        "Flow velocity must be below erosional/design velocity limit"));
-    pipelineConstraints.add(new ConstraintTemplate("maxPressureDrop", "Max Pressure Drop", "bar",
-        "Pressure drop must be within acceptable limits"));
-    pipelineConstraints.add(new ConstraintTemplate("fivLOF", "FIV Likelihood of Failure", "",
-        "Flow-induced vibration risk must be acceptable"));
-    defaultConstraints.put("Pipeline", pipelineConstraints);
-
-    // Heater defaults
-    List<ConstraintTemplate> heaterConstraints = new ArrayList<>();
-    heaterConstraints
-        .add(new ConstraintTemplate("maxDuty", "Max Duty", "MW", "Heat duty must be below design capacity"));
-    heaterConstraints.add(new ConstraintTemplate("maxOutletTemperature", "Max Outlet Temperature", "°C",
-        "Outlet temperature must be below metallurgy limit"));
-    defaultConstraints.put("Heater", heaterConstraints);
-  }
-
-  /**
-   * Get the equipment type string for a given equipment instance.
-   *
-   * @param equipment the equipment to classify
-   * @return equipment type string
-   */
-  public String getEquipmentType(ProcessEquipmentInterface equipment) {
-    if (equipment instanceof Compressor) {
-      return "Compressor";
-    } else if (equipment instanceof Separator) {
-      return "Separator";
-    } else if (equipment instanceof ThrottlingValve) {
-      return "Valve";
-    } else if (equipment instanceof PipeBeggsAndBrills) {
-      return "Pipeline";
-    } else if (equipment instanceof Heater) {
-      return "Heater";
+    public static synchronized EquipmentConstraintRegistry getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return "Unknown";
-  }
 
-  /**
-   * Get the available constraint types for an equipment type.
-   *
-   * @param equipmentType equipment type (e.g., "Separator", "Compressor")
-   * @return list of constraint templates
-   */
-  public List<ConstraintTemplate> getConstraintTemplates(String equipmentType) {
-    return defaultConstraints.getOrDefault(equipmentType, new ArrayList<>());
-  }
+    /**
+     * Initialize default constraint templates for each equipment type.
+     */
+    private void initializeDefaults() {
+        // Separator defaults
+        List<ConstraintTemplate> separatorConstraints = new ArrayList<>();
+        separatorConstraints.add(new ConstraintTemplate("gasLoadFactor", "Gas Load Factor (K)", "m/s", "Current gas load factor must be below design K-factor"));
+        separatorConstraints.add(new ConstraintTemplate("liquidResidenceTime", "Liquid Residence Time", "min", "Liquid residence time must meet minimum requirement"));
+        defaultConstraints.put("Separator", separatorConstraints);
+        // Compressor defaults
+        List<ConstraintTemplate> compressorConstraints = new ArrayList<>();
+        compressorConstraints.add(new ConstraintTemplate("surgeLine", "Surge Margin", "%", "Operating point must be above surge line"));
+        compressorConstraints.add(new ConstraintTemplate("stonewallLine", "Stonewall Margin", "%", "Operating point must be below stonewall line"));
+        compressorConstraints.add(new ConstraintTemplate("maxSpeed", "Maximum Speed", "rpm", "Speed must be below maximum design speed"));
+        compressorConstraints.add(new ConstraintTemplate("maxPower", "Maximum Power", "kW", "Power must be below driver capacity"));
+        defaultConstraints.put("Compressor", compressorConstraints);
+        // Valve defaults
+        List<ConstraintTemplate> valveConstraints = new ArrayList<>();
+        valveConstraints.add(new ConstraintTemplate("maxOpening", "Max Valve Opening", "%", "Valve opening must be below maximum design opening"));
+        valveConstraints.add(new ConstraintTemplate("maxCv", "Max Cv Capacity", "", "Required Cv must be below valve rated Cv"));
+        defaultConstraints.put("Valve", valveConstraints);
+        // Pipeline defaults
+        List<ConstraintTemplate> pipelineConstraints = new ArrayList<>();
+        pipelineConstraints.add(new ConstraintTemplate("maxVelocity", "Max Velocity", "m/s", "Flow velocity must be below erosional/design velocity limit"));
+        pipelineConstraints.add(new ConstraintTemplate("maxPressureDrop", "Max Pressure Drop", "bar", "Pressure drop must be within acceptable limits"));
+        pipelineConstraints.add(new ConstraintTemplate("fivLOF", "FIV Likelihood of Failure", "", "Flow-induced vibration risk must be acceptable"));
+        defaultConstraints.put("Pipeline", pipelineConstraints);
+        // Heater defaults
+        List<ConstraintTemplate> heaterConstraints = new ArrayList<>();
+        heaterConstraints.add(new ConstraintTemplate("maxDuty", "Max Duty", "MW", "Heat duty must be below design capacity"));
+        heaterConstraints.add(new ConstraintTemplate("maxOutletTemperature", "Max Outlet Temperature", "°C", "Outlet temperature must be below metallurgy limit"));
+        defaultConstraints.put("Heater", heaterConstraints);
+    }
 
-  /**
-   * Get the available constraint types for an equipment instance.
-   *
-   * @param equipment the equipment
-   * @return list of constraint templates
-   */
-  public List<ConstraintTemplate> getConstraintTemplates(ProcessEquipmentInterface equipment) {
-    return getConstraintTemplates(getEquipmentType(equipment));
-  }
+    public String getEquipmentType(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Create a capacity constraint for a specific equipment and constraint type.
-   *
-   * @param equipment the equipment
-   * @param constraintType the constraint type (e.g., "gasLoadFactor", "maxVelocity")
-   * @param maxValue the maximum allowed value
-   * @return the capacity constraint
-   */
-  public CapacityConstraint createConstraint(ProcessEquipmentInterface equipment, String constraintType,
-      double maxValue) {
-    // Find the template
-    String equipmentType = getEquipmentType(equipment);
-    ConstraintTemplate template = findTemplate(equipmentType, constraintType);
+    public List<ConstraintTemplate> getConstraintTemplates(String equipmentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    String unit = template != null ? template.getUnit() : "";
-    String description = template != null ? template.getDescription() : "";
+    public List<ConstraintTemplate> getConstraintTemplates(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Use builder pattern
-    return new CapacityConstraint(constraintType, unit, CapacityConstraint.ConstraintType.SOFT).setMaxValue(maxValue)
-        .setDescription(description);
-  }
+    public CapacityConstraint createConstraint(ProcessEquipmentInterface equipment, String constraintType, double maxValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Register a custom constraint for an equipment type.
-   *
-   * @param equipmentType the equipment type
-   * @param constraint the custom constraint
-   */
-  public void registerCustomConstraint(String equipmentType, CapacityConstraint constraint) {
-    customConstraints.computeIfAbsent(equipmentType, k -> new java.util.concurrent.CopyOnWriteArrayList<>())
-        .add(constraint);
-  }
+    public void registerCustomConstraint(String equipmentType, CapacityConstraint constraint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get custom constraints registered for an equipment type.
-   *
-   * @param equipmentType the equipment type
-   * @return list of custom constraints
-   */
-  public List<CapacityConstraint> getCustomConstraints(String equipmentType) {
-    return customConstraints.getOrDefault(equipmentType, new ArrayList<>());
-  }
+    public List<CapacityConstraint> getCustomConstraints(String equipmentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if a constraint type is supported for an equipment type.
-   *
-   * @param equipmentType the equipment type
-   * @param constraintType the constraint type
-   * @return true if supported
-   */
-  public boolean isConstraintSupported(String equipmentType, String constraintType) {
-    return findTemplate(equipmentType, constraintType) != null;
-  }
+    public boolean isConstraintSupported(String equipmentType, String constraintType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private ConstraintTemplate findTemplate(String equipmentType, String constraintType) {
-    List<ConstraintTemplate> templates = defaultConstraints.get(equipmentType);
-    if (templates != null) {
-      for (ConstraintTemplate t : templates) {
-        if (t.getType().equals(constraintType)) {
-          return t;
+    private ConstraintTemplate findTemplate(String equipmentType, String constraintType) {
+        List<ConstraintTemplate> templates = defaultConstraints.get(equipmentType);
+        if (templates != null) {
+            for (ConstraintTemplate t : templates) {
+                if (t.getType().equals(constraintType)) {
+                    return t;
+                }
+            }
         }
-      }
-    }
-    return null;
-  }
-
-  /**
-   * Template class for constraint metadata.
-   */
-  public static class ConstraintTemplate {
-    private String type;
-    private String displayName;
-    private String unit;
-    private String description;
-
-    /**
-     * Create a constraint template.
-     *
-     * @param type constraint type identifier
-     * @param displayName human-readable name
-     * @param unit unit of measurement
-     * @param description description of the constraint
-     */
-    public ConstraintTemplate(String type, String displayName, String unit, String description) {
-      this.type = type;
-      this.displayName = displayName;
-      this.unit = unit;
-      this.description = description;
+        return null;
     }
 
     /**
-     * Get the constraint type identifier.
-     *
-     * @return type identifier
+     * Template class for constraint metadata.
      */
-    public String getType() {
-      return type;
-    }
+    public static class ConstraintTemplate {
 
-    /**
-     * Get the display name.
-     *
-     * @return display name
-     */
-    public String getDisplayName() {
-      return displayName;
-    }
+        private String type;
 
-    /**
-     * Get the unit of measurement.
-     *
-     * @return unit
-     */
-    public String getUnit() {
-      return unit;
-    }
+        private String displayName;
 
-    /**
-     * Get the description.
-     *
-     * @return description
-     */
-    public String getDescription() {
-      return description;
+        private String unit;
+
+        private String description;
+
+        /**
+         * Create a constraint template.
+         *
+         * @param type constraint type identifier
+         * @param displayName human-readable name
+         * @param unit unit of measurement
+         * @param description description of the constraint
+         */
+        public ConstraintTemplate(String type, String displayName, String unit, String description) {
+            this.type = type;
+            this.displayName = displayName;
+            this.unit = unit;
+            this.description = description;
+        }
+
+        public String getType() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getUnit() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getDescription() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

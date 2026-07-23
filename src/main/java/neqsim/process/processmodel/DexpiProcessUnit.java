@@ -8,45 +8,48 @@ import neqsim.process.equipment.ProcessEquipmentBaseClass;
  * Lightweight placeholder for equipment imported from a DEXPI XML file.
  */
 public class DexpiProcessUnit extends ProcessEquipmentBaseClass {
-  private static final long serialVersionUID = 1L;
 
-  private final String dexpiClass;
-  private final EquipmentEnum mappedEquipment;
-  private final String lineNumber;
-  private final String fluidCode;
+    private static final long serialVersionUID = 1L;
 
-  public DexpiProcessUnit(String name, String dexpiClass, EquipmentEnum mappedEquipment, String lineNumber,
-      String fluidCode) {
-    super(name);
-    this.dexpiClass = dexpiClass;
-    this.mappedEquipment = mappedEquipment;
-    this.lineNumber = lineNumber;
-    this.fluidCode = fluidCode;
-  }
+    private final String dexpiClass;
 
-  @Override
-  public void run(UUID id) {
-    setCalculationIdentifier(id);
-  }
+    private final EquipmentEnum mappedEquipment;
 
-  @Override
-  public void run() {
-    run(UUID.randomUUID());
-  }
+    private final String lineNumber;
 
-  public String getDexpiClass() {
-    return dexpiClass;
-  }
+    private final String fluidCode;
 
-  public EquipmentEnum getMappedEquipment() {
-    return mappedEquipment;
-  }
+    public DexpiProcessUnit(String name, String dexpiClass, EquipmentEnum mappedEquipment, String lineNumber, String fluidCode) {
+        super(name);
+        this.dexpiClass = dexpiClass;
+        this.mappedEquipment = mappedEquipment;
+        this.lineNumber = lineNumber;
+        this.fluidCode = fluidCode;
+    }
 
-  public String getLineNumber() {
-    return lineNumber;
-  }
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getFluidCode() {
-    return fluidCode;
-  }
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getDexpiClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EquipmentEnum getMappedEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getLineNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getFluidCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

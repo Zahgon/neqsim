@@ -19,47 +19,28 @@ import neqsim.process.safety.risk.bowtie.BowTieModel;
  */
 public class MahBowTieBuilder implements Serializable {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  /** Default placeholder threat frequency (events per year). */
-  public static final double DEFAULT_THREAT_FREQUENCY = 1.0e-3;
-  /** Default placeholder barrier PFD-on-demand. */
-  public static final double DEFAULT_BARRIER_PFD = 1.0e-2;
-  /** Default placeholder consequence severity (1..5). */
-  public static final int DEFAULT_CONSEQUENCE_SEVERITY = 4;
+    /**
+     * Default placeholder threat frequency (events per year).
+     */
+    public static final double DEFAULT_THREAT_FREQUENCY = 1.0e-3;
 
-  private MahBowTieBuilder() {
-    // utility class
-  }
+    /**
+     * Default placeholder barrier PFD-on-demand.
+     */
+    public static final double DEFAULT_BARRIER_PFD = 1.0e-2;
 
-  /**
-   * Builds a bow-tie skeleton for the requested MAH.
-   *
-   * @param mah MAH type
-   * @return populated {@link BowTieModel}
-   */
-  public static BowTieModel build(MahType mah) {
-    if (mah == null) {
-      throw new IllegalArgumentException("mah must not be null");
-    }
-    BowTieModel model = new BowTieModel(mah.name(), mah.getDescription());
+    /**
+     * Default placeholder consequence severity (1..5).
+     */
+    public static final int DEFAULT_CONSEQUENCE_SEVERITY = 4;
 
-    List<String> threats = MahCatalogue.threatsFor(mah);
-    for (int i = 0; i < threats.size(); i++) {
-      model.addThreat(new BowTieModel.Threat("T" + (i + 1), threats.get(i), DEFAULT_THREAT_FREQUENCY));
+    private MahBowTieBuilder() {
+        // utility class
     }
 
-    List<String> cons = MahCatalogue.consequencesFor(mah);
-    for (int i = 0; i < cons.size(); i++) {
-      model.addConsequence(new BowTieModel.Consequence("C" + (i + 1), cons.get(i), DEFAULT_CONSEQUENCE_SEVERITY));
+    public static BowTieModel build(MahType mah) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    List<String> barriers = MahCatalogue.barriersFor(mah);
-    for (int i = 0; i < barriers.size(); i++) {
-      BowTieModel.Barrier b = new BowTieModel.Barrier("B" + (i + 1), barriers.get(i), DEFAULT_BARRIER_PFD);
-      model.addBarrier(b);
-    }
-
-    return model;
-  }
 }

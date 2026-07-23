@@ -17,90 +17,62 @@ import neqsim.process.mechanicaldesign.filter.FilterMechanicalDesign;
  * @version 1.0
  */
 public class FilterCostEstimate extends UnitCostEstimateBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
 
-  /** Typical filter element purchase cost in USD per installed element. */
-  private double elementCostUSD = 450.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001L;
 
-  /**
-   * Nozzle, skid, instrumentation, and element-retainer allowance as a fraction of vessel and element cost.
-   */
-  private double auxiliariesFraction = 0.35;
+    /**
+     * Typical filter element purchase cost in USD per installed element.
+     */
+    private double elementCostUSD = 450.0;
 
-  /**
-   * Constructor for FilterCostEstimate.
-   *
-   * @param mechanicalEquipment the filter mechanical design
-   */
-  public FilterCostEstimate(FilterMechanicalDesign mechanicalEquipment) {
-    super(mechanicalEquipment);
-    setEquipmentType("filter");
-  }
+    /**
+     * Nozzle, skid, instrumentation, and element-retainer allowance as a fraction of vessel and element cost.
+     */
+    private double auxiliariesFraction = 0.35;
 
-  /**
-   * Set the typical filter element cost.
-   *
-   * @param elementCostUSD element cost in USD per installed element, negative values are clamped to zero
-   */
-  public void setElementCostUSD(double elementCostUSD) {
-    this.elementCostUSD = Math.max(0.0, elementCostUSD);
-  }
-
-  /**
-   * Set the auxiliary-cost fraction for nozzles, skid, retainers, and instrumentation.
-   *
-   * @param auxiliariesFraction auxiliary fraction of vessel and element cost, negative values are clamped to zero
-   */
-  public void setAuxiliariesFraction(double auxiliariesFraction) {
-    this.auxiliariesFraction = Math.max(0.0, auxiliariesFraction);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  protected double calcPurchasedEquipmentCost() {
-    if (!(mechanicalEquipment instanceof FilterMechanicalDesign)) {
-      return super.calcPurchasedEquipmentCost();
+    /**
+     * Constructor for FilterCostEstimate.
+     *
+     * @param mechanicalEquipment the filter mechanical design
+     */
+    public FilterCostEstimate(FilterMechanicalDesign mechanicalEquipment) {
+        super(mechanicalEquipment);
+        setEquipmentType("filter");
     }
 
-    FilterMechanicalDesign filterDesign = (FilterMechanicalDesign) mechanicalEquipment;
-    double diameter = filterDesign.getInnerDiameter();
-    double length = filterDesign.getVesselLength();
-    double volume = 0.0;
-    if (diameter > 0.0 && length > 0.0) {
-      volume = Math.PI * Math.pow(diameter / 2.0, 2.0) * length;
+    public void setElementCostUSD(double elementCostUSD) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double vesselCost = getCostCalculator().calcHorizontalVesselCostByVolume(volume);
-    double elementCost = Math.max(filterDesign.getRequiredElements(), 1) * elementCostUSD;
-    double correlationCost = (vesselCost + elementCost) * (1.0 + auxiliariesFraction);
-
-    double fallbackCost = filterDesign.getEquipmentCostUSD();
-    double purchasedCost = Math.max(correlationCost, fallbackCost);
-    purchasedCost *= materialFactor(filterDesign.getMaterialGrade());
-    purchasedCost *= CostEstimationCalculator
-        .getPressureFactor(Math.max(filterDesign.getDesignPressure() - 1.01325, 0.0));
-
-    return purchasedCost;
-  }
-
-  /**
-   * Estimate material multiplier from the mechanical design material grade.
-   *
-   * @param materialGrade material grade or material family string
-   * @return material purchase-cost multiplier
-   */
-  private double materialFactor(String materialGrade) {
-    if (materialGrade == null) {
-      return 1.0;
+    public void setAuxiliariesFraction(double auxiliariesFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String grade = materialGrade.toUpperCase();
-    if (grade.contains("DUPLEX") || grade.contains("22CR") || grade.contains("25CR")) {
-      return 2.2;
+
+    @Override
+    protected double calcPurchasedEquipmentCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (grade.contains("316") || grade.contains("SS") || grade.contains("STAINLESS")) {
-      return 1.8;
+
+    /**
+     * Estimate material multiplier from the mechanical design material grade.
+     *
+     * @param materialGrade material grade or material family string
+     * @return material purchase-cost multiplier
+     */
+    private double materialFactor(String materialGrade) {
+        if (materialGrade == null) {
+            return 1.0;
+        }
+        String grade = materialGrade.toUpperCase();
+        if (grade.contains("DUPLEX") || grade.contains("22CR") || grade.contains("25CR")) {
+            return 2.2;
+        }
+        if (grade.contains("316") || grade.contains("SS") || grade.contains("STAINLESS")) {
+            return 1.8;
+        }
+        return 1.0;
     }
-    return 1.0;
-  }
 }

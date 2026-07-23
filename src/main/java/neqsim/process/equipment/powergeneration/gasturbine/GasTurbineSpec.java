@@ -14,159 +14,116 @@ import java.io.Serializable;
  * @version $Id: $Id
  */
 public final class GasTurbineSpec implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1L;
 
-  /** Engine archetype. */
-  public enum TurbineType {
-    /** Aircraft-derivative gas turbine (fast start, high efficiency). */
-    AERODERIVATIVE,
-    /** Heavy industrial gas turbine (long overhaul interval, slower start). */
-    INDUSTRIAL
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1L;
 
-  private final String model;
-  private final TurbineType type;
-  private final double ratedPowerW;
-  private final double heatRateKJPerKWh;
-  private final double exhaustFlowKgPerS;
-  private final double exhaustTemperatureK;
-  private final double noxPpmDLE;
-  private final double massTonnes;
-  private final String description;
+    /**
+     * Engine archetype.
+     */
+    public enum TurbineType {
 
-  /**
-   * Full constructor.
-   *
-   * @param model engine model identifier
-   * @param type aero-derivative or industrial
-   * @param ratedPowerW ISO rated shaft power [W]
-   * @param heatRateKJPerKWh ISO heat rate (LHV basis) [kJ/kWh]
-   * @param exhaustFlowKgPerS ISO exhaust mass flow [kg/s]
-   * @param exhaustTemperatureK ISO exhaust temperature [K]
-   * @param noxPpmDLE NOx emission with dry low-emission combustor [ppmv @ 15 % O2]
-   * @param massTonnes package dry mass [t]
-   * @param description short text description
-   */
-  public GasTurbineSpec(String model, TurbineType type, double ratedPowerW, double heatRateKJPerKWh,
-      double exhaustFlowKgPerS, double exhaustTemperatureK, double noxPpmDLE, double massTonnes, String description) {
-    this.model = model;
-    this.type = type;
-    this.ratedPowerW = ratedPowerW;
-    this.heatRateKJPerKWh = heatRateKJPerKWh;
-    this.exhaustFlowKgPerS = exhaustFlowKgPerS;
-    this.exhaustTemperatureK = exhaustTemperatureK;
-    this.noxPpmDLE = noxPpmDLE;
-    this.massTonnes = massTonnes;
-    this.description = description;
-  }
-
-  /**
-   * Get the OEM model name.
-   *
-   * @return model name
-   */
-  public String getModel() {
-    return model;
-  }
-
-  /**
-   * Get the engine archetype.
-   *
-   * @return turbine type
-   */
-  public TurbineType getType() {
-    return type;
-  }
-
-  /**
-   * Get the ISO rated power.
-   *
-   * @return rated power in Watts
-   */
-  public double getRatedPowerW() {
-    return ratedPowerW;
-  }
-
-  /**
-   * Get the ISO rated power in megawatts.
-   *
-   * @return rated power in MW
-   */
-  public double getRatedPowerMW() {
-    return ratedPowerW / 1.0e6;
-  }
-
-  /**
-   * Get the ISO heat rate (LHV basis).
-   *
-   * @return heat rate in kJ/kWh
-   */
-  public double getHeatRateKJPerKWh() {
-    return heatRateKJPerKWh;
-  }
-
-  /**
-   * Get the ISO thermal efficiency.
-   *
-   * @return thermal efficiency (dimensionless, 0–1)
-   */
-  public double getIsoEfficiency() {
-    if (heatRateKJPerKWh <= 0.0) {
-      return 0.0;
+        /**
+         * Aircraft-derivative gas turbine (fast start, high efficiency).
+         */
+        AERODERIVATIVE,
+        /**
+         * Heavy industrial gas turbine (long overhaul interval, slower start).
+         */
+        INDUSTRIAL
     }
-    return 3600.0 / heatRateKJPerKWh;
-  }
 
-  /**
-   * Get the ISO exhaust mass flow.
-   *
-   * @return exhaust flow in kg/s
-   */
-  public double getExhaustFlowKgPerS() {
-    return exhaustFlowKgPerS;
-  }
+    private final String model;
 
-  /**
-   * Get the ISO exhaust temperature.
-   *
-   * @return exhaust temperature in K
-   */
-  public double getExhaustTemperatureK() {
-    return exhaustTemperatureK;
-  }
+    private final TurbineType type;
 
-  /**
-   * Get the rated NOx emission with dry low-emission combustor.
-   *
-   * @return NOx in ppmv at 15 % O2
-   */
-  public double getNoxPpmDLE() {
-    return noxPpmDLE;
-  }
+    private final double ratedPowerW;
 
-  /**
-   * Get the package dry mass.
-   *
-   * @return mass in tonnes
-   */
-  public double getMassTonnes() {
-    return massTonnes;
-  }
+    private final double heatRateKJPerKWh;
 
-  /**
-   * Get a short description.
-   *
-   * @return description string
-   */
-  public String getDescription() {
-    return description;
-  }
+    private final double exhaustFlowKgPerS;
 
-  /** {@inheritDoc} */
-  @Override
-  public String toString() {
-    return String.format("GasTurbineSpec[%s, %.1f MW, %.0f kJ/kWh, eta=%.1f%%]", model, getRatedPowerMW(),
-        heatRateKJPerKWh, getIsoEfficiency() * 100.0);
-  }
+    private final double exhaustTemperatureK;
+
+    private final double noxPpmDLE;
+
+    private final double massTonnes;
+
+    private final String description;
+
+    /**
+     * Full constructor.
+     *
+     * @param model engine model identifier
+     * @param type aero-derivative or industrial
+     * @param ratedPowerW ISO rated shaft power [W]
+     * @param heatRateKJPerKWh ISO heat rate (LHV basis) [kJ/kWh]
+     * @param exhaustFlowKgPerS ISO exhaust mass flow [kg/s]
+     * @param exhaustTemperatureK ISO exhaust temperature [K]
+     * @param noxPpmDLE NOx emission with dry low-emission combustor [ppmv @ 15 % O2]
+     * @param massTonnes package dry mass [t]
+     * @param description short text description
+     */
+    public GasTurbineSpec(String model, TurbineType type, double ratedPowerW, double heatRateKJPerKWh, double exhaustFlowKgPerS, double exhaustTemperatureK, double noxPpmDLE, double massTonnes, String description) {
+        this.model = model;
+        this.type = type;
+        this.ratedPowerW = ratedPowerW;
+        this.heatRateKJPerKWh = heatRateKJPerKWh;
+        this.exhaustFlowKgPerS = exhaustFlowKgPerS;
+        this.exhaustTemperatureK = exhaustTemperatureK;
+        this.noxPpmDLE = noxPpmDLE;
+        this.massTonnes = massTonnes;
+        this.description = description;
+    }
+
+    public String getModel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public TurbineType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRatedPowerW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRatedPowerMW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getHeatRateKJPerKWh() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getIsoEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getExhaustFlowKgPerS() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getExhaustTemperatureK() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getNoxPpmDLE() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMassTonnes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

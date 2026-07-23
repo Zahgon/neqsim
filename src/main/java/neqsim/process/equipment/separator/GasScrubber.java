@@ -3,7 +3,6 @@
  *
  * Created on 12. mars 2001, 19:48
  */
-
 package neqsim.process.equipment.separator;
 
 import neqsim.process.equipment.stream.StreamInterface;
@@ -50,63 +49,46 @@ import neqsim.process.mechanicaldesign.separator.GasScrubberMechanicalDesign;
  * @version $Id: $Id
  */
 public class GasScrubber extends Separator {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for GasScrubber.
-   *
-   * @param name name of gas scrubber
-   */
-  public GasScrubber(String name) {
-    super(name);
-    this.setOrientation("vertical");
-    this.setDesignLiquidLevelFraction(0.1);
-    // Use only K-value constraint for gas scrubbers
-    useGasScrubberConstraints();
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for GasScrubber.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inletStream a {@link neqsim.process.equipment.stream.Stream} object
-   */
-  public GasScrubber(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    this.setOrientation("vertical");
-    this.setDesignLiquidLevelFraction(0.1);
-    // Use only K-value constraint for gas scrubbers
-    useGasScrubberConstraints();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void initMechanicalDesign() {
-    // Preserve existing geometry when re-initializing
-    double prevDiameter = getInternalDiameter();
-    double prevLength = getSeparatorLength();
-    separatorMechanicalDesign = new GasScrubberMechanicalDesign(this);
-    if (prevDiameter > 0) {
-      separatorMechanicalDesign.setInnerDiameter(prevDiameter);
+    /**
+     * Constructor for GasScrubber.
+     *
+     * @param name name of gas scrubber
+     */
+    public GasScrubber(String name) {
+        super(name);
+        this.setOrientation("vertical");
+        this.setDesignLiquidLevelFraction(0.1);
+        // Use only K-value constraint for gas scrubbers
+        useGasScrubberConstraints();
     }
-    if (prevLength > 0) {
-      separatorMechanicalDesign.setTantanLength(prevLength);
-    }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public GasScrubberMechanicalDesign getMechanicalDesign() {
-    // Deserialized or otherwise externally-constructed instances can end up with a
-    // separatorMechanicalDesign field typed as the base SeparatorMechanicalDesign
-    // (e.g. XStream restores the field using the type recorded at save time, which
-    // may predate a conversion to GasScrubber). Re-initialize rather than throwing a
-    // ClassCastException; initMechanicalDesign() preserves the current diameter and
-    // length (read from this equipment, not from the stale design object).
-    if (!(separatorMechanicalDesign instanceof GasScrubberMechanicalDesign)) {
-      initMechanicalDesign();
+    /**
+     * Constructor for GasScrubber.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inletStream a {@link neqsim.process.equipment.stream.Stream} object
+     */
+    public GasScrubber(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        this.setOrientation("vertical");
+        this.setDesignLiquidLevelFraction(0.1);
+        // Use only K-value constraint for gas scrubbers
+        useGasScrubberConstraints();
     }
-    return (GasScrubberMechanicalDesign) separatorMechanicalDesign;
-  }
+
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GasScrubberMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

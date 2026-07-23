@@ -12,31 +12,28 @@ import neqsim.physicalproperties.system.PhysicalProperties;
  * @author Even Solbraa
  */
 public abstract class Viscosity extends GasPhysicalPropertyMethod implements ViscosityInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(Viscosity.class);
 
-  /**
-   * Constructor for Viscosity.
-   *
-   * @param gasPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
-   */
-  public Viscosity(PhysicalProperties gasPhase) {
-    super(gasPhase);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public Viscosity clone() {
-    Viscosity properties = null;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(Viscosity.class);
 
-    try {
-      properties = (Viscosity) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for Viscosity.
+     *
+     * @param gasPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
+     */
+    public Viscosity(PhysicalProperties gasPhase) {
+        super(gasPhase);
     }
 
-    return properties;
-  }
+    @Override
+    public Viscosity clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

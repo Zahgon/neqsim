@@ -6,40 +6,32 @@ package neqsim.thermo.system;
  * @author Even Solbraa
  */
 public abstract class SystemEos extends neqsim.thermo.system.SystemThermo {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemEos.
-   */
-  public SystemEos() {
-    this(298.15, 1.0, false);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemEos.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   * @param checkForSolids Set true to do solid phase check and calculations
-   */
-  public SystemEos(double T, double P, boolean checkForSolids) {
-    super(T, P, checkForSolids);
-  }
+    /**
+     * Constructor for SystemEos.
+     */
+    public SystemEos() {
+        this(298.15, 1.0, false);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
+    /**
+     * Constructor for SystemEos.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     * @param checkForSolids Set true to do solid phase check and calculations
+     */
+    public SystemEos(double T, double P, boolean checkForSolids) {
+        super(T, P, checkForSolids);
     }
-    if (obj == null || getClass() != obj.getClass()) {
-      return false;
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (!super.equals(obj)) {
-      return false;
-    }
-    // No additional fields to compare in System
-    return true;
-  }
 }

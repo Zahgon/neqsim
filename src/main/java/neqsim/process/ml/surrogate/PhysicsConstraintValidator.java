@@ -54,450 +54,333 @@ import neqsim.process.processmodel.ProcessSystem;
  * @version 1.0
  */
 public class PhysicsConstraintValidator implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final ProcessSystem processSystem;
-  private final List<Constraint> constraints;
-  private double massBalanceTolerance = 0.01; // 1% default
-  private double energyBalanceTolerance = 0.05; // 5% default
-  private boolean enforceMassBalance = true;
-  private boolean enforceEnergyBalance = true;
-  private boolean enforcePhysicalBounds = true;
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Creates a validator for a process system.
-   *
-   * @param processSystem the process system to validate against
-   */
-  public PhysicsConstraintValidator(ProcessSystem processSystem) {
-    this.processSystem = processSystem;
-    this.constraints = new ArrayList<>();
-    addDefaultPhysicalConstraints();
-  }
+    private final ProcessSystem processSystem;
 
-  private void addDefaultPhysicalConstraints() {
-    // Temperature must be positive (Kelvin)
-    constraints
-        .add(new PhysicalBoundConstraint("temperature", 0.0, Double.MAX_VALUE, "K", "Temperature must be positive"));
+    private final List<Constraint> constraints;
 
-    // Pressure must be positive
-    constraints.add(new PhysicalBoundConstraint("pressure", 0.0, Double.MAX_VALUE, "Pa", "Pressure must be positive"));
+    // 1% default
+    private double massBalanceTolerance = 0.01;
 
-    // Flow rates must be non-negative
-    constraints
-        .add(new PhysicalBoundConstraint("flow", 0.0, Double.MAX_VALUE, "kg/s", "Flow rate must be non-negative"));
+    // 5% default
+    private double energyBalanceTolerance = 0.05;
 
-    // Valve opening must be 0-100%
-    constraints
-        .add(new PhysicalBoundConstraint("valve.opening", 0.0, 1.0, "-", "Valve opening must be between 0 and 1"));
-  }
+    private boolean enforceMassBalance = true;
 
-  /**
-   * Adds a pressure limit constraint for specific equipment.
-   *
-   * @param equipmentName name of the equipment
-   * @param minPressure minimum pressure
-   * @param maxPressure maximum pressure
-   * @param unit pressure unit
-   */
-  public void addPressureLimit(String equipmentName, double minPressure, double maxPressure, String unit) {
-    constraints.add(new EquipmentConstraint(equipmentName, "pressure", minPressure, maxPressure, unit));
-  }
+    private boolean enforceEnergyBalance = true;
 
-  /**
-   * Adds a temperature limit constraint for specific equipment.
-   *
-   * @param equipmentName name of the equipment
-   * @param minTemp minimum temperature
-   * @param maxTemp maximum temperature
-   * @param unit temperature unit
-   */
-  public void addTemperatureLimit(String equipmentName, double minTemp, double maxTemp, String unit) {
-    constraints.add(new EquipmentConstraint(equipmentName, "temperature", minTemp, maxTemp, unit));
-  }
+    private boolean enforcePhysicalBounds = true;
 
-  /**
-   * Adds a flow rate limit constraint for specific equipment.
-   *
-   * @param equipmentName name of the equipment
-   * @param minFlow minimum flow rate
-   * @param maxFlow maximum flow rate
-   * @param unit flow unit
-   */
-  public void addFlowLimit(String equipmentName, double minFlow, double maxFlow, String unit) {
-    constraints.add(new EquipmentConstraint(equipmentName, "flow", minFlow, maxFlow, unit));
-  }
+    /**
+     * Creates a validator for a process system.
+     *
+     * @param processSystem the process system to validate against
+     */
+    public PhysicsConstraintValidator(ProcessSystem processSystem) {
+        this.processSystem = processSystem;
+        this.constraints = new ArrayList<>();
+        addDefaultPhysicalConstraints();
+    }
 
-  /**
-   * Sets the mass balance tolerance.
-   *
-   * @param tolerance relative tolerance (e.g., 0.01 for 1%)
-   */
-  public void setMassBalanceTolerance(double tolerance) {
-    this.massBalanceTolerance = tolerance;
-  }
+    private void addDefaultPhysicalConstraints() {
+        // Temperature must be positive (Kelvin)
+        constraints.add(new PhysicalBoundConstraint("temperature", 0.0, Double.MAX_VALUE, "K", "Temperature must be positive"));
+        // Pressure must be positive
+        constraints.add(new PhysicalBoundConstraint("pressure", 0.0, Double.MAX_VALUE, "Pa", "Pressure must be positive"));
+        // Flow rates must be non-negative
+        constraints.add(new PhysicalBoundConstraint("flow", 0.0, Double.MAX_VALUE, "kg/s", "Flow rate must be non-negative"));
+        // Valve opening must be 0-100%
+        constraints.add(new PhysicalBoundConstraint("valve.opening", 0.0, 1.0, "-", "Valve opening must be between 0 and 1"));
+    }
 
-  /**
-   * Sets the energy balance tolerance.
-   *
-   * @param tolerance relative tolerance (e.g., 0.05 for 5%)
-   */
-  public void setEnergyBalanceTolerance(double tolerance) {
-    this.energyBalanceTolerance = tolerance;
-  }
+    public void addPressureLimit(String equipmentName, double minPressure, double maxPressure, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Validates a proposed set of actions against all constraints.
-   *
-   * @param proposedActions map of variable names to proposed values
-   * @return validation result with pass/fail and violation details
-   */
-  public ValidationResult validate(Map<String, Double> proposedActions) {
-    ValidationResult result = new ValidationResult();
+    public void addTemperatureLimit(String equipmentName, double minTemp, double maxTemp, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Check each proposed action against constraints
-    for (Map.Entry<String, Double> action : proposedActions.entrySet()) {
-      String variable = action.getKey();
-      double value = action.getValue();
+    public void addFlowLimit(String equipmentName, double minFlow, double maxFlow, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      for (Constraint constraint : constraints) {
-        if (constraint.appliesTo(variable)) {
-          ConstraintCheckResult check = constraint.check(variable, value);
-          if (!check.satisfied) {
-            result.addViolation(new ConstraintViolation(constraint.getName(), variable, value, check.message));
-          }
+    public void setMassBalanceTolerance(double tolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEnergyBalanceTolerance(double tolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ValidationResult validate(Map<String, Double> proposedActions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ValidationResult validateCurrentState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private double getEquipmentValue(ProcessEquipmentInterface equipment, String property) {
+        if (equipment.getThermoSystem() == null) {
+            return Double.NaN;
         }
-      }
+        switch(property.toLowerCase()) {
+            case "pressure":
+                return equipment.getThermoSystem().getPressure();
+            case "temperature":
+                return equipment.getThermoSystem().getTemperature();
+            case "flow":
+                if (equipment instanceof StreamInterface) {
+                    return ((StreamInterface) equipment).getFlowRate("kg/sec");
+                }
+                return Double.NaN;
+            default:
+                return Double.NaN;
+        }
     }
 
-    // Check mass balance if enabled
-    if (enforceMassBalance) {
-      ConstraintCheckResult massCheck = checkMassBalance();
-      if (!massCheck.satisfied) {
-        result.addViolation(new ConstraintViolation("MassBalance", "system", Double.NaN, massCheck.message));
-      }
-    }
-
-    // Check energy balance if enabled
-    if (enforceEnergyBalance) {
-      ConstraintCheckResult energyCheck = checkEnergyBalance();
-      if (!energyCheck.satisfied) {
-        result.addViolation(new ConstraintViolation("EnergyBalance", "system", Double.NaN, energyCheck.message));
-      }
-    }
-
-    return result;
-  }
-
-  /**
-   * Validates that the current process state satisfies all constraints.
-   *
-   * @return validation result for current state
-   */
-  public ValidationResult validateCurrentState() {
-    ValidationResult result = new ValidationResult();
-
-    // Check equipment-specific constraints
-    for (ProcessEquipmentInterface equipment : processSystem.getUnitOperations()) {
-      for (Constraint constraint : constraints) {
-        if (constraint instanceof EquipmentConstraint) {
-          EquipmentConstraint ec = (EquipmentConstraint) constraint;
-          if (ec.equipmentName.equals(equipment.getName())) {
-            double value = getEquipmentValue(equipment, ec.property);
-            ConstraintCheckResult check = ec.check(ec.property, value);
-            if (!check.satisfied) {
-              result.addViolation(new ConstraintViolation(constraint.getName(), equipment.getName() + "." + ec.property,
-                  value, check.message));
+    private ConstraintCheckResult checkMassBalance() {
+        // Simplified mass balance check
+        double totalIn = 0.0;
+        double totalOut = 0.0;
+        for (ProcessEquipmentInterface equipment : processSystem.getUnitOperations()) {
+            if (equipment instanceof StreamInterface) {
+                StreamInterface stream = (StreamInterface) equipment;
+                // This is simplified - real implementation would track in/out streams
+                double flow = stream.getFlowRate("kg/sec");
+                if (flow > 0) {
+                    totalIn += flow;
+                }
             }
-          }
         }
-      }
-    }
-
-    return result;
-  }
-
-  private double getEquipmentValue(ProcessEquipmentInterface equipment, String property) {
-    if (equipment.getThermoSystem() == null) {
-      return Double.NaN;
-    }
-
-    switch (property.toLowerCase()) {
-    case "pressure":
-      return equipment.getThermoSystem().getPressure();
-    case "temperature":
-      return equipment.getThermoSystem().getTemperature();
-    case "flow":
-      if (equipment instanceof StreamInterface) {
-        return ((StreamInterface) equipment).getFlowRate("kg/sec");
-      }
-      return Double.NaN;
-    default:
-      return Double.NaN;
-    }
-  }
-
-  private ConstraintCheckResult checkMassBalance() {
-    // Simplified mass balance check
-    double totalIn = 0.0;
-    double totalOut = 0.0;
-
-    for (ProcessEquipmentInterface equipment : processSystem.getUnitOperations()) {
-      if (equipment instanceof StreamInterface) {
-        StreamInterface stream = (StreamInterface) equipment;
-        // This is simplified - real implementation would track in/out streams
-        double flow = stream.getFlowRate("kg/sec");
-        if (flow > 0) {
-          totalIn += flow;
+        // For now, return success if we can't determine balance
+        if (totalIn == 0.0) {
+            return new ConstraintCheckResult(true, "Mass balance not calculable");
         }
-      }
+        double error = Math.abs(totalIn - totalOut) / totalIn;
+        if (error > massBalanceTolerance) {
+            return new ConstraintCheckResult(false, String.format("Mass balance error %.2f%% exceeds tolerance %.2f%%", error * 100, massBalanceTolerance * 100));
+        }
+        return new ConstraintCheckResult(true, "Mass balance satisfied");
     }
 
-    // For now, return success if we can't determine balance
-    if (totalIn == 0.0) {
-      return new ConstraintCheckResult(true, "Mass balance not calculable");
+    private ConstraintCheckResult checkEnergyBalance() {
+        // Placeholder for energy balance check
+        return new ConstraintCheckResult(true, "Energy balance check not implemented");
     }
 
-    double error = Math.abs(totalIn - totalOut) / totalIn;
-    if (error > massBalanceTolerance) {
-      return new ConstraintCheckResult(false,
-          String.format("Mass balance error %.2f%% exceeds tolerance %.2f%%", error * 100, massBalanceTolerance * 100));
+    // Enable/disable getters and setters
+    public boolean isEnforceMassBalance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new ConstraintCheckResult(true, "Mass balance satisfied");
-  }
+    public void setEnforceMassBalance(boolean enforce) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private ConstraintCheckResult checkEnergyBalance() {
-    // Placeholder for energy balance check
-    return new ConstraintCheckResult(true, "Energy balance check not implemented");
-  }
+    public boolean isEnforceEnergyBalance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Enable/disable getters and setters
+    public void setEnforceEnergyBalance(boolean enforce) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public boolean isEnforceMassBalance() {
-    return enforceMassBalance;
-  }
+    public boolean isEnforcePhysicalBounds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setEnforceMassBalance(boolean enforce) {
-    this.enforceMassBalance = enforce;
-  }
-
-  public boolean isEnforceEnergyBalance() {
-    return enforceEnergyBalance;
-  }
-
-  public void setEnforceEnergyBalance(boolean enforce) {
-    this.enforceEnergyBalance = enforce;
-  }
-
-  public boolean isEnforcePhysicalBounds() {
-    return enforcePhysicalBounds;
-  }
-
-  public void setEnforcePhysicalBounds(boolean enforce) {
-    this.enforcePhysicalBounds = enforce;
-  }
-
-  /**
-   * Result of a validation check.
-   */
-  public static class ValidationResult implements Serializable {
-    private static final long serialVersionUID = 1000L;
-
-    private final List<ConstraintViolation> violations = new ArrayList<>();
-
-    /**
-     * Checks if the validation passed (no violations).
-     *
-     * @return true if valid
-     */
-    public boolean isValid() {
-      return violations.isEmpty();
+    public void setEnforcePhysicalBounds(boolean enforce) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets the rejection reason (first violation message).
-     *
-     * @return rejection reason, or null if valid
+     * Result of a validation check.
      */
-    public String getRejectionReason() {
-      if (violations.isEmpty()) {
-        return null;
-      }
-      return violations.get(0).getMessage();
+    public static class ValidationResult implements Serializable {
+
+        private static final long serialVersionUID = 1000L;
+
+        private final List<ConstraintViolation> violations = new ArrayList<>();
+
+        public boolean isValid() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getRejectionReason() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public List<ConstraintViolation> getViolations() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void addViolation(ConstraintViolation violation) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Gets all constraint violations.
-     *
-     * @return list of violations
+     * Details of a constraint violation.
      */
-    public List<ConstraintViolation> getViolations() {
-      return violations;
+    public static class ConstraintViolation implements Serializable {
+
+        private static final long serialVersionUID = 1000L;
+
+        private final String constraintName;
+
+        private final String variable;
+
+        private final double value;
+
+        private final String message;
+
+        /**
+         * Constructor for a constraint violation.
+         *
+         * @param constraintName name of the violated constraint
+         * @param variable the variable that violated the constraint
+         * @param value the value of the variable
+         * @param message explanation of the violation
+         */
+        public ConstraintViolation(String constraintName, String variable, double value, String message) {
+            this.constraintName = constraintName;
+            this.variable = variable;
+            this.value = value;
+            this.message = message;
+        }
+
+        public String getConstraintName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getVariable() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getValue() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getMessage() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    void addViolation(ConstraintViolation violation) {
-      violations.add(violation);
-    }
-  }
-
-  /**
-   * Details of a constraint violation.
-   */
-  public static class ConstraintViolation implements Serializable {
-    private static final long serialVersionUID = 1000L;
-
-    private final String constraintName;
-    private final String variable;
-    private final double value;
-    private final String message;
 
     /**
-     * Constructor for a constraint violation.
-     *
-     * @param constraintName name of the violated constraint
-     * @param variable the variable that violated the constraint
-     * @param value the value of the variable
-     * @param message explanation of the violation
+     * Internal result of checking a single constraint.
      */
-    public ConstraintViolation(String constraintName, String variable, double value, String message) {
-      this.constraintName = constraintName;
-      this.variable = variable;
-      this.value = value;
-      this.message = message;
+    private static class ConstraintCheckResult {
+
+        final boolean satisfied;
+
+        final String message;
+
+        ConstraintCheckResult(boolean satisfied, String message) {
+            this.satisfied = satisfied;
+            this.message = message;
+        }
     }
 
-    public String getConstraintName() {
-      return constraintName;
+    /**
+     * Base interface for constraints.
+     */
+    private interface Constraint extends Serializable {
+
+        String getName();
+
+        boolean appliesTo(String variable);
+
+        ConstraintCheckResult check(String variable, double value);
     }
 
-    public String getVariable() {
-      return variable;
+    /**
+     * Constraint on physical bounds (e.g., positive temperature).
+     */
+    private static class PhysicalBoundConstraint implements Constraint {
+
+        private static final long serialVersionUID = 1000L;
+
+        private final String variablePattern;
+
+        private final double min;
+
+        private final double max;
+
+        private final String unit;
+
+        private final String description;
+
+        PhysicalBoundConstraint(String pattern, double min, double max, String unit, String description) {
+            this.variablePattern = pattern;
+            this.min = min;
+            this.max = max;
+            this.unit = unit;
+            this.description = description;
+        }
+
+        @Override
+        public String getName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean appliesTo(String variable) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public ConstraintCheckResult check(String variable, double value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    public double getValue() {
-      return value;
+    /**
+     * Constraint on specific equipment.
+     */
+    private static class EquipmentConstraint implements Constraint {
+
+        private static final long serialVersionUID = 1000L;
+
+        final String equipmentName;
+
+        final String property;
+
+        final double min;
+
+        final double max;
+
+        final String unit;
+
+        EquipmentConstraint(String equipment, String property, double min, double max, String unit) {
+            this.equipmentName = equipment;
+            this.property = property;
+            this.min = min;
+            this.max = max;
+            this.unit = unit;
+        }
+
+        @Override
+        public String getName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean appliesTo(String variable) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public ConstraintCheckResult check(String variable, double value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    public String getMessage() {
-      return message;
-    }
-
-    @Override
-    public String toString() {
-      return String.format("[%s] %s: %s (value=%.4f)", constraintName, variable, message, value);
-    }
-  }
-
-  /**
-   * Internal result of checking a single constraint.
-   */
-  private static class ConstraintCheckResult {
-    final boolean satisfied;
-    final String message;
-
-    ConstraintCheckResult(boolean satisfied, String message) {
-      this.satisfied = satisfied;
-      this.message = message;
-    }
-  }
-
-  /**
-   * Base interface for constraints.
-   */
-  private interface Constraint extends Serializable {
-    String getName();
-
-    boolean appliesTo(String variable);
-
-    ConstraintCheckResult check(String variable, double value);
-  }
-
-  /**
-   * Constraint on physical bounds (e.g., positive temperature).
-   */
-  private static class PhysicalBoundConstraint implements Constraint {
-    private static final long serialVersionUID = 1000L;
-
-    private final String variablePattern;
-    private final double min;
-    private final double max;
-    private final String unit;
-    private final String description;
-
-    PhysicalBoundConstraint(String pattern, double min, double max, String unit, String description) {
-      this.variablePattern = pattern;
-      this.min = min;
-      this.max = max;
-      this.unit = unit;
-      this.description = description;
-    }
-
-    @Override
-    public String getName() {
-      return "PhysicalBound:" + variablePattern;
-    }
-
-    @Override
-    public boolean appliesTo(String variable) {
-      return variable.toLowerCase().contains(variablePattern.toLowerCase());
-    }
-
-    @Override
-    public ConstraintCheckResult check(String variable, double value) {
-      if (value < min) {
-        return new ConstraintCheckResult(false,
-            String.format("%s: value %.4f below minimum %.4f %s", description, value, min, unit));
-      }
-      if (value > max) {
-        return new ConstraintCheckResult(false,
-            String.format("%s: value %.4f above maximum %.4f %s", description, value, max, unit));
-      }
-      return new ConstraintCheckResult(true, "OK");
-    }
-  }
-
-  /**
-   * Constraint on specific equipment.
-   */
-  private static class EquipmentConstraint implements Constraint {
-    private static final long serialVersionUID = 1000L;
-
-    final String equipmentName;
-    final String property;
-    final double min;
-    final double max;
-    final String unit;
-
-    EquipmentConstraint(String equipment, String property, double min, double max, String unit) {
-      this.equipmentName = equipment;
-      this.property = property;
-      this.min = min;
-      this.max = max;
-      this.unit = unit;
-    }
-
-    @Override
-    public String getName() {
-      return equipmentName + "." + property + ".limit";
-    }
-
-    @Override
-    public boolean appliesTo(String variable) {
-      return variable.startsWith(equipmentName + ".") && variable.contains(property);
-    }
-
-    @Override
-    public ConstraintCheckResult check(String variable, double value) {
-      if (value < min) {
-        return new ConstraintCheckResult(false,
-            String.format("%s %s %.4f below limit %.4f %s", equipmentName, property, value, min, unit));
-      }
-      if (value > max) {
-        return new ConstraintCheckResult(false,
-            String.format("%s %s %.4f above limit %.4f %s", equipmentName, property, value, max, unit));
-      }
-      return new ConstraintCheckResult(true, "OK");
-    }
-  }
 }

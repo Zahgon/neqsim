@@ -18,256 +18,170 @@ import neqsim.process.safety.pump.PumpDeadheadAnalyzer.DeadheadVerdict;
  * @version 1.0
  */
 public class PumpDeadheadResult implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final double suctionPressureBara;
-  private final double normalDischargePressureBara;
-  private final double shutoffHeadRatio;
-  private final double ratedDifferentialBara;
-  private final double deadheadPressureBara;
-  private final double protectedPressureRatingBara;
-  private final boolean ratingDataProvided;
-  private final double pressureMarginBara;
-  private final boolean pressureRatingExceeded;
-  private final double shutoffHeadM;
-  private final double liquidDensityKgPerM3;
-  private final double specificHeatJPerKgK;
-  private final double minimumFlowEfficiency;
-  private final double recirculationTempRiseK;
-  private final boolean tempRiseDataAvailable;
-  private final double maxAllowableTempRiseK;
-  private final boolean tempRiseExceeded;
-  private final DeadheadVerdict verdict;
-  private final List<String> warnings;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Construct a pump deadhead result.
-   *
-   * @param suctionPressureBara pump suction pressure in bara
-   * @param normalDischargePressureBara normal (rated) discharge pressure in bara
-   * @param shutoffHeadRatio shut-off head as a multiple of rated differential head
-   * @param ratedDifferentialBara rated differential pressure in bar
-   * @param deadheadPressureBara estimated deadhead (shut-off) discharge pressure in bara
-   * @param protectedPressureRatingBara protected system or casing pressure rating in bara; NaN when not supplied
-   * @param ratingDataProvided true if a protected pressure rating was supplied
-   * @param pressureMarginBara rating minus deadhead pressure in bar; negative when exceeded, NaN when no rating
-   * supplied
-   * @param pressureRatingExceeded true if the deadhead pressure exceeds the protected rating
-   * @param shutoffHeadM shut-off differential head in metres of liquid; NaN when density unknown
-   * @param liquidDensityKgPerM3 liquid density used in kg/m3; NaN when not available
-   * @param specificHeatJPerKgK liquid specific heat used in J/(kg K); NaN when not available
-   * @param minimumFlowEfficiency pump efficiency assumed at minimum continuous flow
-   * @param recirculationTempRiseK minimum-flow recirculation temperature rise in K; NaN when properties unavailable
-   * @param tempRiseDataAvailable true if the temperature rise could be evaluated
-   * @param maxAllowableTempRiseK maximum allowable temperature rise in K; NaN when not supplied
-   * @param tempRiseExceeded true if the recirculation temperature rise exceeds the allowable
-   * @param verdict the screening verdict
-   * @param warnings list of warnings; never null
-   */
-  public PumpDeadheadResult(double suctionPressureBara, double normalDischargePressureBara, double shutoffHeadRatio,
-      double ratedDifferentialBara, double deadheadPressureBara, double protectedPressureRatingBara,
-      boolean ratingDataProvided, double pressureMarginBara, boolean pressureRatingExceeded, double shutoffHeadM,
-      double liquidDensityKgPerM3, double specificHeatJPerKgK, double minimumFlowEfficiency,
-      double recirculationTempRiseK, boolean tempRiseDataAvailable, double maxAllowableTempRiseK,
-      boolean tempRiseExceeded, DeadheadVerdict verdict, List<String> warnings) {
-    this.suctionPressureBara = suctionPressureBara;
-    this.normalDischargePressureBara = normalDischargePressureBara;
-    this.shutoffHeadRatio = shutoffHeadRatio;
-    this.ratedDifferentialBara = ratedDifferentialBara;
-    this.deadheadPressureBara = deadheadPressureBara;
-    this.protectedPressureRatingBara = protectedPressureRatingBara;
-    this.ratingDataProvided = ratingDataProvided;
-    this.pressureMarginBara = pressureMarginBara;
-    this.pressureRatingExceeded = pressureRatingExceeded;
-    this.shutoffHeadM = shutoffHeadM;
-    this.liquidDensityKgPerM3 = liquidDensityKgPerM3;
-    this.specificHeatJPerKgK = specificHeatJPerKgK;
-    this.minimumFlowEfficiency = minimumFlowEfficiency;
-    this.recirculationTempRiseK = recirculationTempRiseK;
-    this.tempRiseDataAvailable = tempRiseDataAvailable;
-    this.maxAllowableTempRiseK = maxAllowableTempRiseK;
-    this.tempRiseExceeded = tempRiseExceeded;
-    this.verdict = verdict;
-    this.warnings = warnings != null ? warnings : new ArrayList<String>();
-  }
+    private final double suctionPressureBara;
 
-  /**
-   * Gets the pump suction pressure.
-   *
-   * @return suction pressure in bara
-   */
-  public double getSuctionPressureBara() {
-    return suctionPressureBara;
-  }
+    private final double normalDischargePressureBara;
 
-  /**
-   * Gets the normal (rated) discharge pressure.
-   *
-   * @return normal discharge pressure in bara
-   */
-  public double getNormalDischargePressureBara() {
-    return normalDischargePressureBara;
-  }
+    private final double shutoffHeadRatio;
 
-  /**
-   * Gets the shut-off head ratio used.
-   *
-   * @return shut-off head as a multiple of rated differential head
-   */
-  public double getShutoffHeadRatio() {
-    return shutoffHeadRatio;
-  }
+    private final double ratedDifferentialBara;
 
-  /**
-   * Gets the rated differential pressure.
-   *
-   * @return rated differential pressure in bar
-   */
-  public double getRatedDifferentialBara() {
-    return ratedDifferentialBara;
-  }
+    private final double deadheadPressureBara;
 
-  /**
-   * Gets the estimated deadhead (shut-off) discharge pressure.
-   *
-   * @return deadhead pressure in bara
-   */
-  public double getDeadheadPressureBara() {
-    return deadheadPressureBara;
-  }
+    private final double protectedPressureRatingBara;
 
-  /**
-   * Gets the protected system or casing pressure rating.
-   *
-   * @return protected pressure rating in bara; NaN when not supplied
-   */
-  public double getProtectedPressureRatingBara() {
-    return protectedPressureRatingBara;
-  }
+    private final boolean ratingDataProvided;
 
-  /**
-   * Indicates whether a protected pressure rating was supplied.
-   *
-   * @return true if rating data supplied
-   */
-  public boolean isRatingDataProvided() {
-    return ratingDataProvided;
-  }
+    private final double pressureMarginBara;
 
-  /**
-   * Gets the margin between the protected rating and the deadhead pressure.
-   *
-   * @return margin in bar; negative when exceeded, NaN when no rating supplied
-   */
-  public double getPressureMarginBara() {
-    return pressureMarginBara;
-  }
+    private final boolean pressureRatingExceeded;
 
-  /**
-   * Indicates whether the deadhead pressure exceeds the protected rating.
-   *
-   * @return true if the rating is exceeded
-   */
-  public boolean isPressureRatingExceeded() {
-    return pressureRatingExceeded;
-  }
+    private final double shutoffHeadM;
 
-  /**
-   * Gets the shut-off differential head in metres of liquid.
-   *
-   * @return shut-off head in m; NaN when density unknown
-   */
-  public double getShutoffHeadM() {
-    return shutoffHeadM;
-  }
+    private final double liquidDensityKgPerM3;
 
-  /**
-   * Gets the liquid density used.
-   *
-   * @return density in kg/m3; NaN when not available
-   */
-  public double getLiquidDensityKgPerM3() {
-    return liquidDensityKgPerM3;
-  }
+    private final double specificHeatJPerKgK;
 
-  /**
-   * Gets the liquid specific heat used.
-   *
-   * @return specific heat in J/(kg K); NaN when not available
-   */
-  public double getSpecificHeatJPerKgK() {
-    return specificHeatJPerKgK;
-  }
+    private final double minimumFlowEfficiency;
 
-  /**
-   * Gets the pump efficiency assumed at minimum continuous flow.
-   *
-   * @return minimum-flow efficiency (0,1]
-   */
-  public double getMinimumFlowEfficiency() {
-    return minimumFlowEfficiency;
-  }
+    private final double recirculationTempRiseK;
 
-  /**
-   * Gets the minimum-flow recirculation temperature rise.
-   *
-   * @return temperature rise in K; NaN when properties unavailable
-   */
-  public double getRecirculationTempRiseK() {
-    return recirculationTempRiseK;
-  }
+    private final boolean tempRiseDataAvailable;
 
-  /**
-   * Indicates whether the recirculation temperature rise could be evaluated.
-   *
-   * @return true if temperature rise data is available
-   */
-  public boolean isTempRiseDataAvailable() {
-    return tempRiseDataAvailable;
-  }
+    private final double maxAllowableTempRiseK;
 
-  /**
-   * Gets the maximum allowable temperature rise.
-   *
-   * @return allowable temperature rise in K; NaN when not supplied
-   */
-  public double getMaxAllowableTempRiseK() {
-    return maxAllowableTempRiseK;
-  }
+    private final boolean tempRiseExceeded;
 
-  /**
-   * Indicates whether the recirculation temperature rise exceeds the allowable.
-   *
-   * @return true if the temperature rise is excessive
-   */
-  public boolean isTempRiseExceeded() {
-    return tempRiseExceeded;
-  }
+    private final DeadheadVerdict verdict;
 
-  /**
-   * Gets the screening verdict.
-   *
-   * @return the deadhead verdict
-   */
-  public DeadheadVerdict getVerdict() {
-    return verdict;
-  }
+    private final List<String> warnings;
 
-  /**
-   * Gets the warnings raised during the screening.
-   *
-   * @return list of warnings; never null
-   */
-  public List<String> getWarnings() {
-    return warnings;
-  }
+    /**
+     * Construct a pump deadhead result.
+     *
+     * @param suctionPressureBara pump suction pressure in bara
+     * @param normalDischargePressureBara normal (rated) discharge pressure in bara
+     * @param shutoffHeadRatio shut-off head as a multiple of rated differential head
+     * @param ratedDifferentialBara rated differential pressure in bar
+     * @param deadheadPressureBara estimated deadhead (shut-off) discharge pressure in bara
+     * @param protectedPressureRatingBara protected system or casing pressure rating in bara; NaN when not supplied
+     * @param ratingDataProvided true if a protected pressure rating was supplied
+     * @param pressureMarginBara rating minus deadhead pressure in bar; negative when exceeded, NaN when no rating
+     * supplied
+     * @param pressureRatingExceeded true if the deadhead pressure exceeds the protected rating
+     * @param shutoffHeadM shut-off differential head in metres of liquid; NaN when density unknown
+     * @param liquidDensityKgPerM3 liquid density used in kg/m3; NaN when not available
+     * @param specificHeatJPerKgK liquid specific heat used in J/(kg K); NaN when not available
+     * @param minimumFlowEfficiency pump efficiency assumed at minimum continuous flow
+     * @param recirculationTempRiseK minimum-flow recirculation temperature rise in K; NaN when properties unavailable
+     * @param tempRiseDataAvailable true if the temperature rise could be evaluated
+     * @param maxAllowableTempRiseK maximum allowable temperature rise in K; NaN when not supplied
+     * @param tempRiseExceeded true if the recirculation temperature rise exceeds the allowable
+     * @param verdict the screening verdict
+     * @param warnings list of warnings; never null
+     */
+    public PumpDeadheadResult(double suctionPressureBara, double normalDischargePressureBara, double shutoffHeadRatio, double ratedDifferentialBara, double deadheadPressureBara, double protectedPressureRatingBara, boolean ratingDataProvided, double pressureMarginBara, boolean pressureRatingExceeded, double shutoffHeadM, double liquidDensityKgPerM3, double specificHeatJPerKgK, double minimumFlowEfficiency, double recirculationTempRiseK, boolean tempRiseDataAvailable, double maxAllowableTempRiseK, boolean tempRiseExceeded, DeadheadVerdict verdict, List<String> warnings) {
+        this.suctionPressureBara = suctionPressureBara;
+        this.normalDischargePressureBara = normalDischargePressureBara;
+        this.shutoffHeadRatio = shutoffHeadRatio;
+        this.ratedDifferentialBara = ratedDifferentialBara;
+        this.deadheadPressureBara = deadheadPressureBara;
+        this.protectedPressureRatingBara = protectedPressureRatingBara;
+        this.ratingDataProvided = ratingDataProvided;
+        this.pressureMarginBara = pressureMarginBara;
+        this.pressureRatingExceeded = pressureRatingExceeded;
+        this.shutoffHeadM = shutoffHeadM;
+        this.liquidDensityKgPerM3 = liquidDensityKgPerM3;
+        this.specificHeatJPerKgK = specificHeatJPerKgK;
+        this.minimumFlowEfficiency = minimumFlowEfficiency;
+        this.recirculationTempRiseK = recirculationTempRiseK;
+        this.tempRiseDataAvailable = tempRiseDataAvailable;
+        this.maxAllowableTempRiseK = maxAllowableTempRiseK;
+        this.tempRiseExceeded = tempRiseExceeded;
+        this.verdict = verdict;
+        this.warnings = warnings != null ? warnings : new ArrayList<String>();
+    }
 
-  /**
-   * Serializes this result to a human-readable JSON string.
-   *
-   * @return JSON representation of this result
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(this);
-  }
+    public double getSuctionPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getNormalDischargePressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getShutoffHeadRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRatedDifferentialBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDeadheadPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getProtectedPressureRatingBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isRatingDataProvided() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPressureMarginBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isPressureRatingExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getShutoffHeadM() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidDensityKgPerM3() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSpecificHeatJPerKgK() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMinimumFlowEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRecirculationTempRiseK() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isTempRiseDataAvailable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxAllowableTempRiseK() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isTempRiseExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DeadheadVerdict getVerdict() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

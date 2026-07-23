@@ -10,92 +10,71 @@ package neqsim.process.ml.controllers;
  * @version 1.0
  */
 public class PIDController implements Controller {
-  private static final long serialVersionUID = 1000L;
 
-  private final String name;
-  private final int errorIndex;
-  private final double kp;
-  private final double ki;
-  private final double kd;
-  private final double actionMin;
-  private final double actionMax;
-  private final double dt;
+    private static final long serialVersionUID = 1000L;
 
-  // State
-  private double integral = 0.0;
-  private double previousError = 0.0;
-  private boolean firstStep = true;
+    private final String name;
 
-  /**
-   * Create PID controller.
-   *
-   * @param name controller name
-   * @param errorIndex index of error in observation array
-   * @param kp proportional gain
-   * @param ki integral gain
-   * @param kd derivative gain
-   * @param actionMin minimum action value
-   * @param actionMax maximum action value
-   * @param dt time step for integration
-   */
-  public PIDController(String name, int errorIndex, double kp, double ki, double kd, double actionMin, double actionMax,
-      double dt) {
-    this.name = name;
-    this.errorIndex = errorIndex;
-    this.kp = kp;
-    this.ki = ki;
-    this.kd = kd;
-    this.actionMin = actionMin;
-    this.actionMax = actionMax;
-    this.dt = dt;
-  }
+    private final int errorIndex;
 
-  @Override
-  public double[] computeAction(double[] observation) {
-    double error = observation[errorIndex];
+    private final double kp;
 
-    // Proportional term
-    double pTerm = -kp * error;
+    private final double ki;
 
-    // Integral term (with anti-windup)
-    integral += error * dt;
-    integral = Math.max(-1.0 / ki, Math.min(1.0 / ki, integral)); // Anti-windup
-    double iTerm = -ki * integral;
+    private final double kd;
 
-    // Derivative term
-    double dTerm = 0.0;
-    if (!firstStep) {
-      double derivative = (error - previousError) / dt;
-      dTerm = -kd * derivative;
+    private final double actionMin;
+
+    private final double actionMax;
+
+    private final double dt;
+
+    // State
+    private double integral = 0.0;
+
+    private double previousError = 0.0;
+
+    private boolean firstStep = true;
+
+    /**
+     * Create PID controller.
+     *
+     * @param name controller name
+     * @param errorIndex index of error in observation array
+     * @param kp proportional gain
+     * @param ki integral gain
+     * @param kd derivative gain
+     * @param actionMin minimum action value
+     * @param actionMax maximum action value
+     * @param dt time step for integration
+     */
+    public PIDController(String name, int errorIndex, double kp, double ki, double kd, double actionMin, double actionMax, double dt) {
+        this.name = name;
+        this.errorIndex = errorIndex;
+        this.kp = kp;
+        this.ki = ki;
+        this.kd = kd;
+        this.actionMin = actionMin;
+        this.actionMax = actionMax;
+        this.dt = dt;
     }
-    previousError = error;
-    firstStep = false;
 
-    // Combine and clamp
-    double action = pTerm + iTerm + dTerm;
-    action = Math.max(actionMin, Math.min(actionMax, action));
+    @Override
+    public double[] computeAction(double[] observation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return new double[] { action };
-  }
+    @Override
+    public void reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void reset() {
-    integral = 0.0;
-    previousError = 0.0;
-    firstStep = true;
-  }
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getName() {
-    return name;
-  }
-
-  /**
-   * Get current integral value.
-   *
-   * @return integral
-   */
-  public double getIntegral() {
-    return integral;
-  }
+    public double getIntegral() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

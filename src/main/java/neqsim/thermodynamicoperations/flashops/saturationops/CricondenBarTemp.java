@@ -10,136 +10,105 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class CricondenBarTemp implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  int neq = 0;
-  int iter = 0;
-  int ic02p = -100;
-  int ic03p = -100;
-  int testcrit = 0;
-  int npCrit = 0;
-  double beta = 0;
-  double ds = 0;
-  double dTmax = 1;
-  double dPmax = 1;
-  double avscp = 0.1;
-  double TC1 = 0;
-  double TC2 = 0;
-  double PC1 = 0;
-  double PC2 = 0;
-  Matrix Jac;
-  Matrix fvec;
-  Matrix u;
-  Matrix uold;
-  Matrix Xgij;
-  SystemInterface system;
-  int numberOfComponents;
-  int speceq = 0;
-  Matrix a = new Matrix(4, 4);
-  Matrix s = new Matrix(1, 4);
-  Matrix xg;
-  Matrix dx;
-  Matrix xcoef;
 
-  /**
-   * Constructor for cricondenBarTemp.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   * @param numberOfPhases a int
-   * @param numberOfComponents a int
-   */
-  public CricondenBarTemp(SystemInterface system, int numberOfPhases, int numberOfComponents) {
-    this.system = system;
-    this.numberOfComponents = numberOfComponents;
-    neq = numberOfComponents;
-    Jac = new Matrix(neq, neq);
-    fvec = new Matrix(neq, 1);
-    u = new Matrix(neq, 1);
-    Xgij = new Matrix(neq, 4);
-    setu();
-    uold = u.copy();
-    // System.out.println("Spec : " +speceq);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Setter for the field <code>fvec</code>.
-   */
-  public void setfvec() {
-    for (int i = 0; i < numberOfComponents; i++) {
-      fvec.set(i, 0,
-          Math.log(system.getPhases()[0].getComponent(i).getFugacityCoefficient()
-              * system.getPhases()[0].getComponent(i).getx() * system.getPressure())
-              - Math.log(system.getPhases()[1].getComponent(i).getFugacityCoefficient()
-                  * system.getPhases()[1].getComponent(i).getx() * system.getPressure()));
-    }
-  }
+    int neq = 0;
 
-  /**
-   * setJac.
-   */
-  public void setJac() {
-    Jac.timesEquals(0.0);
-    double dij = 0.0;
+    int iter = 0;
 
-    double tempJ = 0.0;
-    for (int i = 0; i < numberOfComponents; i++) {
-      for (int j = 0; j < numberOfComponents; j++) {
-        dij = i == j ? 1.0 : 0.0; // Kroneckers delta
-        tempJ = 1.0 / system.getBeta()
-            * (dij / system.getPhases()[0].getComponent(i).getx() - 1.0
-                + system.getPhases()[0].getComponent(i).getdfugdx(j))
-            + 1.0 / (1.0 - system.getBeta()) * (dij / system.getPhases()[1].getComponent(i).getx() - 1.0
-                + system.getPhases()[1].getComponent(i).getdfugdx(j));
-        Jac.set(i, j, tempJ);
-      }
-    }
-  }
+    int ic02p = -100;
 
-  /**
-   * Setter for the field <code>u</code>.
-   */
-  public void setu() {
-    for (int i = 0; i < numberOfComponents; i++) {
-      u.set(i, 0, system.getBeta() * system.getPhases()[0].getComponent(i).getx());
-    }
-  }
+    int ic03p = -100;
 
-  /**
-   * init.
-   */
-  public void init() {
-    double temp = 0;
+    int testcrit = 0;
 
-    for (int i = 0; i < numberOfComponents; i++) {
-      temp += u.get(i, 0);
-    }
-    system.setBeta(temp);
+    int npCrit = 0;
 
-    for (int i = 0; i < numberOfComponents; i++) {
-      system.getPhases()[0].getComponent(i).setx(u.get(i, 0) / system.getBeta());
-      system.getPhases()[1].getComponent(i)
-          .setx((system.getPhases()[0].getComponent(i).getz() - u.get(i, 0)) / (1.0 - system.getBeta()));
-      system.getPhases()[0].getComponent(i)
-          .setK(system.getPhases()[0].getComponent(i).getx() / system.getPhases()[1].getComponent(i).getx());
-      system.getPhases()[1].getComponent(i).setK(system.getPhases()[0].getComponent(i).getK());
+    double beta = 0;
+
+    double ds = 0;
+
+    double dTmax = 1;
+
+    double dPmax = 1;
+
+    double avscp = 0.1;
+
+    double TC1 = 0;
+
+    double TC2 = 0;
+
+    double PC1 = 0;
+
+    double PC2 = 0;
+
+    Matrix Jac;
+
+    Matrix fvec;
+
+    Matrix u;
+
+    Matrix uold;
+
+    Matrix Xgij;
+
+    SystemInterface system;
+
+    int numberOfComponents;
+
+    int speceq = 0;
+
+    Matrix a = new Matrix(4, 4);
+
+    Matrix s = new Matrix(1, 4);
+
+    Matrix xg;
+
+    Matrix dx;
+
+    Matrix xcoef;
+
+    /**
+     * Constructor for cricondenBarTemp.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     * @param numberOfPhases a int
+     * @param numberOfComponents a int
+     */
+    public CricondenBarTemp(SystemInterface system, int numberOfPhases, int numberOfComponents) {
+        this.system = system;
+        this.numberOfComponents = numberOfComponents;
+        neq = numberOfComponents;
+        Jac = new Matrix(neq, neq);
+        fvec = new Matrix(neq, 1);
+        u = new Matrix(neq, 1);
+        Xgij = new Matrix(neq, 4);
+        setu();
+        uold = u.copy();
+        // System.out.println("Spec : " +speceq);
     }
 
-    system.init(3);
-  }
+    public void setfvec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * solve.
-   *
-   * @return a double
-   */
-  public double solve() {
-    iter++;
-    init();
-    setfvec();
-    setJac();
-    dx = Jac.solve(fvec);
-    // dx.print(10,10);
-    u.minusEquals(dx);
-    return (dx.norm2() / u.norm2());
-  }
+    public void setJac() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setu() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void init() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double solve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

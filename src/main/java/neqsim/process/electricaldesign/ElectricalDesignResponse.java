@@ -16,221 +16,121 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class ElectricalDesignResponse implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  // === Equipment identification ===
-  private String equipmentName;
-  private String equipmentType;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // === Power summary ===
-  private double shaftPowerKW;
-  private double electricalInputKW;
-  private double apparentPowerKVA;
-  private double reactivePowerKVAR;
-  private double powerFactor;
-  private double totalLossesKW;
+    // === Equipment identification ===
+    private String equipmentName;
 
-  // === Voltage and frequency ===
-  private double ratedVoltageV;
-  private double frequencyHz;
-  private int phases;
+    private String equipmentType;
 
-  // === Component data ===
-  private Map<String, Object> motorData;
-  private Map<String, Object> vfdData;
-  private Map<String, Object> powerCableData;
-  private Map<String, Object> controlCableData;
-  private Map<String, Object> switchgearData;
-  private Map<String, Object> transformerData;
-  private Map<String, Object> hazAreaData;
+    // === Power summary ===
+    private double shaftPowerKW;
 
-  /**
-   * Default constructor.
-   */
-  public ElectricalDesignResponse() {
-  }
+    private double electricalInputKW;
 
-  /**
-   * Constructor from ElectricalDesign.
-   *
-   * @param design the electrical design object
-   */
-  public ElectricalDesignResponse(ElectricalDesign design) {
-    populateFromElectricalDesign(design);
-  }
+    private double apparentPowerKVA;
 
-  /**
-   * Populate from an ElectricalDesign instance.
-   *
-   * @param design the electrical design object
-   */
-  public void populateFromElectricalDesign(ElectricalDesign design) {
-    if (design == null) {
-      return;
+    private double reactivePowerKVAR;
+
+    private double powerFactor;
+
+    private double totalLossesKW;
+
+    // === Voltage and frequency ===
+    private double ratedVoltageV;
+
+    private double frequencyHz;
+
+    private int phases;
+
+    // === Component data ===
+    private Map<String, Object> motorData;
+
+    private Map<String, Object> vfdData;
+
+    private Map<String, Object> powerCableData;
+
+    private Map<String, Object> controlCableData;
+
+    private Map<String, Object> switchgearData;
+
+    private Map<String, Object> transformerData;
+
+    private Map<String, Object> hazAreaData;
+
+    /**
+     * Default constructor.
+     */
+    public ElectricalDesignResponse() {
     }
 
-    // Equipment identification
-    if (design.getProcessEquipment() != null) {
-      this.equipmentName = design.getProcessEquipment().getName();
-      this.equipmentType = design.getProcessEquipment().getClass().getSimpleName();
+    /**
+     * Constructor from ElectricalDesign.
+     *
+     * @param design the electrical design object
+     */
+    public ElectricalDesignResponse(ElectricalDesign design) {
+        populateFromElectricalDesign(design);
     }
 
-    // Power summary
-    this.shaftPowerKW = design.getShaftPowerKW();
-    this.electricalInputKW = design.getElectricalInputKW();
-    this.apparentPowerKVA = design.getApparentPowerKVA();
-    this.reactivePowerKVAR = design.getReactivePowerKVAR();
-    this.powerFactor = design.getPowerFactor();
-    this.totalLossesKW = design.getTotalElectricalLossesKW();
-
-    // Voltage and frequency
-    this.ratedVoltageV = design.getRatedVoltageV();
-    this.frequencyHz = design.getFrequencyHz();
-    this.phases = design.getPhases();
-
-    // Component data
-    if (design.getMotor() != null) {
-      this.motorData = design.getMotor().toMap();
+    public void populateFromElectricalDesign(ElectricalDesign design) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (design.getVfd() != null) {
-      this.vfdData = design.getVfd().toMap();
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (design.getPowerCable() != null) {
-      this.powerCableData = design.getPowerCable().toMap();
+
+    public String toCompactJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (design.getControlCable() != null) {
-      this.controlCableData = design.getControlCable().toMap();
+
+    // === Getters ===
+    public String getEquipmentName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (design.getSwitchgear() != null) {
-      this.switchgearData = design.getSwitchgear().toMap();
+
+    public String getEquipmentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (design.getTransformer() != null) {
-      this.transformerData = design.getTransformer().toMap();
+
+    public double getShaftPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (design.getHazArea() != null) {
-      this.hazAreaData = design.getHazArea().toMap();
+
+    public double getElectricalInputKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Convert to JSON string.
-   *
-   * @return JSON representation
-   */
-  public String toJson() {
-    Gson gson = new GsonBuilder().serializeSpecialFloatingPointValues().setPrettyPrinting().serializeNulls().create();
-    return gson.toJson(this);
-  }
+    public double getApparentPowerKVA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Convert to compact JSON string.
-   *
-   * @return compact JSON string
-   */
-  public String toCompactJson() {
-    Gson gson = new GsonBuilder().serializeSpecialFloatingPointValues().create();
-    return gson.toJson(this);
-  }
+    public double getReactivePowerKVAR() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // === Getters ===
+    public double getPowerFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get equipment name.
-   *
-   * @return equipment name
-   */
-  public String getEquipmentName() {
-    return equipmentName;
-  }
+    public double getTotalLossesKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get equipment type.
-   *
-   * @return equipment type
-   */
-  public String getEquipmentType() {
-    return equipmentType;
-  }
+    public Map<String, Object> getMotorData() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get shaft power in kW.
-   *
-   * @return shaft power in kW
-   */
-  public double getShaftPowerKW() {
-    return shaftPowerKW;
-  }
+    public Map<String, Object> getVfdData() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get electrical input in kW.
-   *
-   * @return electrical input in kW
-   */
-  public double getElectricalInputKW() {
-    return electricalInputKW;
-  }
-
-  /**
-   * Get apparent power in kVA.
-   *
-   * @return apparent power in kVA
-   */
-  public double getApparentPowerKVA() {
-    return apparentPowerKVA;
-  }
-
-  /**
-   * Get reactive power in kVAR.
-   *
-   * @return reactive power in kVAR
-   */
-  public double getReactivePowerKVAR() {
-    return reactivePowerKVAR;
-  }
-
-  /**
-   * Get power factor.
-   *
-   * @return power factor
-   */
-  public double getPowerFactor() {
-    return powerFactor;
-  }
-
-  /**
-   * Get total losses in kW.
-   *
-   * @return total losses in kW
-   */
-  public double getTotalLossesKW() {
-    return totalLossesKW;
-  }
-
-  /**
-   * Get motor data map.
-   *
-   * @return motor data
-   */
-  public Map<String, Object> getMotorData() {
-    return motorData;
-  }
-
-  /**
-   * Get VFD data map.
-   *
-   * @return VFD data
-   */
-  public Map<String, Object> getVfdData() {
-    return vfdData;
-  }
-
-  /**
-   * Get switchgear data map.
-   *
-   * @return switchgear data
-   */
-  public Map<String, Object> getSwitchgearData() {
-    return switchgearData;
-  }
+    public Map<String, Object> getSwitchgearData() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

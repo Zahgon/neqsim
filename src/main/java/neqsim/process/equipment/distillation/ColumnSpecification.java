@@ -38,222 +38,180 @@ import java.io.Serializable;
  * @version 1.0
  */
 public class ColumnSpecification implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
-
-  /** Default tolerance for the secant/bisection solver. */
-  private static final double DEFAULT_TOLERANCE = 1.0e-4;
-
-  /** Default maximum iterations for the outer adjustment loop. */
-  private static final int DEFAULT_MAX_ITERATIONS = 20;
-
-  /**
-   * Types of column specifications.
-   */
-  public enum SpecificationType {
-    /**
-     * Mole fraction of a named component in the specified product stream. Requires {@code componentName} to be set.
-     */
-    PRODUCT_PURITY,
 
     /**
-     * Reflux ratio (L/D) at the condenser or boilup ratio (V/B) at the reboiler.
+     * Serialization version UID.
      */
-    REFLUX_RATIO,
+    private static final long serialVersionUID = 1000L;
 
     /**
-     * Fraction of a named component's feed that is recovered in the specified product. Requires {@code componentName}
-     * to be set. Value is between 0 and 1.
+     * Default tolerance for the secant/bisection solver.
      */
-    COMPONENT_RECOVERY,
+    private static final double DEFAULT_TOLERANCE = 1.0e-4;
 
     /**
-     * Total molar flow rate of the product stream in mol/hr.
+     * Default maximum iterations for the outer adjustment loop.
      */
-    PRODUCT_FLOW_RATE,
+    private static final int DEFAULT_MAX_ITERATIONS = 20;
 
     /**
-     * Duty of the condenser or reboiler in watts.
+     * Types of column specifications.
      */
-    DUTY
-  }
+    public enum SpecificationType {
 
-  /**
-   * Indicates which end of the column this specification refers to.
-   */
-  public enum ProductLocation {
-    /** Top (distillate/overhead) product or condenser. */
-    TOP,
-    /** Bottom (bottoms) product or reboiler. */
-    BOTTOM
-  }
-
-  private final SpecificationType type;
-  private final ProductLocation location;
-  private final double targetValue;
-  private final String componentName;
-  private double tolerance = DEFAULT_TOLERANCE;
-  private int maxIterations = DEFAULT_MAX_ITERATIONS;
-
-  /**
-   * Creates a column specification that does not require a component name.
-   *
-   * @param type the specification type (REFLUX_RATIO, PRODUCT_FLOW_RATE, or DUTY)
-   * @param location which end of the column this applies to
-   * @param targetValue the target value for this specification
-   */
-  public ColumnSpecification(SpecificationType type, ProductLocation location, double targetValue) {
-    this(type, location, targetValue, null);
-  }
-
-  /**
-   * Creates a column specification with a component name.
-   *
-   * @param type the specification type
-   * @param location which end of the column this applies to
-   * @param targetValue the target value for this specification
-   * @param componentName the name of the component (required for PRODUCT_PURITY and COMPONENT_RECOVERY)
-   */
-  public ColumnSpecification(SpecificationType type, ProductLocation location, double targetValue,
-      String componentName) {
-    this.type = type;
-    this.location = location;
-    this.targetValue = targetValue;
-    this.componentName = componentName;
-    validate();
-  }
-
-  /**
-   * Validates that the specification is internally consistent.
-   *
-   * @throws IllegalArgumentException if the specification is invalid
-   */
-  private void validate() {
-    if (type == null) {
-      throw new IllegalArgumentException("Specification type cannot be null");
+        /**
+         * Mole fraction of a named component in the specified product stream. Requires {@code componentName} to be set.
+         */
+        PRODUCT_PURITY,
+        /**
+         * Reflux ratio (L/D) at the condenser or boilup ratio (V/B) at the reboiler.
+         */
+        REFLUX_RATIO,
+        /**
+         * Fraction of a named component's feed that is recovered in the specified product. Requires {@code componentName}
+         * to be set. Value is between 0 and 1.
+         */
+        COMPONENT_RECOVERY,
+        /**
+         * Total molar flow rate of the product stream in mol/hr.
+         */
+        PRODUCT_FLOW_RATE,
+        /**
+         * Duty of the condenser or reboiler in watts.
+         */
+        DUTY
     }
-    if (location == null) {
-      throw new IllegalArgumentException("Product location cannot be null");
-    }
-    if (!Double.isFinite(targetValue)) {
-      throw new IllegalArgumentException("Specification target value must be finite");
-    }
-    if (type == SpecificationType.PRODUCT_PURITY || type == SpecificationType.COMPONENT_RECOVERY) {
-      if (componentName == null || componentName.trim().isEmpty()) {
-        throw new IllegalArgumentException(type + " specification requires a component name");
-      }
-    }
-    if (type == SpecificationType.PRODUCT_PURITY) {
-      if (targetValue < 0.0 || targetValue > 1.0) {
-        throw new IllegalArgumentException("Product purity must be between 0 and 1, got: " + targetValue);
-      }
-    }
-    if (type == SpecificationType.COMPONENT_RECOVERY) {
-      if (targetValue < 0.0 || targetValue > 1.0) {
-        throw new IllegalArgumentException("Component recovery must be between 0 and 1, got: " + targetValue);
-      }
-    }
-    if (type == SpecificationType.REFLUX_RATIO) {
-      if (targetValue < 0.0) {
-        throw new IllegalArgumentException("Reflux/boilup ratio must be non-negative, got: " + targetValue);
-      }
-    }
-    if (type == SpecificationType.PRODUCT_FLOW_RATE) {
-      if (targetValue <= 0.0) {
-        throw new IllegalArgumentException("Product flow rate must be positive, got: " + targetValue);
-      }
-    }
-  }
 
-  /**
-   * Returns the specification type.
-   *
-   * @return the specification type
-   */
-  public SpecificationType getType() {
-    return type;
-  }
+    /**
+     * Indicates which end of the column this specification refers to.
+     */
+    public enum ProductLocation {
 
-  /**
-   * Returns which end of the column this specification refers to.
-   *
-   * @return the product location
-   */
-  public ProductLocation getLocation() {
-    return location;
-  }
-
-  /**
-   * Returns the target value for this specification.
-   *
-   * @return the target value
-   */
-  public double getTargetValue() {
-    return targetValue;
-  }
-
-  /**
-   * Returns the component name (may be null for non-component specifications).
-   *
-   * @return the component name, or null
-   */
-  public String getComponentName() {
-    return componentName;
-  }
-
-  /**
-   * Returns the convergence tolerance for the outer adjustment loop.
-   *
-   * @return the tolerance
-   */
-  public double getTolerance() {
-    return tolerance;
-  }
-
-  /**
-   * Sets the convergence tolerance for the outer adjustment loop.
-   *
-   * @param tolerance the tolerance (must be positive)
-   */
-  public void setTolerance(double tolerance) {
-    if (!Double.isFinite(tolerance) || tolerance <= 0.0) {
-      throw new IllegalArgumentException("Tolerance must be positive, got: " + tolerance);
+        /**
+         * Top (distillate/overhead) product or condenser.
+         */
+        TOP,
+        /**
+         * Bottom (bottoms) product or reboiler.
+         */
+        BOTTOM
     }
-    this.tolerance = tolerance;
-  }
 
-  /**
-   * Returns the maximum number of iterations for the outer adjustment loop.
-   *
-   * @return the maximum iterations
-   */
-  public int getMaxIterations() {
-    return maxIterations;
-  }
+    private final SpecificationType type;
 
-  /**
-   * Sets the maximum number of iterations for the outer adjustment loop.
-   *
-   * @param maxIterations the maximum iterations (must be positive)
-   */
-  public void setMaxIterations(int maxIterations) {
-    if (maxIterations <= 0) {
-      throw new IllegalArgumentException("Max iterations must be positive, got: " + maxIterations);
+    private final ProductLocation location;
+
+    private final double targetValue;
+
+    private final String componentName;
+
+    private double tolerance = DEFAULT_TOLERANCE;
+
+    private int maxIterations = DEFAULT_MAX_ITERATIONS;
+
+    /**
+     * Creates a column specification that does not require a component name.
+     *
+     * @param type the specification type (REFLUX_RATIO, PRODUCT_FLOW_RATE, or DUTY)
+     * @param location which end of the column this applies to
+     * @param targetValue the target value for this specification
+     */
+    public ColumnSpecification(SpecificationType type, ProductLocation location, double targetValue) {
+        this(type, location, targetValue, null);
     }
-    this.maxIterations = maxIterations;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public String toString() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("ColumnSpecification[type=").append(type);
-    sb.append(", location=").append(location);
-    sb.append(", target=").append(targetValue);
-    if (componentName != null) {
-      sb.append(", component=").append(componentName);
+    /**
+     * Creates a column specification with a component name.
+     *
+     * @param type the specification type
+     * @param location which end of the column this applies to
+     * @param targetValue the target value for this specification
+     * @param componentName the name of the component (required for PRODUCT_PURITY and COMPONENT_RECOVERY)
+     */
+    public ColumnSpecification(SpecificationType type, ProductLocation location, double targetValue, String componentName) {
+        this.type = type;
+        this.location = location;
+        this.targetValue = targetValue;
+        this.componentName = componentName;
+        validate();
     }
-    sb.append("]");
-    return sb.toString();
-  }
+
+    /**
+     * Validates that the specification is internally consistent.
+     *
+     * @throws IllegalArgumentException if the specification is invalid
+     */
+    private void validate() {
+        if (type == null) {
+            throw new IllegalArgumentException("Specification type cannot be null");
+        }
+        if (location == null) {
+            throw new IllegalArgumentException("Product location cannot be null");
+        }
+        if (!Double.isFinite(targetValue)) {
+            throw new IllegalArgumentException("Specification target value must be finite");
+        }
+        if (type == SpecificationType.PRODUCT_PURITY || type == SpecificationType.COMPONENT_RECOVERY) {
+            if (componentName == null || componentName.trim().isEmpty()) {
+                throw new IllegalArgumentException(type + " specification requires a component name");
+            }
+        }
+        if (type == SpecificationType.PRODUCT_PURITY) {
+            if (targetValue < 0.0 || targetValue > 1.0) {
+                throw new IllegalArgumentException("Product purity must be between 0 and 1, got: " + targetValue);
+            }
+        }
+        if (type == SpecificationType.COMPONENT_RECOVERY) {
+            if (targetValue < 0.0 || targetValue > 1.0) {
+                throw new IllegalArgumentException("Component recovery must be between 0 and 1, got: " + targetValue);
+            }
+        }
+        if (type == SpecificationType.REFLUX_RATIO) {
+            if (targetValue < 0.0) {
+                throw new IllegalArgumentException("Reflux/boilup ratio must be non-negative, got: " + targetValue);
+            }
+        }
+        if (type == SpecificationType.PRODUCT_FLOW_RATE) {
+            if (targetValue <= 0.0) {
+                throw new IllegalArgumentException("Product flow rate must be positive, got: " + targetValue);
+            }
+        }
+    }
+
+    public SpecificationType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProductLocation getLocation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTargetValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getComponentName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTolerance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTolerance(double tolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getMaxIterations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxIterations(int maxIterations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

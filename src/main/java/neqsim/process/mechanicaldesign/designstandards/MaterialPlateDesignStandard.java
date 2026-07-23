@@ -11,79 +11,53 @@ import neqsim.process.mechanicaldesign.MechanicalDesign;
  * @version $Id: $Id
  */
 public class MaterialPlateDesignStandard extends DesignStandard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(MaterialPlateDesignStandard.class);
 
-  /**
-   * Constructor for MaterialPlateDesignStandard.
-   */
-  public MaterialPlateDesignStandard() {
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for MaterialPlateDesignStandard.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
-   */
-  public MaterialPlateDesignStandard(String name, MechanicalDesign equipmentInn) {
-    super(name, equipmentInn);
-    readMaterialDesignStandard("Carbon Steel Plates and Sheets", "SA-516", "55", 1);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(MaterialPlateDesignStandard.class);
 
-  /**
-   * Getter for the field <code>divisionClass</code>.
-   *
-   * @return the divisionClass
-   */
-  public double getDivisionClass() {
-    return divisionClass;
-  }
-
-  /**
-   * Setter for the field <code>divisionClass</code>.
-   *
-   * @param divisionClass the divisionClass to set
-   */
-  public void setDivisionClass(double divisionClass) {
-    this.divisionClass = divisionClass;
-  }
-
-  String grade = "";
-
-  String materialName = "";
-  String specificationNumber = "";
-  int divisionClassNumber = 1;
-  private double divisionClass = 425;
-
-  /**
-   * readMaterialDesignStandard.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param specNo a {@link java.lang.String} object
-   * @param grade a {@link java.lang.String} object
-   * @param divClassNo a int
-   */
-  public void readMaterialDesignStandard(String name, String specNo, String grade, int divClassNo) {
-    materialName = name;
-    specificationNumber = specNo;
-    divisionClassNumber = divClassNo;
-
-    try (
-        neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase();
-        java.sql.ResultSet dataSet = database.getResultSet(("SELECT * FROM materialplateproperties WHERE materialName='"
-            + name + "' AND grade='" + grade + "' AND specificationNumber='" + specNo + "'"))) {
-      while (dataSet.next()) {
-        if (divClassNo == 1) {
-          divisionClass = (Double.parseDouble(dataSet.getString("divisionClass1"))) * 0.00689475729; // MPa
-        } else {
-          divisionClass = (Double.parseDouble(dataSet.getString("divisionClass2"))) * 0.00689475729; // MPa
-        }
-      }
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    /**
+     * Constructor for MaterialPlateDesignStandard.
+     */
+    public MaterialPlateDesignStandard() {
     }
-  }
+
+    /**
+     * Constructor for MaterialPlateDesignStandard.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
+     */
+    public MaterialPlateDesignStandard(String name, MechanicalDesign equipmentInn) {
+        super(name, equipmentInn);
+        readMaterialDesignStandard("Carbon Steel Plates and Sheets", "SA-516", "55", 1);
+    }
+
+    public double getDivisionClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDivisionClass(double divisionClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    String grade = "";
+
+    String materialName = "";
+
+    String specificationNumber = "";
+
+    int divisionClassNumber = 1;
+
+    private double divisionClass = 425;
+
+    public void readMaterialDesignStandard(String name, String specNo, String grade, int divClassNo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

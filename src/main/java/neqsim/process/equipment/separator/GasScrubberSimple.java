@@ -3,7 +3,6 @@
  *
  * Created on 12. mars 2001, 19:48
  */
-
 package neqsim.process.equipment.separator;
 
 import java.util.UUID;
@@ -43,163 +42,99 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public class GasScrubberSimple extends Separator {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(GasScrubberSimple.class);
 
-  SystemInterface gasSystem;
-  SystemInterface waterSystem;
-  SystemInterface liquidSystem;
-  SystemInterface thermoSystemCloned;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  StreamInterface inletStream;
-  StreamInterface gasOutStream;
-  StreamInterface liquidOutStream;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(GasScrubberSimple.class);
 
-  /**
-   * Constructor for GasScrubberSimple.
-   *
-   * @param name name of scrubber
-   */
-  public GasScrubberSimple(String name) {
-    super(name);
-    this.setOrientation("vertical");
-    this.setDesignLiquidLevelFraction(0.1);
-    // Use only K-value constraint for gas scrubbers
-    useGasScrubberConstraints();
-  }
+    SystemInterface gasSystem;
 
-  /**
-   * Constructor for GasScrubberSimple.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inletStream a {@link neqsim.process.equipment.stream.Stream} object
-   */
-  public GasScrubberSimple(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    this.setOrientation("vertical");
-    this.setDesignLiquidLevelFraction(0.1);
-    // Use only K-value constraint for gas scrubbers
-    useGasScrubberConstraints();
-  }
+    SystemInterface waterSystem;
 
-  /** {@inheritDoc} */
-  @Override
-  public void initMechanicalDesign() {
-    // Preserve existing geometry when re-initializing
-    double prevDiameter = getInternalDiameter();
-    double prevLength = getSeparatorLength();
-    separatorMechanicalDesign = new GasScrubberMechanicalDesign(this);
-    if (prevDiameter > 0) {
-      separatorMechanicalDesign.setInnerDiameter(prevDiameter);
+    SystemInterface liquidSystem;
+
+    SystemInterface thermoSystemCloned;
+
+    StreamInterface inletStream;
+
+    StreamInterface gasOutStream;
+
+    StreamInterface liquidOutStream;
+
+    /**
+     * Constructor for GasScrubberSimple.
+     *
+     * @param name name of scrubber
+     */
+    public GasScrubberSimple(String name) {
+        super(name);
+        this.setOrientation("vertical");
+        this.setDesignLiquidLevelFraction(0.1);
+        // Use only K-value constraint for gas scrubbers
+        useGasScrubberConstraints();
     }
-    if (prevLength > 0) {
-      separatorMechanicalDesign.setTantanLength(prevLength);
+
+    /**
+     * Constructor for GasScrubberSimple.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inletStream a {@link neqsim.process.equipment.stream.Stream} object
+     */
+    public GasScrubberSimple(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        this.setOrientation("vertical");
+        this.setDesignLiquidLevelFraction(0.1);
+        // Use only K-value constraint for gas scrubbers
+        useGasScrubberConstraints();
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public GasScrubberMechanicalDesign getMechanicalDesign() {
-    // Deserialized or otherwise externally-constructed instances can end up with a
-    // separatorMechanicalDesign field typed as the base SeparatorMechanicalDesign
-    // (e.g. XStream restores the field using the type recorded at save time, which
-    // may predate a conversion to GasScrubberSimple). Re-initialize rather than
-    // throwing a ClassCastException; initMechanicalDesign() preserves the current
-    // diameter and length (read from this equipment, not from the stale design
-    // object).
-    if (!(separatorMechanicalDesign instanceof GasScrubberMechanicalDesign)) {
-      initMechanicalDesign();
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return (GasScrubberMechanicalDesign) separatorMechanicalDesign;
-  }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Setter for the field <code>inletStream</code>.
-   * </p>
-   */
-  @Override
-  public void setInletStream(StreamInterface inletStream) {
-    this.inletStream = inletStream;
-
-    thermoSystem = inletStream.getThermoSystem().clone();
-    gasSystem = thermoSystem.phaseToSystem(0);
-    gasOutStream = new Stream("gasOutStream", gasSystem);
-
-    thermoSystem = inletStream.getThermoSystem().clone();
-    liquidSystem = thermoSystem.phaseToSystem(1);
-    liquidOutStream = new Stream("liquidOutStream", liquidSystem);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getLiquidOutStream() {
-    return liquidOutStream;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getGasOutStream() {
-    return gasOutStream;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getGas() {
-    return getGasOutStream();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getLiquid() {
-    return getLiquidOutStream();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    thermoSystem = inletStream.getThermoSystem().clone();
-    ThermodynamicOperations thermoOps = new ThermodynamicOperations(thermoSystem);
-    thermoOps.TPflash();
-    if (separatorSection.size() > 0) {
-      calcLiquidCarryoverFraction();
-      thermoSystem.addLiquidToGas(getLiquidCarryoverFraction());
+    @Override
+    public GasScrubberMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    gasSystem = thermoSystem.phaseToSystem(0);
-    gasSystem.setNumberOfPhases(1);
-    gasSystem.initProperties();
-    gasOutStream.setThermoSystem(gasSystem);
 
-    thermoSystem = inletStream.getThermoSystem().clone();
-    if (separatorSection.size() > 0) {
-      thermoSystem.addGasToLiquid(getGasCarryunderFraction());
-      liquidSystem = thermoSystem.phaseToSystem(1);
+    @Override
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    liquidSystem.setNumberOfPhases(1);
-    liquidSystem.initProperties();
-    liquidOutStream.setThermoSystem(liquidSystem);
-    setCalculationIdentifier(id);
-  }
 
-  /**
-   * calcLiquidCarryoverFraction.
-   *
-   * @return a double
-   */
-  public double calcLiquidCarryoverFraction() {
-    double ktotal = 1.0;
-
-    for (int i = 0; i < separatorSection.size(); i++) {
-      ktotal *= (1.0 - separatorSection.get(i).getEfficiency());
+    @Override
+    public StreamInterface getLiquidOutStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    logger.debug("Ktot {}", (1.0 - ktotal));
-    double area = getInternalDiameter() * getInternalDiameter() / 4.0 * 3.14;
-    double gasVel = thermoSystem.getTotalNumberOfMoles() * thermoSystem.getMolarVolume() / 1e5 / area;
-    setLiquidCarryoverFraction(ktotal);
-    return gasVel;
-  }
+
+    @Override
+    public StreamInterface getGasOutStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StreamInterface getGas() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StreamInterface getLiquid() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double calcLiquidCarryoverFraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

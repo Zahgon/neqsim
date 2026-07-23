@@ -32,258 +32,145 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public final class DesignConditions implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /**
-   * Fail-safe position a valve actuator moves to on loss of motive power or control signal.
-   */
-  public enum FailureAction {
-    /** Valve closes on failure (fail-closed). */
-    FAIL_CLOSED,
-    /** Valve opens on failure (fail-open). */
-    FAIL_OPEN,
-    /** Valve stays in its last position on failure (fail-last / fail-as-is). */
-    FAIL_LAST,
-    /** Failure action is known to be undefined / indeterminate. */
-    FAIL_INDETERMINATE,
-    /** No failure action has been specified. */
-    NOT_SPECIFIED
-  }
+    private static final long serialVersionUID = 1L;
 
-  private double designPressureBara = Double.NaN;
-  private double maxDesignTemperatureC = Double.NaN;
-  private double minDesignTemperatureC = Double.NaN;
-  private double reliefSetPressureBara = Double.NaN;
-  private double corrosionAllowanceMm = Double.NaN;
-  private String constructionMaterial = null;
-  private FailureAction failureAction = FailureAction.NOT_SPECIFIED;
+    /**
+     * Fail-safe position a valve actuator moves to on loss of motive power or control signal.
+     */
+    public enum FailureAction {
 
-  /**
-   * Construct an empty design-conditions holder with no values set.
-   */
-  public DesignConditions() {
-  }
+        /**
+         * Valve closes on failure (fail-closed).
+         */
+        FAIL_CLOSED,
+        /**
+         * Valve opens on failure (fail-open).
+         */
+        FAIL_OPEN,
+        /**
+         * Valve stays in its last position on failure (fail-last / fail-as-is).
+         */
+        FAIL_LAST,
+        /**
+         * Failure action is known to be undefined / indeterminate.
+         */
+        FAIL_INDETERMINATE,
+        /**
+         * No failure action has been specified.
+         */
+        NOT_SPECIFIED
+    }
 
-  /**
-   * Sets the design pressure (maximum allowable working pressure, MAWP).
-   *
-   * @param bara design pressure in bara
-   * @return this holder for chaining
-   */
-  public DesignConditions setDesignPressure(double bara) {
-    this.designPressureBara = bara;
-    return this;
-  }
+    private double designPressureBara = Double.NaN;
 
-  /**
-   * Gets the design pressure (maximum allowable working pressure, MAWP).
-   *
-   * @return design pressure in bara, or {@link Double#NaN} if not set
-   */
-  public double getDesignPressure() {
-    return designPressureBara;
-  }
+    private double maxDesignTemperatureC = Double.NaN;
 
-  /**
-   * Indicates whether a design pressure has been set.
-   *
-   * @return true if a design pressure value has been supplied
-   */
-  public boolean isDesignPressureSet() {
-    return !Double.isNaN(designPressureBara);
-  }
+    private double minDesignTemperatureC = Double.NaN;
 
-  /**
-   * Sets the maximum design temperature.
-   *
-   * @param celsius maximum design temperature in degrees Celsius
-   * @return this holder for chaining
-   */
-  public DesignConditions setMaxDesignTemperature(double celsius) {
-    this.maxDesignTemperatureC = celsius;
-    return this;
-  }
+    private double reliefSetPressureBara = Double.NaN;
 
-  /**
-   * Gets the maximum design temperature.
-   *
-   * @return maximum design temperature in degrees Celsius, or {@link Double#NaN} if not set
-   */
-  public double getMaxDesignTemperature() {
-    return maxDesignTemperatureC;
-  }
+    private double corrosionAllowanceMm = Double.NaN;
 
-  /**
-   * Indicates whether a maximum design temperature has been set.
-   *
-   * @return true if a maximum design temperature value has been supplied
-   */
-  public boolean isMaxDesignTemperatureSet() {
-    return !Double.isNaN(maxDesignTemperatureC);
-  }
+    private String constructionMaterial = null;
 
-  /**
-   * Sets the minimum design metal temperature (MDMT).
-   *
-   * @param celsius minimum design metal temperature in degrees Celsius
-   * @return this holder for chaining
-   */
-  public DesignConditions setMinDesignTemperature(double celsius) {
-    this.minDesignTemperatureC = celsius;
-    return this;
-  }
+    private FailureAction failureAction = FailureAction.NOT_SPECIFIED;
 
-  /**
-   * Gets the minimum design metal temperature (MDMT).
-   *
-   * @return minimum design metal temperature in degrees Celsius, or {@link Double#NaN} if not set
-   */
-  public double getMinDesignTemperature() {
-    return minDesignTemperatureC;
-  }
+    /**
+     * Construct an empty design-conditions holder with no values set.
+     */
+    public DesignConditions() {
+    }
 
-  /**
-   * Indicates whether a minimum design metal temperature has been set.
-   *
-   * @return true if a minimum design metal temperature value has been supplied
-   */
-  public boolean isMinDesignTemperatureSet() {
-    return !Double.isNaN(minDesignTemperatureC);
-  }
+    public DesignConditions setDesignPressure(double bara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the relief (PSV) set pressure protecting the equipment.
-   *
-   * @param bara relief set pressure in bara
-   * @return this holder for chaining
-   */
-  public DesignConditions setReliefSetPressure(double bara) {
-    this.reliefSetPressureBara = bara;
-    return this;
-  }
+    public double getDesignPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the relief (PSV) set pressure protecting the equipment.
-   *
-   * @return relief set pressure in bara, or {@link Double#NaN} if not set
-   */
-  public double getReliefSetPressure() {
-    return reliefSetPressureBara;
-  }
+    public boolean isDesignPressureSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Indicates whether a relief set pressure has been set.
-   *
-   * @return true if a relief set pressure value has been supplied
-   */
-  public boolean isReliefSetPressureSet() {
-    return !Double.isNaN(reliefSetPressureBara);
-  }
+    public DesignConditions setMaxDesignTemperature(double celsius) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the corrosion allowance.
-   *
-   * @param millimetre corrosion allowance in mm
-   * @return this holder for chaining
-   */
-  public DesignConditions setCorrosionAllowance(double millimetre) {
-    this.corrosionAllowanceMm = millimetre;
-    return this;
-  }
+    public double getMaxDesignTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the corrosion allowance.
-   *
-   * @return corrosion allowance in mm, or {@link Double#NaN} if not set
-   */
-  public double getCorrosionAllowance() {
-    return corrosionAllowanceMm;
-  }
+    public boolean isMaxDesignTemperatureSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Indicates whether a corrosion allowance has been set.
-   *
-   * @return true if a corrosion allowance value has been supplied
-   */
-  public boolean isCorrosionAllowanceSet() {
-    return !Double.isNaN(corrosionAllowanceMm);
-  }
+    public DesignConditions setMinDesignTemperature(double celsius) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the construction material specification.
-   *
-   * @param material the nameplate construction material, for example "Carbon steel" or "Duplex 22Cr"
-   * @return this holder for chaining
-   */
-  public DesignConditions setConstructionMaterial(String material) {
-    this.constructionMaterial = material;
-    return this;
-  }
+    public double getMinDesignTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the construction material specification.
-   *
-   * @return the construction material, or null if not set
-   */
-  public String getConstructionMaterial() {
-    return constructionMaterial;
-  }
+    public boolean isMinDesignTemperatureSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Indicates whether a construction material has been set.
-   *
-   * @return true if a non-empty construction material has been supplied
-   */
-  public boolean isConstructionMaterialSet() {
-    return constructionMaterial != null && !constructionMaterial.trim().isEmpty();
-  }
+    public DesignConditions setReliefSetPressure(double bara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the valve fail-safe action.
-   *
-   * @param action the fail-safe action; null is treated as {@link FailureAction#NOT_SPECIFIED}
-   * @return this holder for chaining
-   */
-  public DesignConditions setFailureAction(FailureAction action) {
-    this.failureAction = action != null ? action : FailureAction.NOT_SPECIFIED;
-    return this;
-  }
+    public double getReliefSetPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the valve fail-safe action.
-   *
-   * @return the fail-safe action, never null
-   */
-  public FailureAction getFailureAction() {
-    return failureAction;
-  }
+    public boolean isReliefSetPressureSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Indicates whether a fail-safe action has been specified.
-   *
-   * @return true if the fail-safe action is anything other than {@link FailureAction#NOT_SPECIFIED}
-   */
-  public boolean isFailureActionSet() {
-    return failureAction != null && failureAction != FailureAction.NOT_SPECIFIED;
-  }
+    public DesignConditions setCorrosionAllowance(double millimetre) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Indicates whether any design condition value has been supplied.
-   *
-   * @return true if at least one design condition has been set
-   */
-  public boolean isEmpty() {
-    return !(isDesignPressureSet() || isMaxDesignTemperatureSet() || isMinDesignTemperatureSet()
-        || isReliefSetPressureSet() || isCorrosionAllowanceSet() || isConstructionMaterialSet()
-        || isFailureActionSet());
-  }
+    public double getCorrosionAllowance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serialise these design conditions to a pretty-printed JSON object.
-   *
-   * @return JSON representation of the design conditions
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public boolean isCorrosionAllowanceSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DesignConditions setConstructionMaterial(String material) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getConstructionMaterial() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isConstructionMaterialSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DesignConditions setFailureAction(FailureAction action) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FailureAction getFailureAction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isFailureActionSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isEmpty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

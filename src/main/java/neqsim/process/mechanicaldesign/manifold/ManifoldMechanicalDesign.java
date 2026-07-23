@@ -32,307 +32,170 @@ import neqsim.process.mechanicaldesign.manifold.ManifoldMechanicalDesignCalculat
  * @version 1.0
  */
 public class ManifoldMechanicalDesign extends MechanicalDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Calculator for mechanical design. */
-  private ManifoldMechanicalDesignCalculator calculator;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Data source for design parameters. */
-  private ManifoldMechanicalDesignDataSource dataSource;
+    /**
+     * Calculator for mechanical design.
+     */
+    private ManifoldMechanicalDesignCalculator calculator;
 
-  /** Design standard code. */
-  private String designStandardCode = "ASME-B31.3";
+    /**
+     * Data source for design parameters.
+     */
+    private ManifoldMechanicalDesignDataSource dataSource;
 
-  /** Manifold location. */
-  private ManifoldLocation location = ManifoldLocation.TOPSIDE;
+    /**
+     * Design standard code.
+     */
+    private String designStandardCode = "ASME-B31.3";
 
-  /** Manifold type. */
-  private ManifoldType manifoldType = ManifoldType.PRODUCTION;
+    /**
+     * Manifold location.
+     */
+    private ManifoldLocation location = ManifoldLocation.TOPSIDE;
 
-  /** Material grade. */
-  private String materialGrade = "A106-B";
+    /**
+     * Manifold type.
+     */
+    private ManifoldType manifoldType = ManifoldType.PRODUCTION;
 
-  /** Number of inlets. */
-  private int numberOfInlets = 1;
+    /**
+     * Material grade.
+     */
+    private String materialGrade = "A106-B";
 
-  /** Number of outlets. */
-  private int numberOfOutlets = 2;
+    /**
+     * Number of inlets.
+     */
+    private int numberOfInlets = 1;
 
-  /** Header outer diameter in meters. */
-  private double headerDiameter = 0.3048;
+    /**
+     * Number of outlets.
+     */
+    private int numberOfOutlets = 2;
 
-  /** Branch outer diameter in meters. */
-  private double branchDiameter = 0.1524;
+    /**
+     * Header outer diameter in meters.
+     */
+    private double headerDiameter = 0.3048;
 
-  /** Water depth for subsea in meters. */
-  private double waterDepth = 0.0;
+    /**
+     * Branch outer diameter in meters.
+     */
+    private double branchDiameter = 0.1524;
 
-  /**
-   * Constructor for ManifoldMechanicalDesign.
-   *
-   * @param equipment the manifold equipment
-   */
-  public ManifoldMechanicalDesign(ProcessEquipmentInterface equipment) {
-    super(equipment);
-    this.calculator = new ManifoldMechanicalDesignCalculator();
-    this.dataSource = new ManifoldMechanicalDesignDataSource();
-    costEstimate = new ManifoldCostEstimate(this);
-  }
+    /**
+     * Water depth for subsea in meters.
+     */
+    private double waterDepth = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void readDesignSpecifications() {
-    // Configure calculator from equipment
-    Manifold manifold = (Manifold) getProcessEquipment();
-
-    calculator.setLocation(location);
-    calculator.setManifoldType(manifoldType);
-    calculator.setHeaderOuterDiameter(headerDiameter);
-    calculator.setBranchOuterDiameter(branchDiameter);
-    calculator.setNumberOfInlets(numberOfInlets);
-    calculator.setNumberOfOutlets(numberOfOutlets);
-    calculator.setMaterialGrade(materialGrade);
-    calculator.setDesignPressure(getMaxOperationPressure() * 1.1);
-    calculator.setDesignTemperature(getMaxOperationTemperature() - 273.15);
-    calculator.setWaterDepth(waterDepth);
-
-    // Get flow properties from mixed stream if available
-    if (manifold.getMixedStream() != null && manifold.getMixedStream().getFluid() != null) {
-      try {
-        double density = manifold.getMixedStream().getFluid().getDensity("kg/m3");
-        double massFlow = manifold.getMixedStream().getFluid().getFlowRate("kg/sec");
-        double liquidFrac = manifold.getMixedStream().getFluid().getVolumeFraction(0);
-
-        calculator.setMixtureDensity(density > 0 ? density : 100.0);
-        calculator.setMassFlowRate(massFlow > 0 ? massFlow : 10.0);
-        calculator.setLiquidFraction(liquidFrac);
-      } catch (Exception e) {
-        // Use defaults
-        calculator.setMixtureDensity(100.0);
-        calculator.setMassFlowRate(10.0);
-      }
+    /**
+     * Constructor for ManifoldMechanicalDesign.
+     *
+     * @param equipment the manifold equipment
+     */
+    public ManifoldMechanicalDesign(ProcessEquipmentInterface equipment) {
+        super(equipment);
+        this.calculator = new ManifoldMechanicalDesignCalculator();
+        this.dataSource = new ManifoldMechanicalDesignDataSource();
+        costEstimate = new ManifoldCostEstimate(this);
     }
 
-    // Load database parameters
-    dataSource.loadIntoCalculator(calculator, getCompanySpecificDesignStandards(), designStandardCode, "Manifold");
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    readDesignSpecifications();
-
-    // Perform design verification
-    boolean passed = calculator.performDesignVerification();
-
-    // Update base class properties
-    setWallThickness(calculator.getHeaderWallThickness());
-    setInnerDiameter(headerDiameter - 2 * calculator.getHeaderWallThickness());
-    setOuterDiameter(headerDiameter);
-    setWeightTotal(calculator.getTotalDryWeight());
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson() {
-    try {
-      // Get base response
-      MechanicalDesignResponse response = new MechanicalDesignResponse(this);
-      JsonObject jsonObj = JsonParser.parseString(response.toJson()).getAsJsonObject();
-
-      // Add manifold-specific fields
-      jsonObj.addProperty("designStandardCode", designStandardCode);
-      jsonObj.addProperty("materialGrade", materialGrade);
-      jsonObj.addProperty("manifoldLocation", location.name());
-      jsonObj.addProperty("manifoldType", manifoldType.name());
-      jsonObj.addProperty("numberOfInlets", numberOfInlets);
-      jsonObj.addProperty("numberOfOutlets", numberOfOutlets);
-      jsonObj.addProperty("headerDiameter_m", headerDiameter);
-      jsonObj.addProperty("branchDiameter_m", branchDiameter);
-
-      // Add calculator results
-      JsonObject calcObj = JsonParser.parseString(calculator.toJson()).getAsJsonObject();
-      jsonObj.add("designCalculations", calcObj);
-
-      return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(jsonObj);
-    } catch (Exception e) {
-      return "{\"error\": \"" + e.getMessage() + "\"}";
+    @Override
+    public void readDesignSpecifications() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  // ============================================================================
-  // GETTERS AND SETTERS
-  // ============================================================================
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the calculator.
-   *
-   * @return the calculator
-   */
-  public ManifoldMechanicalDesignCalculator getCalculator() {
-    return calculator;
-  }
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the design standard code.
-   *
-   * @return the design standard code
-   */
-  public String getDesignStandardCode() {
-    return designStandardCode;
-  }
+    // ============================================================================
+    // GETTERS AND SETTERS
+    // ============================================================================
+    public ManifoldMechanicalDesignCalculator getCalculator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the design standard code.
-   *
-   * @param designStandardCode the design standard code
-   */
-  public void setDesignStandardCode(String designStandardCode) {
-    this.designStandardCode = designStandardCode;
-  }
+    public String getDesignStandardCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the manifold location.
-   *
-   * @return the location
-   */
-  public ManifoldLocation getLocation() {
-    return location;
-  }
+    public void setDesignStandardCode(String designStandardCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the manifold location.
-   *
-   * @param location the location
-   */
-  public void setLocation(ManifoldLocation location) {
-    this.location = location;
-  }
+    public ManifoldLocation getLocation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the manifold type.
-   *
-   * @return the manifold type
-   */
-  public ManifoldType getManifoldType() {
-    return manifoldType;
-  }
+    public void setLocation(ManifoldLocation location) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the manifold type.
-   *
-   * @param manifoldType the manifold type
-   */
-  public void setManifoldType(ManifoldType manifoldType) {
-    this.manifoldType = manifoldType;
-  }
+    public ManifoldType getManifoldType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the material grade.
-   *
-   * @return the material grade
-   */
-  public String getMaterialGrade() {
-    return materialGrade;
-  }
+    public void setManifoldType(ManifoldType manifoldType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the material grade.
-   *
-   * @param materialGrade the material grade
-   */
-  public void setMaterialGrade(String materialGrade) {
-    this.materialGrade = materialGrade;
-  }
+    public String getMaterialGrade() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of inlets.
-   *
-   * @return number of inlets
-   */
-  public int getNumberOfInlets() {
-    return numberOfInlets;
-  }
+    public void setMaterialGrade(String materialGrade) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of inlets.
-   *
-   * @param numberOfInlets number of inlets
-   */
-  public void setNumberOfInlets(int numberOfInlets) {
-    this.numberOfInlets = numberOfInlets;
-  }
+    public int getNumberOfInlets() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of outlets.
-   *
-   * @return number of outlets
-   */
-  public int getNumberOfOutlets() {
-    return numberOfOutlets;
-  }
+    public void setNumberOfInlets(int numberOfInlets) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of outlets.
-   *
-   * @param numberOfOutlets number of outlets
-   */
-  public void setNumberOfOutlets(int numberOfOutlets) {
-    this.numberOfOutlets = numberOfOutlets;
-  }
+    public int getNumberOfOutlets() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get header diameter.
-   *
-   * @return header diameter in meters
-   */
-  public double getHeaderDiameter() {
-    return headerDiameter;
-  }
+    public void setNumberOfOutlets(int numberOfOutlets) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set header diameter.
-   *
-   * @param headerDiameter header diameter in meters
-   */
-  public void setHeaderDiameter(double headerDiameter) {
-    this.headerDiameter = headerDiameter;
-  }
+    public double getHeaderDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get branch diameter.
-   *
-   * @return branch diameter in meters
-   */
-  public double getBranchDiameter() {
-    return branchDiameter;
-  }
+    public void setHeaderDiameter(double headerDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set branch diameter.
-   *
-   * @param branchDiameter branch diameter in meters
-   */
-  public void setBranchDiameter(double branchDiameter) {
-    this.branchDiameter = branchDiameter;
-  }
+    public double getBranchDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get water depth.
-   *
-   * @return water depth in meters
-   */
-  public double getWaterDepth() {
-    return waterDepth;
-  }
+    public void setBranchDiameter(double branchDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set water depth.
-   *
-   * @param waterDepth water depth in meters
-   */
-  public void setWaterDepth(double waterDepth) {
-    this.waterDepth = waterDepth;
-  }
+    public double getWaterDepth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaterDepth(double waterDepth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

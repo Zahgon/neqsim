@@ -3,7 +3,6 @@
  *
  * Created on 25. august 2001, 23:34
  */
-
 package neqsim.fluidmechanics.geometrydefinitions.internalgeometry.packings;
 
 import org.apache.logging.log4j.LogManager;
@@ -17,90 +16,88 @@ import neqsim.util.NamedBaseClass;
  * @version $Id: $Id
  */
 public abstract class Packing extends NamedBaseClass implements PackingInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(Packing.class);
 
-  double voidFractionPacking = 0.951;
-  double size = 0;
-  double surfaceAreaPrVolume = 112.6;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for Packing.
-   *
-   * @param name Name of packing
-   */
-  public Packing(String name) {
-    super(name);
-    try (
-        neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase()) {
-      // System.out.println("init packing");
-      java.sql.ResultSet dataSet = database.getResultSet(("SELECT * FROM packing WHERE name='" + name + "'"));
-      dataSet.next();
-      size = 1e-3 * Double.parseDouble(dataSet.getString("size")); // C
-      surfaceAreaPrVolume = Double.parseDouble(dataSet.getString("surfaceAreaPrVolume"));
-      voidFractionPacking = Double.parseDouble(dataSet.getString("voidFraction"));
-      // System.out.println("packing ok");
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(Packing.class);
+
+    double voidFractionPacking = 0.951;
+
+    double size = 0;
+
+    double surfaceAreaPrVolume = 112.6;
+
+    /**
+     * Constructor for Packing.
+     *
+     * @param name Name of packing
+     */
+    public Packing(String name) {
+        super(name);
+        try (neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase()) {
+            // System.out.println("init packing");
+            java.sql.ResultSet dataSet = database.getResultSet(("SELECT * FROM packing WHERE name='" + name + "'"));
+            dataSet.next();
+            // C
+            size = 1e-3 * Double.parseDouble(dataSet.getString("size"));
+            surfaceAreaPrVolume = Double.parseDouble(dataSet.getString("surfaceAreaPrVolume"));
+            voidFractionPacking = Double.parseDouble(dataSet.getString("voidFraction"));
+            // System.out.println("packing ok");
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
-  }
 
-  /**
-   * Constructor for Packing.
-   *
-   * @param name Name of packing
-   * @param material Name of material
-   * @param size a int
-   */
-  public Packing(String name, String material, int size) {
-    super(name);
-    try (
-        neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase()) {
-      System.out.println("init packing");
-      java.sql.ResultSet dataSet = database.getResultSet(
-          ("SELECT * FROM packing WHERE name='" + name + "' AND size=" + size + " AND material='" + material + "'"));
-      dataSet.next();
-      this.size = 1e-3 * Double.parseDouble(dataSet.getString("size")); // C
-      surfaceAreaPrVolume = Double.parseDouble(dataSet.getString("surfaceAreaPrVolume"));
-      voidFractionPacking = Double.parseDouble(dataSet.getString("voidFraction"));
-      System.out.println("packing ok");
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    /**
+     * Constructor for Packing.
+     *
+     * @param name Name of packing
+     * @param material Name of material
+     * @param size a int
+     */
+    public Packing(String name, String material, int size) {
+        super(name);
+        try (neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase()) {
+            System.out.println("init packing");
+            java.sql.ResultSet dataSet = database.getResultSet(("SELECT * FROM packing WHERE name='" + name + "' AND size=" + size + " AND material='" + material + "'"));
+            dataSet.next();
+            // C
+            this.size = 1e-3 * Double.parseDouble(dataSet.getString("size"));
+            surfaceAreaPrVolume = Double.parseDouble(dataSet.getString("surfaceAreaPrVolume"));
+            voidFractionPacking = Double.parseDouble(dataSet.getString("voidFraction"));
+            System.out.println("packing ok");
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getSurfaceAreaPrVolume() {
-    return surfaceAreaPrVolume;
-  }
+    @Override
+    public double getSurfaceAreaPrVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getVoidFractionPacking() {
-    return voidFractionPacking;
-  }
+    @Override
+    public double getVoidFractionPacking() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setVoidFractionPacking(double voidFractionPacking) {
-    this.voidFractionPacking = voidFractionPacking;
-  }
+    @Override
+    public void setVoidFractionPacking(double voidFractionPacking) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for property size.
-   *
-   * @param size New value of property size.
-   */
-  public void setSize(double size) {
-    this.size = size;
-  }
+    public void setSize(double size) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getSize() {
-    return size;
-  }
+    @Override
+    public double getSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -9,27 +9,21 @@ import neqsim.statistics.parameterfitting.nonlinearparameterfitting.LevenbergMar
  * @version $Id: $Id
  */
 public class ChungFunction extends LevenbergMarquardtFunction {
-  /**
-   * Constructor for ChungFunction.
-   */
-  public ChungFunction() {
-    params = new double[1];
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcValue(double[] dependentValues) {
-    system.setTemperature(dependentValues[0]);
-    system.init(1);
-    system.initPhysicalProperties();
-    return system.getPhases()[1].getPhysicalProperties().getViscosity();
-  }
+    /**
+     * Constructor for ChungFunction.
+     */
+    public ChungFunction() {
+        params = new double[1];
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setFittingParams(int i, double value) {
-    params[i] = value;
-    system.getPhases()[0].getComponent(i).setViscosityAssociationFactor(value);
-    system.getPhases()[1].getComponent(i).setViscosityAssociationFactor(value);
-  }
+    @Override
+    public double calcValue(double[] dependentValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setFittingParams(int i, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

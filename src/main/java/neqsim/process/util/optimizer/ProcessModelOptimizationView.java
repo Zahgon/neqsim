@@ -44,168 +44,121 @@ import neqsim.process.processmodel.ProcessSystem;
  * @see ProcessModel
  */
 public class ProcessModelOptimizationView extends ProcessSystem {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(ProcessModelOptimizationView.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Separator used in area-qualified unit addresses ({@code "Area::Unit"}). */
-  private static final String AREA_SEPARATOR = "::";
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(ProcessModelOptimizationView.class);
 
-  /** The multi-area plant this view delegates to. */
-  private final ProcessModel model;
+    /**
+     * Separator used in area-qualified unit addresses ({@code "Area::Unit"}).
+     */
+    private static final String AREA_SEPARATOR = "::";
 
-  /** Maximum cross-area convergence iterations passed to {@code runUntilConverged}. */
-  private final int maxIterations;
+    /**
+     * The multi-area plant this view delegates to.
+     */
+    private final ProcessModel model;
 
-  /** Convergence tolerance passed to {@code runUntilConverged}. */
-  private final double tolerance;
+    /**
+     * Maximum cross-area convergence iterations passed to {@code runUntilConverged}.
+     */
+    private final int maxIterations;
 
-  /**
-   * Creates a view over the given model using robust default convergence settings (50 iterations, tolerance 5e-3, which
-   * is robust for plants with near-zero-flow anti-surge recycles).
-   *
-   * @param model the multi-area plant to optimize (must not be null)
-   */
-  public ProcessModelOptimizationView(ProcessModel model) {
-    this(model, 50, 5.0e-3);
-  }
+    /**
+     * Convergence tolerance passed to {@code runUntilConverged}.
+     */
+    private final double tolerance;
 
-  /**
-   * Creates a view over the given model with explicit convergence settings.
-   *
-   * @param model the multi-area plant to optimize (must not be null)
-   * @param maxIterations maximum cross-area convergence iterations (must be greater than zero)
-   * @param tolerance convergence tolerance for {@code runUntilConverged} (must be greater than zero)
-   */
-  public ProcessModelOptimizationView(ProcessModel model, int maxIterations, double tolerance) {
-    super("ProcessModelOptimizationView");
-    if (model == null) {
-      throw new NullPointerException("ProcessModel is required");
-    }
-    if (maxIterations <= 0) {
-      throw new IllegalArgumentException("maxIterations must be greater than zero");
-    }
-    if (tolerance <= 0.0) {
-      throw new IllegalArgumentException("tolerance must be greater than zero");
-    }
-    this.model = model;
-    this.maxIterations = maxIterations;
-    this.tolerance = tolerance;
-  }
-
-  /**
-   * Returns the multi-area plant backing this view.
-   *
-   * @return the wrapped {@link ProcessModel}
-   */
-  public ProcessModel getModel() {
-    return model;
-  }
-
-  /**
-   * Runs the whole plant to cross-area convergence instead of performing a single {@code ProcessSystem.run()} pass.
-   *
-   * @param id calculation identifier (unused; convergence is managed by the model)
-   */
-  @Override
-  public synchronized void run(UUID id) {
-    boolean converged = model.runUntilConverged(maxIterations, tolerance);
-    if (!converged) {
-      logger.warn("ProcessModel did not reach cross-area convergence within {} iterations (tolerance {})."
-          + " Optimizer will evaluate the unconverged state.", maxIterations, tolerance);
-    }
-  }
-
-  /**
-   * Returns the unit operations of every area, concatenated in area insertion order.
-   *
-   * @return an aggregated list of all unit operations across the plant
-   */
-  @Override
-  public List<ProcessEquipmentInterface> getUnitOperations() {
-    List<ProcessEquipmentInterface> all = new ArrayList<ProcessEquipmentInterface>();
-    for (ProcessSystem area : model.getAllProcesses()) {
-      all.addAll(area.getUnitOperations());
-    }
-    return all;
-  }
-
-  /**
-   * Returns capacity-constrained equipment aggregated across every area.
-   *
-   * @return an aggregated list of capacity-constrained equipment across the plant
-   */
-  @Override
-  public List<CapacityConstrainedEquipment> getConstrainedEquipment() {
-    List<CapacityConstrainedEquipment> all = new ArrayList<CapacityConstrainedEquipment>();
-    for (ProcessSystem area : model.getAllProcesses()) {
-      all.addAll(area.getConstrainedEquipment());
-    }
-    return all;
-  }
-
-  /**
-   * Resolves a unit by name across all areas. Area-qualified addresses of the form {@code "Area::Unit"} are resolved
-   * against the named area first; plain names fall back to a plant-wide search via the inherited
-   * {@link ProcessSystem#getUnit(String)} (which iterates {@link #getUnitOperations()}).
-   *
-   * @param name the unit name, optionally area-qualified as {@code "Area::Unit"}
-   * @return the matching unit, or {@code null} if no unit matches
-   */
-  @Override
-  public ProcessEquipmentInterface getUnit(String name) {
-    if (name != null && name.contains(AREA_SEPARATOR)) {
-      int idx = name.indexOf(AREA_SEPARATOR);
-      String areaName = name.substring(0, idx);
-      String unitName = name.substring(idx + AREA_SEPARATOR.length());
-      ProcessSystem area = model.get(areaName);
-      return area != null ? area.getUnit(unitName) : null;
+    /**
+     * Creates a view over the given model using robust default convergence settings (50 iterations, tolerance 5e-3, which
+     * is robust for plants with near-zero-flow anti-surge recycles).
+     *
+     * @param model the multi-area plant to optimize (must not be null)
+     */
+    public ProcessModelOptimizationView(ProcessModel model) {
+        this(model, 50, 5.0e-3);
     }
 
-    for (ProcessSystem area : model.getAllProcesses()) {
-      ProcessEquipmentInterface unit = area.getUnit(name);
-      if (unit != null) {
-        return unit;
-      }
+    /**
+     * Creates a view over the given model with explicit convergence settings.
+     *
+     * @param model the multi-area plant to optimize (must not be null)
+     * @param maxIterations maximum cross-area convergence iterations (must be greater than zero)
+     * @param tolerance convergence tolerance for {@code runUntilConverged} (must be greater than zero)
+     */
+    public ProcessModelOptimizationView(ProcessModel model, int maxIterations, double tolerance) {
+        super("ProcessModelOptimizationView");
+        if (model == null) {
+            throw new NullPointerException("ProcessModel is required");
+        }
+        if (maxIterations <= 0) {
+            throw new IllegalArgumentException("maxIterations must be greater than zero");
+        }
+        if (tolerance <= 0.0) {
+            throw new IllegalArgumentException("tolerance must be greater than zero");
+        }
+        this.model = model;
+        this.maxIterations = maxIterations;
+        this.tolerance = tolerance;
     }
-    return null;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public ProcessEquipmentInterface getBottleneck() {
-    return model.getBottleneck();
-  }
+    public ProcessModel getModel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getBottleneckUtilization() {
-    return model.getBottleneckUtilization();
-  }
+    @Override
+    public synchronized void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public neqsim.process.equipment.capacity.BottleneckResult findBottleneck() {
-    return model.findBottleneck();
-  }
+    @Override
+    public List<ProcessEquipmentInterface> getUnitOperations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isAnyEquipmentOverloaded() {
-    return model.isAnyEquipmentOverloaded();
-  }
+    @Override
+    public List<CapacityConstrainedEquipment> getConstrainedEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isAnyHardLimitExceeded() {
-    return model.isAnyHardLimitExceeded();
-  }
+    @Override
+    public ProcessEquipmentInterface getUnit(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getUtilizationSnapshotJson() {
-    return model.getUtilizationSnapshotJson();
-  }
+    @Override
+    public ProcessEquipmentInterface getBottleneck() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getBottleneckUtilization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public neqsim.process.equipment.capacity.BottleneckResult findBottleneck() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isAnyEquipmentOverloaded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isAnyHardLimitExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getUtilizationSnapshotJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

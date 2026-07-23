@@ -24,183 +24,104 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class ComponentSplitter extends ProcessEquipmentBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(ComponentSplitter.class);
 
-  SystemInterface thermoSystem;
-  StreamInterface inletStream;
-  StreamInterface[] splitStream;
-  protected int splitNumber = 1;
-  double[] splitFactor = new double[1];
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for Splitter.
-   *
-   * @param name name of splitter
-   */
-  public ComponentSplitter(String name) {
-    super(name);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(ComponentSplitter.class);
 
-  /**
-   * Constructor for Splitter.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public ComponentSplitter(String name, StreamInterface inletStream) {
-    this(name);
-    this.setInletStream(inletStream);
-  }
+    SystemInterface thermoSystem;
 
-  /**
-   * Getter for the field <code>inletStream</code>.
-   *
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface getInletStream() {
-    return inletStream;
-  }
+    StreamInterface inletStream;
 
-  /**
-   * setSplitFactors.
-   *
-   * @param factors an array of type double
-   */
-  public void setSplitFactors(double[] factors) {
-    splitFactor = factors;
-  }
+    StreamInterface[] splitStream;
 
-  /**
-   * Getter for the field <code>splitFactor</code>.
-   *
-   * @return an array of type double with the split factors
-   */
-  public double[] getSplitFactors() {
-    return splitFactor;
-  }
+    protected int splitNumber = 1;
 
-  /**
-   * Setter for the field <code>inletStream</code>.
-   *
-   * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public void setInletStream(StreamInterface inletStream) {
-    this.inletStream = inletStream;
-    splitStream = new Stream[2];
-    try {
-      for (int i = 0; i < splitStream.length; i++) {
-        // todo: why not inletStream.clone("Split Stream_" + i)
-        splitStream[i] = new Stream("Split Stream_" + i, inletStream.getThermoSystem().clone());
-      }
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    double[] splitFactor = new double[1];
+
+    /**
+     * Constructor for Splitter.
+     *
+     * @param name name of splitter
+     */
+    public ComponentSplitter(String name) {
+        super(name);
     }
-  }
 
-  /**
-   * Getter for the field <code>splitStream</code>.
-   *
-   * @param i a int
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface getSplitStream(int i) {
-    return splitStream[i];
-  }
-
-  /**
-   * Getter for the field <code>splitNumber</code>.
-   *
-   * @return number of split outlets
-   */
-  public int getSplitNumber() {
-    return splitStream != null ? splitStream.length : splitNumber;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public List<StreamInterface> getInletStreams() {
-    if (inletStream != null) {
-      return Collections.singletonList(inletStream);
+    /**
+     * Constructor for Splitter.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public ComponentSplitter(String name, StreamInterface inletStream) {
+        this(name);
+        this.setInletStream(inletStream);
     }
-    return Collections.emptyList();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public List<StreamInterface> getOutletStreams() {
-    if (splitStream != null) {
-      return Collections.unmodifiableList(Arrays.asList(splitStream));
+    public StreamInterface getInletStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Collections.emptyList();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    for (int i = 0; i < 2; i++) {
-      thermoSystem = inletStream.getThermoSystem().clone();
-      thermoSystem.setEmptyFluid();
-      double totalMoles = 0.0;
-      if (i == 0) {
-        for (int k = 0; k < thermoSystem.getNumberOfComponents(); k++) {
-          double moles = inletStream.getThermoSystem().getComponent(k).getNumberOfmoles() * splitFactor[k];
-          thermoSystem.addComponent(k, moles);
-          totalMoles += moles;
-        }
-      } else {
-        for (int k = 0; k < thermoSystem.getNumberOfComponents(); k++) {
-          double moles = inletStream.getThermoSystem().getComponent(k).getNumberOfmoles() * (1.0 - splitFactor[k]);
-          thermoSystem.addComponent(k, moles);
-          totalMoles += moles;
-        }
-      }
-
-      if (totalMoles > 0.0) {
-        thermoSystem.init(0);
-        splitStream[i].setThermoSystem(thermoSystem);
-        ThermodynamicOperations thermoOps = new ThermodynamicOperations(splitStream[i].getThermoSystem());
-        thermoOps.TPflash();
-      } else {
-        splitStream[i].setThermoSystem(thermoSystem);
-      }
+    public void setSplitFactors(double[] factors) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    setCalculationIdentifier(id);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMassBalance(String unit) {
-    double inletFlow = inletStream.getThermoSystem().getFlowRate(unit);
-    double outletFlow = 0.0;
-    for (int i = 0; i < splitStream.length; i++) {
-      outletFlow += splitStream[i].getThermoSystem().getFlowRate(unit);
+    public double[] getSplitFactors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return outletFlow - inletFlow;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public String toJson() {
-    return new GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(new ComponentSplitterResponse(this));
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson(ReportConfig cfg) {
-    if (cfg != null && cfg.getDetailLevel(getName()) == DetailLevel.HIDE) {
-      return null;
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ComponentSplitterResponse res = new ComponentSplitterResponse(this);
-    res.applyConfig(cfg);
-    return new GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(res);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-  }
+    public StreamInterface getSplitStream(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getSplitNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<StreamInterface> getInletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<StreamInterface> getOutletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMassBalance(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson(ReportConfig cfg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

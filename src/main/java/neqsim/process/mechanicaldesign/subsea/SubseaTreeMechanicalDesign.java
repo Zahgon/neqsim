@@ -29,408 +29,263 @@ import neqsim.process.mechanicaldesign.MechanicalDesignResponse;
  */
 public class SubseaTreeMechanicalDesign extends MechanicalDesign {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Reference to tree equipment. */
-  private SubseaTree tree;
+    /**
+     * Reference to tree equipment.
+     */
+    private SubseaTree tree;
 
-  /** Design standard code. */
-  private String designStandardCode = "API-Spec-17D";
+    /**
+     * Design standard code.
+     */
+    private String designStandardCode = "API-Spec-17D";
 
-  // ============ Calculated Properties ============
-  /** Bore wall thickness in mm. */
-  private double boreWallThickness = 0.0;
+    // ============ Calculated Properties ============
+    /**
+     * Bore wall thickness in mm.
+     */
+    private double boreWallThickness = 0.0;
 
-  /** Tree block wall thickness in mm. */
-  private double blockWallThickness = 0.0;
+    /**
+     * Tree block wall thickness in mm.
+     */
+    private double blockWallThickness = 0.0;
 
-  /** Required test pressure in bar. */
-  private double testPressure = 0.0;
+    /**
+     * Required test pressure in bar.
+     */
+    private double testPressure = 0.0;
 
-  /** Connector capacity in kN. */
-  private double connectorCapacity = 0.0;
+    /**
+     * Connector capacity in kN.
+     */
+    private double connectorCapacity = 0.0;
 
-  /** Valve Cv total. */
-  private double totalValveCv = 0.0;
+    /**
+     * Valve Cv total.
+     */
+    private double totalValveCv = 0.0;
 
-  /** Actuator force required in kN. */
-  private double actuatorForce = 0.0;
+    /**
+     * Actuator force required in kN.
+     */
+    private double actuatorForce = 0.0;
 
-  // ============ Cost Estimation Fields ============
-  /** Cost estimator. */
-  private transient SubseaCostEstimator costEstimator;
+    // ============ Cost Estimation Fields ============
+    /**
+     * Cost estimator.
+     */
+    private transient SubseaCostEstimator costEstimator;
 
-  /** Total estimated cost in USD. */
-  private double totalCostUSD = 0.0;
+    /**
+     * Total estimated cost in USD.
+     */
+    private double totalCostUSD = 0.0;
 
-  /** Equipment cost in USD. */
-  private double equipmentCostUSD = 0.0;
+    /**
+     * Equipment cost in USD.
+     */
+    private double equipmentCostUSD = 0.0;
 
-  /** Installation cost in USD. */
-  private double installationCostUSD = 0.0;
+    /**
+     * Installation cost in USD.
+     */
+    private double installationCostUSD = 0.0;
 
-  /** Vessel days required. */
-  private double vesselDays = 0.0;
+    /**
+     * Vessel days required.
+     */
+    private double vesselDays = 0.0;
 
-  /** Total manhours. */
-  private double totalManhours = 0.0;
+    /**
+     * Total manhours.
+     */
+    private double totalManhours = 0.0;
 
-  /**
-   * Constructor.
-   *
-   * @param equipment tree equipment instance
-   */
-  public SubseaTreeMechanicalDesign(ProcessEquipmentInterface equipment) {
-    super(equipment);
-    this.tree = (SubseaTree) equipment;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void readDesignSpecifications() {
-    // Load from database
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    if (tree == null) {
-      return;
+    /**
+     * Constructor.
+     *
+     * @param equipment tree equipment instance
+     */
+    public SubseaTreeMechanicalDesign(ProcessEquipmentInterface equipment) {
+        super(equipment);
+        this.tree = (SubseaTree) equipment;
     }
 
-    calculatePressureContainment();
-    calculateConnectorCapacity();
-    calculateValveSizing();
-    calculateActuatorSizing();
-    calculateWeight();
-  }
-
-  /**
-   * Calculate pressure containment requirements.
-   */
-  private void calculatePressureContainment() {
-    double designPressure = tree.getDesignPressure();
-    double boreSize = tree.getBoreSizeInches() * 25.4; // mm
-
-    // Material properties for tree block (typically F22 or Inconel clad)
-    double smys = 517.0; // MPa for F22
-    double designFactor = 0.67; // Per API 17D
-
-    // Bore wall thickness
-    double pressureMPa = designPressure / 10.0;
-    boreWallThickness = (pressureMPa * boreSize) / (2 * smys * designFactor);
-    boreWallThickness = Math.max(boreWallThickness, 25.4); // Minimum 1 inch
-
-    // Block wall thickness (additional for structural integrity)
-    blockWallThickness = boreWallThickness * 2.0;
-
-    // Test pressure per API 17D (1.5x design)
-    testPressure = designPressure * 1.5;
-  }
-
-  /**
-   * Calculate connector capacity.
-   */
-  private void calculateConnectorCapacity() {
-    double boreSize = tree.getBoreSizeInches();
-    double designPressure = tree.getDesignPressure();
-
-    // Connector must handle pressure end load plus external loads
-    double pressureEndLoad = Math.PI * Math.pow(boreSize * 25.4 / 2, 2) * designPressure / 10 / 1000; // kN
-
-    // Add external load allowance (current, vessel motion, etc.)
-    double externalLoad = 500.0; // kN typical
-
-    connectorCapacity = pressureEndLoad + externalLoad;
-  }
-
-  /**
-   * Calculate valve sizing.
-   */
-  private void calculateValveSizing() {
-    double boreSize = tree.getBoreSizeInches();
-
-    // Cv for gate valve ≈ 28 * d² (full bore)
-    double valveCv = 28 * boreSize * boreSize;
-
-    // PMV, PWV, choke
-    totalValveCv = valveCv * 2; // PMV and PWV in series
-    // Choke Cv depends on opening
-  }
-
-  /**
-   * Calculate actuator sizing.
-   */
-  private void calculateActuatorSizing() {
-    double designPressure = tree.getDesignPressure();
-    double boreSize = tree.getBoreSizeInches() * 25.4; // mm
-
-    // Force to overcome pressure differential
-    double seatArea = Math.PI * Math.pow(boreSize / 2, 2) / 1e6; // m²
-    double pressureForce = designPressure * 100 * seatArea; // kN
-
-    // Add friction and safety factor
-    actuatorForce = pressureForce * 1.5;
-  }
-
-  /**
-   * Calculate weight.
-   */
-  private void calculateWeight() {
-    double boreSize = tree.getBoreSizeInches();
-    double designPressure = tree.getDesignPressure();
-
-    // Empirical weight estimation based on pressure rating and bore size
-    double baseWeight = 20.0; // Base weight in tonnes
-
-    // Scale with pressure rating
-    double pressureFactor = designPressure / 690; // Normalize to 10k psi
-
-    // Scale with bore size
-    double sizeFactor = boreSize / 5.0; // Normalize to 5"
-
-    double estimatedWeight = baseWeight * pressureFactor * Math.pow(sizeFactor, 1.5);
-
-    // Add for tree type
-    if (tree.getTreeType() == SubseaTree.TreeType.HORIZONTAL) {
-      estimatedWeight *= 1.1; // Horizontal trees slightly heavier
-    } else if (tree.getTreeType() == SubseaTree.TreeType.DUAL_BORE) {
-      estimatedWeight *= 1.6; // Dual bore significantly heavier
+    @Override
+    public void readDesignSpecifications() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    tree.setDryWeight(estimatedWeight);
-    tree.setSubmergedWeight(estimatedWeight * 0.87);
-  }
-
-  /**
-   * Calculate cost estimate for the subsea tree.
-   */
-  @Override
-  public void calculateCostEstimate() {
-    if (costEstimator == null) {
-      costEstimator = new SubseaCostEstimator();
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double pressureRatingPsi = tree.getPressureRating().getPsi();
-    boolean isHorizontal = tree.getTreeType() == SubseaTree.TreeType.HORIZONTAL;
-    boolean isDualBore = tree.getTreeType() == SubseaTree.TreeType.DUAL_BORE;
-
-    costEstimator.calculateTreeCost(pressureRatingPsi, tree.getBoreSizeInches(), tree.getWaterDepth(), isHorizontal,
-        isDualBore);
-
-    totalCostUSD = costEstimator.getTotalCost();
-    equipmentCostUSD = costEstimator.getEquipmentCost();
-    installationCostUSD = costEstimator.getInstallationCost();
-    vesselDays = costEstimator.getVesselDays();
-    totalManhours = costEstimator.getTotalManhours();
-  }
-
-  /**
-   * Get cost breakdown.
-   *
-   * @return map of cost categories
-   */
-  public Map<String, Object> getCostBreakdown() {
-    if (costEstimator == null) {
-      calculateCostEstimate();
+    /**
+     * Calculate pressure containment requirements.
+     */
+    private void calculatePressureContainment() {
+        double designPressure = tree.getDesignPressure();
+        // mm
+        double boreSize = tree.getBoreSizeInches() * 25.4;
+        // Material properties for tree block (typically F22 or Inconel clad)
+        // MPa for F22
+        double smys = 517.0;
+        // Per API 17D
+        double designFactor = 0.67;
+        // Bore wall thickness
+        double pressureMPa = designPressure / 10.0;
+        boreWallThickness = (pressureMPa * boreSize) / (2 * smys * designFactor);
+        // Minimum 1 inch
+        boreWallThickness = Math.max(boreWallThickness, 25.4);
+        // Block wall thickness (additional for structural integrity)
+        blockWallThickness = boreWallThickness * 2.0;
+        // Test pressure per API 17D (1.5x design)
+        testPressure = designPressure * 1.5;
     }
-    Map<String, Object> breakdown = new java.util.HashMap<>();
-    breakdown.put("totalCost", totalCostUSD);
-    breakdown.put("equipmentCost", equipmentCostUSD);
-    breakdown.put("installationCost", installationCostUSD);
-    breakdown.put("vesselDays", vesselDays);
-    breakdown.put("totalManhours", totalManhours);
-    return breakdown;
-  }
 
-  /**
-   * Generate bill of materials.
-   *
-   * @return list of BOM items
-   */
-  @Override
-  public List<Map<String, Object>> generateBillOfMaterials() {
-    if (costEstimator == null) {
-      costEstimator = new SubseaCostEstimator();
+    /**
+     * Calculate connector capacity.
+     */
+    private void calculateConnectorCapacity() {
+        double boreSize = tree.getBoreSizeInches();
+        double designPressure = tree.getDesignPressure();
+        // Connector must handle pressure end load plus external loads
+        // kN
+        double pressureEndLoad = Math.PI * Math.pow(boreSize * 25.4 / 2, 2) * designPressure / 10 / 1000;
+        // Add external load allowance (current, vessel motion, etc.)
+        // kN typical
+        double externalLoad = 500.0;
+        connectorCapacity = pressureEndLoad + externalLoad;
     }
-    return costEstimator.generateBOM("SubseaTree", tree.getDryWeight(), tree.getWaterDepth());
-  }
 
-  /**
-   * Get total cost USD.
-   *
-   * @return total cost
-   */
-  public double getTotalCostUSD() {
-    return totalCostUSD;
-  }
-
-  /**
-   * Get equipment cost USD.
-   *
-   * @return equipment cost
-   */
-  public double getEquipmentCostUSD() {
-    return equipmentCostUSD;
-  }
-
-  /**
-   * Get installation cost USD.
-   *
-   * @return installation cost
-   */
-  public double getInstallationCostUSD() {
-    return installationCostUSD;
-  }
-
-  /**
-   * Get vessel days.
-   *
-   * @return vessel days
-   */
-  public double getVesselDays() {
-    return vesselDays;
-  }
-
-  /**
-   * Get total manhours.
-   *
-   * @return total manhours
-   */
-  public double getTotalManhours() {
-    return totalManhours;
-  }
-
-  /**
-   * Set region for cost estimation.
-   *
-   * @param region cost region
-   */
-  public void setRegion(SubseaCostEstimator.Region region) {
-    if (costEstimator == null) {
-      costEstimator = new SubseaCostEstimator();
+    /**
+     * Calculate valve sizing.
+     */
+    private void calculateValveSizing() {
+        double boreSize = tree.getBoreSizeInches();
+        // Cv for gate valve ≈ 28 * d² (full bore)
+        double valveCv = 28 * boreSize * boreSize;
+        // PMV, PWV, choke
+        // PMV and PWV in series
+        totalValveCv = valveCv * 2;
+        // Choke Cv depends on opening
     }
-    costEstimator.setRegion(region);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public String toJson() {
-    MechanicalDesignResponse response = new MechanicalDesignResponse(this);
-    JsonObject jsonObj = JsonParser.parseString(response.toJson()).getAsJsonObject();
-
-    jsonObj.addProperty("equipmentType", "SubseaTree");
-    jsonObj.addProperty("designStandardCode", designStandardCode);
-
-    JsonObject config = new JsonObject();
-    config.addProperty("treeType", tree.getTreeType().name());
-    config.addProperty("pressureRating", tree.getPressureRating().name());
-    config.addProperty("boreSizeInches", tree.getBoreSizeInches());
-    config.addProperty("actuatorType", tree.getActuatorType());
-    config.addProperty("failSafeClose", tree.isFailSafeClose());
-    jsonObj.add("configuration", config);
-
-    JsonObject design = new JsonObject();
-    design.addProperty("designPressureBar", tree.getDesignPressure());
-    design.addProperty("designTemperatureC", tree.getDesignTemperature());
-    design.addProperty("waterDepthM", tree.getWaterDepth());
-    jsonObj.add("designParameters", design);
-
-    JsonObject results = new JsonObject();
-    results.addProperty("boreWallThicknessMm", boreWallThickness);
-    results.addProperty("blockWallThicknessMm", blockWallThickness);
-    results.addProperty("testPressureBar", testPressure);
-    results.addProperty("connectorCapacityKN", connectorCapacity);
-    results.addProperty("totalValveCv", totalValveCv);
-    results.addProperty("actuatorForceKN", actuatorForce);
-    jsonObj.add("calculatedResults", results);
-
-    JsonObject weight = new JsonObject();
-    weight.addProperty("dryWeightTonnes", tree.getDryWeight());
-    weight.addProperty("submergedWeightTonnes", tree.getSubmergedWeight());
-    weight.addProperty("heightM", tree.getTreeHeight());
-    weight.addProperty("diameterM", tree.getTreeDiameter());
-    jsonObj.add("weight", weight);
-
-    // Cost estimation
-    JsonObject cost = new JsonObject();
-    cost.addProperty("totalCostUSD", totalCostUSD);
-    cost.addProperty("equipmentCostUSD", equipmentCostUSD);
-    cost.addProperty("installationCostUSD", installationCostUSD);
-    cost.addProperty("vesselDays", vesselDays);
-    cost.addProperty("totalManhours", totalManhours);
-    if (costEstimator != null) {
-      cost.addProperty("region", costEstimator.getRegion().name());
-      cost.addProperty("currency", costEstimator.getCurrency().name());
+    /**
+     * Calculate actuator sizing.
+     */
+    private void calculateActuatorSizing() {
+        double designPressure = tree.getDesignPressure();
+        // mm
+        double boreSize = tree.getBoreSizeInches() * 25.4;
+        // Force to overcome pressure differential
+        // m²
+        double seatArea = Math.PI * Math.pow(boreSize / 2, 2) / 1e6;
+        // kN
+        double pressureForce = designPressure * 100 * seatArea;
+        // Add friction and safety factor
+        actuatorForce = pressureForce * 1.5;
     }
-    jsonObj.add("costEstimation", cost);
 
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(jsonObj);
-  }
+    /**
+     * Calculate weight.
+     */
+    private void calculateWeight() {
+        double boreSize = tree.getBoreSizeInches();
+        double designPressure = tree.getDesignPressure();
+        // Empirical weight estimation based on pressure rating and bore size
+        // Base weight in tonnes
+        double baseWeight = 20.0;
+        // Scale with pressure rating
+        // Normalize to 10k psi
+        double pressureFactor = designPressure / 690;
+        // Scale with bore size
+        // Normalize to 5"
+        double sizeFactor = boreSize / 5.0;
+        double estimatedWeight = baseWeight * pressureFactor * Math.pow(sizeFactor, 1.5);
+        // Add for tree type
+        if (tree.getTreeType() == SubseaTree.TreeType.HORIZONTAL) {
+            // Horizontal trees slightly heavier
+            estimatedWeight *= 1.1;
+        } else if (tree.getTreeType() == SubseaTree.TreeType.DUAL_BORE) {
+            // Dual bore significantly heavier
+            estimatedWeight *= 1.6;
+        }
+        tree.setDryWeight(estimatedWeight);
+        tree.setSubmergedWeight(estimatedWeight * 0.87);
+    }
 
-  /**
-   * Get design results as Map.
-   *
-   * @return design results map
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> result = new LinkedHashMap<String, Object>();
-    result.put("equipmentName", tree.getName());
-    result.put("equipmentType", "SubseaTree");
-    result.put("treeType", tree.getTreeType().name());
-    result.put("boreWallThicknessMm", boreWallThickness);
-    result.put("blockWallThicknessMm", blockWallThickness);
-    result.put("testPressureBar", testPressure);
-    result.put("connectorCapacityKN", connectorCapacity);
-    result.put("actuatorForceKN", actuatorForce);
-    return result;
-  }
+    @Override
+    public void calculateCostEstimate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters
+    public Map<String, Object> getCostBreakdown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get design standard code.
-   *
-   * @return design standard code
-   */
-  public String getDesignStandardCode() {
-    return designStandardCode;
-  }
+    @Override
+    public List<Map<String, Object>> generateBillOfMaterials() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design standard code.
-   *
-   * @param designStandardCode design standard code
-   */
-  public void setDesignStandardCode(String designStandardCode) {
-    this.designStandardCode = designStandardCode;
-  }
+    public double getTotalCostUSD() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get bore wall thickness.
-   *
-   * @return wall thickness in mm
-   */
-  public double getBoreWallThickness() {
-    return boreWallThickness;
-  }
+    public double getEquipmentCostUSD() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get test pressure.
-   *
-   * @return test pressure in bar
-   */
-  public double getTestPressure() {
-    return testPressure;
-  }
+    public double getInstallationCostUSD() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get connector capacity.
-   *
-   * @return capacity in kN
-   */
-  public double getConnectorCapacity() {
-    return connectorCapacity;
-  }
+    public double getVesselDays() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalManhours() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRegion(SubseaCostEstimator.Region region) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // Getters
+    public String getDesignStandardCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDesignStandardCode(String designStandardCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBoreWallThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTestPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getConnectorCapacity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

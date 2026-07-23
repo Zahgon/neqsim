@@ -28,52 +28,34 @@ import neqsim.thermo.component.ComponentEosInterface;
  * @author Even Solbraa
  */
 public class AttractiveTermPrLeeKesler extends AttractiveTermPr {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructs a Lee-Kesler alpha term for the given PR component.
-   *
-   * @param component the EOS component holding critical properties and acentric factor
-   */
-  public AttractiveTermPrLeeKesler(ComponentEosInterface component) {
-    super(component);
-    m = 0.480 + 1.574 * component.getAcentricFactor()
-        - 0.176 * component.getAcentricFactor() * component.getAcentricFactor();
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public AttractiveTermPrLeeKesler clone() {
-    AttractiveTermPrLeeKesler attractiveTerm = null;
-    try {
-      attractiveTerm = (AttractiveTermPrLeeKesler) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructs a Lee-Kesler alpha term for the given PR component.
+     *
+     * @param component the EOS component holding critical properties and acentric factor
+     */
+    public AttractiveTermPrLeeKesler(ComponentEosInterface component) {
+        super(component);
+        m = 0.480 + 1.574 * component.getAcentricFactor() - 0.176 * component.getAcentricFactor() * component.getAcentricFactor();
     }
-    return attractiveTerm;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void init() {
-    m = 0.480 + 1.574 * getComponent().getAcentricFactor()
-        - 0.176 * getComponent().getAcentricFactor() * getComponent().getAcentricFactor();
-  }
+    @Override
+    public AttractiveTermPrLeeKesler clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Back-calculates the acentric factor from m using the LK/Soave quadratic.
-   *
-   * <p>
-   * Solves: -0.176 * omega^2 + 1.574 * omega + (0.480 - m) = 0
-   */
-  @Override
-  public void setm(double val) {
-    this.m = val;
-    neqsim.mathlib.nonlinearsolver.NewtonRhapson solve = new neqsim.mathlib.nonlinearsolver.NewtonRhapson();
-    solve.setOrder(2);
-    double[] acentricConstants = { -0.176, 1.574, (0.480 - this.m) };
-    solve.setConstants(acentricConstants);
-    getComponent().setAcentricFactor(solve.solve(0.2));
-  }
+    @Override
+    public void init() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setm(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

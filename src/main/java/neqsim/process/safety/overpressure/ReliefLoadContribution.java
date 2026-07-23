@@ -15,83 +15,57 @@ import java.io.Serializable;
  * @version 1.0
  */
 public final class ReliefLoadContribution implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final String itemName;
-  private final ReliefCause cause;
-  private final ReliefPhase phase;
-  private final double massFlowKgPerS;
-  private final boolean simultaneous;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Creates a relief load contribution.
-   *
-   * @param itemName the protected-item name; not null
-   * @param cause the governing relief cause; not null
-   * @param phase the relief phase; not null
-   * @param massFlowKgPerS the governing relief mass flow [kg/s]
-   * @param simultaneous true if this load is concurrent with the other network contributions
-   */
-  public ReliefLoadContribution(String itemName, ReliefCause cause, ReliefPhase phase, double massFlowKgPerS,
-      boolean simultaneous) {
-    this.itemName = itemName;
-    this.cause = cause;
-    this.phase = phase;
-    this.massFlowKgPerS = massFlowKgPerS;
-    this.simultaneous = simultaneous;
-  }
+    private final String itemName;
 
-  /**
-   * Gets the protected-item name.
-   *
-   * @return the item name
-   */
-  public String getItemName() {
-    return itemName;
-  }
+    private final ReliefCause cause;
 
-  /**
-   * Gets the governing relief cause.
-   *
-   * @return the relief cause
-   */
-  public ReliefCause getCause() {
-    return cause;
-  }
+    private final ReliefPhase phase;
 
-  /**
-   * Gets the relief phase.
-   *
-   * @return the relief phase
-   */
-  public ReliefPhase getPhase() {
-    return phase;
-  }
+    private final double massFlowKgPerS;
 
-  /**
-   * Gets the governing relief mass flow.
-   *
-   * @return the mass flow [kg/s]
-   */
-  public double getMassFlowKgPerS() {
-    return massFlowKgPerS;
-  }
+    private final boolean simultaneous;
 
-  /**
-   * Gets the governing relief mass flow in kg/hr.
-   *
-   * @return the mass flow [kg/hr]
-   */
-  public double getMassFlowKgPerHr() {
-    return massFlowKgPerS * 3600.0;
-  }
+    /**
+     * Creates a relief load contribution.
+     *
+     * @param itemName the protected-item name; not null
+     * @param cause the governing relief cause; not null
+     * @param phase the relief phase; not null
+     * @param massFlowKgPerS the governing relief mass flow [kg/s]
+     * @param simultaneous true if this load is concurrent with the other network contributions
+     */
+    public ReliefLoadContribution(String itemName, ReliefCause cause, ReliefPhase phase, double massFlowKgPerS, boolean simultaneous) {
+        this.itemName = itemName;
+        this.cause = cause;
+        this.phase = phase;
+        this.massFlowKgPerS = massFlowKgPerS;
+        this.simultaneous = simultaneous;
+    }
 
-  /**
-   * Returns whether this load is concurrent with the other network contributions.
-   *
-   * @return true if simultaneous
-   */
-  public boolean isSimultaneous() {
-    return simultaneous;
-  }
+    public String getItemName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReliefCause getCause() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReliefPhase getPhase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMassFlowKgPerS() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMassFlowKgPerHr() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSimultaneous() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

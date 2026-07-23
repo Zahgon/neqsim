@@ -13,50 +13,38 @@ package neqsim.process.research;
  * @version 1.0
  */
 public class MaterialNode {
-  private final String name;
-  private final String description;
-  private final String componentName;
 
-  /**
-   * Creates a material node.
-   *
-   * @param name node name; must be non-empty
-   * @param description short engineering description; may be empty
-   * @param componentName dominant component name; may be null
-   */
-  public MaterialNode(String name, String description, String componentName) {
-    if (name == null || name.trim().isEmpty()) {
-      throw new IllegalArgumentException("Material node name cannot be empty");
+    private final String name;
+
+    private final String description;
+
+    private final String componentName;
+
+    /**
+     * Creates a material node.
+     *
+     * @param name node name; must be non-empty
+     * @param description short engineering description; may be empty
+     * @param componentName dominant component name; may be null
+     */
+    public MaterialNode(String name, String description, String componentName) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Material node name cannot be empty");
+        }
+        this.name = name;
+        this.description = description == null ? "" : description;
+        this.componentName = componentName;
     }
-    this.name = name;
-    this.description = description == null ? "" : description;
-    this.componentName = componentName;
-  }
 
-  /**
-   * Gets the material node name.
-   *
-   * @return material node name
-   */
-  public String getName() {
-    return name;
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the material description.
-   *
-   * @return material description, possibly empty
-   */
-  public String getDescription() {
-    return description;
-  }
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the dominant component name.
-   *
-   * @return component name, or null when not component-specific
-   */
-  public String getComponentName() {
-    return componentName;
-  }
+    public String getComponentName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

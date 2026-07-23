@@ -16,175 +16,80 @@ import neqsim.thermo.mixingrule.CPAMixingRulesInterface;
  * @version $Id: $Id
  */
 public interface PhaseCPAInterface extends PhaseEosInterface {
-  /**
-   * Getter for property hcpatot.
-   *
-   * @return a double
-   */
-  double getHcpatot();
 
-  /**
-   * getCrossAssosiationScheme.
-   *
-   * @param comp1 a int
-   * @param comp2 a int
-   * @param site1 a int
-   * @param site2 a int
-   * @return a int
-   */
-  int getCrossAssosiationScheme(int comp1, int comp2, int site1, int site2);
+    /**
+     * Getter for property hcpatot.
+     *
+     * @return a double
+     */
+    double getHcpatot();
 
-  /**
-   * getGcpa.
-   *
-   * @return a double
-   */
-  public double getGcpa();
+    /**
+     * getCrossAssosiationScheme.
+     *
+     * @param comp1 a int
+     * @param comp2 a int
+     * @param site1 a int
+     * @param site2 a int
+     * @return a int
+     */
+    int getCrossAssosiationScheme(int comp1, int comp2, int site1, int site2);
 
-  /**
-   * getGcpav.
-   *
-   * @return a double
-   */
-  public double getGcpav();
+    /**
+     * getGcpa.
+     *
+     * @return a double
+     */
+    public double getGcpa();
 
-  /**
-   * getTotalNumberOfAccociationSites.
-   *
-   * @return a int
-   */
-  public int getTotalNumberOfAccociationSites();
+    /**
+     * getGcpav.
+     *
+     * @return a double
+     */
+    public double getGcpav();
 
-  /**
-   * setTotalNumberOfAccociationSites.
-   *
-   * @param totalNumberOfAccociationSites a int
-   */
-  public void setTotalNumberOfAccociationSites(int totalNumberOfAccociationSites);
+    /**
+     * getTotalNumberOfAccociationSites.
+     *
+     * @return a int
+     */
+    public int getTotalNumberOfAccociationSites();
 
-  /**
-   * getCpaMixingRule.
-   *
-   * @return a {@link neqsim.thermo.mixingrule.CPAMixingRulesInterface} object
-   */
-  public CPAMixingRulesInterface getCpaMixingRule();
+    /**
+     * setTotalNumberOfAccociationSites.
+     *
+     * @param totalNumberOfAccociationSites a int
+     */
+    public void setTotalNumberOfAccociationSites(int totalNumberOfAccociationSites);
 
-  // ==================== Default CPA Calculation Methods ====================
-  // These radial distribution functions are the same for all cubic EOS (SRK, PR, UMR)
-  // based on the simplified Carnahan-Starling hard-sphere model.
+    /**
+     * getCpaMixingRule.
+     *
+     * @return a {@link neqsim.thermo.mixingrule.CPAMixingRulesInterface} object
+     */
+    public CPAMixingRulesInterface getCpaMixingRule();
 
-  /**
-   * Calculate the sum of (1 - X_i) over all association sites, weighted by moles. This is used in the CPA contribution
-   * to Helmholtz energy.
-   *
-   * @return hCPA value
-   */
-  default double calc_hCPA() {
-    double htot = 0.0;
-    double tot = 0.0;
-    for (int i = 0; i < getNumberOfComponents(); i++) {
-      htot = 0.0;
-      for (int j = 0; j < getComponent(i).getNumberOfAssociationSites(); j++) {
-        htot += (1.0 - ((ComponentCPAInterface) getComponent(i)).getXsite()[j]);
-      }
-      tot += getComponent(i).getNumberOfMolesInPhase() * htot;
+    // ==================== Default CPA Calculation Methods ====================
+    // These radial distribution functions are the same for all cubic EOS (SRK, PR, UMR)
+    // based on the simplified Carnahan-Starling hard-sphere model.
+    default double calc_hCPA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return tot;
-  }
 
-  /**
-   * Calculate radial distribution function g at contact using simplified Carnahan-Starling.
-   *
-   * <p>
-   * g = (2 - b/4V) / (2 * (1 - b/4V)³)
-   * </p>
-   *
-   * <p>
-   * This formula is the same for all cubic EOS (SRK, PR, UMR) since it depends only on the co-volume parameter b, not
-   * on the attraction parameter a.
-   * </p>
-   *
-   * @return g value
-   */
-  default double calc_g() {
-    double molarVolume = getMolarVolume();
-    // Use B / numberOfMolesInPhase to get molar co-volume b
-    double b = getB() / getNumberOfMolesInPhase();
-    double eta = b / (4.0 * molarVolume);
-    double temp = 1.0 - eta;
-    return (2.0 - eta) / (2.0 * temp * temp * temp);
-  }
+    default double calc_g() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculate first volume derivative of ln(g).
-   *
-   * <p>
-   * d(ln g)/dV
-   * </p>
-   *
-   * @return d(ln g)/dV
-   */
-  default double calc_lngV() {
-    double totalVolume = getTotalVolume();
-    double B = getB();
-    double t = totalVolume;
-    double t2 = t * t;
-    double bOver4t = B / (4.0 * t);
-    double factor = B / (4.0 * t2);
-    return factor / (2.0 - bOver4t) - 3.0 * factor / (1.0 - bOver4t);
-  }
+    default double calc_lngV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculate second volume derivative of ln(g).
-   *
-   * <p>
-   * d²(ln g)/dV²
-   * </p>
-   *
-   * @return d²(ln g)/dV²
-   */
-  default double calc_lngVV() {
-    double totalVolume = getTotalVolume();
-    double B = getB();
-    double t = totalVolume;
-    double t2 = t * t;
-    double t3 = t2 * t;
-    double b2 = B * B;
-    double b3 = b2 * B;
-    double denom1 = 8.0 * t - B;
-    double denom1Sq = denom1 * denom1;
-    double denom2 = 4.0 * t - B;
-    double denom2Sq = denom2 * denom2;
-    double term = 640.0 * t3 - 216.0 * B * t2 + 24.0 * b2 * t - b3;
-    return 2.0 * term * B / t2 / denom1Sq / denom2Sq;
-  }
+    default double calc_lngVV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculate third volume derivative of ln(g).
-   *
-   * <p>
-   * d³(ln g)/dV³
-   * </p>
-   *
-   * @return d³(ln g)/dV³
-   */
-  default double calc_lngVVV() {
-    double totalVolume = getTotalVolume();
-    double B = getB();
-    double t = totalVolume;
-    double t2 = t * t;
-    double t3 = t2 * t;
-    double t4 = t3 * t;
-    double t5 = t4 * t;
-    double b2 = B * B;
-    double b3 = b2 * B;
-    double b4 = b3 * B;
-    double b5 = b4 * B;
-    double term = b5 + 17664.0 * t4 * B - 4192.0 * t3 * b2 + 528.0 * b3 * t2 - 36.0 * t * b4 - 30720.0 * t5;
-    double denom1 = B - 8.0 * t;
-    double denom1Cubed = denom1 * denom1 * denom1;
-    double denom2 = B - 4.0 * t;
-    double denom2Cubed = denom2 * denom2 * denom2;
-    return 4.0 * term * B / t3 / denom1Cubed / denom2Cubed;
-  }
+    default double calc_lngVVV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

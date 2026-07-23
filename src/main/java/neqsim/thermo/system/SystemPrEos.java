@@ -28,76 +28,63 @@ import neqsim.thermo.phase.PhasePureComponentSolid;
  * @version $Id: $Id
  */
 public class SystemPrEos extends SystemEos {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Default constructor creating a PR-EoS system at 298.15 K and 1 bara.
-   */
-  public SystemPrEos() {
-    this(298.15, 1.0, false);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructs a PR-EoS system at the specified temperature and pressure.
-   *
-   * @param T the temperature in Kelvin
-   * @param P the pressure in bara (absolute pressure)
-   */
-  public SystemPrEos(final double T, final double P) {
-    this(T, P, false);
-  }
-
-  /**
-   * Constructs a PR-EoS system with optional solid phase calculations.
-   *
-   * @param T the temperature in Kelvin
-   * @param P the pressure in bara (absolute pressure)
-   * @param checkForSolids set {@code true} to enable solid phase calculations
-   */
-  public SystemPrEos(final double T, final double P, final boolean checkForSolids) {
-    super(T, P, checkForSolids);
-    modelName = "PR-EOS";
-    getCharacterization().setTBPModel("PedersenPR");
-    attractiveTermNumber = 1;
-
-    for (int i = 0; i < numberOfPhases; i++) {
-      phaseArray[i] = new PhasePrEos();
-      phaseArray[i].setTemperature(T);
-      phaseArray[i].setPressure(P);
+    /**
+     * Default constructor creating a PR-EoS system at 298.15 K and 1 bara.
+     */
+    public SystemPrEos() {
+        this(298.15, 1.0, false);
     }
 
-    if (solidPhaseCheck) {
-      setNumberOfPhases(5);
-      phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
-      phaseArray[numberOfPhases - 1].setTemperature(T);
-      phaseArray[numberOfPhases - 1].setPressure(P);
-      phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+    /**
+     * Constructs a PR-EoS system at the specified temperature and pressure.
+     *
+     * @param T the temperature in Kelvin
+     * @param P the pressure in bara (absolute pressure)
+     */
+    public SystemPrEos(final double T, final double P) {
+        this(T, P, false);
     }
 
-    if (hydrateCheck) {
-      phaseArray[numberOfPhases - 1] = new PhaseHydrate();
-      phaseArray[numberOfPhases - 1].setTemperature(T);
-      phaseArray[numberOfPhases - 1].setPressure(P);
-      phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+    /**
+     * Constructs a PR-EoS system with optional solid phase calculations.
+     *
+     * @param T the temperature in Kelvin
+     * @param P the pressure in bara (absolute pressure)
+     * @param checkForSolids set {@code true} to enable solid phase calculations
+     */
+    public SystemPrEos(final double T, final double P, final boolean checkForSolids) {
+        super(T, P, checkForSolids);
+        modelName = "PR-EOS";
+        getCharacterization().setTBPModel("PedersenPR");
+        attractiveTermNumber = 1;
+        for (int i = 0; i < numberOfPhases; i++) {
+            phaseArray[i] = new PhasePrEos();
+            phaseArray[i].setTemperature(T);
+            phaseArray[i].setPressure(P);
+        }
+        if (solidPhaseCheck) {
+            setNumberOfPhases(5);
+            phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
+            phaseArray[numberOfPhases - 1].setTemperature(T);
+            phaseArray[numberOfPhases - 1].setPressure(P);
+            phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+        }
+        if (hydrateCheck) {
+            phaseArray[numberOfPhases - 1] = new PhaseHydrate();
+            phaseArray[numberOfPhases - 1].setTemperature(T);
+            phaseArray[numberOfPhases - 1].setPressure(P);
+            phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+        }
     }
-  }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Creates a deep copy of this {@code SystemPrEos} instance.
-   */
-  @Override
-  public SystemPrEos clone() {
-    SystemPrEos clonedSystem = null;
-    try {
-      clonedSystem = (SystemPrEos) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    @Override
+    public SystemPrEos clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return clonedSystem;
-  }
 }

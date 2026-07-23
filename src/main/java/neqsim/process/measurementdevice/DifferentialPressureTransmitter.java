@@ -12,69 +12,58 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version 1.0
  */
 public class DifferentialPressureTransmitter extends MeasurementDeviceBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  private StreamInterface highPressureStream;
-  private StreamInterface lowPressureStream;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Constructor with default name "DP Transmitter".
-   *
-   * @param highPressureStream the upstream / high-pressure stream
-   * @param lowPressureStream the downstream / low-pressure stream
-   */
-  public DifferentialPressureTransmitter(StreamInterface highPressureStream, StreamInterface lowPressureStream) {
-    this("DP Transmitter", highPressureStream, lowPressureStream);
-  }
+    private StreamInterface highPressureStream;
 
-  /**
-   * Constructor.
-   *
-   * @param name device tag (non-null)
-   * @param highPressureStream upstream stream
-   * @param lowPressureStream downstream stream
-   */
-  public DifferentialPressureTransmitter(String name, StreamInterface highPressureStream,
-      StreamInterface lowPressureStream) {
-    super(name, "bar");
-    if (highPressureStream == null || lowPressureStream == null) {
-      throw new IllegalArgumentException("both streams must be non-null");
+    private StreamInterface lowPressureStream;
+
+    /**
+     * Constructor with default name "DP Transmitter".
+     *
+     * @param highPressureStream the upstream / high-pressure stream
+     * @param lowPressureStream the downstream / low-pressure stream
+     */
+    public DifferentialPressureTransmitter(StreamInterface highPressureStream, StreamInterface lowPressureStream) {
+        this("DP Transmitter", highPressureStream, lowPressureStream);
     }
-    this.highPressureStream = highPressureStream;
-    this.lowPressureStream = lowPressureStream;
-  }
 
-  /**
-   * Returns the upstream (high) stream.
-   *
-   * @return stream
-   */
-  public StreamInterface getHighPressureStream() {
-    return highPressureStream;
-  }
+    /**
+     * Constructor.
+     *
+     * @param name device tag (non-null)
+     * @param highPressureStream upstream stream
+     * @param lowPressureStream downstream stream
+     */
+    public DifferentialPressureTransmitter(String name, StreamInterface highPressureStream, StreamInterface lowPressureStream) {
+        super(name, "bar");
+        if (highPressureStream == null || lowPressureStream == null) {
+            throw new IllegalArgumentException("both streams must be non-null");
+        }
+        this.highPressureStream = highPressureStream;
+        this.lowPressureStream = lowPressureStream;
+    }
 
-  /**
-   * Returns the downstream (low) stream.
-   *
-   * @return stream
-   */
-  public StreamInterface getLowPressureStream() {
-    return lowPressureStream;
-  }
+    public StreamInterface getHighPressureStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMeasuredValue(String unit) {
-    double pHigh = highPressureStream.getThermoSystem().getPressure(unit);
-    double pLow = lowPressureStream.getThermoSystem().getPressure(unit);
-    return applySignalModifiers(pHigh - pLow);
-  }
+    public StreamInterface getLowPressureStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    System.out.println(getName() + ": ΔP = " + getMeasuredValue("bar") + " bar");
-  }
+    @Override
+    public double getMeasuredValue(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

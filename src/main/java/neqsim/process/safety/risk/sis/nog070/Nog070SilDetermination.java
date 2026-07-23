@@ -44,151 +44,76 @@ import com.google.gson.GsonBuilder;
  */
 public class Nog070SilDetermination implements Serializable {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  private final Nog070SifType sifType;
-  private final double pfdAvg;
-  private final int achievedSil;
-  private final int minimumSil;
-  private final boolean compliant;
-  private final String message;
+    private final Nog070SifType sifType;
 
-  /**
-   * Constructs a NOG 070 SIL determination result.
-   *
-   * @param sifType the SIF type catalogued by NOG 070
-   * @param pfdAvg the calculated average probability of failure on demand
-   * @param achievedSil the SIL derived from PFD per IEC 61508/61511
-   * @param minimumSil the NOG 070 minimum SIL for the SIF type
-   * @param compliant true when achievedSil &ge; minimumSil
-   * @param message human readable summary
-   */
-  public Nog070SilDetermination(Nog070SifType sifType, double pfdAvg, int achievedSil, int minimumSil,
-      boolean compliant, String message) {
-    this.sifType = sifType;
-    this.pfdAvg = pfdAvg;
-    this.achievedSil = achievedSil;
-    this.minimumSil = minimumSil;
-    this.compliant = compliant;
-    this.message = message;
-  }
+    private final double pfdAvg;
 
-  /**
-   * Evaluates a SIF against the NOG 070 minimum SIL.
-   *
-   * <p>
-   * For {@link Nog070SifType#CUSTOM} use {@link #evaluate(Nog070SifType, double, int)} to supply the project-specific
-   * minimum.
-   * </p>
-   *
-   * @param sifType the SIF type
-   * @param pfdAvg the calculated average probability of failure on demand (dimensionless)
-   * @return a {@link Nog070SilDetermination} result
-   */
-  public static Nog070SilDetermination evaluate(Nog070SifType sifType, double pfdAvg) {
-    return evaluate(sifType, pfdAvg, Nog070SilCatalogue.getMinimumSil(sifType));
-  }
+    private final int achievedSil;
 
-  /**
-   * Evaluates a SIF against an explicit minimum SIL (useful for {@link Nog070SifType#CUSTOM}).
-   *
-   * @param sifType the SIF type
-   * @param pfdAvg the calculated average probability of failure on demand (dimensionless)
-   * @param minimumSil project-specific minimum SIL (1-4)
-   * @return a {@link Nog070SilDetermination} result
-   */
-  public static Nog070SilDetermination evaluate(Nog070SifType sifType, double pfdAvg, int minimumSil) {
-    if (sifType == null) {
-      throw new IllegalArgumentException("sifType must not be null");
+    private final int minimumSil;
+
+    private final boolean compliant;
+
+    private final String message;
+
+    /**
+     * Constructs a NOG 070 SIL determination result.
+     *
+     * @param sifType the SIF type catalogued by NOG 070
+     * @param pfdAvg the calculated average probability of failure on demand
+     * @param achievedSil the SIL derived from PFD per IEC 61508/61511
+     * @param minimumSil the NOG 070 minimum SIL for the SIF type
+     * @param compliant true when achievedSil &ge; minimumSil
+     * @param message human readable summary
+     */
+    public Nog070SilDetermination(Nog070SifType sifType, double pfdAvg, int achievedSil, int minimumSil, boolean compliant, String message) {
+        this.sifType = sifType;
+        this.pfdAvg = pfdAvg;
+        this.achievedSil = achievedSil;
+        this.minimumSil = minimumSil;
+        this.compliant = compliant;
+        this.message = message;
     }
-    if (Double.isNaN(pfdAvg) || pfdAvg <= 0.0 || pfdAvg >= 1.0) {
-      throw new IllegalArgumentException("pfdAvg must be in (0, 1), was " + pfdAvg);
+
+    public static Nog070SilDetermination evaluate(Nog070SifType sifType, double pfdAvg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (minimumSil < 0 || minimumSil > 4) {
-      throw new IllegalArgumentException("minimumSil must be in [0, 4], was " + minimumSil);
+
+    public static Nog070SilDetermination evaluate(Nog070SifType sifType, double pfdAvg, int minimumSil) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    int achieved = pfdToSil(pfdAvg);
-    boolean ok = achieved >= minimumSil;
-    String msg;
-    if (ok) {
-      msg = "Compliant: achieved SIL " + achieved + " >= NOG 070 minimum SIL " + minimumSil + " for " + sifType.name();
-    } else {
-      msg = "NOT compliant: achieved SIL " + achieved + " < NOG 070 minimum SIL " + minimumSil + " for "
-          + sifType.name() + ". Reduce PFD by factor " + Math.pow(10.0, minimumSil - achieved) + " or revise SIF.";
+
+    public static int pfdToSil(double pfdAvg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return new Nog070SilDetermination(sifType, pfdAvg, achieved, minimumSil, ok, msg);
-  }
 
-  /**
-   * Maps a PFD<sub>avg</sub> value to a SIL per IEC 61508 Part 1 Table 3.
-   *
-   * @param pfdAvg average probability of failure on demand
-   * @return SIL (0 if PFD &gt;= 0.1; 1..4 otherwise)
-   */
-  public static int pfdToSil(double pfdAvg) {
-    if (pfdAvg >= 1.0e-1) {
-      return 0;
+    public Nog070SifType getSifType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (pfdAvg >= 1.0e-2) {
-      return 1;
+
+    public double getPfdAvg() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (pfdAvg >= 1.0e-3) {
-      return 2;
+
+    public int getAchievedSil() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (pfdAvg >= 1.0e-4) {
-      return 3;
+
+    public int getMinimumSil() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return 4;
-  }
 
-  /**
-   * @return SIF type
-   */
-  public Nog070SifType getSifType() {
-    return sifType;
-  }
+    public boolean isCompliant() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return calculated average PFD
-   */
-  public double getPfdAvg() {
-    return pfdAvg;
-  }
+    public String getMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return SIL achieved per IEC 61508/61511 mapping
-   */
-  public int getAchievedSil() {
-    return achievedSil;
-  }
-
-  /**
-   * @return NOG 070 minimum SIL for this SIF type
-   */
-  public int getMinimumSil() {
-    return minimumSil;
-  }
-
-  /**
-   * @return true when achievedSil &ge; minimumSil
-   */
-  public boolean isCompliant() {
-    return compliant;
-  }
-
-  /**
-   * @return human readable summary
-   */
-  public String getMessage() {
-    return message;
-  }
-
-  /**
-   * Returns the result as pretty JSON.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

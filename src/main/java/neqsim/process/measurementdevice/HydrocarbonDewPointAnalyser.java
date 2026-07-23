@@ -14,99 +14,65 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class HydrocarbonDewPointAnalyser extends StreamMeasurementDeviceBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(WaterDewPointAnalyser.class);
 
-  private double referencePressure = 50.0;
-  private String method = "EOS";
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for WaterDewPointAnalyser.
-   *
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public HydrocarbonDewPointAnalyser(StreamInterface stream) {
-    this("HydrocarbonDewPointAnalyser", stream);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(WaterDewPointAnalyser.class);
 
-  /**
-   * Constructor for WaterDewPointAnalyser.
-   *
-   * @param name Name of WaterDewPointAnalyser
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public HydrocarbonDewPointAnalyser(String name, StreamInterface stream) {
-    super(name, "K", stream);
-    setConditionAnalysisMaxDeviation(1.0);
-  }
+    private double referencePressure = 50.0;
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    try {
-      // System.out.println("total water production [kg/dag]" +
-      // stream.getThermoSystem().getPhase(0).getComponent("water").getNumberOfmoles() *
-      // stream.getThermoSystem().getPhase(0).getComponent("water").getMolarMass()*3600*24);
-      // System.out.println("water in phase 1 (ppm) " +
-      // stream.getThermoSystem().getPhase(0).getComponent("water").getx()*1e6);
-    } finally {
+    private String method = "EOS";
+
+    /**
+     * Constructor for WaterDewPointAnalyser.
+     *
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public HydrocarbonDewPointAnalyser(StreamInterface stream) {
+        this("HydrocarbonDewPointAnalyser", stream);
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMeasuredValue(String unit) {
-    SystemInterface tempFluid = stream.getThermoSystem().clone();
-    if (tempFluid.hasComponent("water")) {
-      tempFluid.removeComponent("water");
+    /**
+     * Constructor for WaterDewPointAnalyser.
+     *
+     * @param name Name of WaterDewPointAnalyser
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public HydrocarbonDewPointAnalyser(String name, StreamInterface stream) {
+        super(name, "K", stream);
+        setConditionAnalysisMaxDeviation(1.0);
     }
-    tempFluid.setPressure(referencePressure);
-    tempFluid.setTemperature(-10.0, "C");
-    ThermodynamicOperations thermoOps = new ThermodynamicOperations(tempFluid);
-    try {
-      thermoOps.dewPointTemperatureFlash(false);
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return tempFluid.getTemperature(unit);
-  }
 
-  /**
-   * Getter for the field <code>referencePressure</code>.
-   *
-   * @return Reference pressure in bara
-   */
-  public double getReferencePressure() {
-    return referencePressure;
-  }
+    @Override
+    public double getMeasuredValue(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>referencePressure</code>.
-   *
-   * @param referencePressure Reference pressure to set in in bara
-   */
-  public void setReferencePressure(double referencePressure) {
-    this.referencePressure = referencePressure;
-  }
+    public double getReferencePressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>method</code>.
-   *
-   * @return a {@link java.lang.String} object
-   */
-  public String getMethod() {
-    return method;
-  }
+    public void setReferencePressure(double referencePressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>method</code>.
-   *
-   * @param method a {@link java.lang.String} object
-   */
-  public void setMethod(String method) {
-    this.method = method;
-  }
+    public String getMethod() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMethod(String method) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

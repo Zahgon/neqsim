@@ -10,85 +10,70 @@ import neqsim.thermo.phase.PhaseSpanWagnerEos;
  * @author esol
  */
 public class SystemSpanWagnerEos extends SystemEos {
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemSpanWagnerEos.
-   */
-  public SystemSpanWagnerEos() {
-    this(298.15, 1.0, false);
-  }
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemSpanWagnerEos.
-   *
-   * @param T a double
-   * @param P a double
-   */
-  public SystemSpanWagnerEos(double T, double P) {
-    this(T, P, false);
-  }
-
-  /**
-   * Constructor for SystemSpanWagnerEos.
-   *
-   * @param T a double
-   * @param P a double
-   * @param checkForSolids a boolean
-   */
-  public SystemSpanWagnerEos(double T, double P, boolean checkForSolids) {
-    super(T, P, checkForSolids);
-    modelName = "Span-Wagner";
-    for (int i = 0; i < numberOfPhases; i++) {
-      phaseArray[i] = new PhaseSpanWagnerEos();
-      phaseArray[i].setTemperature(T);
-      phaseArray[i].setPressure(P);
-      phaseArray[i].setType(phaseType[i]);
+    /**
+     * Constructor for SystemSpanWagnerEos.
+     */
+    public SystemSpanWagnerEos() {
+        this(298.15, 1.0, false);
     }
-    if (solidPhaseCheck) {
-      setNumberOfPhases(4);
-      phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
-      phaseArray[numberOfPhases - 1].setTemperature(T);
-      phaseArray[numberOfPhases - 1].setPressure(P);
-      phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+
+    /**
+     * Constructor for SystemSpanWagnerEos.
+     *
+     * @param T a double
+     * @param P a double
+     */
+    public SystemSpanWagnerEos(double T, double P) {
+        this(T, P, false);
     }
-    this.useVolumeCorrection(false);
-    addComponent("CO2", 1.0);
-    commonInitialization();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemSpanWagnerEos clone() {
-    return (SystemSpanWagnerEos) super.clone();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(String componentName, double moles) {
-    componentName = ComponentInterface.getComponentNameFromAlias(componentName);
-    if (!"CO2".equals(componentName)) {
-      throw new RuntimeException("SystemSpanWagnerEos supports only CO2");
+    /**
+     * Constructor for SystemSpanWagnerEos.
+     *
+     * @param T a double
+     * @param P a double
+     * @param checkForSolids a boolean
+     */
+    public SystemSpanWagnerEos(double T, double P, boolean checkForSolids) {
+        super(T, P, checkForSolids);
+        modelName = "Span-Wagner";
+        for (int i = 0; i < numberOfPhases; i++) {
+            phaseArray[i] = new PhaseSpanWagnerEos();
+            phaseArray[i].setTemperature(T);
+            phaseArray[i].setPressure(P);
+            phaseArray[i].setType(phaseType[i]);
+        }
+        if (solidPhaseCheck) {
+            setNumberOfPhases(4);
+            phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
+            phaseArray[numberOfPhases - 1].setTemperature(T);
+            phaseArray[numberOfPhases - 1].setPressure(P);
+            phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+        }
+        this.useVolumeCorrection(false);
+        addComponent("CO2", 1.0);
+        commonInitialization();
     }
-    super.addComponent(componentName, moles);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(ComponentInterface inComponent) {
-    String name = ComponentInterface.getComponentNameFromAlias(inComponent.getComponentName());
-    if (!"CO2".equals(name)) {
-      throw new RuntimeException("SystemSpanWagnerEos supports only CO2");
+    @Override
+    public SystemSpanWagnerEos clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    super.addComponent(inComponent);
-  }
 
-  /**
-   * Perform common initialisation tasks.
-   */
-  public void commonInitialization() {
-    setImplementedCompositionDeriativesofFugacity(false);
-    setImplementedPressureDeriativesofFugacity(false);
-    setImplementedTemperatureDeriativesofFugacity(false);
-  }
+    @Override
+    public void addComponent(String componentName, double moles) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addComponent(ComponentInterface inComponent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void commonInitialization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

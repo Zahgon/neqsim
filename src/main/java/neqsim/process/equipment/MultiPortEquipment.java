@@ -18,50 +18,43 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version $Id: $Id
  */
 public abstract class MultiPortEquipment extends ProcessEquipmentBaseClass {
-  private static final long serialVersionUID = 1000L;
 
-  /** Inlet streams connected to this equipment. */
-  protected final List<StreamInterface> inletStreams = new ArrayList<StreamInterface>();
+    private static final long serialVersionUID = 1000L;
 
-  /** Outlet streams connected to this equipment. */
-  protected final List<StreamInterface> outletStreams = new ArrayList<StreamInterface>();
+    /**
+     * Inlet streams connected to this equipment.
+     */
+    protected final List<StreamInterface> inletStreams = new ArrayList<StreamInterface>();
 
-  /**
-   * Creates a multi-port equipment with the given name.
-   *
-   * @param name equipment name
-   */
-  public MultiPortEquipment(String name) {
-    super(name);
-  }
+    /**
+     * Outlet streams connected to this equipment.
+     */
+    protected final List<StreamInterface> outletStreams = new ArrayList<StreamInterface>();
 
-  /**
-   * Adds an inlet stream.
-   *
-   * @param stream the inlet stream to add
-   */
-  public void addInletStream(StreamInterface stream) {
-    inletStreams.add(stream);
-  }
+    /**
+     * Creates a multi-port equipment with the given name.
+     *
+     * @param name equipment name
+     */
+    public MultiPortEquipment(String name) {
+        super(name);
+    }
 
-  /**
-   * Adds an outlet stream.
-   *
-   * @param stream the outlet stream to add
-   */
-  public void addOutletStream(StreamInterface stream) {
-    outletStreams.add(stream);
-  }
+    public void addInletStream(StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public List<StreamInterface> getInletStreams() {
-    return Collections.unmodifiableList(inletStreams);
-  }
+    public void addOutletStream(StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public List<StreamInterface> getOutletStreams() {
-    return Collections.unmodifiableList(outletStreams);
-  }
+    @Override
+    public List<StreamInterface> getInletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<StreamInterface> getOutletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

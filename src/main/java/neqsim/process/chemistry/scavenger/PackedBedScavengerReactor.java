@@ -43,308 +43,127 @@ import neqsim.process.chemistry.util.StandardsRegistry;
  */
 public class PackedBedScavengerReactor implements Serializable {
 
-  private static final long serialVersionUID = 1000L;
+    private static final long serialVersionUID = 1000L;
 
-  // Inputs
-  private double bedDiameterM = 0.5;
-  private double bedHeightM = 2.0;
-  private double bedVoidage = 0.4;
-  private double scavengerLoadingMolPerKg = 5.0;
-  private double scavengerBulkDensityKgM3 = 1100.0;
-  private double stoichiometricRatio = 1.0;
-  private double rateConstantPerS = 5.0;
-  private double inletConcentrationMolM3 = 1.0;
-  private double volumetricFlowM3PerS = 0.01;
-  private int numberOfCells = 50;
-  private double simulationTimeS = 3600.0 * 24.0 * 30.0;
-  private int timeSteps = 200;
-  private double breakthroughFraction = 0.05;
+    // Inputs
+    private double bedDiameterM = 0.5;
 
-  // Outputs
-  private final List<Double> timeSeriesS = new ArrayList<Double>();
-  private final List<Double> outletConcentrationProfile = new ArrayList<Double>();
-  private final List<Double> bedUtilisationProfile = new ArrayList<Double>();
-  private double breakthroughTimeS = Double.POSITIVE_INFINITY;
-  private double totalH2sRemovedKg = 0.0;
-  private double finalBedUtilisation = 0.0;
-  private boolean evaluated = false;
+    private double bedHeightM = 2.0;
 
-  // Atomic weight H2S (g/mol)
-  private static final double MM_H2S = 34.08;
+    private double bedVoidage = 0.4;
 
-  /**
-   * Default constructor.
-   */
-  public PackedBedScavengerReactor() {
-  }
+    private double scavengerLoadingMolPerKg = 5.0;
 
-  // ─── Setters ────────────────────────────────────────────
+    private double scavengerBulkDensityKgM3 = 1100.0;
 
-  /**
-   * Sets bed geometry.
-   *
-   * @param diameterM bed inner diameter [m]
-   * @param heightM bed packed height [m]
-   * @param voidage bed voidage (0..1)
-   * @return this for chaining
-   */
-  public PackedBedScavengerReactor setGeometry(double diameterM, double heightM, double voidage) {
-    this.bedDiameterM = diameterM;
-    this.bedHeightM = heightM;
-    this.bedVoidage = Math.max(0.05, Math.min(0.95, voidage));
-    return this;
-  }
+    private double stoichiometricRatio = 1.0;
 
-  /**
-   * Sets scavenger media properties.
-   *
-   * @param loadingMolPerKg active site loading [mol/kg media]
-   * @param bulkDensityKgM3 packed bulk density [kg/m3]
-   * @param stoichiometricRatio mol H2S consumed per mol active site (~1.0 triazine, ~0.6 Fe2O3)
-   * @return this for chaining
-   */
-  public PackedBedScavengerReactor setMedia(double loadingMolPerKg, double bulkDensityKgM3,
-      double stoichiometricRatio) {
-    this.scavengerLoadingMolPerKg = loadingMolPerKg;
-    this.scavengerBulkDensityKgM3 = bulkDensityKgM3;
-    this.stoichiometricRatio = stoichiometricRatio;
-    return this;
-  }
+    private double rateConstantPerS = 5.0;
 
-  /**
-   * Sets the volumetric reaction rate constant (lumped first-order in H2S) at fresh bed.
-   *
-   * @param kPerS rate constant [1/s], typical 1-50 for triazine, 0.1-5 for Fe oxide
-   * @return this for chaining
-   */
-  public PackedBedScavengerReactor setRateConstant(double kPerS) {
-    this.rateConstantPerS = kPerS;
-    return this;
-  }
+    private double inletConcentrationMolM3 = 1.0;
 
-  /**
-   * Sets feed conditions.
-   *
-   * @param cInletMolM3 inlet H2S molar concentration [mol/m3]
-   * @param qM3PerS volumetric flow rate [m3/s]
-   * @return this for chaining
-   */
-  public PackedBedScavengerReactor setFeed(double cInletMolM3, double qM3PerS) {
-    this.inletConcentrationMolM3 = cInletMolM3;
-    this.volumetricFlowM3PerS = qM3PerS;
-    return this;
-  }
+    private double volumetricFlowM3PerS = 0.01;
 
-  /**
-   * Sets discretisation (axial cells, time steps).
-   *
-   * @param nCells number of axial cells (10..1000)
-   * @param nTimeSteps number of time steps for breakthrough curve
-   * @return this for chaining
-   */
-  public PackedBedScavengerReactor setDiscretisation(int nCells, int nTimeSteps) {
-    this.numberOfCells = Math.max(5, Math.min(1000, nCells));
-    this.timeSteps = Math.max(10, nTimeSteps);
-    return this;
-  }
+    private int numberOfCells = 50;
 
-  /**
-   * Sets simulation horizon and breakthrough threshold.
-   *
-   * @param simTimeS total simulated service time [s]
-   * @param breakFrac outlet concentration fraction defining breakthrough (0..1)
-   * @return this for chaining
-   */
-  public PackedBedScavengerReactor setSimulationTime(double simTimeS, double breakFrac) {
-    this.simulationTimeS = simTimeS;
-    this.breakthroughFraction = Math.max(1e-3, Math.min(0.5, breakFrac));
-    return this;
-  }
+    private double simulationTimeS = 3600.0 * 24.0 * 30.0;
 
-  // ─── Calculation ────────────────────────────────────────
+    private int timeSteps = 200;
 
-  /**
-   * Simulates the breakthrough curve and saturation history.
-   *
-   * @return this for chaining
-   */
-  public PackedBedScavengerReactor evaluate() {
-    timeSeriesS.clear();
-    outletConcentrationProfile.clear();
-    bedUtilisationProfile.clear();
+    private double breakthroughFraction = 0.05;
 
-    double bedVolumeM3 = Math.PI / 4.0 * bedDiameterM * bedDiameterM * bedHeightM;
-    double cellVolumeM3 = bedVolumeM3 / numberOfCells;
-    double mediaMassPerCellKg = cellVolumeM3 * (1.0 - bedVoidage) * scavengerBulkDensityKgM3;
-    double initialCapacityPerCellMol = mediaMassPerCellKg * scavengerLoadingMolPerKg
-        / Math.max(stoichiometricRatio, 1e-6);
-    double totalCapacityMol = initialCapacityPerCellMol * numberOfCells;
+    // Outputs
+    private final List<Double> timeSeriesS = new ArrayList<Double>();
 
-    // Cell residence time tau = V_cell * voidage / Q
-    double tauPerCellS = cellVolumeM3 * bedVoidage / Math.max(volumetricFlowM3PerS, 1e-12);
+    private final List<Double> outletConcentrationProfile = new ArrayList<Double>();
 
-    double[] remainingCapacity = new double[numberOfCells];
-    for (int i = 0; i < numberOfCells; i++) {
-      remainingCapacity[i] = initialCapacityPerCellMol;
+    private final List<Double> bedUtilisationProfile = new ArrayList<Double>();
+
+    private double breakthroughTimeS = Double.POSITIVE_INFINITY;
+
+    private double totalH2sRemovedKg = 0.0;
+
+    private double finalBedUtilisation = 0.0;
+
+    private boolean evaluated = false;
+
+    // Atomic weight H2S (g/mol)
+    private static final double MM_H2S = 34.08;
+
+    /**
+     * Default constructor.
+     */
+    public PackedBedScavengerReactor() {
     }
 
-    double dtS = simulationTimeS / timeSteps;
-    double totalRemovedMol = 0.0;
-    breakthroughTimeS = Double.POSITIVE_INFINITY;
-
-    for (int step = 0; step < timeSteps; step++) {
-      double tNow = (step + 1) * dtS;
-      double cIn = inletConcentrationMolM3;
-      double cellInletC = cIn;
-      double cellOutletC = cIn;
-
-      for (int i = 0; i < numberOfCells; i++) {
-        if (remainingCapacity[i] <= 0.0) {
-          // exhausted cell — no removal
-          continue;
-        }
-        double activityFraction = remainingCapacity[i] / initialCapacityPerCellMol;
-        double kLocal = rateConstantPerS * activityFraction;
-        // Plug-flow first-order: C_out = C_in * exp(-k * tau)
-        cellOutletC = cellInletC * Math.exp(-kLocal * tauPerCellS);
-        double removedMolS = volumetricFlowM3PerS * (cellInletC - cellOutletC);
-        double consumedMol = removedMolS * dtS;
-        if (consumedMol > remainingCapacity[i]) {
-          consumedMol = remainingCapacity[i];
-          // partial breakthrough through this cell
-          cellOutletC = cellInletC - consumedMol / (volumetricFlowM3PerS * dtS);
-        }
-        remainingCapacity[i] -= consumedMol;
-        totalRemovedMol += consumedMol;
-        cellInletC = cellOutletC;
-      }
-      timeSeriesS.add(tNow);
-      outletConcentrationProfile.add(cellOutletC);
-      double consumedTotal = 0.0;
-      for (int i = 0; i < numberOfCells; i++) {
-        consumedTotal += (initialCapacityPerCellMol - remainingCapacity[i]);
-      }
-      double util = totalCapacityMol > 0.0 ? consumedTotal / totalCapacityMol : 0.0;
-      bedUtilisationProfile.add(util);
-
-      if (Double.isInfinite(breakthroughTimeS) && cellOutletC >= breakthroughFraction * cIn) {
-        breakthroughTimeS = tNow;
-      }
+    // ─── Setters ────────────────────────────────────────────
+    public PackedBedScavengerReactor setGeometry(double diameterM, double heightM, double voidage) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    totalH2sRemovedKg = totalRemovedMol * MM_H2S / 1000.0;
-    finalBedUtilisation = bedUtilisationProfile.isEmpty() ? 0.0
-        : bedUtilisationProfile.get(bedUtilisationProfile.size() - 1);
-    evaluated = true;
-    return this;
-  }
+    public PackedBedScavengerReactor setMedia(double loadingMolPerKg, double bulkDensityKgM3, double stoichiometricRatio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // ─── Getters ────────────────────────────────────────────
+    public PackedBedScavengerReactor setRateConstant(double kPerS) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the simulated time series.
-   *
-   * @return list of times [s]
-   */
-  public List<Double> getTimeSeriesS() {
-    return new ArrayList<Double>(timeSeriesS);
-  }
+    public PackedBedScavengerReactor setFeed(double cInletMolM3, double qM3PerS) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the outlet concentration history.
-   *
-   * @return list of outlet H2S concentrations [mol/m3]
-   */
-  public List<Double> getOutletConcentrationProfile() {
-    return new ArrayList<Double>(outletConcentrationProfile);
-  }
+    public PackedBedScavengerReactor setDiscretisation(int nCells, int nTimeSteps) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the bed utilisation profile (fraction of capacity consumed at each time).
-   *
-   * @return list of utilisation fractions in [0,1]
-   */
-  public List<Double> getBedUtilisationProfile() {
-    return new ArrayList<Double>(bedUtilisationProfile);
-  }
+    public PackedBedScavengerReactor setSimulationTime(double simTimeS, double breakFrac) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the breakthrough time.
-   *
-   * @return breakthrough time [s]; positive infinity if no breakthrough within simulated horizon
-   */
-  public double getBreakthroughTimeS() {
-    return breakthroughTimeS;
-  }
+    // ─── Calculation ────────────────────────────────────────
+    public PackedBedScavengerReactor evaluate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the cumulative H2S mass removed.
-   *
-   * @return removed mass [kg]
-   */
-  public double getTotalH2sRemovedKg() {
-    return totalH2sRemovedKg;
-  }
+    // ─── Getters ────────────────────────────────────────────
+    public List<Double> getTimeSeriesS() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the final bed utilisation at the end of simulation.
-   *
-   * @return utilisation fraction
-   */
-  public double getFinalBedUtilisation() {
-    return finalBedUtilisation;
-  }
+    public List<Double> getOutletConcentrationProfile() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns true if {@link #evaluate()} has been invoked.
-   *
-   * @return true if evaluated
-   */
-  public boolean isEvaluated() {
-    return evaluated;
-  }
+    public List<Double> getBedUtilisationProfile() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns standards used by this reactor model.
-   *
-   * @return list of standard reference maps
-   */
-  public List<Map<String, Object>> getStandardsApplied() {
-    return StandardsRegistry.toMapList(StandardsRegistry.NACE_TM0169);
-  }
+    public double getBreakthroughTimeS() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a structured map representation.
-   *
-   * @return ordered map
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("bedDiameterM", bedDiameterM);
-    map.put("bedHeightM", bedHeightM);
-    map.put("bedVoidage", bedVoidage);
-    map.put("scavengerLoadingMolPerKg", scavengerLoadingMolPerKg);
-    map.put("scavengerBulkDensityKgM3", scavengerBulkDensityKgM3);
-    map.put("stoichiometricRatio", stoichiometricRatio);
-    map.put("rateConstantPerS", rateConstantPerS);
-    map.put("inletConcentrationMolM3", inletConcentrationMolM3);
-    map.put("volumetricFlowM3PerS", volumetricFlowM3PerS);
-    map.put("numberOfCells", numberOfCells);
-    map.put("breakthroughFraction", breakthroughFraction);
-    map.put("breakthroughTimeS", breakthroughTimeS);
-    map.put("totalH2sRemovedKg", totalH2sRemovedKg);
-    map.put("finalBedUtilisation", finalBedUtilisation);
-    map.put("standardsApplied", getStandardsApplied());
-    return map;
-  }
+    public double getTotalH2sRemovedKg() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a JSON representation.
-   *
-   * @return pretty-printed JSON string
-   */
-  public String toJson() {
-    Gson gson = new GsonBuilder().setPrettyPrinting().serializeNulls().serializeSpecialFloatingPointValues().create();
-    return gson.toJson(toMap());
-  }
+    public double getFinalBedUtilisation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isEvaluated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Map<String, Object>> getStandardsApplied() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

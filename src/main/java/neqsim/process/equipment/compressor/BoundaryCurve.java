@@ -12,110 +12,72 @@ import org.apache.commons.math3.fitting.WeightedObservedPoints;
  * @author esol
  */
 public abstract class BoundaryCurve implements BoundaryCurveInterface {
-  private static final long serialVersionUID = 1000L;
 
-  protected double[] flow;
-  protected double[] head;
-  protected double[] chartConditions;
-  protected boolean isActive = false;
+    private static final long serialVersionUID = 1000L;
 
-  protected WeightedObservedPoints flowFitter = new WeightedObservedPoints();
-  protected PolynomialFunction flowFitterFunc = null;
+    protected double[] flow;
 
-  /**
-   * Constructor for BoundaryCurve.
-   */
-  protected BoundaryCurve() {
-  }
+    protected double[] head;
 
-  /**
-   * Constructor for BoundaryCurve.
-   *
-   * @param flow an array of double objects
-   * @param head an array of double objects
-   */
-  protected BoundaryCurve(double[] flow, double[] head) {
-    setCurve(null, flow, head);
-  }
+    protected double[] chartConditions;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setCurve(double[] chartConditions, double[] flow, double[] head) {
-    this.flow = flow;
-    this.head = head;
-    this.chartConditions = chartConditions;
-    flowFitter = new WeightedObservedPoints();
-    for (int i = 0; i < flow.length; i++) {
-      flowFitter.add(head[i], flow[i]);
+    protected boolean isActive = false;
+
+    protected WeightedObservedPoints flowFitter = new WeightedObservedPoints();
+
+    protected PolynomialFunction flowFitterFunc = null;
+
+    /**
+     * Constructor for BoundaryCurve.
+     */
+    protected BoundaryCurve() {
     }
-    PolynomialCurveFitter fitter = PolynomialCurveFitter.create(2);
-    flowFitterFunc = new PolynomialFunction(fitter.fit(flowFitter.toList()));
-    isActive = true;
-  }
 
-  /**
-   * Get flow values defining the curve.
-   *
-   * @return an array of double objects
-   */
-  public double[] getFlow() {
-    return flow;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getFlow(double head) {
-    return flowFitterFunc.value(head);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isActive() {
-    return isActive;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setActive(boolean isActive) {
-    this.isActive = isActive;
-  }
-
-  /**
-   * Get head values defining the curve.
-   *
-   * @return an array of double objects
-   */
-  public double[] getHead() {
-    return head;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + Arrays.hashCode(chartConditions);
-    result = prime * result + Arrays.hashCode(flow);
-    result = prime * result + Arrays.hashCode(head);
-    result = prime * result + Objects.hash(flowFitterFunc, isActive);
-    return result;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
+    /**
+     * Constructor for BoundaryCurve.
+     *
+     * @param flow an array of double objects
+     * @param head an array of double objects
+     */
+    protected BoundaryCurve(double[] flow, double[] head) {
+        setCurve(null, flow, head);
     }
-    if (obj == null) {
-      return false;
+
+    @Override
+    public void setCurve(double[] chartConditions, double[] flow, double[] head) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (getClass() != obj.getClass()) {
-      return false;
+
+    public double[] getFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    BoundaryCurve other = (BoundaryCurve) obj;
-    return Arrays.equals(chartConditions, other.chartConditions) && Arrays.equals(flow, other.flow)
-        && Arrays.equals(head, other.head) && Objects.equals(flowFitterFunc, other.flowFitterFunc)
-        && isActive == other.isActive;
-  }
+
+    @Override
+    public double getFlow(double head) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setActive(boolean isActive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getHead() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

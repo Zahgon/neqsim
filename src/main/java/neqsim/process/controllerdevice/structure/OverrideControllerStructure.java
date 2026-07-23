@@ -16,94 +16,74 @@ import neqsim.process.controllerdevice.ControllerDeviceInterface;
  * @version 1.0
  */
 public class OverrideControllerStructure implements ControlStructureInterface {
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Selection strategy for the override structure.
-   */
-  public enum SelectionType {
-    /** Select the controller output with the highest value. */
-    HIGH_SELECT,
-    /** Select the controller output with the lowest value. */
-    LOW_SELECT
-  }
+    private static final long serialVersionUID = 1000;
 
-  private final ControllerDeviceInterface primaryController;
-  private final ControllerDeviceInterface overrideController;
-  private final SelectionType selectionType;
-  private double output = 0.0;
-  private boolean overrideActive = false;
-  private boolean isActive = true;
+    /**
+     * Selection strategy for the override structure.
+     */
+    public enum SelectionType {
 
-  /**
-   * Create an override control structure.
-   *
-   * @param primaryController the normal-operation controller
-   * @param overrideController the safety/override controller
-   * @param selectionType HIGH_SELECT or LOW_SELECT
-   */
-  public OverrideControllerStructure(ControllerDeviceInterface primaryController,
-      ControllerDeviceInterface overrideController, SelectionType selectionType) {
-    this.primaryController = primaryController;
-    this.overrideController = overrideController;
-    this.selectionType = selectionType;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void runTransient(double dt) {
-    if (!isActive) {
-      return;
+        /**
+         * Select the controller output with the highest value.
+         */
+        HIGH_SELECT,
+        /**
+         * Select the controller output with the lowest value.
+         */
+        LOW_SELECT
     }
-    primaryController.runTransient(primaryController.getResponse(), dt);
-    overrideController.runTransient(overrideController.getResponse(), dt);
 
-    double primaryOut = primaryController.getResponse();
-    double overrideOut = overrideController.getResponse();
+    private final ControllerDeviceInterface primaryController;
 
-    if (selectionType == SelectionType.HIGH_SELECT) {
-      overrideActive = overrideOut > primaryOut;
-      output = Math.max(primaryOut, overrideOut);
-    } else {
-      overrideActive = overrideOut < primaryOut;
-      output = Math.min(primaryOut, overrideOut);
+    private final ControllerDeviceInterface overrideController;
+
+    private final SelectionType selectionType;
+
+    private double output = 0.0;
+
+    private boolean overrideActive = false;
+
+    private boolean isActive = true;
+
+    /**
+     * Create an override control structure.
+     *
+     * @param primaryController the normal-operation controller
+     * @param overrideController the safety/override controller
+     * @param selectionType HIGH_SELECT or LOW_SELECT
+     */
+    public OverrideControllerStructure(ControllerDeviceInterface primaryController, ControllerDeviceInterface overrideController, SelectionType selectionType) {
+        this.primaryController = primaryController;
+        this.overrideController = overrideController;
+        this.selectionType = selectionType;
     }
-  }
 
-  /**
-   * Check whether the override controller is currently dominating the output.
-   *
-   * @return {@code true} if the override controller output was selected, {@code false} if the primary controller is in
-   * control
-   */
-  public boolean isOverrideActive() {
-    return overrideActive;
-  }
+    @Override
+    public void runTransient(double dt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the selection type of this override structure.
-   *
-   * @return the selection type
-   */
-  public SelectionType getSelectionType() {
-    return selectionType;
-  }
+    public boolean isOverrideActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getOutput() {
-    return output;
-  }
+    public SelectionType getSelectionType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setActive(boolean isActive) {
-    this.isActive = isActive;
-  }
+    @Override
+    public double getOutput() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isActive() {
-    return isActive;
-  }
+    @Override
+    public void setActive(boolean isActive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

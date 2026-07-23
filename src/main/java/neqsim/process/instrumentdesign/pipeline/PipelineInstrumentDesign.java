@@ -22,94 +22,49 @@ import neqsim.process.instrumentdesign.InstrumentSpecification;
  * @version 1.0
  */
 public class PipelineInstrumentDesign extends InstrumentDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Whether pig detection instruments are included. */
-  private boolean includePigDetection = true;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Whether leak detection instrumentation is included. */
-  private boolean includeLeakDetection = true;
+    /**
+     * Whether pig detection instruments are included.
+     */
+    private boolean includePigDetection = true;
 
-  /**
-   * Constructor for PipelineInstrumentDesign.
-   *
-   * @param processEquipment the pipeline equipment
-   */
-  public PipelineInstrumentDesign(ProcessEquipmentInterface processEquipment) {
-    super(processEquipment);
-  }
+    /**
+     * Whether leak detection instrumentation is included.
+     */
+    private boolean includeLeakDetection = true;
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    super.calcDesign();
-
-    // === Pressure instrumentation ===
-    getInstrumentList().add(new InstrumentSpecification("PT", "Inlet Pressure", 0.0, 200.0, "bara", "AI"));
-    getInstrumentList().add(new InstrumentSpecification("PT", "Outlet Pressure", 0.0, 200.0, "bara", "AI"));
-
-    // PSHH: Overpressure protection
-    if (isIncludeSafetyInstruments()) {
-      getInstrumentList().add(new InstrumentSpecification("PSHH", "Overpressure Trip", "DI", getDefaultSilLevel()));
+    /**
+     * Constructor for PipelineInstrumentDesign.
+     *
+     * @param processEquipment the pipeline equipment
+     */
+    public PipelineInstrumentDesign(ProcessEquipmentInterface processEquipment) {
+        super(processEquipment);
     }
 
-    // === Temperature instrumentation ===
-    getInstrumentList().add(new InstrumentSpecification("TT", "Inlet Temperature", -50.0, 200.0, "degC", "AI"));
-    getInstrumentList().add(new InstrumentSpecification("TT", "Outlet Temperature", -50.0, 200.0, "degC", "AI"));
-
-    // === Flow instrumentation ===
-    getInstrumentList().add(new InstrumentSpecification("FT", "Pipeline Flow", 0.0, 100.0, "%", "AI"));
-
-    // === Leak detection ===
-    if (includeLeakDetection) {
-      // PSLL: Low pressure alarm for leak detection
-      if (isIncludeSafetyInstruments()) {
-        getInstrumentList()
-            .add(new InstrumentSpecification("PSLL", "Low Pressure (Leak Detection)", "DI", getDefaultSilLevel()));
-      }
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // === Pig detection ===
-    if (includePigDetection) {
-      getInstrumentList().add(new InstrumentSpecification("ZS", "Pig Signaller Inlet", "DI", 0));
-      getInstrumentList().add(new InstrumentSpecification("ZS", "Pig Signaller Outlet", "DI", 0));
+    public boolean isIncludePigDetection() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Check if pig detection is included.
-   *
-   * @return true if included
-   */
-  public boolean isIncludePigDetection() {
-    return includePigDetection;
-  }
+    public void setIncludePigDetection(boolean includePigDetection) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether pig detection is included.
-   *
-   * @param includePigDetection true to include
-   */
-  public void setIncludePigDetection(boolean includePigDetection) {
-    this.includePigDetection = includePigDetection;
-  }
+    public boolean isIncludeLeakDetection() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if leak detection is included.
-   *
-   * @return true if included
-   */
-  public boolean isIncludeLeakDetection() {
-    return includeLeakDetection;
-  }
-
-  /**
-   * Set whether leak detection is included.
-   *
-   * @param includeLeakDetection true to include
-   */
-  public void setIncludeLeakDetection(boolean includeLeakDetection) {
-    this.includeLeakDetection = includeLeakDetection;
-  }
+    public void setIncludeLeakDetection(boolean includeLeakDetection) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

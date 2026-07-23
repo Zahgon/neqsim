@@ -55,179 +55,95 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version $Id: $Id
  */
 public class BlowdownValve extends ThrottlingValve {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /** Indicates if blowdown valve has been activated (ESD triggered). */
-  private boolean isActivated = false;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** Time required for valve to fully open (seconds). */
-  private double openingTime = 5.0; // Default 5 seconds to open
+    /**
+     * Indicates if blowdown valve has been activated (ESD triggered).
+     */
+    private boolean isActivated = false;
 
-  /** Track if valve opening is in progress. */
-  private boolean isOpening = false;
+    /**
+     * Time required for valve to fully open (seconds).
+     */
+    // Default 5 seconds to open
+    private double openingTime = 5.0;
 
-  /** Time elapsed since activation started (seconds). */
-  private double timeElapsed = 0.0;
+    /**
+     * Track if valve opening is in progress.
+     */
+    private boolean isOpening = false;
 
-  /**
-   * Constructor for BlowdownValve.
-   *
-   * @param name name of blowdown valve
-   */
-  public BlowdownValve(String name) {
-    super(name);
-    // Blowdown valves start closed (fail-closed for safety)
-    setPercentValveOpening(0.0);
-  }
+    /**
+     * Time elapsed since activation started (seconds).
+     */
+    private double timeElapsed = 0.0;
 
-  /**
-   * Constructor for BlowdownValve.
-   *
-   * @param name name of blowdown valve
-   * @param inletStream inlet stream to valve
-   */
-  public BlowdownValve(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    // Blowdown valves start closed (fail-closed for safety)
-    setPercentValveOpening(0.0);
-  }
-
-  /**
-   * Sets the valve opening time.
-   *
-   * @param openingTime time in seconds for valve to open completely
-   */
-  public void setOpeningTime(double openingTime) {
-    this.openingTime = Math.max(0.1, openingTime); // Minimum 0.1 seconds
-    // Use the valve opening travel time mechanism
-    setOpeningTravelTime(openingTime);
-  }
-
-  /**
-   * Gets the configured opening time.
-   *
-   * @return opening time in seconds
-   */
-  public double getOpeningTime() {
-    return openingTime;
-  }
-
-  /**
-   * Checks if blowdown valve is activated.
-   *
-   * @return true if valve has been activated (ESD triggered)
-   */
-  public boolean isActivated() {
-    return isActivated;
-  }
-
-  /**
-   * Activates the blowdown valve (simulates ESD trigger).
-   *
-   * <p>
-   * When activated, the valve will begin opening according to the configured opening time. This simulates the emergency
-   * shutdown system triggering the blowdown valve to depressurize the equipment.
-   * </p>
-   */
-  public void activate() {
-    if (!isActivated) {
-      isActivated = true;
-      isOpening = true;
-      timeElapsed = 0.0;
-      // Start opening the valve
-      setPercentValveOpening(0.0);
-    }
-  }
-
-  /**
-   * Resets the blowdown valve to its initial closed state.
-   *
-   * <p>
-   * This simulates the process of resetting the ESD system after an emergency event. In real operations, this would
-   * require operator action and verification that the system is safe to restart.
-   * </p>
-   */
-  public void reset() {
-    isActivated = false;
-    isOpening = false;
-    timeElapsed = 0.0;
-    setPercentValveOpening(0.0);
-  }
-
-  /**
-   * Manually closes the blowdown valve.
-   *
-   * <p>
-   * This allows manual closure of the valve after depressurization is complete.
-   * </p>
-   */
-  public void close() {
-    setPercentValveOpening(0.0);
-    isOpening = false;
-  }
-
-  /**
-   * Gets the current time elapsed since activation.
-   *
-   * @return time elapsed in seconds
-   */
-  public double getTimeElapsed() {
-    return timeElapsed;
-  }
-
-  /**
-   * Performs dynamic simulation step with automatic opening logic.
-   *
-   * <p>
-   * If the valve has been activated, it will gradually open according to the configured opening time until fully open
-   * (100%).
-   * </p>
-   *
-   * @param dt time step in seconds
-   * @param id unique identifier for this calculation
-   */
-  @Override
-  public void runTransient(double dt, UUID id) {
-    if (isActivated && isOpening) {
-      // Increment time elapsed
-      timeElapsed += dt;
-
-      // Calculate opening percentage based on time
-      double openingFraction = Math.min(1.0, timeElapsed / openingTime);
-      double targetOpening = openingFraction * 100.0;
-
-      // Set valve opening
-      setPercentValveOpening(targetOpening);
-
-      // Check if fully open
-      if (openingFraction >= 1.0) {
-        isOpening = false;
-      }
+    /**
+     * Constructor for BlowdownValve.
+     *
+     * @param name name of blowdown valve
+     */
+    public BlowdownValve(String name) {
+        super(name);
+        // Blowdown valves start closed (fail-closed for safety)
+        setPercentValveOpening(0.0);
     }
 
-    // Run base class transient calculation
-    super.runTransient(dt, id);
-  }
+    /**
+     * Constructor for BlowdownValve.
+     *
+     * @param name name of blowdown valve
+     * @param inletStream inlet stream to valve
+     */
+    public BlowdownValve(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        // Blowdown valves start closed (fail-closed for safety)
+        setPercentValveOpening(0.0);
+    }
 
-  /**
-   * Checks if valve is currently in the process of opening.
-   *
-   * @return true if valve is opening
-   */
-  public boolean isOpening() {
-    return isOpening;
-  }
+    public void setOpeningTime(double openingTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets a string representation of the blowdown valve state.
-   *
-   * @return string describing valve state including activation status
-   */
-  @Override
-  public String toString() {
-    return getName() + " [Blowdown Valve] - Opening: " + String.format("%.1f", getPercentValveOpening())
-        + "%, Activated: " + (isActivated ? "YES" : "NO") + ", Opening: " + (isOpening ? "YES" : "NO")
-        + ", Time Elapsed: " + String.format("%.1f", timeElapsed) + "s";
-  }
+    public double getOpeningTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isActivated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void activate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTimeElapsed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void runTransient(double dt, UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isOpening() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

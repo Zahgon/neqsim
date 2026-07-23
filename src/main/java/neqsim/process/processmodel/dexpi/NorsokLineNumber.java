@@ -23,124 +23,88 @@ package neqsim.process.processmodel.dexpi;
  */
 final class NorsokLineNumber {
 
-  /** Nominal pipe size including the inch double-quote, e.g. {@code 6"}. */
-  private String size;
-  /** Fluid / service code, e.g. {@code PG} (process gas). */
-  private String fluidCode;
-  /** Sequential line number, e.g. {@code 1001}. */
-  private String sequence;
-  /** Piping (material) class, e.g. {@code A1B}. */
-  private String pipingClass;
-  /** Optional insulation code, e.g. {@code H25} or {@code PP}. */
-  private String insulation;
+    /**
+     * Nominal pipe size including the inch double-quote, e.g. {@code 6"}.
+     */
+    private String size;
 
-  /** Creates an empty line-number builder. */
-  NorsokLineNumber() {
-  }
+    /**
+     * Fluid / service code, e.g. {@code PG} (process gas).
+     */
+    private String fluidCode;
 
-  /**
-   * Sets the nominal pipe size. A bare number is suffixed with the inch mark.
-   *
-   * @param sizeValue nominal size such as {@code "6"} or {@code "6\""} (may be null)
-   * @return this builder
-   */
-  NorsokLineNumber size(String sizeValue) {
-    if (sizeValue == null || sizeValue.trim().isEmpty()) {
-      this.size = null;
-    } else {
-      String s = sizeValue.trim();
-      this.size = s.endsWith("\"") ? s : s + "\"";
+    /**
+     * Sequential line number, e.g. {@code 1001}.
+     */
+    private String sequence;
+
+    /**
+     * Piping (material) class, e.g. {@code A1B}.
+     */
+    private String pipingClass;
+
+    /**
+     * Optional insulation code, e.g. {@code H25} or {@code PP}.
+     */
+    private String insulation;
+
+    /**
+     * Creates an empty line-number builder.
+     */
+    NorsokLineNumber() {
     }
-    return this;
-  }
 
-  /**
-   * Sets the fluid / service code.
-   *
-   * @param code fluid code such as {@code "PG"} or {@code "HC"} (may be null)
-   * @return this builder
-   */
-  NorsokLineNumber fluidCode(String code) {
-    this.fluidCode = trimToNull(code);
-    return this;
-  }
-
-  /**
-   * Sets the sequential line number.
-   *
-   * @param seq sequence such as {@code "1001"} (may be null)
-   * @return this builder
-   */
-  NorsokLineNumber sequence(String seq) {
-    this.sequence = trimToNull(seq);
-    return this;
-  }
-
-  /**
-   * Sets the piping (material) class.
-   *
-   * @param clazz piping class such as {@code "A1B"} or {@code "150#"} (may be null)
-   * @return this builder
-   */
-  NorsokLineNumber pipingClass(String clazz) {
-    this.pipingClass = trimToNull(clazz);
-    return this;
-  }
-
-  /**
-   * Sets the insulation code.
-   *
-   * @param code insulation code such as {@code "H25"} (heat conservation) or {@code "PP"} (personnel protection) (may
-   * be null)
-   * @return this builder
-   */
-  NorsokLineNumber insulation(String code) {
-    this.insulation = trimToNull(code);
-    return this;
-  }
-
-  /**
-   * Builds the complete hyphen-separated line number, omitting empty fields.
-   *
-   * @return the composed line number (never null; empty string if no fields are set)
-   */
-  String build() {
-    StringBuilder sb = new StringBuilder();
-    appendField(sb, size);
-    appendField(sb, fluidCode);
-    appendField(sb, sequence);
-    appendField(sb, pipingClass);
-    appendField(sb, insulation);
-    return sb.toString();
-  }
-
-  /**
-   * Appends a field with a leading hyphen when the builder already has content.
-   *
-   * @param sb the target buffer
-   * @param field the field value (skipped when null)
-   */
-  private static void appendField(StringBuilder sb, String field) {
-    if (field == null) {
-      return;
+    NorsokLineNumber size(String sizeValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (sb.length() > 0) {
-      sb.append('-');
-    }
-    sb.append(field);
-  }
 
-  /**
-   * Trims a string, returning null when the result is empty.
-   *
-   * @param value the input (may be null)
-   * @return the trimmed value, or null when blank
-   */
-  private static String trimToNull(String value) {
-    if (value == null) {
-      return null;
+    NorsokLineNumber fluidCode(String code) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String t = value.trim();
-    return t.isEmpty() ? null : t;
-  }
+
+    NorsokLineNumber sequence(String seq) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    NorsokLineNumber pipingClass(String clazz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    NorsokLineNumber insulation(String code) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    String build() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Appends a field with a leading hyphen when the builder already has content.
+     *
+     * @param sb the target buffer
+     * @param field the field value (skipped when null)
+     */
+    private static void appendField(StringBuilder sb, String field) {
+        if (field == null) {
+            return;
+        }
+        if (sb.length() > 0) {
+            sb.append('-');
+        }
+        sb.append(field);
+    }
+
+    /**
+     * Trims a string, returning null when the result is empty.
+     *
+     * @param value the input (may be null)
+     * @return the trimmed value, or null when blank
+     */
+    private static String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String t = value.trim();
+        return t.isEmpty() ? null : t;
+    }
 }

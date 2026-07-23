@@ -67,238 +67,139 @@ import neqsim.thermo.system.SystemSrkEos;
  * @version 1.0
  */
 public class SeparatorGymEnv extends GymEnvironment {
-  private static final long serialVersionUID = 1000L;
 
-  private ProcessSystem process;
-  private Stream feed;
-  private Separator separator;
-  private ThrottlingValve liquidValve;
+    private static final long serialVersionUID = 1000L;
 
-  // State variables
-  private double liquidLevel = 0.5;
-  private double valvePosition = 0.5;
-  private double levelSetpoint = 0.5;
+    private ProcessSystem process;
 
-  // Bounds for normalization
-  private double maxPressure = 100.0; // bar
-  private double minTemp = 250.0;
-  private double maxTemp = 350.0;
-  private double maxFeedFlow = 200.0; // kg/hr
+    private Stream feed;
 
-  /**
-   * Create separator gym environment with default parameters.
-   */
-  public SeparatorGymEnv() {
-    initializeSpaces();
-    initializeProcess();
-  }
+    private Separator separator;
 
-  private void initializeSpaces() {
-    envId = "NeqSim-Separator-v1";
+    private ThrottlingValve liquidValve;
 
-    // Observation space: 8 dimensions
-    observationDim = 8;
-    observationLow = new double[] { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0 };
-    observationHigh = new double[] { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 };
+    // State variables
+    private double liquidLevel = 0.5;
 
-    // Action space: 1 dimension (valve delta)
-    actionDim = 1;
-    actionLow = new double[] { -0.1 };
-    actionHigh = new double[] { 0.1 };
+    private double valvePosition = 0.5;
 
-    maxEpisodeSteps = 500;
-  }
+    private double levelSetpoint = 0.5;
 
-  private void initializeProcess() {
-    // Create a simple separation process
-    SystemInterface fluid = new SystemSrkEos(280.0, 50.0);
-    fluid.addComponent("methane", 0.8);
-    fluid.addComponent("ethane", 0.1);
-    fluid.addComponent("propane", 0.05);
-    fluid.addComponent("n-pentane", 0.05);
-    fluid.setMixingRule("classic");
-    fluid.setMultiPhaseCheck(true);
+    // Bounds for normalization
+    // bar
+    private double maxPressure = 100.0;
 
-    feed = new Stream("Feed", fluid);
-    feed.setFlowRate(100.0, "kg/hr");
+    private double minTemp = 250.0;
 
-    separator = new Separator("Separator", feed);
+    private double maxTemp = 350.0;
 
-    Stream liquidOut = new Stream("Liquid Out", separator.getLiquidOutStream());
-    liquidValve = new ThrottlingValve("LCV", liquidOut);
-    liquidValve.setOutletPressure(20.0);
+    // kg/hr
+    private double maxFeedFlow = 200.0;
 
-    Stream gasOut = new Stream("Gas Out", separator.getGasOutStream());
-
-    process = new ProcessSystem();
-    process.add(feed);
-    process.add(separator);
-    process.add(liquidValve);
-    process.add(liquidOut);
-    process.add(gasOut);
-  }
-
-  @Override
-  protected double[] resetInternal(Map<String, Object> options) {
-    // Reset to random initial state
-    liquidLevel = 0.3 + Math.random() * 0.4; // [0.3, 0.7]
-    valvePosition = 0.4 + Math.random() * 0.2; // [0.4, 0.6]
-
-    // Randomize setpoint if options provided
-    if (options != null && options.containsKey("setpoint")) {
-      levelSetpoint = (Double) options.get("setpoint");
-    } else {
-      levelSetpoint = 0.5;
+    /**
+     * Create separator gym environment with default parameters.
+     */
+    public SeparatorGymEnv() {
+        initializeSpaces();
+        initializeProcess();
     }
 
-    // Randomize feed conditions
-    double feedFlow = 80.0 + Math.random() * 40.0;
-    feed.setFlowRate(feedFlow, "kg/hr");
-    double temp = minTemp + Math.random() * (maxTemp - minTemp);
-    feed.setTemperature(temp, "K");
-
-    // Run initial simulation
-    process.run();
-
-    return getObservation();
-  }
-
-  @Override
-  protected StepResult stepInternal(double[] action) {
-    // Apply action (valve position change)
-    double valveDelta = action[0];
-    valvePosition = Math.max(0.05, Math.min(0.95, valvePosition + valveDelta));
-
-    // Map valve position to outlet pressure (affects liquid outflow)
-    double outletPressure = 10.0 + valvePosition * 30.0; // 10-40 bar
-    liquidValve.setOutletPressure(outletPressure);
-
-    // Simulate level dynamics (simplified)
-    double feedRate = feed.getFluid().getFlowRate("kg/hr");
-    double liquidOutRate = getLiquidOutflowRate();
-    double levelChange = (feedRate * 0.3 - liquidOutRate) / 1000.0;
-    liquidLevel = Math.max(0.0, Math.min(1.0, liquidLevel + levelChange));
-
-    // Add some feed variability
-    if (Math.random() < 0.1) {
-      double newFeed = feed.getFluid().getFlowRate("kg/hr") * (0.9 + Math.random() * 0.2);
-      feed.setFlowRate(Math.max(50.0, Math.min(150.0, newFeed)), "kg/hr");
+    private void initializeSpaces() {
+        envId = "NeqSim-Separator-v1";
+        // Observation space: 8 dimensions
+        observationDim = 8;
+        observationLow = new double[] { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0 };
+        observationHigh = new double[] { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 };
+        // Action space: 1 dimension (valve delta)
+        actionDim = 1;
+        actionLow = new double[] { -0.1 };
+        actionHigh = new double[] { 0.1 };
+        maxEpisodeSteps = 500;
     }
 
-    // Run simulation
-    process.run();
-
-    // Compute reward
-    double levelError = liquidLevel - levelSetpoint;
-    double reward = 1.0; // Survival bonus
-    reward -= 10.0 * levelError * levelError; // Setpoint tracking
-    reward -= 0.1 * valveDelta * valveDelta; // Action smoothness
-
-    // Check termination
-    boolean terminated = false;
-    Map<String, Object> info = new HashMap<>();
-    info.put("liquid_level", liquidLevel);
-    info.put("valve_position", valvePosition);
-    info.put("level_error", levelError);
-
-    // Hard constraint: level out of bounds
-    if (liquidLevel < 0.05 || liquidLevel > 0.95) {
-      reward -= 100.0;
-      terminated = true;
-      info.put("termination_reason", "level_out_of_bounds");
+    private void initializeProcess() {
+        // Create a simple separation process
+        SystemInterface fluid = new SystemSrkEos(280.0, 50.0);
+        fluid.addComponent("methane", 0.8);
+        fluid.addComponent("ethane", 0.1);
+        fluid.addComponent("propane", 0.05);
+        fluid.addComponent("n-pentane", 0.05);
+        fluid.setMixingRule("classic");
+        fluid.setMultiPhaseCheck(true);
+        feed = new Stream("Feed", fluid);
+        feed.setFlowRate(100.0, "kg/hr");
+        separator = new Separator("Separator", feed);
+        Stream liquidOut = new Stream("Liquid Out", separator.getLiquidOutStream());
+        liquidValve = new ThrottlingValve("LCV", liquidOut);
+        liquidValve.setOutletPressure(20.0);
+        Stream gasOut = new Stream("Gas Out", separator.getGasOutStream());
+        process = new ProcessSystem();
+        process.add(feed);
+        process.add(separator);
+        process.add(liquidValve);
+        process.add(liquidOut);
+        process.add(gasOut);
     }
 
-    return new StepResult(getObservation(), reward, terminated, false, info);
-  }
-
-  private double[] getObservation() {
-    SystemInterface fluid = separator.getFluid();
-
-    double pressure = fluid != null ? fluid.getPressure("bar") / maxPressure : 0.5;
-    double temperature = fluid != null ? (fluid.getTemperature("K") - minTemp) / (maxTemp - minTemp) : 0.5;
-    double feedFlow = feed.getFluid().getFlowRate("kg/hr") / maxFeedFlow;
-
-    double gasDensity = 0.5;
-    double liquidDensity = 0.5;
-    if (fluid != null && fluid.getNumberOfPhases() > 0) {
-      gasDensity = Math.min(1.0, fluid.getPhase(0).getDensity("kg/m3") / 100.0);
-      if (fluid.getNumberOfPhases() > 1) {
-        liquidDensity = Math.min(1.0, fluid.getPhase(1).getDensity("kg/m3") / 800.0);
-      }
+    @Override
+    protected double[] resetInternal(Map<String, Object> options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double levelError = (liquidLevel - levelSetpoint) / 0.5; // Normalized error
+    @Override
+    protected StepResult stepInternal(double[] action) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return new double[] { liquidLevel, pressure, temperature, feedFlow, gasDensity, liquidDensity, levelError,
-        valvePosition };
-  }
+    private double[] getObservation() {
+        SystemInterface fluid = separator.getFluid();
+        double pressure = fluid != null ? fluid.getPressure("bar") / maxPressure : 0.5;
+        double temperature = fluid != null ? (fluid.getTemperature("K") - minTemp) / (maxTemp - minTemp) : 0.5;
+        double feedFlow = feed.getFluid().getFlowRate("kg/hr") / maxFeedFlow;
+        double gasDensity = 0.5;
+        double liquidDensity = 0.5;
+        if (fluid != null && fluid.getNumberOfPhases() > 0) {
+            gasDensity = Math.min(1.0, fluid.getPhase(0).getDensity("kg/m3") / 100.0);
+            if (fluid.getNumberOfPhases() > 1) {
+                liquidDensity = Math.min(1.0, fluid.getPhase(1).getDensity("kg/m3") / 800.0);
+            }
+        }
+        // Normalized error
+        double levelError = (liquidLevel - levelSetpoint) / 0.5;
+        return new double[] { liquidLevel, pressure, temperature, feedFlow, gasDensity, liquidDensity, levelError, valvePosition };
+    }
 
-  private double getLiquidOutflowRate() {
-    // Simplified: outflow depends on valve position and level
-    return valvePosition * liquidLevel * 50.0; // kg/hr
-  }
+    private double getLiquidOutflowRate() {
+        // Simplified: outflow depends on valve position and level
+        // kg/hr
+        return valvePosition * liquidLevel * 50.0;
+    }
 
-  /**
-   * Set level setpoint.
-   *
-   * @param setpoint target level [0-1]
-   */
-  public void setLevelSetpoint(double setpoint) {
-    this.levelSetpoint = Math.max(0.1, Math.min(0.9, setpoint));
-  }
+    public void setLevelSetpoint(double setpoint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get level setpoint.
-   *
-   * @return current setpoint
-   */
-  public double getLevelSetpoint() {
-    return levelSetpoint;
-  }
+    public double getLevelSetpoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get current liquid level.
-   *
-   * @return level [0-1]
-   */
-  public double getLiquidLevel() {
-    return liquidLevel;
-  }
+    public double getLiquidLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get current valve position.
-   *
-   * @return position [0-1]
-   */
-  public double getValvePosition() {
-    return valvePosition;
-  }
+    public double getValvePosition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the underlying process system.
-   *
-   * @return process
-   */
-  public ProcessSystem getProcess() {
-    return process;
-  }
+    public ProcessSystem getProcess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get observation feature names.
-   *
-   * @return feature names
-   */
-  public String[] getObservationNames() {
-    return new String[] { "liquid_level", "pressure", "temperature", "feed_flow", "gas_density", "liquid_density",
-        "level_error", "valve_position" };
-  }
+    public String[] getObservationNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get action names.
-   *
-   * @return action names
-   */
-  public String[] getActionNames() {
-    return new String[] { "valve_delta" };
-  }
+    public String[] getActionNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

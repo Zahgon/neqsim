@@ -9,55 +9,45 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class GasChromotograpyhBase extends neqsim.standards.Standard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  String unit = "mol%";
 
-  /**
-   * Constructor for GasChromotograpyhBase.
-   *
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public GasChromotograpyhBase(SystemInterface thermoSystem) {
-    super("gas chromotography", "Gas composition", thermoSystem);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public void calculate() {
-    thermoSystem.init(0);
-    thermoSystem.init(0);
-  }
+    String unit = "mol%";
 
-  /** {@inheritDoc} */
-  @Override
-  public double getValue(String componentName, String returnUnit) {
-    unit = returnUnit;
-    if (returnUnit.equals("mol%")) {
-      return 100 * thermoSystem.getPhase(0).getComponent(componentName).getz();
+    /**
+     * Constructor for GasChromotograpyhBase.
+     *
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public GasChromotograpyhBase(SystemInterface thermoSystem) {
+        super("gas chromotography", "Gas composition", thermoSystem);
     }
-    if (returnUnit.equals("mg/m3")) {
-      return thermoSystem.getPhase(0).getComponent(componentName).getz() * 1.0e6;
-    } else {
-      return thermoSystem.getPhase(0).getComponent(componentName).getz();
+
+    @Override
+    public void calculate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getValue(String componentName) {
-    return thermoSystem.getPhase(0).getComponent(componentName).getz();
-  }
+    @Override
+    public double getValue(String componentName, String returnUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getUnit(String returnParameter) {
-    return unit;
-  }
+    @Override
+    public double getValue(String componentName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isOnSpec() {
-    return true;
-  }
+    @Override
+    public String getUnit(String returnParameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isOnSpec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

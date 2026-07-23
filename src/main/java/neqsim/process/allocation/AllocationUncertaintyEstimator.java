@@ -55,531 +55,285 @@ import neqsim.process.equipment.stream.StreamInterface;
  */
 public class AllocationUncertaintyEstimator implements Serializable {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
-
-  /** Logger instance. */
-  private static final Logger logger = LogManager.getLogger(AllocationUncertaintyEstimator.class);
-
-  /** Magnitude below which a tiny negative variance from round-off is clipped to zero. */
-  private double negativeClipTolerance = 1.0e-12;
-
-  /**
-   * Result of an uncertainty-propagation run: per-source, per-custody, per-component variances of the allocated
-   * component flow plus aggregated totals.
-   */
-  public static class UncertaintyResult implements Serializable {
-    /** Serialization version UID. */
+    /**
+     * Serialization version UID.
+     */
     private static final long serialVersionUID = 1000L;
 
-    /** Schema version identifier for {@link #toJson()}. */
-    public static final String SCHEMA_VERSION = "1.0";
-
-    /** Source names, length {@code S}. */
-    private final String[] sourceNames;
-
-    /** Custody outlet names, length {@code C}. */
-    private final String[] custodyNames;
-
-    /** Custody product types, length {@code C}. */
-    private final ProductType[] custodyTypes;
-
-    /** Component names, length {@code K}. */
-    private final String[] componentNames;
-
-    /** Component molar masses (kg/kmol), length {@code K}. */
-    private final double[] molarMass;
-
-    /** Per-source per-custody per-component allocated-flow variance (mole/sec)^2. */
-    private final double[][][] allocMoleVariance;
-
-    /** Source name to index lookup. */
-    private final Map<String, Integer> sourceIndex;
-
-    /** Custody name to index lookup. */
-    private final Map<String, Integer> custodyIndex;
+    /**
+     * Logger instance.
+     */
+    private static final Logger logger = LogManager.getLogger(AllocationUncertaintyEstimator.class);
 
     /**
-     * Creates an uncertainty result.
-     *
-     * @param sourceNames source names; must be non-null and length {@code S}
-     * @param custodyNames custody outlet names; must be non-null and length {@code C}
-     * @param custodyTypes product types of each custody outlet; must be non-null and length {@code C}
-     * @param componentNames component names; must be non-null and length {@code K}
-     * @param molarMass component molar masses in kg/kmol; must be non-null and length {@code K}
-     * @param allocMoleVariance per-source per-custody per-component allocated-flow variance in (mole/sec)^2; must be
-     * non-null and shape {@code [S][C][K]}
+     * Magnitude below which a tiny negative variance from round-off is clipped to zero.
      */
-    public UncertaintyResult(String[] sourceNames, String[] custodyNames, ProductType[] custodyTypes,
-        String[] componentNames, double[] molarMass, double[][][] allocMoleVariance) {
-      this.sourceNames = sourceNames.clone();
-      this.custodyNames = custodyNames.clone();
-      this.custodyTypes = custodyTypes.clone();
-      this.componentNames = componentNames.clone();
-      this.molarMass = molarMass.clone();
-      this.allocMoleVariance = allocMoleVariance;
-      this.sourceIndex = new LinkedHashMap<>();
-      for (int i = 0; i < sourceNames.length; i++) {
-        sourceIndex.put(sourceNames[i], i);
-      }
-      this.custodyIndex = new LinkedHashMap<>();
-      for (int i = 0; i < custodyNames.length; i++) {
-        custodyIndex.put(custodyNames[i], i);
-      }
-    }
+    private double negativeClipTolerance = 1.0e-12;
 
     /**
-     * Gets the variance of the allocated total molar flow from a source to a custody outlet, summed over independent
-     * component contributions.
-     *
-     * @param source the source name; must be a registered source
-     * @param custody the custody outlet name; must be a registered outlet
-     * @return the variance in (mole/sec)^2
+     * Result of an uncertainty-propagation run: per-source, per-custody, per-component variances of the allocated
+     * component flow plus aggregated totals.
      */
-    public double getAllocatedFlowVariance(String source, String custody) {
-      int s = lookup(sourceIndex, source, "source");
-      int c = lookup(custodyIndex, custody, "custody");
-      double sum = 0.0;
-      for (int k = 0; k < componentNames.length; k++) {
-        sum += allocMoleVariance[s][c][k];
-      }
-      return sum;
-    }
+    public static class UncertaintyResult implements Serializable {
 
-    /**
-     * Gets the one-sigma standard deviation of the allocated total molar flow from a source to a custody outlet.
-     *
-     * @param source the source name; must be a registered source
-     * @param custody the custody outlet name; must be a registered outlet
-     * @return the standard deviation in mole/sec
-     */
-    public double getAllocatedFlowStdDevMoles(String source, String custody) {
-      return Math.sqrt(getAllocatedFlowVariance(source, custody));
-    }
+        /**
+         * Serialization version UID.
+         */
+        private static final long serialVersionUID = 1000L;
 
-    /**
-     * Gets the one-sigma standard deviation of the allocated total mass flow from a source to a custody outlet.
-     *
-     * @param source the source name; must be a registered source
-     * @param custody the custody outlet name; must be a registered outlet
-     * @return the standard deviation in kg/hr
-     */
-    public double getAllocatedFlowStdDevKgPerHr(String source, String custody) {
-      int s = lookup(sourceIndex, source, "source");
-      int c = lookup(custodyIndex, custody, "custody");
-      double sum = 0.0;
-      for (int k = 0; k < componentNames.length; k++) {
-        double mass = molarMass[k] * 3.6;
-        sum += allocMoleVariance[s][c][k] * mass * mass;
-      }
-      return Math.sqrt(sum);
-    }
+        /**
+         * Schema version identifier for {@link #toJson()}.
+         */
+        public static final String SCHEMA_VERSION = "1.0";
 
-    /**
-     * Gets the one-sigma standard deviation of the allocated component flow from a source to a custody outlet.
-     *
-     * @param source the source name; must be a registered source
-     * @param custody the custody outlet name; must be a registered outlet
-     * @param component the component name; must be on the master slate
-     * @return the standard deviation in mole/sec
-     */
-    public double getAllocatedComponentFlowStdDevMoles(String source, String custody, String component) {
-      int s = lookup(sourceIndex, source, "source");
-      int c = lookup(custodyIndex, custody, "custody");
-      int k = componentIndexOf(component);
-      return Math.sqrt(allocMoleVariance[s][c][k]);
-    }
+        /**
+         * Source names, length {@code S}.
+         */
+        private final String[] sourceNames;
 
-    /**
-     * Gets the one-sigma standard deviation of the total product allocation of a given type for a source, summed over
-     * all custody outlets of that product type.
-     *
-     * @param source the source name; must be a registered source
-     * @param productType the product type (e.g. GAS, OIL, WATER)
-     * @param unit either {@code "mole/sec"} or {@code "kg/hr"}
-     * @return the standard deviation in the requested unit
-     */
-    public double getProductAllocationStdDev(String source, ProductType productType, String unit) {
-      int s = lookup(sourceIndex, source, "source");
-      double sum = 0.0;
-      for (int c = 0; c < custodyNames.length; c++) {
-        if (custodyTypes[c] != productType) {
-          continue;
+        /**
+         * Custody outlet names, length {@code C}.
+         */
+        private final String[] custodyNames;
+
+        /**
+         * Custody product types, length {@code C}.
+         */
+        private final ProductType[] custodyTypes;
+
+        /**
+         * Component names, length {@code K}.
+         */
+        private final String[] componentNames;
+
+        /**
+         * Component molar masses (kg/kmol), length {@code K}.
+         */
+        private final double[] molarMass;
+
+        /**
+         * Per-source per-custody per-component allocated-flow variance (mole/sec)^2.
+         */
+        private final double[][][] allocMoleVariance;
+
+        /**
+         * Source name to index lookup.
+         */
+        private final Map<String, Integer> sourceIndex;
+
+        /**
+         * Custody name to index lookup.
+         */
+        private final Map<String, Integer> custodyIndex;
+
+        /**
+         * Creates an uncertainty result.
+         *
+         * @param sourceNames source names; must be non-null and length {@code S}
+         * @param custodyNames custody outlet names; must be non-null and length {@code C}
+         * @param custodyTypes product types of each custody outlet; must be non-null and length {@code C}
+         * @param componentNames component names; must be non-null and length {@code K}
+         * @param molarMass component molar masses in kg/kmol; must be non-null and length {@code K}
+         * @param allocMoleVariance per-source per-custody per-component allocated-flow variance in (mole/sec)^2; must be
+         * non-null and shape {@code [S][C][K]}
+         */
+        public UncertaintyResult(String[] sourceNames, String[] custodyNames, ProductType[] custodyTypes, String[] componentNames, double[] molarMass, double[][][] allocMoleVariance) {
+            this.sourceNames = sourceNames.clone();
+            this.custodyNames = custodyNames.clone();
+            this.custodyTypes = custodyTypes.clone();
+            this.componentNames = componentNames.clone();
+            this.molarMass = molarMass.clone();
+            this.allocMoleVariance = allocMoleVariance;
+            this.sourceIndex = new LinkedHashMap<>();
+            for (int i = 0; i < sourceNames.length; i++) {
+                sourceIndex.put(sourceNames[i], i);
+            }
+            this.custodyIndex = new LinkedHashMap<>();
+            for (int i = 0; i < custodyNames.length; i++) {
+                custodyIndex.put(custodyNames[i], i);
+            }
         }
-        for (int k = 0; k < componentNames.length; k++) {
-          double weight = unitWeight(k, unit);
-          sum += allocMoleVariance[s][c][k] * weight * weight;
+
+        public double getAllocatedFlowVariance(String source, String custody) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
-      return Math.sqrt(sum);
+
+        public double getAllocatedFlowStdDevMoles(String source, String custody) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getAllocatedFlowStdDevKgPerHr(String source, String custody) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getAllocatedComponentFlowStdDevMoles(String source, String custody, String component) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getProductAllocationStdDev(String source, ProductType productType, String unit) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String[] getSourceNames() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String[] getCustodyNames() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String[] getComponentNames() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String toJson() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Looks up the index of a name in a map and throws if missing.
+         *
+         * @param map the index map; must be non-null
+         * @param name the name to find; must be non-null
+         * @param label a label for the error message; must be non-null
+         * @return the zero-based index
+         */
+        private static int lookup(Map<String, Integer> map, String name, String label) {
+            Integer i = map.get(name);
+            if (i == null) {
+                throw new IllegalArgumentException("Unknown " + label + ": " + name);
+            }
+            return i;
+        }
+
+        /**
+         * Finds the master-slate index of a component.
+         *
+         * @param component the component name; must be non-null
+         * @return the zero-based component index
+         */
+        private int componentIndexOf(String component) {
+            for (int k = 0; k < componentNames.length; k++) {
+                if (componentNames[k].equals(component)) {
+                    return k;
+                }
+            }
+            throw new IllegalArgumentException("Unknown component: " + component);
+        }
+
+        /**
+         * Returns the per-component weight to convert mole/sec into the requested unit.
+         *
+         * @param componentIndex zero-based component index
+         * @param unit either {@code "mole/sec"} or {@code "kg/hr"}
+         * @return the multiplicative weight
+         */
+        private double unitWeight(int componentIndex, String unit) {
+            if ("mole/sec".equals(unit)) {
+                return 1.0;
+            }
+            if ("kg/hr".equals(unit)) {
+                return molarMass[componentIndex] * 3.6;
+            }
+            throw new IllegalArgumentException("Unsupported unit: " + unit + " (use mole/sec or kg/hr)");
+        }
+    }
+
+    public UncertaintyResult propagate(SourceAllocator allocator, double[][] injectionVariance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public UncertaintyResult propagate(AllocationNetwork network, int[] sourceEntryUnits, List<CustodyOutlet> custodyOutlets, String[] sourceNames, String[] custodyNames, ProductType[] custodyTypes, String[] componentNames, double[] molarMass, double[][] injectionVariance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNegativeClipTolerance(double negativeClipTolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets the source names.
+     * Collects the configured (or auto-detected) sources from an allocator. Mirrors the same fallback rule used by
+     * {@link SourceAllocator#allocate()}: if no sources are registered, auto-detect them from external feed streams.
      *
-     * @return a copy of the source name array
+     * @param allocator the allocator; must be non-null with a base case set
+     * @return the source list in result order
      */
-    public String[] getSourceNames() {
-      return sourceNames.clone();
+    private static List<AllocationSource> collectSources(SourceAllocator allocator) {
+        if (!allocator.getSources().isEmpty()) {
+            return new ArrayList<>(allocator.getSources());
+        }
+        List<AllocationSource> list = new ArrayList<>();
+        List<StreamInterface> external = allocator.getNetwork().findSourceStreams();
+        int i = 1;
+        for (StreamInterface feed : external) {
+            String name = feed.getName();
+            if (name == null || name.trim().isEmpty()) {
+                name = "Source-" + i;
+            }
+            list.add(new AllocationSource(name, feed));
+            i++;
+        }
+        return list;
     }
 
     /**
-     * Gets the custody outlet names.
+     * Collects the configured (or auto-detected) custody outlets from an allocator. Mirrors the same fallback rule used
+     * by {@link SourceAllocator#allocate()}: if no outlets are registered, auto-detect them from terminal product
+     * streams.
      *
-     * @return a copy of the custody name array
+     * @param allocator the allocator; must be non-null with a base case set
+     * @return the custody outlet list in result order
      */
-    public String[] getCustodyNames() {
-      return custodyNames.clone();
+    private static List<CustodyOutlet> collectCustody(SourceAllocator allocator) {
+        if (!allocator.getCustodyOutlets().isEmpty()) {
+            return new ArrayList<>(allocator.getCustodyOutlets());
+        }
+        List<CustodyOutlet> list = new ArrayList<>();
+        List<StreamInterface> terminal = allocator.getNetwork().findCustodyStreams();
+        int i = 1;
+        for (StreamInterface product : terminal) {
+            String name = product.getName();
+            if (name == null || name.trim().isEmpty()) {
+                name = "Custody-" + i;
+            }
+            list.add(new CustodyOutlet(name, product, SourceAllocator.inferProductType(product)));
+            i++;
+        }
+        return list;
     }
 
     /**
-     * Gets the master component slate.
+     * Converts a primitive matrix to an EJML {@link SimpleMatrix}.
      *
-     * @return a copy of the component name array
+     * @param a the matrix; must be non-null and rectangular
+     * @return the equivalent {@code SimpleMatrix}
      */
-    public String[] getComponentNames() {
-      return componentNames.clone();
+    private static SimpleMatrix toSimple(double[][] a) {
+        int rows = a.length;
+        int cols = rows == 0 ? 0 : a[0].length;
+        SimpleMatrix m = new SimpleMatrix(rows, cols);
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                m.set(i, j, a[i][j]);
+            }
+        }
+        return m;
     }
 
     /**
-     * Returns a schema-versioned JSON serialisation of the standard deviations.
+     * Checks whether all entries of a matrix are finite.
      *
-     * <p>
-     * The JSON contains source, custody, and component lists plus a flat per-source per-custody matrix of standard
-     * deviations in mole/sec and kg/hr, and per-product totals.
-     * </p>
-     *
-     * @return a pretty-printed JSON string
+     * @param m the matrix; must be non-null
+     * @return {@code true} if every entry is finite
      */
-    public String toJson() {
-      Map<String, Object> root = new LinkedHashMap<>();
-      root.put("schemaVersion", SCHEMA_VERSION);
-      root.put("sources", sourceNames);
-      root.put("custodyOutlets", custodyNames);
-      root.put("components", componentNames);
-
-      List<Map<String, Object>> allocStdDev = new ArrayList<>();
-      for (int s = 0; s < sourceNames.length; s++) {
-        for (int c = 0; c < custodyNames.length; c++) {
-          Map<String, Object> entry = new LinkedHashMap<>();
-          entry.put("source", sourceNames[s]);
-          entry.put("custody", custodyNames[c]);
-          entry.put("productType", custodyTypes[c].name());
-          entry.put("stdDev_moleps", getAllocatedFlowStdDevMoles(sourceNames[s], custodyNames[c]));
-          entry.put("stdDev_kgph", getAllocatedFlowStdDevKgPerHr(sourceNames[s], custodyNames[c]));
-          allocStdDev.add(entry);
+    private static boolean isFinite(SimpleMatrix m) {
+        for (int i = 0; i < m.numRows(); i++) {
+            for (int j = 0; j < m.numCols(); j++) {
+                if (!Double.isFinite(m.get(i, j))) {
+                    return false;
+                }
+            }
         }
-      }
-      root.put("allocationStdDev", allocStdDev);
-      return new GsonBuilder().setPrettyPrinting().create().toJson(root);
+        return true;
     }
-
-    /**
-     * Looks up the index of a name in a map and throws if missing.
-     *
-     * @param map the index map; must be non-null
-     * @param name the name to find; must be non-null
-     * @param label a label for the error message; must be non-null
-     * @return the zero-based index
-     */
-    private static int lookup(Map<String, Integer> map, String name, String label) {
-      Integer i = map.get(name);
-      if (i == null) {
-        throw new IllegalArgumentException("Unknown " + label + ": " + name);
-      }
-      return i;
-    }
-
-    /**
-     * Finds the master-slate index of a component.
-     *
-     * @param component the component name; must be non-null
-     * @return the zero-based component index
-     */
-    private int componentIndexOf(String component) {
-      for (int k = 0; k < componentNames.length; k++) {
-        if (componentNames[k].equals(component)) {
-          return k;
-        }
-      }
-      throw new IllegalArgumentException("Unknown component: " + component);
-    }
-
-    /**
-     * Returns the per-component weight to convert mole/sec into the requested unit.
-     *
-     * @param componentIndex zero-based component index
-     * @param unit either {@code "mole/sec"} or {@code "kg/hr"}
-     * @return the multiplicative weight
-     */
-    private double unitWeight(int componentIndex, String unit) {
-      if ("mole/sec".equals(unit)) {
-        return 1.0;
-      }
-      if ("kg/hr".equals(unit)) {
-        return molarMass[componentIndex] * 3.6;
-      }
-      throw new IllegalArgumentException("Unsupported unit: " + unit + " (use mole/sec or kg/hr)");
-    }
-  }
-
-  /**
-   * Propagates independent metering noise on each source's per-component injection through the proxy network.
-   * Convenience overload that pulls source list, custody outlets, and entry-node indices from the allocator.
-   *
-   * @param allocator the configured allocator; must have a base case set and at least one source
-   * @param injectionVariance per-source per-component variance of the injection in (mole/sec)^2; must be non-null and
-   * shape {@code [S][K]}
-   * @return an {@link UncertaintyResult} with per-source per-custody per-component variances
-   */
-  public UncertaintyResult propagate(SourceAllocator allocator, double[][] injectionVariance) {
-    if (allocator == null) {
-      throw new IllegalArgumentException("allocator must be non-null");
-    }
-    if (allocator.getNetwork() == null) {
-      throw new IllegalStateException("setBaseCase(process) must be called on the allocator");
-    }
-    List<AllocationSource> sources = collectSources(allocator);
-    List<CustodyOutlet> custodyOutlets = collectCustody(allocator);
-    AllocationNetwork network = allocator.getNetwork();
-    int numSources = sources.size();
-    int[] entryUnits = new int[numSources];
-    String[] sourceNames = new String[numSources];
-    for (int j = 0; j < numSources; j++) {
-      entryUnits[j] = network.findEntryUnit(sources.get(j).getFeedStream());
-      sourceNames[j] = sources.get(j).getName();
-    }
-    int numCustody = custodyOutlets.size();
-    String[] custodyNames = new String[numCustody];
-    ProductType[] custodyTypes = new ProductType[numCustody];
-    for (int c = 0; c < numCustody; c++) {
-      custodyNames[c] = custodyOutlets.get(c).getName();
-      custodyTypes[c] = custodyOutlets.get(c).getProductType();
-    }
-    List<String> componentNames = allocator.getExtractor().getComponentNames();
-    int numComp = componentNames.size();
-    double[] molarMass = new double[numComp];
-    for (int k = 0; k < numComp; k++) {
-      molarMass[k] = allocator.getExtractor().getMolarMass(componentNames.get(k));
-    }
-    return propagate(network, entryUnits, custodyOutlets, sourceNames, custodyNames, custodyTypes,
-        componentNames.toArray(new String[0]), molarMass, injectionVariance);
-  }
-
-  /**
-   * Propagates independent metering noise through the proxy network with explicit topology and label arrays.
-   * Lower-level entry point used by {@link #propagate(SourceAllocator, double[][])}.
-   *
-   * @param network the assembled proxy network; must be non-null
-   * @param sourceEntryUnits zero-based node index where each source enters the network, length {@code S}; must be
-   * non-null
-   * @param custodyOutlets custody outlets in result order; must be non-null and length {@code C}
-   * @param sourceNames source labels in result order; must be non-null and length {@code S}
-   * @param custodyNames custody outlet labels in result order; must be non-null and length {@code C}
-   * @param custodyTypes custody product types in result order; must be non-null and length {@code C}
-   * @param componentNames component names on the master slate; must be non-null and length {@code K}
-   * @param molarMass component molar masses in kg/kmol; must be non-null and length {@code K}
-   * @param injectionVariance per-source per-component variance in (mole/sec)^2; must be non-null and shape
-   * {@code [S][K]}
-   * @return an {@link UncertaintyResult} with per-source per-custody per-component variances
-   */
-  public UncertaintyResult propagate(AllocationNetwork network, int[] sourceEntryUnits,
-      List<CustodyOutlet> custodyOutlets, String[] sourceNames, String[] custodyNames, ProductType[] custodyTypes,
-      String[] componentNames, double[] molarMass, double[][] injectionVariance) {
-    int n = network.getNodeCount();
-    int numComp = network.getComponentCount();
-    int numSources = sourceEntryUnits.length;
-    int numCustody = custodyOutlets.size();
-
-    if (componentNames.length != numComp) {
-      throw new IllegalArgumentException(
-          "componentNames length (" + componentNames.length + ") must equal network component count (" + numComp + ")");
-    }
-    if (injectionVariance.length != numSources) {
-      throw new IllegalArgumentException("injectionVariance must have one row per source (S=" + numSources + ")");
-    }
-    for (int j = 0; j < numSources; j++) {
-      if (injectionVariance[j].length != numComp) {
-        throw new IllegalArgumentException(
-            "injectionVariance[" + j + "] must have one entry per component (K=" + numComp + ")");
-      }
-    }
-
-    int[][] producers = new int[numCustody][];
-    for (int c = 0; c < numCustody; c++) {
-      StreamInterface stream = custodyOutlets.get(c).getStream();
-      producers[c] = network.findProducer(stream);
-      if (producers[c] == null) {
-        logger.warn("Custody outlet '{}' is not produced by any node; its variance will be zero.",
-            custodyOutlets.get(c).getName());
-      }
-    }
-
-    double[][][] allocMoleVariance = new double[numSources][numCustody][numComp];
-
-    for (int k = 0; k < numComp; k++) {
-      // Skip components with no input variance from any source.
-      boolean anyVariance = false;
-      for (int j = 0; j < numSources; j++) {
-        if (injectionVariance[j][k] > 0.0) {
-          anyVariance = true;
-          break;
-        }
-      }
-      if (!anyVariance) {
-        continue;
-      }
-
-      double[][] a = network.buildRoutingMatrix(k);
-      SimpleMatrix mMatrix = SimpleMatrix.identity(n).minus(toSimple(a));
-
-      // Build a unit-injection RHS: column j has 1 at the entry node of source j.
-      SimpleMatrix e = new SimpleMatrix(n, numSources);
-      boolean anyEntry = false;
-      for (int j = 0; j < numSources; j++) {
-        int eu = sourceEntryUnits[j];
-        if (eu >= 0 && injectionVariance[j][k] > 0.0) {
-          e.set(eu, j, 1.0);
-          anyEntry = true;
-        }
-      }
-      if (!anyEntry) {
-        continue;
-      }
-
-      SimpleMatrix sens;
-      try {
-        sens = mMatrix.solve(e);
-      } catch (RuntimeException ex) {
-        logger.warn("Sensitivity solve failed for component {} ({}); component variances set to zero.", k,
-            ex.getMessage());
-        continue;
-      }
-      if (!isFinite(sens)) {
-        logger.warn("Sensitivity solve returned non-finite entries for component {}; variances set to zero.", k);
-        continue;
-      }
-
-      for (int c = 0; c < numCustody; c++) {
-        if (producers[c] == null) {
-          continue;
-        }
-        int w = producers[c][0];
-        double f = network.getCustodyFactor(producers[c], k);
-        if (f == 0.0) {
-          continue;
-        }
-        double f2 = f * f;
-        for (int j = 0; j < numSources; j++) {
-          double sigma2 = injectionVariance[j][k];
-          if (sigma2 <= 0.0) {
-            continue;
-          }
-          double jVal = sens.get(w, j);
-          double var = f2 * jVal * jVal * sigma2;
-          if (var < 0.0 && var > -negativeClipTolerance) {
-            var = 0.0;
-          }
-          allocMoleVariance[j][c][k] = var;
-        }
-      }
-    }
-
-    return new UncertaintyResult(sourceNames, custodyNames, custodyTypes, componentNames, molarMass, allocMoleVariance);
-  }
-
-  /**
-   * Sets the magnitude below which a tiny negative variance from round-off is clipped to zero.
-   *
-   * @param negativeClipTolerance the clip tolerance; must be non-negative
-   */
-  public void setNegativeClipTolerance(double negativeClipTolerance) {
-    this.negativeClipTolerance = negativeClipTolerance;
-  }
-
-  /**
-   * Collects the configured (or auto-detected) sources from an allocator. Mirrors the same fallback rule used by
-   * {@link SourceAllocator#allocate()}: if no sources are registered, auto-detect them from external feed streams.
-   *
-   * @param allocator the allocator; must be non-null with a base case set
-   * @return the source list in result order
-   */
-  private static List<AllocationSource> collectSources(SourceAllocator allocator) {
-    if (!allocator.getSources().isEmpty()) {
-      return new ArrayList<>(allocator.getSources());
-    }
-    List<AllocationSource> list = new ArrayList<>();
-    List<StreamInterface> external = allocator.getNetwork().findSourceStreams();
-    int i = 1;
-    for (StreamInterface feed : external) {
-      String name = feed.getName();
-      if (name == null || name.trim().isEmpty()) {
-        name = "Source-" + i;
-      }
-      list.add(new AllocationSource(name, feed));
-      i++;
-    }
-    return list;
-  }
-
-  /**
-   * Collects the configured (or auto-detected) custody outlets from an allocator. Mirrors the same fallback rule used
-   * by {@link SourceAllocator#allocate()}: if no outlets are registered, auto-detect them from terminal product
-   * streams.
-   *
-   * @param allocator the allocator; must be non-null with a base case set
-   * @return the custody outlet list in result order
-   */
-  private static List<CustodyOutlet> collectCustody(SourceAllocator allocator) {
-    if (!allocator.getCustodyOutlets().isEmpty()) {
-      return new ArrayList<>(allocator.getCustodyOutlets());
-    }
-    List<CustodyOutlet> list = new ArrayList<>();
-    List<StreamInterface> terminal = allocator.getNetwork().findCustodyStreams();
-    int i = 1;
-    for (StreamInterface product : terminal) {
-      String name = product.getName();
-      if (name == null || name.trim().isEmpty()) {
-        name = "Custody-" + i;
-      }
-      list.add(new CustodyOutlet(name, product, SourceAllocator.inferProductType(product)));
-      i++;
-    }
-    return list;
-  }
-
-  /**
-   * Converts a primitive matrix to an EJML {@link SimpleMatrix}.
-   *
-   * @param a the matrix; must be non-null and rectangular
-   * @return the equivalent {@code SimpleMatrix}
-   */
-  private static SimpleMatrix toSimple(double[][] a) {
-    int rows = a.length;
-    int cols = rows == 0 ? 0 : a[0].length;
-    SimpleMatrix m = new SimpleMatrix(rows, cols);
-    for (int i = 0; i < rows; i++) {
-      for (int j = 0; j < cols; j++) {
-        m.set(i, j, a[i][j]);
-      }
-    }
-    return m;
-  }
-
-  /**
-   * Checks whether all entries of a matrix are finite.
-   *
-   * @param m the matrix; must be non-null
-   * @return {@code true} if every entry is finite
-   */
-  private static boolean isFinite(SimpleMatrix m) {
-    for (int i = 0; i < m.numRows(); i++) {
-      for (int j = 0; j < m.numCols(); j++) {
-        if (!Double.isFinite(m.get(i, j))) {
-          return false;
-        }
-      }
-    }
-    return true;
-  }
 }

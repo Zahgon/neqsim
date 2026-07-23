@@ -26,109 +26,61 @@ import neqsim.thermo.system.SystemInterface;
  */
 public final class RobustAqueousPH {
 
-  /** Lower plausible pH bound for a produced-water / CO2 brine. */
-  private static final double MIN_PLAUSIBLE_PH = 2.0;
-
-  /** Upper plausible pH bound for a produced-water / CO2 brine. */
-  private static final double MAX_PLAUSIBLE_PH = 9.0;
-
-  private RobustAqueousPH() {
-  }
-
-  /**
-   * Immutable result of a robust pH estimate.
-   */
-  public static final class Result {
-    private final double pH;
-    private final String source;
-    private final boolean fellBack;
+    /**
+     * Lower plausible pH bound for a produced-water / CO2 brine.
+     */
+    private static final double MIN_PLAUSIBLE_PH = 2.0;
 
     /**
-     * Creates a robust-pH result.
-     *
-     * @param pH the estimated pH
-     * @param source the source of the value ("electrolyte" or "correlation")
-     * @param fellBack whether the correlation fallback was used
+     * Upper plausible pH bound for a produced-water / CO2 brine.
      */
-    public Result(double pH, String source, boolean fellBack) {
-      this.pH = pH;
-      this.source = source;
-      this.fellBack = fellBack;
+    private static final double MAX_PLAUSIBLE_PH = 9.0;
+
+    private RobustAqueousPH() {
     }
 
     /**
-     * Gets the estimated pH.
-     *
-     * @return the pH value (always finite)
+     * Immutable result of a robust pH estimate.
      */
-    public double getPH() {
-      return pH;
+    public static final class Result {
+
+        private final double pH;
+
+        private final String source;
+
+        private final boolean fellBack;
+
+        /**
+         * Creates a robust-pH result.
+         *
+         * @param pH the estimated pH
+         * @param source the source of the value ("electrolyte" or "correlation")
+         * @param fellBack whether the correlation fallback was used
+         */
+        public Result(double pH, String source, boolean fellBack) {
+            this.pH = pH;
+            this.source = source;
+            this.fellBack = fellBack;
+        }
+
+        public double getPH() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getSource() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public boolean isFellBack() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    /**
-     * Gets the source of the value.
-     *
-     * @return "electrolyte" if the rigorous value was used, "correlation" if the fallback was used
-     */
-    public String getSource() {
-      return source;
+    public static Result estimate(SystemInterface fluid, double co2PartialPressureBar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Indicates whether the correlation fallback was used.
-     *
-     * @return true if the rigorous electrolyte pH was rejected and the correlation was used
-     */
-    public boolean isFellBack() {
-      return fellBack;
+    public static double correlationPH(double temperatureC, double co2PartialPressureBar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
-
-  /**
-   * Estimates a robust in-situ aqueous pH from an electrolyte fluid, falling back to a CO2-water correlation.
-   *
-   * @param fluid a flashed electrolyte fluid (should have an aqueous phase); must not be null
-   * @param co2PartialPressureBar the CO2 partial pressure in bar, used only for the correlation fallback
-   * @return a finite, physically bounded pH result
-   */
-  public static Result estimate(SystemInterface fluid, double co2PartialPressureBar) {
-    if (fluid == null) {
-      throw new IllegalArgumentException("fluid must not be null");
-    }
-
-    double temperatureC = fluid.getTemperature() - 273.15;
-
-    if (fluid.hasPhaseType(PhaseType.AQUEOUS)) {
-      double rigorous = fluid.getPhase(PhaseType.AQUEOUS).getpH();
-      if (!Double.isNaN(rigorous) && !Double.isInfinite(rigorous) && rigorous >= MIN_PLAUSIBLE_PH
-          && rigorous <= MAX_PLAUSIBLE_PH) {
-        return new Result(rigorous, "electrolyte", false);
-      }
-    }
-
-    double fallback = correlationPH(temperatureC, co2PartialPressureBar);
-    return new Result(fallback, "correlation", true);
-  }
-
-  /**
-   * CO2-water carbonic-acid pH correlation used as the robust fallback.
-   *
-   * <p>
-   * Uses the combined temperature-dependent function pH = 0.5 * (pKa1' + pKH) - 0.5 * log10(fCO2), consistent with
-   * {@link NorsokM506CorrosionRate#calculateEquilibriumPH()}.
-   * </p>
-   *
-   * @param temperatureC temperature in degrees Celsius
-   * @param co2PartialPressureBar CO2 partial pressure in bar
-   * @return the correlated CO2-water pH (clamped to the plausible band)
-   */
-  public static double correlationPH(double temperatureC, double co2PartialPressureBar) {
-    if (co2PartialPressureBar <= 0.0) {
-      return 7.0;
-    }
-    double pKH = 1.12 + 0.01623 * temperatureC - 8.93e-5 * temperatureC * temperatureC;
-    double pKa1 = 6.41 + 0.0004 * temperatureC + 5.0e-6 * temperatureC * temperatureC;
-    double pH = 0.5 * (pKa1 + pKH) - 0.5 * Math.log10(co2PartialPressureBar);
-    return Math.max(MIN_PLAUSIBLE_PH, Math.min(MAX_PLAUSIBLE_PH, pH));
-  }
 }

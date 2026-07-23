@@ -11,308 +11,211 @@ import java.util.Map;
  * @version 1.0
  */
 public class ThroughputCaseRow implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Case sequence number. */
-  private final int caseNumber;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Scalar throughput multiplier used for this case. */
-  private final double throughputMultiplier;
+    /**
+     * Case sequence number.
+     */
+    private final int caseNumber;
 
-  /** Producer multipliers used for this case. */
-  private final Map<String, Double> producerMultipliers;
+    /**
+     * Scalar throughput multiplier used for this case.
+     */
+    private final double throughputMultiplier;
 
-  /** Raw objective value reported by the evaluator. */
-  private final double objectiveValue;
+    /**
+     * Producer multipliers used for this case.
+     */
+    private final Map<String, Double> producerMultipliers;
 
-  /** Feasibility flag. */
-  private final boolean feasible;
+    /**
+     * Raw objective value reported by the evaluator.
+     */
+    private final double objectiveValue;
 
-  /** Simulation convergence flag. */
-  private final boolean simulationConverged;
+    /**
+     * Feasibility flag.
+     */
+    private final boolean feasible;
 
-  /** Active bottleneck area name. */
-  private final String activeArea;
+    /**
+     * Simulation convergence flag.
+     */
+    private final boolean simulationConverged;
 
-  /** Active bottleneck equipment name. */
-  private final String activeEquipment;
+    /**
+     * Active bottleneck area name.
+     */
+    private final String activeArea;
 
-  /** Active bottleneck constraint name. */
-  private final String activeConstraint;
+    /**
+     * Active bottleneck equipment name.
+     */
+    private final String activeEquipment;
 
-  /** Active bottleneck utilization. */
-  private final double utilization;
+    /**
+     * Active bottleneck constraint name.
+     */
+    private final String activeConstraint;
 
-  /** Current bottleneck load. */
-  private final double currentValue;
+    /**
+     * Active bottleneck utilization.
+     */
+    private final double utilization;
 
-  /** Bottleneck design value. */
-  private final double designValue;
+    /**
+     * Current bottleneck load.
+     */
+    private final double currentValue;
 
-  /** Remaining capacity in engineering units. */
-  private final double capacityMargin;
+    /**
+     * Bottleneck design value.
+     */
+    private final double designValue;
 
-  /** Remaining utilization margin. */
-  private final double utilizationMargin;
+    /**
+     * Remaining capacity in engineering units.
+     */
+    private final double capacityMargin;
 
-  /** Bottleneck unit. */
-  private final String unit;
+    /**
+     * Remaining utilization margin.
+     */
+    private final double utilizationMargin;
 
-  /** Error message if the case failed. */
-  private final String errorMessage;
+    /**
+     * Bottleneck unit.
+     */
+    private final String unit;
 
-  /** Evaluation wall-clock time in milliseconds. */
-  private final long evaluationTimeMs;
+    /**
+     * Error message if the case failed.
+     */
+    private final String errorMessage;
 
-  /**
-   * Creates a throughput case row.
-   *
-   * @param caseNumber case sequence number
-   * @param throughputMultiplier scalar throughput multiplier
-   * @param producerMultipliers producer multipliers used in the case
-   * @param objectiveValue raw objective value
-   * @param feasible true when all hard constraints are satisfied
-   * @param simulationConverged true when the model converged
-   * @param activeArea active bottleneck area name
-   * @param activeEquipment active bottleneck equipment name
-   * @param activeConstraint active bottleneck constraint name
-   * @param utilization active bottleneck utilization
-   * @param currentValue current bottleneck load
-   * @param designValue bottleneck design value
-   * @param capacityMargin remaining capacity in engineering units
-   * @param utilizationMargin remaining utilization margin
-   * @param unit bottleneck unit
-   * @param errorMessage error message if the case failed
-   * @param evaluationTimeMs evaluation wall-clock time in milliseconds
-   */
-  public ThroughputCaseRow(int caseNumber, double throughputMultiplier, Map<String, Double> producerMultipliers,
-      double objectiveValue, boolean feasible, boolean simulationConverged, String activeArea, String activeEquipment,
-      String activeConstraint, double utilization, double currentValue, double designValue, double capacityMargin,
-      double utilizationMargin, String unit, String errorMessage, long evaluationTimeMs) {
-    this.caseNumber = caseNumber;
-    this.throughputMultiplier = throughputMultiplier;
-    this.producerMultipliers = new LinkedHashMap<String, Double>(producerMultipliers);
-    this.objectiveValue = objectiveValue;
-    this.feasible = feasible;
-    this.simulationConverged = simulationConverged;
-    this.activeArea = activeArea;
-    this.activeEquipment = activeEquipment;
-    this.activeConstraint = activeConstraint;
-    this.utilization = utilization;
-    this.currentValue = currentValue;
-    this.designValue = designValue;
-    this.capacityMargin = capacityMargin;
-    this.utilizationMargin = utilizationMargin;
-    this.unit = unit;
-    this.errorMessage = errorMessage;
-    this.evaluationTimeMs = evaluationTimeMs;
-  }
+    /**
+     * Evaluation wall-clock time in milliseconds.
+     */
+    private final long evaluationTimeMs;
 
-  /**
-   * Creates a row from a process-model evaluator result.
-   *
-   * @param caseNumber case sequence number
-   * @param throughputMultiplier scalar throughput multiplier
-   * @param producerMultipliers producer multipliers used in the case
-   * @param evaluation evaluation result
-   * @return populated throughput case row
-   */
-  public static ThroughputCaseRow fromEvaluation(int caseNumber, double throughputMultiplier,
-      Map<String, Double> producerMultipliers, ProcessModelSimulationEvaluator.EvaluationResult evaluation) {
-    ProcessModelSimulationEvaluator.BottleneckStatus bottleneck = evaluation.getActiveBottleneck();
-    double objectiveValue = Double.NaN;
-    if (evaluation.getObjectivesRaw() != null && evaluation.getObjectivesRaw().length > 0) {
-      objectiveValue = evaluation.getObjectivesRaw()[0];
+    /**
+     * Creates a throughput case row.
+     *
+     * @param caseNumber case sequence number
+     * @param throughputMultiplier scalar throughput multiplier
+     * @param producerMultipliers producer multipliers used in the case
+     * @param objectiveValue raw objective value
+     * @param feasible true when all hard constraints are satisfied
+     * @param simulationConverged true when the model converged
+     * @param activeArea active bottleneck area name
+     * @param activeEquipment active bottleneck equipment name
+     * @param activeConstraint active bottleneck constraint name
+     * @param utilization active bottleneck utilization
+     * @param currentValue current bottleneck load
+     * @param designValue bottleneck design value
+     * @param capacityMargin remaining capacity in engineering units
+     * @param utilizationMargin remaining utilization margin
+     * @param unit bottleneck unit
+     * @param errorMessage error message if the case failed
+     * @param evaluationTimeMs evaluation wall-clock time in milliseconds
+     */
+    public ThroughputCaseRow(int caseNumber, double throughputMultiplier, Map<String, Double> producerMultipliers, double objectiveValue, boolean feasible, boolean simulationConverged, String activeArea, String activeEquipment, String activeConstraint, double utilization, double currentValue, double designValue, double capacityMargin, double utilizationMargin, String unit, String errorMessage, long evaluationTimeMs) {
+        this.caseNumber = caseNumber;
+        this.throughputMultiplier = throughputMultiplier;
+        this.producerMultipliers = new LinkedHashMap<String, Double>(producerMultipliers);
+        this.objectiveValue = objectiveValue;
+        this.feasible = feasible;
+        this.simulationConverged = simulationConverged;
+        this.activeArea = activeArea;
+        this.activeEquipment = activeEquipment;
+        this.activeConstraint = activeConstraint;
+        this.utilization = utilization;
+        this.currentValue = currentValue;
+        this.designValue = designValue;
+        this.capacityMargin = capacityMargin;
+        this.utilizationMargin = utilizationMargin;
+        this.unit = unit;
+        this.errorMessage = errorMessage;
+        this.evaluationTimeMs = evaluationTimeMs;
     }
-    double currentValue = bottleneck.getCurrentValue();
-    double designValue = bottleneck.getDesignValue();
-    double capacityMargin = designValue - currentValue;
-    double utilization = bottleneck.getUtilization();
-    return new ThroughputCaseRow(caseNumber, throughputMultiplier, producerMultipliers, objectiveValue,
-        evaluation.isFeasible(), evaluation.isSimulationConverged(), bottleneck.getAreaName(),
-        bottleneck.getEquipmentName(), bottleneck.getConstraintName(), utilization, currentValue, designValue,
-        capacityMargin, 1.0 - utilization, bottleneck.getUnit(), evaluation.getErrorMessage(),
-        evaluation.getEvaluationTimeMs());
-  }
 
-  /**
-   * Gets the case number.
-   *
-   * @return case number
-   */
-  public int getCaseNumber() {
-    return caseNumber;
-  }
+    public static ThroughputCaseRow fromEvaluation(int caseNumber, double throughputMultiplier, Map<String, Double> producerMultipliers, ProcessModelSimulationEvaluator.EvaluationResult evaluation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the throughput multiplier.
-   *
-   * @return throughput multiplier
-   */
-  public double getThroughputMultiplier() {
-    return throughputMultiplier;
-  }
+    public int getCaseNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets producer multipliers.
-   *
-   * @return copy of producer multiplier map
-   */
-  public Map<String, Double> getProducerMultipliers() {
-    return new LinkedHashMap<String, Double>(producerMultipliers);
-  }
+    public double getThroughputMultiplier() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the raw objective value.
-   *
-   * @return raw objective value
-   */
-  public double getObjectiveValue() {
-    return objectiveValue;
-  }
+    public Map<String, Double> getProducerMultipliers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Checks feasibility.
-   *
-   * @return true when the case is feasible
-   */
-  public boolean isFeasible() {
-    return feasible;
-  }
+    public double getObjectiveValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Checks simulation convergence.
-   *
-   * @return true when the simulation converged
-   */
-  public boolean isSimulationConverged() {
-    return simulationConverged;
-  }
+    public boolean isFeasible() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the active bottleneck area.
-   *
-   * @return active bottleneck area
-   */
-  public String getActiveArea() {
-    return activeArea;
-  }
+    public boolean isSimulationConverged() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the active bottleneck equipment.
-   *
-   * @return active bottleneck equipment
-   */
-  public String getActiveEquipment() {
-    return activeEquipment;
-  }
+    public String getActiveArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the active bottleneck constraint.
-   *
-   * @return active bottleneck constraint
-   */
-  public String getActiveConstraint() {
-    return activeConstraint;
-  }
+    public String getActiveEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets bottleneck utilization.
-   *
-   * @return bottleneck utilization fraction
-   */
-  public double getUtilization() {
-    return utilization;
-  }
+    public String getActiveConstraint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets current bottleneck value.
-   *
-   * @return current bottleneck value
-   */
-  public double getCurrentValue() {
-    return currentValue;
-  }
+    public double getUtilization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets bottleneck design value.
-   *
-   * @return bottleneck design value
-   */
-  public double getDesignValue() {
-    return designValue;
-  }
+    public double getCurrentValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets remaining capacity.
-   *
-   * @return remaining capacity in engineering units
-   */
-  public double getCapacityMargin() {
-    return capacityMargin;
-  }
+    public double getDesignValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets remaining utilization margin.
-   *
-   * @return remaining utilization margin
-   */
-  public double getUtilizationMargin() {
-    return utilizationMargin;
-  }
+    public double getCapacityMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets bottleneck unit.
-   *
-   * @return bottleneck unit
-   */
-  public String getUnit() {
-    return unit;
-  }
+    public double getUtilizationMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets error message.
-   *
-   * @return error message, or null when no error occurred
-   */
-  public String getErrorMessage() {
-    return errorMessage;
-  }
+    public String getUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets evaluation time.
-   *
-   * @return evaluation time in milliseconds
-   */
-  public long getEvaluationTimeMs() {
-    return evaluationTimeMs;
-  }
+    public String getErrorMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Converts this row to a JSON-friendly map.
-   *
-   * @return map representation of this row
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("caseNumber", caseNumber);
-    map.put("throughputMultiplier", throughputMultiplier);
-    map.put("producerMultipliers", getProducerMultipliers());
-    map.put("objectiveValue", objectiveValue);
-    map.put("feasible", feasible);
-    map.put("simulationConverged", simulationConverged);
-    map.put("activeArea", activeArea);
-    map.put("activeEquipment", activeEquipment);
-    map.put("activeConstraint", activeConstraint);
-    map.put("utilization", utilization);
-    map.put("currentValue", currentValue);
-    map.put("designValue", designValue);
-    map.put("capacityMargin", capacityMargin);
-    map.put("utilizationMargin", utilizationMargin);
-    map.put("unit", unit);
-    map.put("errorMessage", errorMessage);
-    map.put("evaluationTimeMs", evaluationTimeMs);
-    return map;
-  }
+    public long getEvaluationTimeMs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

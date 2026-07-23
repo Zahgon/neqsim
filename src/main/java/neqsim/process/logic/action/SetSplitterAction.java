@@ -10,49 +10,41 @@ import neqsim.process.logic.LogicAction;
  * @version 1.0
  */
 public class SetSplitterAction implements LogicAction {
-  private final Splitter splitter;
-  private final double[] splitFactors;
-  private boolean executed = false;
 
-  /**
-   * Creates a set splitter action.
-   *
-   * @param splitter splitter to configure
-   * @param splitFactors new split factors
-   */
-  public SetSplitterAction(Splitter splitter, double[] splitFactors) {
-    this.splitter = splitter;
-    this.splitFactors = splitFactors.clone();
-  }
+    private final Splitter splitter;
 
-  @Override
-  public void execute() {
-    if (!executed) {
-      splitter.setSplitFactors(splitFactors);
-      executed = true;
+    private final double[] splitFactors;
+
+    private boolean executed = false;
+
+    /**
+     * Creates a set splitter action.
+     *
+     * @param splitter splitter to configure
+     * @param splitFactors new split factors
+     */
+    public SetSplitterAction(Splitter splitter, double[] splitFactors) {
+        this.splitter = splitter;
+        this.splitFactors = splitFactors.clone();
     }
-  }
 
-  @Override
-  public String getDescription() {
-    StringBuilder sb = new StringBuilder("Set splitter " + splitter.getName() + " to [");
-    for (int i = 0; i < splitFactors.length; i++) {
-      if (i > 0) {
-        sb.append(", ");
-      }
-      sb.append(String.format("%.2f", splitFactors[i]));
+    @Override
+    public void execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    sb.append("]");
-    return sb.toString();
-  }
 
-  @Override
-  public boolean isComplete() {
-    return executed; // Instantaneous action
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getTargetName() {
-    return splitter.getName();
-  }
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getTargetName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

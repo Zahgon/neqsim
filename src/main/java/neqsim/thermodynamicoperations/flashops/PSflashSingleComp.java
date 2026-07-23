@@ -10,66 +10,33 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class PSflashSingleComp extends Flash {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  double Sspec = 0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for PSflashSingleComp.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   * @param Sspec a double
-   * @param type a int
-   */
-  public PSflashSingleComp(SystemInterface system, double Sspec, int type) {
-    this.system = system;
-    this.Sspec = Sspec;
-  }
+    double Sspec = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void run() {
-    neqsim.thermodynamicoperations.ThermodynamicOperations bubOps = new neqsim.thermodynamicoperations.ThermodynamicOperations(
-        system);
-    double initTemp = system.getTemperature();
-
-    if (system.getPressure() < system.getPhase(0).getComponent(0).getPC()) {
-      try {
-        bubOps.TPflash();
-        if (system.getPhase(0).getType() == PhaseType.GAS) {
-          bubOps.dewPointTemperatureFlash();
-        } else {
-          bubOps.bubblePointTemperatureFlash();
-        }
-      } catch (Exception ex) {
-        system.setTemperature(initTemp);
-        logger.error(ex.getMessage(), ex);
-      }
-    } else {
-      bubOps.PSflash2(Sspec);
-      return;
+    /**
+     * Constructor for PSflashSingleComp.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     * @param Sspec a double
+     * @param type a int
+     */
+    public PSflashSingleComp(SystemInterface system, double Sspec, int type) {
+        this.system = system;
+        this.Sspec = Sspec;
     }
 
-    system.init(3);
-    double gasEntropy = system.getPhase(0).getEntropy() / system.getPhase(0).getNumberOfMolesInPhase()
-        * system.getTotalNumberOfMoles();
-    double liqEntropy = system.getPhase(1).getEntropy() / system.getPhase(1).getNumberOfMolesInPhase()
-        * system.getTotalNumberOfMoles();
-
-    if (Sspec < liqEntropy || Sspec > gasEntropy) {
-      system.setTemperature(initTemp);
-      bubOps.PSflash2(Sspec);
-      return;
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double beta = (Sspec - liqEntropy) / (gasEntropy - liqEntropy);
-    system.setBeta(beta);
-    system.init(3);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public org.jfree.chart.JFreeChart getJFreeChart(String name) {
-    return null;
-  }
+    @Override
+    public org.jfree.chart.JFreeChart getJFreeChart(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

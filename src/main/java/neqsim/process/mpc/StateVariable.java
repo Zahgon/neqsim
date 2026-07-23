@@ -35,270 +35,175 @@ import neqsim.process.equipment.ProcessEquipmentInterface;
  * @since 3.0
  */
 public class StateVariable extends MPCVariable {
-  private static final long serialVersionUID = 1000L;
 
-  /** Model-predicted value. */
-  private double modelValue;
+    private static final long serialVersionUID = 1000L;
 
-  /** Measured value (if available). */
-  private double measuredValue;
+    /**
+     * Model-predicted value.
+     */
+    private double modelValue;
 
-  /** Whether measurement is available. */
-  private boolean hasMeasurement;
+    /**
+     * Measured value (if available).
+     */
+    private double measuredValue;
 
-  /** Bias (measurement - model). */
-  private double bias;
+    /**
+     * Whether measurement is available.
+     */
+    private boolean hasMeasurement;
 
-  /** Bias filter time constant (seconds). */
-  private double biasTfilt = 0.0;
+    /**
+     * Bias (measurement - model).
+     */
+    private double bias;
 
-  /** Bias prediction time constant (seconds). */
-  private double biasTpred = 0.0;
+    /**
+     * Bias filter time constant (seconds).
+     */
+    private double biasTfilt = 0.0;
 
-  /** Data index for C++ code linking. */
-  private String dtaIx;
+    /**
+     * Bias prediction time constant (seconds).
+     */
+    private double biasTpred = 0.0;
 
-  /** Whether to update from measurement. */
-  private boolean updateFromMeasurement = true;
+    /**
+     * Data index for C++ code linking.
+     */
+    private String dtaIx;
 
-  /**
-   * Construct a state variable linked to process equipment.
-   *
-   * @param name variable name
-   * @param equipment linked process equipment
-   * @param propertyName property to read from equipment
-   */
-  public StateVariable(String name, ProcessEquipmentInterface equipment, String propertyName) {
-    super(name, equipment, propertyName);
-    this.modelValue = 0.0;
-    this.measuredValue = 0.0;
-    this.hasMeasurement = false;
-    this.bias = 0.0;
-    this.dtaIx = name.toLowerCase().replaceAll("[^a-z0-9]", "_");
-  }
+    /**
+     * Whether to update from measurement.
+     */
+    private boolean updateFromMeasurement = true;
 
-  /**
-   * Get the model-predicted value.
-   *
-   * @return model value
-   */
-  public double getModelValue() {
-    return modelValue;
-  }
-
-  /**
-   * Set the model-predicted value.
-   *
-   * @param modelValue model value
-   */
-  public void setModelValue(double modelValue) {
-    this.modelValue = modelValue;
-  }
-
-  /**
-   * Get the measured value.
-   *
-   * @return measured value, or model value if no measurement
-   */
-  public double getMeasuredValue() {
-    return hasMeasurement ? measuredValue : modelValue;
-  }
-
-  /**
-   * Set the measured value.
-   *
-   * @param measuredValue measured value
-   */
-  public void setMeasuredValue(double measuredValue) {
-    this.measuredValue = measuredValue;
-    this.hasMeasurement = true;
-    updateBias();
-  }
-
-  /**
-   * Check if measurement is available.
-   *
-   * @return true if measured
-   */
-  public boolean hasMeasurement() {
-    return hasMeasurement;
-  }
-
-  /**
-   * Clear the measurement.
-   */
-  public void clearMeasurement() {
-    this.hasMeasurement = false;
-    this.bias = 0.0;
-  }
-
-  /**
-   * Get the bias (measurement - model).
-   *
-   * @return bias value
-   */
-  public double getBias() {
-    return bias;
-  }
-
-  /**
-   * Update the bias based on current model and measured values.
-   */
-  private void updateBias() {
-    if (hasMeasurement) {
-      if (biasTfilt > 0) {
-        // Low-pass filtered bias
-        double alpha = 1.0 / (1.0 + biasTfilt);
-        double newBias = measuredValue - modelValue;
-        bias = alpha * newBias + (1.0 - alpha) * bias;
-      } else {
-        // Unfiltered bias
-        bias = measuredValue - modelValue;
-      }
-    }
-  }
-
-  /**
-   * Get the bias filter time constant.
-   *
-   * @return filter time constant (seconds)
-   */
-  public double getBiasTfilt() {
-    return biasTfilt;
-  }
-
-  /**
-   * Set the bias filter time constant.
-   *
-   * @param biasTfilt filter time constant (seconds)
-   */
-  public void setBiasTfilt(double biasTfilt) {
-    this.biasTfilt = biasTfilt;
-  }
-
-  /**
-   * Get the bias prediction time constant.
-   *
-   * @return prediction time constant (seconds)
-   */
-  public double getBiasTpred() {
-    return biasTpred;
-  }
-
-  /**
-   * Set the bias prediction time constant.
-   *
-   * @param biasTpred prediction time constant (seconds)
-   */
-  public void setBiasTpred(double biasTpred) {
-    this.biasTpred = biasTpred;
-  }
-
-  /**
-   * Get the data index for C++ code linking.
-   *
-   * @return data index
-   */
-  public String getDtaIx() {
-    return dtaIx;
-  }
-
-  /**
-   * Set the data index for C++ code linking.
-   *
-   * @param dtaIx data index
-   */
-  public void setDtaIx(String dtaIx) {
-    this.dtaIx = dtaIx;
-  }
-
-  /**
-   * Check if update from measurement is enabled.
-   *
-   * @return true if updates from measurement
-   */
-  public boolean isUpdateFromMeasurement() {
-    return updateFromMeasurement;
-  }
-
-  /**
-   * Set whether to update from measurement.
-   *
-   * @param updateFromMeasurement true to enable updates
-   */
-  public void setUpdateFromMeasurement(boolean updateFromMeasurement) {
-    this.updateFromMeasurement = updateFromMeasurement;
-  }
-
-  /**
-   * Get the corrected value (model + bias).
-   *
-   * @return corrected value
-   */
-  public double getCorrectedValue() {
-    return modelValue + bias;
-  }
-
-  /**
-   * Predict bias at a future time.
-   *
-   * @param predictionTime time into the future (seconds)
-   * @param previousBias bias at previous time step
-   * @param sampleTime sample time (seconds)
-   * @return predicted bias
-   */
-  public double predictBias(double predictionTime, double previousBias, double sampleTime) {
-    if (biasTpred <= 0) {
-      // No bias prediction - constant bias
-      return bias;
+    /**
+     * Construct a state variable linked to process equipment.
+     *
+     * @param name variable name
+     * @param equipment linked process equipment
+     * @param propertyName property to read from equipment
+     */
+    public StateVariable(String name, ProcessEquipmentInterface equipment, String propertyName) {
+        super(name, equipment, propertyName);
+        this.modelValue = 0.0;
+        this.measuredValue = 0.0;
+        this.hasMeasurement = false;
+        this.bias = 0.0;
+        this.dtaIx = name.toLowerCase().replaceAll("[^a-z0-9]", "_");
     }
 
-    // Exponential decay of bias derivative
-    double biasDer = (bias - previousBias) / sampleTime;
-    double decay = Math.exp(-predictionTime / biasTpred);
-    return bias + biasDer * biasTpred * (1.0 - decay);
-  }
-
-  @Override
-  public double getCurrentValue() {
-    return getCorrectedValue();
-  }
-
-  @Override
-  public double readValue() {
-    return readFromProcess();
-  }
-
-  @Override
-  public MPCVariableType getType() {
-    return MPCVariableType.STATE;
-  }
-
-  /**
-   * Read the current value from the process.
-   *
-   * @return current value from equipment
-   */
-  public double readFromProcess() {
-    double value = super.getCurrentValue();
-    setModelValue(value);
-    return value;
-  }
-
-  /**
-   * Update state from measurement.
-   *
-   * @param measurement measured value
-   */
-  public void update(double measurement) {
-    if (updateFromMeasurement) {
-      setMeasuredValue(measurement);
+    public double getModelValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public String toString() {
-    return String.format("StateVariable[name=%s, model=%.4f, meas=%.4f, bias=%.4f, dtaIx=%s]", getName(), modelValue,
-        getMeasuredValue(), bias, dtaIx);
-  }
+    public void setModelValue(double modelValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMeasuredValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMeasuredValue(double measuredValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasMeasurement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void clearMeasurement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBias() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Update the bias based on current model and measured values.
+     */
+    private void updateBias() {
+        if (hasMeasurement) {
+            if (biasTfilt > 0) {
+                // Low-pass filtered bias
+                double alpha = 1.0 / (1.0 + biasTfilt);
+                double newBias = measuredValue - modelValue;
+                bias = alpha * newBias + (1.0 - alpha) * bias;
+            } else {
+                // Unfiltered bias
+                bias = measuredValue - modelValue;
+            }
+        }
+    }
+
+    public double getBiasTfilt() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setBiasTfilt(double biasTfilt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBiasTpred() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setBiasTpred(double biasTpred) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getDtaIx() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDtaIx(String dtaIx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isUpdateFromMeasurement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setUpdateFromMeasurement(boolean updateFromMeasurement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCorrectedValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double predictBias(double predictionTime, double previousBias, double sampleTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getCurrentValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double readValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public MPCVariableType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double readFromProcess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void update(double measurement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -7,49 +7,44 @@ package neqsim.thermo.system;
  * @version $Id: $Id
  */
 public class SystemSrkTwuCoonEos extends SystemSrkEos {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemSrkTwuCoonEos.
-   */
-  public SystemSrkTwuCoonEos() {
-    this(298.15, 1.0, false);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemSrkTwuCoonEos.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   */
-  public SystemSrkTwuCoonEos(double T, double P) {
-    this(T, P, false);
-  }
-
-  /**
-   * Constructor for SystemSrkTwuCoonEos.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   * @param checkForSolids Set true to do solid phase check and calculations
-   */
-  public SystemSrkTwuCoonEos(double T, double P, boolean checkForSolids) {
-    super(T, P, checkForSolids);
-    modelName = "TwuCoonRK-EOS";
-    attractiveTermNumber = 11;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public SystemSrkTwuCoonEos clone() {
-    SystemSrkTwuCoonEos clonedSystem = null;
-    try {
-      clonedSystem = (SystemSrkTwuCoonEos) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for SystemSrkTwuCoonEos.
+     */
+    public SystemSrkTwuCoonEos() {
+        this(298.15, 1.0, false);
     }
 
-    return clonedSystem;
-  }
+    /**
+     * Constructor for SystemSrkTwuCoonEos.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     */
+    public SystemSrkTwuCoonEos(double T, double P) {
+        this(T, P, false);
+    }
+
+    /**
+     * Constructor for SystemSrkTwuCoonEos.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     * @param checkForSolids Set true to do solid phase check and calculations
+     */
+    public SystemSrkTwuCoonEos(double T, double P, boolean checkForSolids) {
+        super(T, P, checkForSolids);
+        modelName = "TwuCoonRK-EOS";
+        attractiveTermNumber = 11;
+    }
+
+    @Override
+    public SystemSrkTwuCoonEos clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

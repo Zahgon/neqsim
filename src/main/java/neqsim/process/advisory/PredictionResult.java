@@ -45,409 +45,363 @@ import java.util.Map;
  * @version 1.0
  */
 public class PredictionResult implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final Instant predictionTime;
-  private final Duration horizon;
-  private final String scenarioName;
-  private final Map<String, PredictedValue> predictedValues;
-  private final List<ConstraintViolation> violations;
-  private final List<String> assumptions;
-  private String explanation;
-  private double overallConfidence = 1.0;
-  private PredictionStatus status = PredictionStatus.SUCCESS;
-
-  /**
-   * Status of the prediction calculation.
-   */
-  public enum PredictionStatus {
-    /** Prediction completed successfully. */
-    SUCCESS,
-    /** Prediction completed with warnings. */
-    WARNING,
-    /** Prediction failed to converge. */
-    FAILED,
-    /** Input data quality issues. */
-    DATA_QUALITY_ISSUE
-  }
-
-  /**
-   * Creates a new prediction result.
-   *
-   * @param horizon the prediction time horizon
-   * @param scenarioName name of the scenario being predicted
-   */
-  public PredictionResult(Duration horizon, String scenarioName) {
-    this.predictionTime = Instant.now();
-    this.horizon = horizon;
-    this.scenarioName = scenarioName;
-    this.predictedValues = new HashMap<>();
-    this.violations = new ArrayList<>();
-    this.assumptions = new ArrayList<>();
-  }
-
-  /**
-   * Creates a simple prediction result with default settings.
-   *
-   * @param horizon the prediction time horizon
-   */
-  public PredictionResult(Duration horizon) {
-    this(horizon, "Base Case");
-  }
-
-  /**
-   * Adds a predicted value to the result.
-   *
-   * @param variableName the variable name (e.g., "separator.pressure")
-   * @param value the predicted value with uncertainty
-   */
-  public void addPredictedValue(String variableName, PredictedValue value) {
-    predictedValues.put(variableName, value);
-  }
-
-  /**
-   * Records a constraint violation prediction.
-   *
-   * @param violation the predicted violation
-   */
-  public void addViolation(ConstraintViolation violation) {
-    violations.add(violation);
-    if (status == PredictionStatus.SUCCESS) {
-      status = PredictionStatus.WARNING;
-    }
-  }
-
-  /**
-   * Adds an assumption used in the prediction.
-   *
-   * @param assumption description of the assumption
-   */
-  public void addAssumption(String assumption) {
-    assumptions.add(assumption);
-  }
-
-  /**
-   * Gets a predicted value by variable name.
-   *
-   * @param variableName the variable to retrieve
-   * @return the predicted value, or null if not found
-   */
-  public PredictedValue getValue(String variableName) {
-    return predictedValues.get(variableName);
-  }
-
-  /**
-   * Checks if any constraint violations are predicted.
-   *
-   * @return true if violations are expected
-   */
-  public boolean hasViolations() {
-    return !violations.isEmpty();
-  }
-
-  /**
-   * Gets a summary of predicted violations.
-   *
-   * @return human-readable summary
-   */
-  public String getViolationSummary() {
-    if (violations.isEmpty()) {
-      return "No constraint violations predicted within " + formatDuration(horizon);
-    }
-
-    StringBuilder sb = new StringBuilder();
-    sb.append(violations.size()).append(" potential violation(s) within ").append(formatDuration(horizon))
-        .append(":\n");
-
-    for (ConstraintViolation v : violations) {
-      sb.append("  - ").append(v.getDescription()).append("\n");
-    }
-
-    return sb.toString();
-  }
-
-  /**
-   * Gets an advisory recommendation based on the prediction.
-   *
-   * @return recommendation for operators
-   */
-  public String getAdvisoryRecommendation() {
-    if (violations.isEmpty()) {
-      return "No action required. Process operating within normal bounds.";
-    }
-
-    StringBuilder sb = new StringBuilder();
-    sb.append("ADVISORY: ").append(violations.size()).append(" potential issue(s) predicted.\n\n");
-
-    for (ConstraintViolation v : violations) {
-      sb.append("Issue: ").append(v.constraintName).append("\n");
-      sb.append("  Expected: ").append(formatDuration(v.timeToViolation)).append(" from now\n");
-      sb.append("  Severity: ").append(v.severity).append("\n");
-      if (v.suggestedAction != null) {
-        sb.append("  Suggested action: ").append(v.suggestedAction).append("\n");
-      }
-      sb.append("\n");
-    }
-
-    return sb.toString();
-  }
-
-  private String formatDuration(Duration d) {
-    if (d.toMinutes() < 60) {
-      return d.toMinutes() + " minutes";
-    } else if (d.toHours() < 24) {
-      return d.toHours() + " hours";
-    } else {
-      return d.toDays() + " days";
-    }
-  }
-
-  // Getters and setters
-
-  public Instant getPredictionTime() {
-    return predictionTime;
-  }
-
-  public Duration getHorizon() {
-    return horizon;
-  }
-
-  public String getScenarioName() {
-    return scenarioName;
-  }
-
-  public Map<String, PredictedValue> getAllPredictedValues() {
-    return predictedValues;
-  }
-
-  public List<ConstraintViolation> getViolations() {
-    return violations;
-  }
-
-  public List<String> getAssumptions() {
-    return assumptions;
-  }
-
-  public String getExplanation() {
-    return explanation;
-  }
-
-  public void setExplanation(String explanation) {
-    this.explanation = explanation;
-  }
-
-  public double getOverallConfidence() {
-    return overallConfidence;
-  }
-
-  public void setOverallConfidence(double confidence) {
-    this.overallConfidence = Math.max(0.0, Math.min(1.0, confidence));
-  }
-
-  public PredictionStatus getStatus() {
-    return status;
-  }
-
-  public void setStatus(PredictionStatus status) {
-    this.status = status;
-  }
-
-  /**
-   * A predicted value with uncertainty bounds.
-   */
-  public static class PredictedValue implements Serializable {
     private static final long serialVersionUID = 1000L;
 
-    private final double mean;
-    private final double standardDeviation;
-    private final double lower95;
-    private final double upper95;
-    private final String unit;
-    private final double confidence;
+    private final Instant predictionTime;
+
+    private final Duration horizon;
+
+    private final String scenarioName;
+
+    private final Map<String, PredictedValue> predictedValues;
+
+    private final List<ConstraintViolation> violations;
+
+    private final List<String> assumptions;
+
+    private String explanation;
+
+    private double overallConfidence = 1.0;
+
+    private PredictionStatus status = PredictionStatus.SUCCESS;
 
     /**
-     * Creates a predicted value with uncertainty.
+     * Status of the prediction calculation.
+     */
+    public enum PredictionStatus {
+
+        /**
+         * Prediction completed successfully.
+         */
+        SUCCESS,
+        /**
+         * Prediction completed with warnings.
+         */
+        WARNING,
+        /**
+         * Prediction failed to converge.
+         */
+        FAILED,
+        /**
+         * Input data quality issues.
+         */
+        DATA_QUALITY_ISSUE
+    }
+
+    /**
+     * Creates a new prediction result.
      *
-     * @param mean expected value
-     * @param standardDeviation uncertainty (standard deviation)
-     * @param unit engineering unit
+     * @param horizon the prediction time horizon
+     * @param scenarioName name of the scenario being predicted
      */
-    public PredictedValue(double mean, double standardDeviation, String unit) {
-      this.mean = mean;
-      this.standardDeviation = standardDeviation;
-      this.lower95 = mean - 1.96 * standardDeviation;
-      this.upper95 = mean + 1.96 * standardDeviation;
-      this.unit = unit;
-      this.confidence = 1.0;
+    public PredictionResult(Duration horizon, String scenarioName) {
+        this.predictionTime = Instant.now();
+        this.horizon = horizon;
+        this.scenarioName = scenarioName;
+        this.predictedValues = new HashMap<>();
+        this.violations = new ArrayList<>();
+        this.assumptions = new ArrayList<>();
     }
 
     /**
-     * Creates a predicted value with explicit bounds.
+     * Creates a simple prediction result with default settings.
      *
-     * @param mean expected value
-     * @param lower95 lower 95% confidence bound
-     * @param upper95 upper 95% confidence bound
-     * @param unit engineering unit
-     * @param confidence overall confidence (0-1)
+     * @param horizon the prediction time horizon
      */
-    public PredictedValue(double mean, double lower95, double upper95, String unit, double confidence) {
-      this.mean = mean;
-      this.lower95 = lower95;
-      this.upper95 = upper95;
-      this.standardDeviation = (upper95 - lower95) / (2 * 1.96);
-      this.unit = unit;
-      this.confidence = confidence;
+    public PredictionResult(Duration horizon) {
+        this(horizon, "Base Case");
+    }
+
+    public void addPredictedValue(String variableName, PredictedValue value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addViolation(ConstraintViolation violation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addAssumption(String assumption) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public PredictedValue getValue(String variableName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasViolations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getViolationSummary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getAdvisoryRecommendation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private String formatDuration(Duration d) {
+        if (d.toMinutes() < 60) {
+            return d.toMinutes() + " minutes";
+        } else if (d.toHours() < 24) {
+            return d.toHours() + " hours";
+        } else {
+            return d.toDays() + " days";
+        }
+    }
+
+    // Getters and setters
+    public Instant getPredictionTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Duration getHorizon() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getScenarioName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, PredictedValue> getAllPredictedValues() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ConstraintViolation> getViolations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getAssumptions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getExplanation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setExplanation(String explanation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOverallConfidence() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOverallConfidence(double confidence) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public PredictionStatus getStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStatus(PredictionStatus status) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Creates a deterministic predicted value (no uncertainty).
-     *
-     * @param value the predicted value
-     * @param unit engineering unit
-     * @return a PredictedValue with zero uncertainty
+     * A predicted value with uncertainty bounds.
      */
-    public static PredictedValue deterministic(double value, String unit) {
-      return new PredictedValue(value, 0.0, unit);
-    }
+    public static class PredictedValue implements Serializable {
 
-    public double getMean() {
-      return mean;
-    }
+        private static final long serialVersionUID = 1000L;
 
-    public double getStandardDeviation() {
-      return standardDeviation;
-    }
+        private final double mean;
 
-    public double getLower95() {
-      return lower95;
-    }
+        private final double standardDeviation;
 
-    public double getUpper95() {
-      return upper95;
-    }
+        private final double lower95;
 
-    public String getUnit() {
-      return unit;
-    }
+        private final double upper95;
 
-    public double getConfidence() {
-      return confidence;
-    }
+        private final String unit;
 
-    @Override
-    public String toString() {
-      if (standardDeviation < 1e-10) {
-        return String.format("%.4f %s", mean, unit);
-      }
-      return String.format("%.4f ± %.4f %s (95%% CI: [%.4f, %.4f])", mean, standardDeviation, unit, lower95, upper95);
-    }
-  }
+        private final double confidence;
 
-  /**
-   * A predicted constraint violation.
-   */
-  public static class ConstraintViolation implements Serializable {
-    private static final long serialVersionUID = 1000L;
+        /**
+         * Creates a predicted value with uncertainty.
+         *
+         * @param mean expected value
+         * @param standardDeviation uncertainty (standard deviation)
+         * @param unit engineering unit
+         */
+        public PredictedValue(double mean, double standardDeviation, String unit) {
+            this.mean = mean;
+            this.standardDeviation = standardDeviation;
+            this.lower95 = mean - 1.96 * standardDeviation;
+            this.upper95 = mean + 1.96 * standardDeviation;
+            this.unit = unit;
+            this.confidence = 1.0;
+        }
 
-    /**
-     * Severity levels for violations.
-     */
-    public enum Severity {
-      /** Informational - minor deviation expected. */
-      LOW,
-      /** Warning - significant deviation, attention needed. */
-      MEDIUM,
-      /** Critical - safety or equipment limits may be exceeded. */
-      HIGH,
-      /** Emergency - immediate action required. */
-      CRITICAL
-    }
+        /**
+         * Creates a predicted value with explicit bounds.
+         *
+         * @param mean expected value
+         * @param lower95 lower 95% confidence bound
+         * @param upper95 upper 95% confidence bound
+         * @param unit engineering unit
+         * @param confidence overall confidence (0-1)
+         */
+        public PredictedValue(double mean, double lower95, double upper95, String unit, double confidence) {
+            this.mean = mean;
+            this.lower95 = lower95;
+            this.upper95 = upper95;
+            this.standardDeviation = (upper95 - lower95) / (2 * 1.96);
+            this.unit = unit;
+            this.confidence = confidence;
+        }
 
-    private final String constraintName;
-    private final String variableName;
-    private final double predictedValue;
-    private final double limitValue;
-    private final String unit;
-    private final Duration timeToViolation;
-    private final Severity severity;
-    private String suggestedAction;
+        public static PredictedValue deterministic(double value, String unit) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    /**
-     * Creates a constraint violation prediction.
-     *
-     * @param constraintName name of the constraint
-     * @param variableName affected variable
-     * @param predictedValue predicted value at violation
-     * @param limitValue the limit being violated
-     * @param unit engineering unit
-     * @param timeToViolation time until violation expected
-     * @param severity severity level
-     */
-    public ConstraintViolation(String constraintName, String variableName, double predictedValue, double limitValue,
-        String unit, Duration timeToViolation, Severity severity) {
-      this.constraintName = constraintName;
-      this.variableName = variableName;
-      this.predictedValue = predictedValue;
-      this.limitValue = limitValue;
-      this.unit = unit;
-      this.timeToViolation = timeToViolation;
-      this.severity = severity;
+        public double getMean() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getStandardDeviation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getLower95() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getUpper95() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getUnit() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getConfidence() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Gets a human-readable description of the violation.
-     *
-     * @return description string
+     * A predicted constraint violation.
      */
-    public String getDescription() {
-      return String.format("%s: %s expected to reach %.2f %s (limit: %.2f) in %s", constraintName, variableName,
-          predictedValue, unit, limitValue, formatDurationShort(timeToViolation));
-    }
+    public static class ConstraintViolation implements Serializable {
 
-    private String formatDurationShort(Duration d) {
-      if (d.toMinutes() < 60) {
-        return d.toMinutes() + " min";
-      } else if (d.toHours() < 24) {
-        return d.toHours() + " hr";
-      } else {
-        return d.toDays() + " days";
-      }
-    }
+        private static final long serialVersionUID = 1000L;
 
-    public String getConstraintName() {
-      return constraintName;
-    }
+        /**
+         * Severity levels for violations.
+         */
+        public enum Severity {
 
-    public String getVariableName() {
-      return variableName;
-    }
+            /**
+             * Informational - minor deviation expected.
+             */
+            LOW,
+            /**
+             * Warning - significant deviation, attention needed.
+             */
+            MEDIUM,
+            /**
+             * Critical - safety or equipment limits may be exceeded.
+             */
+            HIGH,
+            /**
+             * Emergency - immediate action required.
+             */
+            CRITICAL
+        }
 
-    public double getPredictedValue() {
-      return predictedValue;
-    }
+        private final String constraintName;
 
-    public double getLimitValue() {
-      return limitValue;
-    }
+        private final String variableName;
 
-    public String getUnit() {
-      return unit;
-    }
+        private final double predictedValue;
 
-    public Duration getTimeToViolation() {
-      return timeToViolation;
-    }
+        private final double limitValue;
 
-    public Severity getSeverity() {
-      return severity;
-    }
+        private final String unit;
 
-    public String getSuggestedAction() {
-      return suggestedAction;
-    }
+        private final Duration timeToViolation;
 
-    public void setSuggestedAction(String action) {
-      this.suggestedAction = action;
+        private final Severity severity;
+
+        private String suggestedAction;
+
+        /**
+         * Creates a constraint violation prediction.
+         *
+         * @param constraintName name of the constraint
+         * @param variableName affected variable
+         * @param predictedValue predicted value at violation
+         * @param limitValue the limit being violated
+         * @param unit engineering unit
+         * @param timeToViolation time until violation expected
+         * @param severity severity level
+         */
+        public ConstraintViolation(String constraintName, String variableName, double predictedValue, double limitValue, String unit, Duration timeToViolation, Severity severity) {
+            this.constraintName = constraintName;
+            this.variableName = variableName;
+            this.predictedValue = predictedValue;
+            this.limitValue = limitValue;
+            this.unit = unit;
+            this.timeToViolation = timeToViolation;
+            this.severity = severity;
+        }
+
+        public String getDescription() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private String formatDurationShort(Duration d) {
+            if (d.toMinutes() < 60) {
+                return d.toMinutes() + " min";
+            } else if (d.toHours() < 24) {
+                return d.toHours() + " hr";
+            } else {
+                return d.toDays() + " days";
+            }
+        }
+
+        public String getConstraintName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getVariableName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getPredictedValue() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getLimitValue() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getUnit() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Duration getTimeToViolation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Severity getSeverity() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getSuggestedAction() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setSuggestedAction(String action) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

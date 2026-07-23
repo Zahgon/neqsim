@@ -12,89 +12,73 @@ import neqsim.thermo.phase.PhaseSrkEos;
  * @version $Id: $Id
  */
 public class SystemDuanSun extends SystemEos {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  protected String[] CapeOpenProperties11 = { "molecularWeight", "fugacityCoefficient", "logFugacityCoefficient" };
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemDuanSun.
-   */
-  public SystemDuanSun() {
-    this(298.15, 1.0, false);
-  }
+    protected String[] CapeOpenProperties11 = { "molecularWeight", "fugacityCoefficient", "logFugacityCoefficient" };
 
-  /**
-   * Constructor for SystemDuanSun.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   */
-  public SystemDuanSun(double T, double P) {
-    this(T, P, false);
-  }
-
-  /**
-   * Constructor for SystemDuanSun.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   * @param checkForSolids Set true to do solid phase check and calculations
-   */
-  public SystemDuanSun(double T, double P, boolean checkForSolids) {
-    super(T, P, checkForSolids);
-    modelName = "Duan-Sun-model";
-    attractiveTermNumber = 0;
-
-    phaseArray[0] = new PhaseSrkEos();
-    phaseArray[0].setTemperature(T);
-    phaseArray[0].setPressure(P);
-    for (int i = 1; i < numberOfPhases; i++) {
-      phaseArray[i] = new PhaseDuanSun(); // new PhaseGENRTLmodifiedWS();
-      phaseArray[i].setTemperature(T);
-      phaseArray[i].setPressure(P);
+    /**
+     * Constructor for SystemDuanSun.
+     */
+    public SystemDuanSun() {
+        this(298.15, 1.0, false);
     }
 
-    if (solidPhaseCheck) {
-      setNumberOfPhases(4);
-      phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
-      phaseArray[numberOfPhases - 1].setTemperature(T);
-      phaseArray[numberOfPhases - 1].setPressure(P);
-      phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
-    }
-    addComponent("CO2", 1.0);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public SystemDuanSun clone() {
-    SystemDuanSun clonedSystem = null;
-    try {
-      clonedSystem = (SystemDuanSun) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for SystemDuanSun.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     */
+    public SystemDuanSun(double T, double P) {
+        this(T, P, false);
     }
 
-    return clonedSystem;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(String componentName, double moles) {
-    componentName = ComponentInterface.getComponentNameFromAlias(componentName);
-    if (!"CO2".equals(componentName)) {
-      throw new RuntimeException("SystemDuanSun supports only CO2");
+    /**
+     * Constructor for SystemDuanSun.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     * @param checkForSolids Set true to do solid phase check and calculations
+     */
+    public SystemDuanSun(double T, double P, boolean checkForSolids) {
+        super(T, P, checkForSolids);
+        modelName = "Duan-Sun-model";
+        attractiveTermNumber = 0;
+        phaseArray[0] = new PhaseSrkEos();
+        phaseArray[0].setTemperature(T);
+        phaseArray[0].setPressure(P);
+        for (int i = 1; i < numberOfPhases; i++) {
+            // new PhaseGENRTLmodifiedWS();
+            phaseArray[i] = new PhaseDuanSun();
+            phaseArray[i].setTemperature(T);
+            phaseArray[i].setPressure(P);
+        }
+        if (solidPhaseCheck) {
+            setNumberOfPhases(4);
+            phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
+            phaseArray[numberOfPhases - 1].setTemperature(T);
+            phaseArray[numberOfPhases - 1].setPressure(P);
+            phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+        }
+        addComponent("CO2", 1.0);
     }
-    super.addComponent(componentName, moles);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(ComponentInterface inComponent) {
-    String name = ComponentInterface.getComponentNameFromAlias(inComponent.getComponentName());
-    if (!"CO2".equals(name)) {
-      throw new RuntimeException("SystemDuanSun supports only CO2");
+    @Override
+    public SystemDuanSun clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    super.addComponent(inComponent);
-  }
+
+    @Override
+    public void addComponent(String componentName, double moles) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addComponent(ComponentInterface inComponent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

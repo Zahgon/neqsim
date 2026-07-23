@@ -17,155 +17,82 @@ import java.util.Map;
  * @version 1.0
  */
 public class ReactionOption {
-  private final String name;
-  private String reactorType = "GibbsReactor";
-  private String expectedProductComponent;
-  private String energyMode = "ISOTHERMAL";
-  private final Map<String, Double> stoichiometry = new LinkedHashMap<>();
-  private double reactorTemperatureK = Double.NaN;
-  private double reactorPressureBara = Double.NaN;
 
-  /**
-   * Creates a reaction option.
-   *
-   * @param name reaction route name; must be non-empty
-   */
-  public ReactionOption(String name) {
-    if (name == null || name.trim().isEmpty()) {
-      throw new IllegalArgumentException("Reaction option name cannot be empty");
+    private final String name;
+
+    private String reactorType = "GibbsReactor";
+
+    private String expectedProductComponent;
+
+    private String energyMode = "ISOTHERMAL";
+
+    private final Map<String, Double> stoichiometry = new LinkedHashMap<>();
+
+    private double reactorTemperatureK = Double.NaN;
+
+    private double reactorPressureBara = Double.NaN;
+
+    /**
+     * Creates a reaction option.
+     *
+     * @param name reaction route name; must be non-empty
+     */
+    public ReactionOption(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Reaction option name cannot be empty");
+        }
+        this.name = name;
     }
-    this.name = name;
-  }
 
-  /**
-   * Sets the reactor type used in generated JSON.
-   *
-   * @param reactorType reactor type, e.g. GibbsReactor, PlugFlowReactor, or StirredTankReactor
-   * @return this reaction option
-   */
-  public ReactionOption setReactorType(String reactorType) {
-    this.reactorType = reactorType;
-    return this;
-  }
-
-  /**
-   * Sets the expected product component used for ranking.
-   *
-   * @param componentName product component name
-   * @return this reaction option
-   */
-  public ReactionOption setExpectedProductComponent(String componentName) {
-    this.expectedProductComponent = componentName;
-    return this;
-  }
-
-  /**
-   * Sets the reactor energy mode.
-   *
-   * @param energyMode energy mode string accepted by the reactor, e.g. ISOTHERMAL
-   * @return this reaction option
-   */
-  public ReactionOption setEnergyMode(String energyMode) {
-    this.energyMode = energyMode;
-    return this;
-  }
-
-  /**
-   * Sets the reactor temperature.
-   *
-   * @param temperatureK reactor temperature in Kelvin
-   * @return this reaction option
-   */
-  public ReactionOption setReactorTemperature(double temperatureK) {
-    this.reactorTemperatureK = temperatureK;
-    return this;
-  }
-
-  /**
-   * Sets the reactor pressure.
-   *
-   * @param pressureBara reactor pressure in bara
-   * @return this reaction option
-   */
-  public ReactionOption setReactorPressure(double pressureBara) {
-    this.reactorPressureBara = pressureBara;
-    return this;
-  }
-
-  /**
-   * Adds a stoichiometric coefficient for traceability.
-   *
-   * @param componentName component name
-   * @param coefficient negative for reactants and positive for products
-   * @return this reaction option
-   */
-  public ReactionOption addStoichiometricCoefficient(String componentName, double coefficient) {
-    if (componentName != null && !componentName.trim().isEmpty()) {
-      stoichiometry.put(componentName, coefficient);
+    public ReactionOption setReactorType(String reactorType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  /**
-   * Gets the reaction route name.
-   *
-   * @return route name
-   */
-  public String getName() {
-    return name;
-  }
+    public ReactionOption setExpectedProductComponent(String componentName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the reactor type.
-   *
-   * @return reactor type
-   */
-  public String getReactorType() {
-    return reactorType;
-  }
+    public ReactionOption setEnergyMode(String energyMode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the expected product component.
-   *
-   * @return component name, or null if not specified
-   */
-  public String getExpectedProductComponent() {
-    return expectedProductComponent;
-  }
+    public ReactionOption setReactorTemperature(double temperatureK) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the energy mode.
-   *
-   * @return energy mode
-   */
-  public String getEnergyMode() {
-    return energyMode;
-  }
+    public ReactionOption setReactorPressure(double pressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the reactor temperature.
-   *
-   * @return reactor temperature in Kelvin, or NaN if not specified
-   */
-  public double getReactorTemperatureK() {
-    return reactorTemperatureK;
-  }
+    public ReactionOption addStoichiometricCoefficient(String componentName, double coefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the reactor pressure.
-   *
-   * @return reactor pressure in bara, or NaN if not specified
-   */
-  public double getReactorPressureBara() {
-    return reactorPressureBara;
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets stoichiometric coefficients.
-   *
-   * @return unmodifiable component coefficient map
-   */
-  public Map<String, Double> getStoichiometry() {
-    return Collections.unmodifiableMap(stoichiometry);
-  }
+    public String getReactorType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getExpectedProductComponent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getEnergyMode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getReactorTemperatureK() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getReactorPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> getStoichiometry() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

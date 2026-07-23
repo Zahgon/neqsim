@@ -3,7 +3,6 @@
  *
  * Created on 28. januar 2001, 13:17
  */
-
 package neqsim.statistics.parameterfitting;
 
 import java.util.ArrayList;
@@ -18,120 +17,69 @@ import org.apache.logging.log4j.Logger;
  * @version $Id: $Id
  */
 public class SampleSet implements Cloneable {
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(SampleSet.class);
-  private ArrayList<SampleValue> samples = new ArrayList<SampleValue>(1);
 
-  /**
-   * Constructor for SampleSet.
-   */
-  public SampleSet() {
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(SampleSet.class);
 
-  /**
-   * Constructor for SampleSet.
-   *
-   * @param samplesIn an array of {@link neqsim.statistics.parameterfitting.SampleValue} objects
-   */
-  public SampleSet(SampleValue[] samplesIn) {
-    samples.addAll(Arrays.asList(samplesIn));
-  }
+    private ArrayList<SampleValue> samples = new ArrayList<SampleValue>(1);
 
-  /**
-   * Constructor for SampleSet.
-   *
-   * @param samplesIn a {@link java.util.ArrayList} object
-   */
-  public SampleSet(ArrayList<SampleValue> samplesIn) {
-    for (int i = 0; i < samplesIn.size(); i++) {
-      samples.add(samplesIn.get(i));
-    }
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public SampleSet clone() {
-    SampleSet clonedSet = null;
-    try {
-      clonedSet = (SampleSet) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    /**
+     * Constructor for SampleSet.
+     */
+    public SampleSet() {
     }
 
-    clonedSet.samples = new ArrayList<SampleValue>(samples);
-    for (int i = 0; i < samples.size(); i++) {
-      clonedSet.samples.set(i, samples.get(i).clone());
+    /**
+     * Constructor for SampleSet.
+     *
+     * @param samplesIn an array of {@link neqsim.statistics.parameterfitting.SampleValue} objects
+     */
+    public SampleSet(SampleValue[] samplesIn) {
+        samples.addAll(Arrays.asList(samplesIn));
     }
 
-    return clonedSet;
-  }
-
-  /**
-   * add.
-   *
-   * @param sampleIn a {@link neqsim.statistics.parameterfitting.SampleValue} object
-   */
-  public void add(SampleValue sampleIn) {
-    samples.add(sampleIn);
-  }
-
-  /**
-   * addSampleSet.
-   *
-   * @param sampleSet a {@link neqsim.statistics.parameterfitting.SampleSet} object
-   */
-  public void addSampleSet(SampleSet sampleSet) {
-    for (int i = 0; i < sampleSet.getLength(); i++) {
-      samples.add(sampleSet.getSample(i));
+    /**
+     * Constructor for SampleSet.
+     *
+     * @param samplesIn a {@link java.util.ArrayList} object
+     */
+    public SampleSet(ArrayList<SampleValue> samplesIn) {
+        for (int i = 0; i < samplesIn.size(); i++) {
+            samples.add(samplesIn.get(i));
+        }
     }
-  }
 
-  /**
-   * getSample.
-   *
-   * @param i a int
-   * @return a {@link neqsim.statistics.parameterfitting.SampleValue} object
-   */
-  public SampleValue getSample(int i) {
-    return this.samples.get(i);
-  }
-
-  // public SampleValue[] getSamples() {
-  // SampleValue[] samplesOut = new SampleValue[samples.size()];
-  // for(int i=0;i<samples.size();i++){
-  // samplesOut[i] = (SampleValue) this.samples.get(i);
-  // }
-  // return samplesOut;
-  // }
-
-  /**
-   * getLength.
-   *
-   * @return a int
-   */
-  public int getLength() {
-    return samples.size();
-  }
-
-  /**
-   * createNewNormalDistributedSet.
-   *
-   * @return a {@link neqsim.statistics.parameterfitting.SampleSet} object
-   */
-  public SampleSet createNewNormalDistributedSet() {
-    SampleSet newSet = this.clone();
-
-    for (int i = 0; i < samples.size(); i++) {
-      for (int j = 0; j < newSet.getSample(i).getDependentValues().length; j++) {
-        System.out.println("old Var: " + newSet.getSample(i).getDependentValue(j));
-        double newVar = cern.jet.random.Normal.staticNextDouble(newSet.getSample(i).getDependentValue(j),
-            newSet.getSample(i).getStandardDeviation(j));
-        newVar = cern.jet.random.Normal.staticNextDouble(newSet.getSample(i).getDependentValue(j),
-            newSet.getSample(i).getStandardDeviation(j));
-        newSet.getSample(i).setDependentValue(j, newVar);
-        System.out.println("new var: " + newVar);
-      }
+    @Override
+    public SampleSet clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return newSet;
-  }
+
+    public void add(SampleValue sampleIn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addSampleSet(SampleSet sampleSet) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SampleValue getSample(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // public SampleValue[] getSamples() {
+    // SampleValue[] samplesOut = new SampleValue[samples.size()];
+    // for(int i=0;i<samples.size();i++){
+    // samplesOut[i] = (SampleValue) this.samples.get(i);
+    // }
+    // return samplesOut;
+    // }
+    public int getLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SampleSet createNewNormalDistributedSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

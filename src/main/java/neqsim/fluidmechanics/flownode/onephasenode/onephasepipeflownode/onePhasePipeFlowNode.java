@@ -19,79 +19,49 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class onePhasePipeFlowNode extends onePhaseFlowNode {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(onePhasePipeFlowNode.class);
 
-  /**
-   * Constructor for onePhasePipeFlowNode.
-   */
-  public onePhasePipeFlowNode() {
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for onePhasePipeFlowNode.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   * @param pipe a {@link neqsim.fluidmechanics.geometrydefinitions.GeometryDefinitionInterface} object
-   */
-  public onePhasePipeFlowNode(SystemInterface system, GeometryDefinitionInterface pipe) {
-    super(system, pipe);
-    this.interphaseTransportCoefficient = new InterphasePipeFlow(this);
-    phaseOps = new ThermodynamicOperations(this.getBulkSystem());
-    phaseOps.TPflash();
-    initBulkSystem();
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(onePhasePipeFlowNode.class);
 
-  /** {@inheritDoc} */
-  @Override
-  public onePhasePipeFlowNode clone() {
-    onePhasePipeFlowNode clonedSystem = null;
-    try {
-      clonedSystem = (onePhasePipeFlowNode) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    /**
+     * Constructor for onePhasePipeFlowNode.
+     */
+    public onePhasePipeFlowNode() {
     }
-    return clonedSystem;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcReynoldsNumber() {
-    reynoldsNumber[0] = getVelocity() * pipe.getDiameter()
-        / getBulkSystem().getPhases()[0].getPhysicalProperties().getKinematicViscosity();
-    return reynoldsNumber[0];
-  }
+    /**
+     * Constructor for onePhasePipeFlowNode.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     * @param pipe a {@link neqsim.fluidmechanics.geometrydefinitions.GeometryDefinitionInterface} object
+     */
+    public onePhasePipeFlowNode(SystemInterface system, GeometryDefinitionInterface pipe) {
+        super(system, pipe);
+        this.interphaseTransportCoefficient = new InterphasePipeFlow(this);
+        phaseOps = new ThermodynamicOperations(this.getBulkSystem());
+        phaseOps.TPflash();
+        initBulkSystem();
+    }
 
-  /**
-   * main.
-   *
-   * @param args an array of {@link java.lang.String} objects
-   */
-  @ExcludeFromJacocoGeneratedReport
-  public static void main(String[] args) {
-    System.out.println("Starter.....");
-    SystemSrkEos testSystem = new SystemSrkEos(300.3, 200.0);
+    @Override
+    public onePhasePipeFlowNode clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    testSystem.addComponent("methane", 50000.0);
-    testSystem.addComponent("ethane", 1.0);
+    @Override
+    public double calcReynoldsNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    testSystem.init(0);
-    testSystem.init(1);
-
-    FlowNodeInterface[] test = new onePhasePipeFlowNode[100];
-
-    GeometryDefinitionInterface pipe1 = new PipeData(1, 0.0025);
-    test[0] = new onePhasePipeFlowNode(testSystem, pipe1);
-    // test[0].setFrictionFactorType(0);
-
-    // test[0].init()
-    test[0].initFlowCalc();
-    test[0].init();
-
-    // test[0].getVolumetricFlow();
-    System.out.println("flow: " + test[0].getVolumetricFlow() + " velocity: " + test[0].getVelocity()
-        + " reynolds number " + test[0].getReynoldsNumber() + "friction : " + test[0].getWallFrictionFactor());
-  }
+    @ExcludeFromJacocoGeneratedReport
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

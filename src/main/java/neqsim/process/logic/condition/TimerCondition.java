@@ -34,86 +34,65 @@ import neqsim.process.logic.LogicCondition;
  * @version 1.0
  */
 public class TimerCondition implements LogicCondition {
-  private final double duration; // seconds
-  private double elapsed = 0.0;
-  private boolean started = false;
 
-  /**
-   * Creates a timer condition.
-   *
-   * @param duration duration in seconds
-   */
-  public TimerCondition(double duration) {
-    this.duration = duration;
-  }
+    // seconds
+    private final double duration;
 
-  /**
-   * Starts the timer.
-   */
-  public void start() {
-    started = true;
-    elapsed = 0.0;
-  }
+    private double elapsed = 0.0;
 
-  /**
-   * Resets the timer.
-   */
-  public void reset() {
-    started = false;
-    elapsed = 0.0;
-  }
+    private boolean started = false;
 
-  /**
-   * Updates the timer with a time step.
-   *
-   * @param timeStep time step in seconds
-   */
-  public void update(double timeStep) {
-    if (started) {
-      elapsed += timeStep;
+    /**
+     * Creates a timer condition.
+     *
+     * @param duration duration in seconds
+     */
+    public TimerCondition(double duration) {
+        this.duration = duration;
     }
-  }
 
-  @Override
-  public boolean evaluate() {
-    return started && elapsed >= duration;
-  }
+    public void start() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the elapsed time.
-   *
-   * @return elapsed time in seconds
-   */
-  public double getElapsed() {
-    return elapsed;
-  }
+    public void reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the remaining time.
-   *
-   * @return remaining time in seconds, or 0 if complete
-   */
-  public double getRemaining() {
-    return Math.max(0.0, duration - elapsed);
-  }
+    public void update(double timeStep) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getDescription() {
-    return String.format("Wait %.1f seconds", duration);
-  }
+    @Override
+    public boolean evaluate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ProcessEquipmentInterface getTargetEquipment() {
-    return null;
-  }
+    public double getElapsed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getCurrentValue() {
-    return String.format("%.1f s", elapsed);
-  }
+    public double getRemaining() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getExpectedValue() {
-    return String.format("%.1f s", duration);
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ProcessEquipmentInterface getTargetEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getCurrentValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getExpectedValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

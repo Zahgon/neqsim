@@ -13,83 +13,57 @@ import neqsim.process.mechanicaldesign.SystemMechanicalDesign;
  * @version $Id: $Id
  */
 public class CostEstimateBaseClass implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(CostEstimateBaseClass.class);
 
-  private SystemMechanicalDesign processdesign;
-  private double CAPEXperWeight = 1000.0; // KNOK/tones
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for CostEstimateBaseClass.
-   *
-   * @param processdesign a {@link neqsim.process.mechanicaldesign.SystemMechanicalDesign} object
-   */
-  public CostEstimateBaseClass(SystemMechanicalDesign processdesign) {
-    this.processdesign = processdesign;
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(CostEstimateBaseClass.class);
 
-  /**
-   * Constructor for CostEstimateBaseClass.
-   *
-   * @param processdesign a {@link neqsim.process.mechanicaldesign.SystemMechanicalDesign}
-   * @param costFactor cost factor
-   */
-  public CostEstimateBaseClass(SystemMechanicalDesign processdesign, double costFactor) {
-    this(processdesign);
-    this.CAPEXperWeight = costFactor;
-  }
+    private SystemMechanicalDesign processdesign;
 
-  /**
-   * getWeightBasedCAPEXEstimate.
-   *
-   * @return a double
-   */
-  public double getWeightBasedCAPEXEstimate() {
-    return this.processdesign.getTotalWeight() * CAPEXperWeight;
-  }
+    // KNOK/tones
+    private double CAPEXperWeight = 1000.0;
 
-  /**
-   * getCAPEXestimate.
-   *
-   * @return a double
-   */
-  public double getCAPEXestimate() {
-    double cost = 0;
-    ArrayList<String> names = processdesign.getProcess().getAllUnitNames();
-    for (int i = 0; i < names.size(); i++) {
-      try {
-        if (!(this.processdesign.getProcess().getUnit(names.get(i)) == null)) {
-          cost += this.processdesign.getProcess().getUnit(names.get(i)).getMechanicalDesign().getCostEstimate()
-              .getTotalCost();
-        }
-      } catch (Exception ex) {
-        logger.error(ex.getMessage(), ex);
-      }
+    /**
+     * Constructor for CostEstimateBaseClass.
+     *
+     * @param processdesign a {@link neqsim.process.mechanicaldesign.SystemMechanicalDesign} object
+     */
+    public CostEstimateBaseClass(SystemMechanicalDesign processdesign) {
+        this.processdesign = processdesign;
     }
-    return cost;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode() {
-    return Objects.hash(CAPEXperWeight);
-  }
+    /**
+     * Constructor for CostEstimateBaseClass.
+     *
+     * @param processdesign a {@link neqsim.process.mechanicaldesign.SystemMechanicalDesign}
+     * @param costFactor cost factor
+     */
+    public CostEstimateBaseClass(SystemMechanicalDesign processdesign, double costFactor) {
+        this(processdesign);
+        this.CAPEXperWeight = costFactor;
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
+    public double getWeightBasedCAPEXEstimate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (obj == null) {
-      return false;
+
+    public double getCAPEXestimate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (getClass() != obj.getClass()) {
-      return false;
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    CostEstimateBaseClass other = (CostEstimateBaseClass) obj;
-    return Double.doubleToLongBits(CAPEXperWeight) == Double.doubleToLongBits(other.CAPEXperWeight);
-  }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

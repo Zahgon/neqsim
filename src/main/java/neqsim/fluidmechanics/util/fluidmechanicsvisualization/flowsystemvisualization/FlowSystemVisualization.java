@@ -12,67 +12,58 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class FlowSystemVisualization implements FlowSystemVisualizationInterface {
-  protected FlowNodeVisualizationInterface[][] flowNodes;
-  protected FlowSystemInterface[] flowSystem;
-  protected int time = 0;
-  protected double[] absTime;
 
-  /**
-   * Constructor for FlowSystemVisualization.
-   */
-  public FlowSystemVisualization() {
-  }
+    protected FlowNodeVisualizationInterface[][] flowNodes;
 
-  /**
-   * Constructor for FlowSystemVisualization.
-   *
-   * @param nodes a int
-   * @param timeSteps a int
-   */
-  public FlowSystemVisualization(int nodes, int timeSteps) {
-    flowNodes = new FlowNodeVisualization[timeSteps][nodes];
-    flowSystem = new FlowSystemInterface[timeSteps];
-    absTime = new double[timeSteps];
-    for (int i = 0; i < timeSteps; i++) {
-      for (int j = 0; j < nodes; j++) {
-        flowNodes[i][j] = new FlowNodeVisualization();
-      }
+    protected FlowSystemInterface[] flowSystem;
+
+    protected int time = 0;
+
+    protected double[] absTime;
+
+    /**
+     * Constructor for FlowSystemVisualization.
+     */
+    public FlowSystemVisualization() {
     }
-    // System.out.println("nodes " + nodes);
-    // System.out.println("times " + time);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setNextData(FlowSystemInterface system) {
-    flowSystem[time] = system;
-    absTime[time] = 0;
-    for (int i = 0; i < flowNodes[time].length; i++) {
-      flowNodes[time][i].setData(system.getNode(i));
+    /**
+     * Constructor for FlowSystemVisualization.
+     *
+     * @param nodes a int
+     * @param timeSteps a int
+     */
+    public FlowSystemVisualization(int nodes, int timeSteps) {
+        flowNodes = new FlowNodeVisualization[timeSteps][nodes];
+        flowSystem = new FlowSystemInterface[timeSteps];
+        absTime = new double[timeSteps];
+        for (int i = 0; i < timeSteps; i++) {
+            for (int j = 0; j < nodes; j++) {
+                flowNodes[i][j] = new FlowNodeVisualization();
+            }
+        }
+        // System.out.println("nodes " + nodes);
+        // System.out.println("times " + time);
     }
-    time++;
-    // System.out.println("time " + time);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setNextData(FlowSystemInterface system, double abstime) {
-    flowSystem[time] = system;
-    absTime[time] = abstime;
-    for (int i = 0; i < flowNodes[time].length; i++) {
-      flowNodes[time][i].setData(system.getNode(i));
+    @Override
+    public void setNextData(FlowSystemInterface system) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    time++;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setPoints() {
-  }
+    @Override
+    public void setNextData(FlowSystemInterface system, double abstime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult(String name) {
-  }
+    @Override
+    public void setPoints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

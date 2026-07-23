@@ -63,739 +63,495 @@ import neqsim.thermo.system.SystemInterface;
  */
 public class SubseaTree extends TwoPortEquipment {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Subsea tree type configurations.
-   */
-  public enum TreeType {
-    /** Vertical (conventional) tree. */
-    VERTICAL("Vertical"),
-    /** Horizontal tree. */
-    HORIZONTAL("Horizontal"),
-    /** Dual bore tree. */
-    DUAL_BORE("Dual Bore"),
-    /** Mudline suspension tree. */
-    MUDLINE("Mudline"),
-    /** Spool tree (compact). */
-    SPOOL("Spool");
+    /**
+     * Subsea tree type configurations.
+     */
+    public enum TreeType {
 
-    private final String displayName;
+        /**
+         * Vertical (conventional) tree.
+         */
+        VERTICAL("Vertical"),
+        /**
+         * Horizontal tree.
+         */
+        HORIZONTAL("Horizontal"),
+        /**
+         * Dual bore tree.
+         */
+        DUAL_BORE("Dual Bore"),
+        /**
+         * Mudline suspension tree.
+         */
+        MUDLINE("Mudline"),
+        /**
+         * Spool tree (compact).
+         */
+        SPOOL("Spool");
 
-    TreeType(String displayName) {
-      this.displayName = displayName;
+        private final String displayName;
+
+        TreeType(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Get display name.
-     *
-     * @return display name
+     * Pressure rating class per API 17D.
      */
-    public String getDisplayName() {
-      return displayName;
+    public enum PressureRating {
+
+        /**
+         * 5000 psi (345 bar).
+         */
+        PR5000(5000, 345),
+        /**
+         * 10000 psi (690 bar).
+         */
+        PR10000(10000, 690),
+        /**
+         * 15000 psi (1034 bar).
+         */
+        PR15000(15000, 1034),
+        /**
+         * 20000 psi (1379 bar).
+         */
+        PR20000(20000, 1379);
+
+        private final int psi;
+
+        private final int bar;
+
+        PressureRating(int psi, int bar) {
+            this.psi = psi;
+            this.bar = bar;
+        }
+
+        public int getPsi() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public int getBar() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  /**
-   * Pressure rating class per API 17D.
-   */
-  public enum PressureRating {
-    /** 5000 psi (345 bar). */
-    PR5000(5000, 345),
-    /** 10000 psi (690 bar). */
-    PR10000(10000, 690),
-    /** 15000 psi (1034 bar). */
-    PR15000(15000, 1034),
-    /** 20000 psi (1379 bar). */
-    PR20000(20000, 1379);
+    // ============ Configuration ============
+    /**
+     * Tree type.
+     */
+    private TreeType treeType = TreeType.HORIZONTAL;
 
-    private final int psi;
-    private final int bar;
+    /**
+     * Pressure rating.
+     */
+    private PressureRating pressureRating = PressureRating.PR10000;
 
-    PressureRating(int psi, int bar) {
-      this.psi = psi;
-      this.bar = bar;
+    /**
+     * Water depth in meters.
+     */
+    private double waterDepth = 350.0;
+
+    /**
+     * Design pressure in bara.
+     */
+    private double designPressure = 690.0;
+
+    /**
+     * Design temperature in Celsius.
+     */
+    private double designTemperature = 150.0;
+
+    /**
+     * Bore size in inches.
+     */
+    private double boreSizeInches = 5.0;
+
+    // ============ Valves ============
+    /**
+     * Production master valve (PMV).
+     */
+    private ThrottlingValve productionMasterValve;
+
+    private boolean pmvOpen = true;
+
+    /**
+     * Production wing valve (PWV).
+     */
+    private ThrottlingValve productionWingValve;
+
+    private boolean pwvOpen = true;
+
+    /**
+     * Production swab valve (PSV).
+     */
+    private boolean psvOpen = false;
+
+    /**
+     * Annulus master valve (AMV).
+     */
+    private boolean amvOpen = false;
+
+    /**
+     * Annulus wing valve (AWV).
+     */
+    private boolean awvOpen = false;
+
+    /**
+     * Crossover valve (XOV).
+     */
+    private boolean xovOpen = false;
+
+    /**
+     * Production choke.
+     */
+    private ThrottlingValve productionChoke;
+
+    private double chokeOpening = 100.0;
+
+    // ============ Actuators ============
+    /**
+     * Actuator type for valves.
+     */
+    private String actuatorType = "Hydraulic";
+
+    /**
+     * Whether has fail-safe close.
+     */
+    private boolean failSafeClose = true;
+
+    // ============ Monitoring ============
+    /**
+     * Whether has downhole pressure gauge.
+     */
+    private boolean hasDownholePressure = true;
+
+    /**
+     * Whether has downhole temperature gauge.
+     */
+    private boolean hasDownholeTemperature = true;
+
+    /**
+     * Whether has annulus pressure monitoring.
+     */
+    private boolean hasAnnulusPressure = true;
+
+    /**
+     * Number of chemical injection points.
+     */
+    private int chemicalInjectionPoints = 2;
+
+    // ============ Connection ============
+    /**
+     * Tree connector type.
+     */
+    private String connectorType = "Collet";
+
+    /**
+     * Flowline connection type.
+     */
+    private String flowlineConnectionType = "Vertical Hub";
+
+    /**
+     * Flowline connection size in inches.
+     */
+    private double flowlineConnectionSizeInches = 6.0;
+
+    // ============ Structure ============
+    /**
+     * Tree height in meters.
+     */
+    private double treeHeight = 5.0;
+
+    /**
+     * Tree footprint (diameter) in meters.
+     */
+    private double treeDiameter = 3.0;
+
+    /**
+     * Dry weight in tonnes.
+     */
+    private double dryWeight = 35.0;
+
+    /**
+     * Submerged weight in tonnes.
+     */
+    private double submergedWeight = 30.0;
+
+    /**
+     * Mechanical design instance.
+     */
+    private SubseaTreeMechanicalDesign mechanicalDesign;
+
+    /**
+     * Default constructor.
+     */
+    public SubseaTree() {
+        super("Subsea Tree");
+        initializeValves();
     }
 
     /**
-     * Get pressure in psi.
+     * Constructor with name.
      *
-     * @return pressure in psi
+     * @param name equipment name
      */
-    public int getPsi() {
-      return psi;
+    public SubseaTree(String name) {
+        super(name);
+        initializeValves();
     }
 
     /**
-     * Get pressure in bar.
+     * Constructor with name and inlet stream.
      *
-     * @return pressure in bar
+     * @param name equipment name
+     * @param inStream inlet stream (from well)
      */
-    public int getBar() {
-      return bar;
-    }
-  }
-
-  // ============ Configuration ============
-  /** Tree type. */
-  private TreeType treeType = TreeType.HORIZONTAL;
-
-  /** Pressure rating. */
-  private PressureRating pressureRating = PressureRating.PR10000;
-
-  /** Water depth in meters. */
-  private double waterDepth = 350.0;
-
-  /** Design pressure in bara. */
-  private double designPressure = 690.0;
-
-  /** Design temperature in Celsius. */
-  private double designTemperature = 150.0;
-
-  /** Bore size in inches. */
-  private double boreSizeInches = 5.0;
-
-  // ============ Valves ============
-  /** Production master valve (PMV). */
-  private ThrottlingValve productionMasterValve;
-  private boolean pmvOpen = true;
-
-  /** Production wing valve (PWV). */
-  private ThrottlingValve productionWingValve;
-  private boolean pwvOpen = true;
-
-  /** Production swab valve (PSV). */
-  private boolean psvOpen = false;
-
-  /** Annulus master valve (AMV). */
-  private boolean amvOpen = false;
-
-  /** Annulus wing valve (AWV). */
-  private boolean awvOpen = false;
-
-  /** Crossover valve (XOV). */
-  private boolean xovOpen = false;
-
-  /** Production choke. */
-  private ThrottlingValve productionChoke;
-  private double chokeOpening = 100.0;
-
-  // ============ Actuators ============
-  /** Actuator type for valves. */
-  private String actuatorType = "Hydraulic";
-
-  /** Whether has fail-safe close. */
-  private boolean failSafeClose = true;
-
-  // ============ Monitoring ============
-  /** Whether has downhole pressure gauge. */
-  private boolean hasDownholePressure = true;
-
-  /** Whether has downhole temperature gauge. */
-  private boolean hasDownholeTemperature = true;
-
-  /** Whether has annulus pressure monitoring. */
-  private boolean hasAnnulusPressure = true;
-
-  /** Number of chemical injection points. */
-  private int chemicalInjectionPoints = 2;
-
-  // ============ Connection ============
-  /** Tree connector type. */
-  private String connectorType = "Collet";
-
-  /** Flowline connection type. */
-  private String flowlineConnectionType = "Vertical Hub";
-
-  /** Flowline connection size in inches. */
-  private double flowlineConnectionSizeInches = 6.0;
-
-  // ============ Structure ============
-  /** Tree height in meters. */
-  private double treeHeight = 5.0;
-
-  /** Tree footprint (diameter) in meters. */
-  private double treeDiameter = 3.0;
-
-  /** Dry weight in tonnes. */
-  private double dryWeight = 35.0;
-
-  /** Submerged weight in tonnes. */
-  private double submergedWeight = 30.0;
-
-  /** Mechanical design instance. */
-  private SubseaTreeMechanicalDesign mechanicalDesign;
-
-  /**
-   * Default constructor.
-   */
-  public SubseaTree() {
-    super("Subsea Tree");
-    initializeValves();
-  }
-
-  /**
-   * Constructor with name.
-   *
-   * @param name equipment name
-   */
-  public SubseaTree(String name) {
-    super(name);
-    initializeValves();
-  }
-
-  /**
-   * Constructor with name and inlet stream.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream (from well)
-   */
-  public SubseaTree(String name, StreamInterface inStream) {
-    super(name, inStream);
-    initializeValves();
-  }
-
-  /**
-   * Initialize internal valves.
-   */
-  private void initializeValves() {
-    if (inStream != null) {
-      productionMasterValve = new ThrottlingValve(getName() + " PMV", inStream);
-      productionMasterValve.setPercentValveOpening(pmvOpen ? 100.0 : 0.0);
-
-      productionWingValve = new ThrottlingValve(getName() + " PWV", productionMasterValve.getOutletStream());
-      productionWingValve.setPercentValveOpening(pwvOpen ? 100.0 : 0.0);
-
-      productionChoke = new ThrottlingValve(getName() + " Choke", productionWingValve.getOutletStream());
-      productionChoke.setPercentValveOpening(chokeOpening);
-    }
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    if (inStream == null) {
-      return;
+    public SubseaTree(String name, StreamInterface inStream) {
+        super(name, inStream);
+        initializeValves();
     }
 
-    // Reinitialize valves if needed
-    if (productionMasterValve == null) {
-      initializeValves();
+    /**
+     * Initialize internal valves.
+     */
+    private void initializeValves() {
+        if (inStream != null) {
+            productionMasterValve = new ThrottlingValve(getName() + " PMV", inStream);
+            productionMasterValve.setPercentValveOpening(pmvOpen ? 100.0 : 0.0);
+            productionWingValve = new ThrottlingValve(getName() + " PWV", productionMasterValve.getOutletStream());
+            productionWingValve.setPercentValveOpening(pwvOpen ? 100.0 : 0.0);
+            productionChoke = new ThrottlingValve(getName() + " Choke", productionWingValve.getOutletStream());
+            productionChoke.setPercentValveOpening(chokeOpening);
+        }
     }
 
-    // Update valve positions
-    productionMasterValve.setInletStream(inStream);
-    productionMasterValve.setPercentValveOpening(pmvOpen ? 100.0 : 0.0);
-
-    // Check if tree is open
-    if (!pmvOpen || !pwvOpen) {
-      // Tree closed - no flow
-      SystemInterface outFluid = inStream.getFluid().clone();
-      // Set flow to zero or very low
-      outStream.setFluid(outFluid);
-      setCalculationIdentifier(id);
-      return;
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Run valve sequence
-    productionMasterValve.run(id);
-
-    productionWingValve.setInletStream(productionMasterValve.getOutletStream());
-    productionWingValve.setPercentValveOpening(100.0); // PWV is binary
-    productionWingValve.run(id);
-
-    productionChoke.setInletStream(productionWingValve.getOutletStream());
-    productionChoke.setPercentValveOpening(chokeOpening);
-    productionChoke.run(id);
-
-    // Set outlet
-    outStream.setFluid(productionChoke.getOutletStream().getFluid().clone());
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * Emergency shutdown - close all valves.
-   */
-  public void emergencyShutdown() {
-    pmvOpen = false;
-    pwvOpen = false;
-    amvOpen = false;
-    awvOpen = false;
-    xovOpen = false;
-    chokeOpening = 0.0;
-  }
-
-  /**
-   * Open tree for production.
-   */
-  public void openForProduction() {
-    pmvOpen = true;
-    pwvOpen = true;
-  }
-
-  /**
-   * Get mechanical design.
-   *
-   * @return mechanical design instance
-   */
-  @Override
-  public SubseaTreeMechanicalDesign getMechanicalDesign() {
-    if (mechanicalDesign == null) {
-      mechanicalDesign = new SubseaTreeMechanicalDesign(this);
+    public void emergencyShutdown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return mechanicalDesign;
-  }
 
-  /**
-   * Initialize mechanical design.
-   */
-  @Override
-  public void initMechanicalDesign() {
-    mechanicalDesign = new SubseaTreeMechanicalDesign(this);
-  }
+    public void openForProduction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // ============ Getters and Setters ============
+    @Override
+    public SubseaTreeMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get tree type.
-   *
-   * @return tree type
-   */
-  public TreeType getTreeType() {
-    return treeType;
-  }
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set tree type.
-   *
-   * @param treeType tree type
-   */
-  public void setTreeType(TreeType treeType) {
-    this.treeType = treeType;
-  }
+    // ============ Getters and Setters ============
+    public TreeType getTreeType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get pressure rating.
-   *
-   * @return pressure rating
-   */
-  public PressureRating getPressureRating() {
-    return pressureRating;
-  }
+    public void setTreeType(TreeType treeType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set pressure rating.
-   *
-   * @param pressureRating pressure rating
-   */
-  public void setPressureRating(PressureRating pressureRating) {
-    this.pressureRating = pressureRating;
-    this.designPressure = pressureRating.getBar();
-  }
+    public PressureRating getPressureRating() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get water depth.
-   *
-   * @return water depth in meters
-   */
-  public double getWaterDepth() {
-    return waterDepth;
-  }
+    public void setPressureRating(PressureRating pressureRating) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set water depth.
-   *
-   * @param waterDepth water depth in meters
-   */
-  public void setWaterDepth(double waterDepth) {
-    this.waterDepth = waterDepth;
-  }
+    public double getWaterDepth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get design pressure.
-   *
-   * @return design pressure in bara
-   */
-  public double getDesignPressure() {
-    return designPressure;
-  }
+    public void setWaterDepth(double waterDepth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design pressure.
-   *
-   * @param designPressure design pressure in bara
-   */
-  public void setDesignPressure(double designPressure) {
-    this.designPressure = designPressure;
-  }
+    public double getDesignPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get design temperature.
-   *
-   * @return design temperature in Celsius
-   */
-  public double getDesignTemperature() {
-    return designTemperature;
-  }
+    public void setDesignPressure(double designPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design temperature.
-   *
-   * @param designTemperature design temperature in Celsius
-   */
-  public void setDesignTemperature(double designTemperature) {
-    this.designTemperature = designTemperature;
-  }
+    public double getDesignTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get bore size.
-   *
-   * @return bore size in inches
-   */
-  public double getBoreSizeInches() {
-    return boreSizeInches;
-  }
+    public void setDesignTemperature(double designTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set bore size.
-   *
-   * @param boreSizeInches bore size in inches
-   */
-  public void setBoreSizeInches(double boreSizeInches) {
-    this.boreSizeInches = boreSizeInches;
-  }
+    public double getBoreSizeInches() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if PMV is open.
-   *
-   * @return true if PMV open
-   */
-  public boolean isProductionMasterValveOpen() {
-    return pmvOpen;
-  }
+    public void setBoreSizeInches(double boreSizeInches) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set PMV position.
-   *
-   * @param open true to open
-   */
-  public void setProductionMasterValveOpen(boolean open) {
-    this.pmvOpen = open;
-  }
+    public boolean isProductionMasterValveOpen() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if PWV is open.
-   *
-   * @return true if PWV open
-   */
-  public boolean isProductionWingValveOpen() {
-    return pwvOpen;
-  }
+    public void setProductionMasterValveOpen(boolean open) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set PWV position.
-   *
-   * @param open true to open
-   */
-  public void setProductionWingValveOpen(boolean open) {
-    this.pwvOpen = open;
-  }
+    public boolean isProductionWingValveOpen() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get choke opening.
-   *
-   * @return choke opening percentage (0-100)
-   */
-  public double getChokeOpening() {
-    return chokeOpening;
-  }
+    public void setProductionWingValveOpen(boolean open) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set choke opening.
-   *
-   * @param chokeOpening choke opening percentage (0-100)
-   */
-  public void setChokeOpening(double chokeOpening) {
-    this.chokeOpening = Math.max(0, Math.min(100, chokeOpening));
-  }
+    public double getChokeOpening() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if AMV is open.
-   *
-   * @return true if AMV open
-   */
-  public boolean isAnnulusMasterValveOpen() {
-    return amvOpen;
-  }
+    public void setChokeOpening(double chokeOpening) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set AMV position.
-   *
-   * @param open true to open
-   */
-  public void setAnnulusMasterValveOpen(boolean open) {
-    this.amvOpen = open;
-  }
+    public boolean isAnnulusMasterValveOpen() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if AWV is open.
-   *
-   * @return true if AWV open
-   */
-  public boolean isAnnulusWingValveOpen() {
-    return awvOpen;
-  }
+    public void setAnnulusMasterValveOpen(boolean open) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set AWV position.
-   *
-   * @param open true to open
-   */
-  public void setAnnulusWingValveOpen(boolean open) {
-    this.awvOpen = open;
-  }
+    public boolean isAnnulusWingValveOpen() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if XOV is open.
-   *
-   * @return true if XOV open
-   */
-  public boolean isCrossoverValveOpen() {
-    return xovOpen;
-  }
+    public void setAnnulusWingValveOpen(boolean open) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set XOV position.
-   *
-   * @param open true to open
-   */
-  public void setCrossoverValveOpen(boolean open) {
-    this.xovOpen = open;
-  }
+    public boolean isCrossoverValveOpen() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get actuator type.
-   *
-   * @return actuator type
-   */
-  public String getActuatorType() {
-    return actuatorType;
-  }
+    public void setCrossoverValveOpen(boolean open) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set actuator type.
-   *
-   * @param actuatorType actuator type (Hydraulic, Electric)
-   */
-  public void setActuatorType(String actuatorType) {
-    this.actuatorType = actuatorType;
-  }
+    public String getActuatorType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if fail-safe close.
-   *
-   * @return true if fail-safe
-   */
-  public boolean isFailSafeClose() {
-    return failSafeClose;
-  }
+    public void setActuatorType(String actuatorType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set fail-safe close.
-   *
-   * @param failSafeClose true for fail-safe
-   */
-  public void setFailSafeClose(boolean failSafeClose) {
-    this.failSafeClose = failSafeClose;
-  }
+    public boolean isFailSafeClose() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get connector type.
-   *
-   * @return connector type
-   */
-  public String getConnectorType() {
-    return connectorType;
-  }
+    public void setFailSafeClose(boolean failSafeClose) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set connector type.
-   *
-   * @param connectorType connector type (Collet, Clamp, etc.)
-   */
-  public void setConnectorType(String connectorType) {
-    this.connectorType = connectorType;
-  }
+    public String getConnectorType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get flowline connection type.
-   *
-   * @return flowline connection type
-   */
-  public String getFlowlineConnectionType() {
-    return flowlineConnectionType;
-  }
+    public void setConnectorType(String connectorType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set flowline connection type.
-   *
-   * @param flowlineConnectionType connection type (Vertical Hub, Horizontal Hub)
-   */
-  public void setFlowlineConnectionType(String flowlineConnectionType) {
-    this.flowlineConnectionType = flowlineConnectionType;
-  }
+    public String getFlowlineConnectionType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get flowline connection size.
-   *
-   * @return connection size in inches
-   */
-  public double getFlowlineConnectionSizeInches() {
-    return flowlineConnectionSizeInches;
-  }
+    public void setFlowlineConnectionType(String flowlineConnectionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set flowline connection size.
-   *
-   * @param flowlineConnectionSizeInches connection size in inches
-   */
-  public void setFlowlineConnectionSizeInches(double flowlineConnectionSizeInches) {
-    this.flowlineConnectionSizeInches = flowlineConnectionSizeInches;
-  }
+    public double getFlowlineConnectionSizeInches() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get tree height.
-   *
-   * @return tree height in meters
-   */
-  public double getTreeHeight() {
-    return treeHeight;
-  }
+    public void setFlowlineConnectionSizeInches(double flowlineConnectionSizeInches) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set tree height.
-   *
-   * @param treeHeight tree height in meters
-   */
-  public void setTreeHeight(double treeHeight) {
-    this.treeHeight = treeHeight;
-  }
+    public double getTreeHeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get tree diameter.
-   *
-   * @return tree diameter in meters
-   */
-  public double getTreeDiameter() {
-    return treeDiameter;
-  }
+    public void setTreeHeight(double treeHeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set tree diameter.
-   *
-   * @param treeDiameter tree diameter in meters
-   */
-  public void setTreeDiameter(double treeDiameter) {
-    this.treeDiameter = treeDiameter;
-  }
+    public double getTreeDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get dry weight.
-   *
-   * @return dry weight in tonnes
-   */
-  public double getDryWeight() {
-    return dryWeight;
-  }
+    public void setTreeDiameter(double treeDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set dry weight.
-   *
-   * @param dryWeight dry weight in tonnes
-   */
-  public void setDryWeight(double dryWeight) {
-    this.dryWeight = dryWeight;
-  }
+    public double getDryWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get submerged weight.
-   *
-   * @return submerged weight in tonnes
-   */
-  public double getSubmergedWeight() {
-    return submergedWeight;
-  }
+    public void setDryWeight(double dryWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set submerged weight.
-   *
-   * @param submergedWeight submerged weight in tonnes
-   */
-  public void setSubmergedWeight(double submergedWeight) {
-    this.submergedWeight = submergedWeight;
-  }
+    public double getSubmergedWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get chemical injection points count.
-   *
-   * @return number of chemical injection points
-   */
-  public int getChemicalInjectionPoints() {
-    return chemicalInjectionPoints;
-  }
+    public void setSubmergedWeight(double submergedWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set chemical injection points count.
-   *
-   * @param chemicalInjectionPoints number of points
-   */
-  public void setChemicalInjectionPoints(int chemicalInjectionPoints) {
-    this.chemicalInjectionPoints = chemicalInjectionPoints;
-  }
+    public int getChemicalInjectionPoints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if has downhole pressure gauge.
-   *
-   * @return true if has DHPT
-   */
-  public boolean hasDownholePressure() {
-    return hasDownholePressure;
-  }
+    public void setChemicalInjectionPoints(int chemicalInjectionPoints) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether has downhole pressure gauge.
-   *
-   * @param hasDownholePressure true to include
-   */
-  public void setHasDownholePressure(boolean hasDownholePressure) {
-    this.hasDownholePressure = hasDownholePressure;
-  }
+    public boolean hasDownholePressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if has downhole temperature gauge.
-   *
-   * @return true if has DHTT
-   */
-  public boolean hasDownholeTemperature() {
-    return hasDownholeTemperature;
-  }
+    public void setHasDownholePressure(boolean hasDownholePressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether has downhole temperature gauge.
-   *
-   * @param hasDownholeTemperature true to include
-   */
-  public void setHasDownholeTemperature(boolean hasDownholeTemperature) {
-    this.hasDownholeTemperature = hasDownholeTemperature;
-  }
+    public boolean hasDownholeTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get production choke.
-   *
-   * @return production choke valve
-   */
-  public ThrottlingValve getProductionChoke() {
-    return productionChoke;
-  }
+    public void setHasDownholeTemperature(boolean hasDownholeTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ThrottlingValve getProductionChoke() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

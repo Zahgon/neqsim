@@ -10,29 +10,30 @@ import neqsim.process.mechanicaldesign.separator.sectiontype.MechManwaySection;
  * @version $Id: $Id
  */
 public class ManwaySection extends SeparatorSection {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for ManwaySection.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param type a {@link java.lang.String} object
-   * @param sep a {@link neqsim.process.equipment.separator.Separator} object
-   */
-  public ManwaySection(String name, String type, Separator sep) {
-    super(name, type, sep);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public MechManwaySection getMechanicalDesign() {
-    return new MechManwaySection(this);
-  }
+    /**
+     * Constructor for ManwaySection.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param type a {@link java.lang.String} object
+     * @param sep a {@link neqsim.process.equipment.separator.Separator} object
+     */
+    public ManwaySection(String name, String type, Separator sep) {
+        super(name, type, sep);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcEfficiency() {
-    return 1.0;
-  }
+    @Override
+    public MechManwaySection getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double calcEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

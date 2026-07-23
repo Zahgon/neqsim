@@ -20,449 +20,273 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class SafetySystemPerformanceReport implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /** Overall and per-barrier performance verdict. */
-  public enum Verdict {
-    /** All mandatory checks passed with no warnings. */
-    PASS,
-    /** No mandatory check failed, but evidence or completeness warnings remain. */
-    PASS_WITH_WARNINGS,
-    /** One or more mandatory checks failed. */
-    FAIL
-  }
-
-  /** Severity of one assessment finding. */
-  public enum FindingSeverity {
-    /** Informational finding. */
-    INFO,
-    /** Warning that should be reviewed before claiming full credit. */
-    WARNING,
-    /** Failing finding that prevents barrier credit. */
-    FAIL
-  }
-
-  private final String registerId;
-  private String name = "";
-  private Verdict overallVerdict = Verdict.PASS;
-  private final List<BarrierAssessment> assessments = new ArrayList<BarrierAssessment>();
-
-  /**
-   * Creates a performance report.
-   *
-   * @param registerId source barrier-register identifier
-   */
-  public SafetySystemPerformanceReport(String registerId) {
-    this.registerId = normalize(registerId);
-  }
-
-  /**
-   * Normalizes nullable text values for safe JSON export.
-   *
-   * @param value text value to normalize
-   * @return trimmed text or empty string
-   */
-  private static String normalize(String value) {
-    return value == null ? "" : value.trim();
-  }
-
-  /**
-   * Gets the source barrier-register identifier.
-   *
-   * @return register identifier
-   */
-  public String getRegisterId() {
-    return registerId;
-  }
-
-  /**
-   * Gets the report name.
-   *
-   * @return report name
-   */
-  public String getName() {
-    return name;
-  }
-
-  /**
-   * Sets the report name.
-   *
-   * @param name report name
-   * @return this report
-   */
-  public SafetySystemPerformanceReport setName(String name) {
-    this.name = normalize(name);
-    return this;
-  }
-
-  /**
-   * Gets the overall verdict.
-   *
-   * @return overall verdict
-   */
-  public Verdict getOverallVerdict() {
-    return overallVerdict;
-  }
-
-  /**
-   * Adds one barrier assessment and updates the overall verdict.
-   *
-   * @param assessment assessment to add
-   * @return this report
-   */
-  public SafetySystemPerformanceReport addAssessment(BarrierAssessment assessment) {
-    if (assessment != null) {
-      assessments.add(assessment);
-      mergeOverallVerdict(assessment.getVerdict());
-    }
-    return this;
-  }
-
-  /**
-   * Gets all barrier assessments.
-   *
-   * @return copy of assessments
-   */
-  public List<BarrierAssessment> getAssessments() {
-    return new ArrayList<BarrierAssessment>(assessments);
-  }
-
-  /**
-   * Counts assessments with a specific verdict.
-   *
-   * @param verdict verdict to count
-   * @return number of matching assessments
-   */
-  public int countAssessments(Verdict verdict) {
-    int count = 0;
-    for (BarrierAssessment assessment : assessments) {
-      if (assessment.getVerdict() == verdict) {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  /**
-   * Merges a per-assessment verdict into the overall report verdict.
-   *
-   * @param verdict assessment verdict
-   */
-  private void mergeOverallVerdict(Verdict verdict) {
-    if (verdict == Verdict.FAIL) {
-      overallVerdict = Verdict.FAIL;
-    } else if (verdict == Verdict.PASS_WITH_WARNINGS && overallVerdict == Verdict.PASS) {
-      overallVerdict = Verdict.PASS_WITH_WARNINGS;
-    }
-  }
-
-  /**
-   * Converts the report to a JSON-friendly map.
-   *
-   * @return ordered map representation
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("registerId", registerId);
-    map.put("name", name);
-    map.put("overallVerdict", overallVerdict.name());
-    map.put("assessmentCount", assessments.size());
-    map.put("passCount", countAssessments(Verdict.PASS));
-    map.put("warningCount", countAssessments(Verdict.PASS_WITH_WARNINGS));
-    map.put("failCount", countAssessments(Verdict.FAIL));
-
-    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    for (BarrierAssessment assessment : assessments) {
-      rows.add(assessment.toMap());
-    }
-    map.put("assessments", rows);
-    return map;
-  }
-
-  /**
-   * Converts the report to pretty JSON.
-   *
-   * @return JSON representation
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(toMap());
-  }
-
-  /**
-   * Finding from one safety-system assessment.
-   *
-   * @author ESOL
-   * @version 1.0
-   */
-  public static class Finding implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private final FindingSeverity severity;
-    private final String message;
-    private final String remediation;
-
     /**
-     * Creates a finding.
-     *
-     * @param severity finding severity
-     * @param message finding message
-     * @param remediation recommended remediation
+     * Overall and per-barrier performance verdict.
      */
-    public Finding(FindingSeverity severity, String message, String remediation) {
-      this.severity = severity == null ? FindingSeverity.INFO : severity;
-      this.message = normalize(message);
-      this.remediation = normalize(remediation);
+    public enum Verdict {
+
+        /**
+         * All mandatory checks passed with no warnings.
+         */
+        PASS,
+        /**
+         * No mandatory check failed, but evidence or completeness warnings remain.
+         */
+        PASS_WITH_WARNINGS,
+        /**
+         * One or more mandatory checks failed.
+         */
+        FAIL
     }
 
     /**
-     * Gets the finding severity.
-     *
-     * @return finding severity
+     * Severity of one assessment finding.
      */
-    public FindingSeverity getSeverity() {
-      return severity;
+    public enum FindingSeverity {
+
+        /**
+         * Informational finding.
+         */
+        INFO,
+        /**
+         * Warning that should be reviewed before claiming full credit.
+         */
+        WARNING,
+        /**
+         * Failing finding that prevents barrier credit.
+         */
+        FAIL
+    }
+
+    private final String registerId;
+
+    private String name = "";
+
+    private Verdict overallVerdict = Verdict.PASS;
+
+    private final List<BarrierAssessment> assessments = new ArrayList<BarrierAssessment>();
+
+    /**
+     * Creates a performance report.
+     *
+     * @param registerId source barrier-register identifier
+     */
+    public SafetySystemPerformanceReport(String registerId) {
+        this.registerId = normalize(registerId);
     }
 
     /**
-     * Gets the finding message.
+     * Normalizes nullable text values for safe JSON export.
      *
-     * @return finding message
+     * @param value text value to normalize
+     * @return trimmed text or empty string
      */
-    public String getMessage() {
-      return message;
+    private static String normalize(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    public String getRegisterId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SafetySystemPerformanceReport setName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Verdict getOverallVerdict() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SafetySystemPerformanceReport addAssessment(BarrierAssessment assessment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<BarrierAssessment> getAssessments() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int countAssessments(Verdict verdict) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets the recommended remediation.
+     * Merges a per-assessment verdict into the overall report verdict.
      *
-     * @return recommended remediation
+     * @param verdict assessment verdict
      */
-    public String getRemediation() {
-      return remediation;
+    private void mergeOverallVerdict(Verdict verdict) {
+        if (verdict == Verdict.FAIL) {
+            overallVerdict = Verdict.FAIL;
+        } else if (verdict == Verdict.PASS_WITH_WARNINGS && overallVerdict == Verdict.PASS) {
+            overallVerdict = Verdict.PASS_WITH_WARNINGS;
+        }
     }
 
-    /**
-     * Converts the finding to a JSON-friendly map.
-     *
-     * @return ordered map representation
-     */
     public Map<String, Object> toMap() {
-      Map<String, Object> map = new LinkedHashMap<String, Object>();
-      map.put("severity", severity.name());
-      map.put("message", message);
-      map.put("remediation", remediation);
-      return map;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Assessment of one barrier for one demand case or generic register check.
-   *
-   * @author ESOL
-   * @version 1.0
-   */
-  public static class BarrierAssessment implements Serializable {
-    private static final long serialVersionUID = 1L;
-
-    private final String barrierId;
-    private String barrierName = "";
-    private String demandId = "";
-    private SafetySystemCategory category = SafetySystemCategory.UNKNOWN;
-    private Verdict verdict = Verdict.PASS;
-    private final Map<String, Object> metrics = new LinkedHashMap<String, Object>();
-    private final List<String> instrumentTags = new ArrayList<String>();
-    private final List<String> safetyInstrumentedFunctions = new ArrayList<String>();
-    private final List<Finding> findings = new ArrayList<Finding>();
-
-    /**
-     * Creates a barrier assessment.
-     *
-     * @param barrierId barrier identifier
-     */
-    public BarrierAssessment(String barrierId) {
-      this.barrierId = normalize(barrierId);
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets the barrier identifier.
+     * Finding from one safety-system assessment.
      *
-     * @return barrier identifier
+     * @author ESOL
+     * @version 1.0
      */
-    public String getBarrierId() {
-      return barrierId;
+    public static class Finding implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        private final FindingSeverity severity;
+
+        private final String message;
+
+        private final String remediation;
+
+        /**
+         * Creates a finding.
+         *
+         * @param severity finding severity
+         * @param message finding message
+         * @param remediation recommended remediation
+         */
+        public Finding(FindingSeverity severity, String message, String remediation) {
+            this.severity = severity == null ? FindingSeverity.INFO : severity;
+            this.message = normalize(message);
+            this.remediation = normalize(remediation);
+        }
+
+        public FindingSeverity getSeverity() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getMessage() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getRemediation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Map<String, Object> toMap() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Gets the barrier name.
+     * Assessment of one barrier for one demand case or generic register check.
      *
-     * @return barrier name
+     * @author ESOL
+     * @version 1.0
      */
-    public String getBarrierName() {
-      return barrierName;
-    }
+    public static class BarrierAssessment implements Serializable {
 
-    /**
-     * Sets the barrier name.
-     *
-     * @param barrierName barrier name
-     * @return this assessment
-     */
-    public BarrierAssessment setBarrierName(String barrierName) {
-      this.barrierName = normalize(barrierName);
-      return this;
-    }
+        private static final long serialVersionUID = 1L;
 
-    /**
-     * Gets the demand-case identifier.
-     *
-     * @return demand-case identifier, or empty string when not set
-     */
-    public String getDemandId() {
-      return demandId;
-    }
+        private final String barrierId;
 
-    /**
-     * Sets the demand-case identifier.
-     *
-     * @param demandId demand-case identifier
-     * @return this assessment
-     */
-    public BarrierAssessment setDemandId(String demandId) {
-      this.demandId = normalize(demandId);
-      return this;
-    }
+        private String barrierName = "";
 
-    /**
-     * Gets the safety-system category.
-     *
-     * @return safety-system category
-     */
-    public SafetySystemCategory getCategory() {
-      return category;
-    }
+        private String demandId = "";
 
-    /**
-     * Sets the safety-system category.
-     *
-     * @param category safety-system category
-     * @return this assessment
-     */
-    public BarrierAssessment setCategory(SafetySystemCategory category) {
-      this.category = category == null ? SafetySystemCategory.UNKNOWN : category;
-      return this;
-    }
+        private SafetySystemCategory category = SafetySystemCategory.UNKNOWN;
 
-    /**
-     * Gets the assessment verdict.
-     *
-     * @return assessment verdict
-     */
-    public Verdict getVerdict() {
-      return verdict;
-    }
+        private Verdict verdict = Verdict.PASS;
 
-    /**
-     * Adds a numeric or textual metric to the assessment.
-     *
-     * @param name metric name
-     * @param value metric value
-     * @return this assessment
-     */
-    public BarrierAssessment addMetric(String name, Object value) {
-      String key = normalize(name);
-      if (!key.isEmpty()) {
-        metrics.put(key, value);
-      }
-      return this;
-    }
+        private final Map<String, Object> metrics = new LinkedHashMap<String, Object>();
 
-    /**
-     * Adds an instrument tag involved in the assessment.
-     *
-     * @param tag instrument tag or name
-     * @return this assessment
-     */
-    public BarrierAssessment addInstrumentTag(String tag) {
-      String normalized = normalize(tag);
-      if (!normalized.isEmpty() && !instrumentTags.contains(normalized)) {
-        instrumentTags.add(normalized);
-      }
-      return this;
-    }
+        private final List<String> instrumentTags = new ArrayList<String>();
 
-    /**
-     * Adds a safety instrumented function involved in the assessment.
-     *
-     * @param name safety instrumented function name
-     * @return this assessment
-     */
-    public BarrierAssessment addSafetyInstrumentedFunction(String name) {
-      String normalized = normalize(name);
-      if (!normalized.isEmpty() && !safetyInstrumentedFunctions.contains(normalized)) {
-        safetyInstrumentedFunctions.add(normalized);
-      }
-      return this;
-    }
+        private final List<String> safetyInstrumentedFunctions = new ArrayList<String>();
 
-    /**
-     * Adds a finding and updates the assessment verdict.
-     *
-     * @param severity finding severity
-     * @param message finding message
-     * @param remediation recommended remediation
-     * @return this assessment
-     */
-    public BarrierAssessment addFinding(FindingSeverity severity, String message, String remediation) {
-      Finding finding = new Finding(severity, message, remediation);
-      findings.add(finding);
-      mergeVerdict(finding.getSeverity());
-      return this;
-    }
+        private final List<Finding> findings = new ArrayList<Finding>();
 
-    /**
-     * Gets the findings for this assessment.
-     *
-     * @return copy of findings
-     */
-    public List<Finding> getFindings() {
-      return new ArrayList<Finding>(findings);
-    }
+        /**
+         * Creates a barrier assessment.
+         *
+         * @param barrierId barrier identifier
+         */
+        public BarrierAssessment(String barrierId) {
+            this.barrierId = normalize(barrierId);
+        }
 
-    /**
-     * Merges a finding severity into the assessment verdict.
-     *
-     * @param severity finding severity
-     */
-    private void mergeVerdict(FindingSeverity severity) {
-      if (severity == FindingSeverity.FAIL) {
-        verdict = Verdict.FAIL;
-      } else if (severity == FindingSeverity.WARNING && verdict == Verdict.PASS) {
-        verdict = Verdict.PASS_WITH_WARNINGS;
-      }
-    }
+        public String getBarrierId() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    /**
-     * Converts the assessment to a JSON-friendly map.
-     *
-     * @return ordered map representation
-     */
-    public Map<String, Object> toMap() {
-      Map<String, Object> map = new LinkedHashMap<String, Object>();
-      map.put("barrierId", barrierId);
-      map.put("barrierName", barrierName);
-      map.put("demandId", demandId);
-      map.put("category", category.name());
-      map.put("verdict", verdict.name());
-      map.put("metrics", new LinkedHashMap<String, Object>(metrics));
-      map.put("instrumentTags", new ArrayList<String>(instrumentTags));
-      map.put("safetyInstrumentedFunctions", new ArrayList<String>(safetyInstrumentedFunctions));
+        public String getBarrierName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-      List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-      for (Finding finding : findings) {
-        rows.add(finding.toMap());
-      }
-      map.put("findings", rows);
-      return map;
+        public BarrierAssessment setBarrierName(String barrierName) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getDemandId() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public BarrierAssessment setDemandId(String demandId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public SafetySystemCategory getCategory() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public BarrierAssessment setCategory(SafetySystemCategory category) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Verdict getVerdict() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public BarrierAssessment addMetric(String name, Object value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public BarrierAssessment addInstrumentTag(String tag) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public BarrierAssessment addSafetyInstrumentedFunction(String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public BarrierAssessment addFinding(FindingSeverity severity, String message, String remediation) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public List<Finding> getFindings() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Merges a finding severity into the assessment verdict.
+         *
+         * @param severity finding severity
+         */
+        private void mergeVerdict(FindingSeverity severity) {
+            if (severity == FindingSeverity.FAIL) {
+                verdict = Verdict.FAIL;
+            } else if (severity == FindingSeverity.WARNING && verdict == Verdict.PASS) {
+                verdict = Verdict.PASS_WITH_WARNINGS;
+            }
+        }
+
+        public Map<String, Object> toMap() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

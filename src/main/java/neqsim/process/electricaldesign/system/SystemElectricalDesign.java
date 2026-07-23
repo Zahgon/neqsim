@@ -25,245 +25,127 @@ import neqsim.process.processmodel.ProcessSystem;
  * @version 1.0
  */
 public class SystemElectricalDesign implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  private ProcessSystem processSystem;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // === System-level loads ===
-  private double utilityLoadKW = 0.0;
-  private double upsLoadKW = 0.0;
-  private double futureExpansionFraction = 0.15;
+    private ProcessSystem processSystem;
 
-  // === Power distribution ===
-  private double mainBusVoltageV = 11000;
-  private double distributionVoltageV = 400;
-  private double frequencyHz = 50.0;
+    // === System-level loads ===
+    private double utilityLoadKW = 0.0;
 
-  // === Calculated values ===
-  private double totalProcessLoadKW;
-  private double totalPlantLoadKW;
-  private double mainTransformerKVA;
-  private double emergencyGeneratorKVA;
-  private double overallPowerFactor;
-  private ElectricalLoadList loadList;
+    private double upsLoadKW = 0.0;
 
-  /**
-   * Constructor for SystemElectricalDesign.
-   *
-   * @param processSystem the process system to analyse
-   */
-  public SystemElectricalDesign(ProcessSystem processSystem) {
-    this.processSystem = processSystem;
-  }
+    private double futureExpansionFraction = 0.15;
 
-  /**
-   * Run the system-level electrical design.
-   *
-   * <p>
-   * Calls runAllElectricalDesigns() on the process system, then aggregates loads and sizes the main transformer and
-   * emergency power.
-   * </p>
-   */
-  public void calcDesign() {
-    // Run all equipment-level designs
-    processSystem.runAllElectricalDesigns();
+    // === Power distribution ===
+    private double mainBusVoltageV = 11000;
 
-    // Build load list
-    loadList = processSystem.getElectricalLoadList();
+    private double distributionVoltageV = 400;
 
-    totalProcessLoadKW = loadList.getMaximumDemandKW();
-    overallPowerFactor = loadList.getOverallPowerFactor();
-    if (overallPowerFactor <= 0) {
-      overallPowerFactor = 0.85;
+    private double frequencyHz = 50.0;
+
+    // === Calculated values ===
+    private double totalProcessLoadKW;
+
+    private double totalPlantLoadKW;
+
+    private double mainTransformerKVA;
+
+    private double emergencyGeneratorKVA;
+
+    private double overallPowerFactor;
+
+    private ElectricalLoadList loadList;
+
+    /**
+     * Constructor for SystemElectricalDesign.
+     *
+     * @param processSystem the process system to analyse
+     */
+    public SystemElectricalDesign(ProcessSystem processSystem) {
+        this.processSystem = processSystem;
     }
 
-    // Add system-level loads
-    if (utilityLoadKW <= 0) {
-      utilityLoadKW = totalProcessLoadKW * 0.07;
-    }
-    if (upsLoadKW <= 0) {
-      upsLoadKW = totalProcessLoadKW * 0.02;
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    totalPlantLoadKW = totalProcessLoadKW + utilityLoadKW + upsLoadKW;
+    public ElectricalLoadList getLoadList() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Main transformer sizing with expansion margin
-    double totalWithMargin = totalPlantLoadKW * (1.0 + futureExpansionFraction);
-    mainTransformerKVA = totalWithMargin / overallPowerFactor;
+    public double getTotalProcessLoadKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Emergency generator sized for essential loads (typically 30-40% of total)
-    emergencyGeneratorKVA = totalPlantLoadKW * 0.35 / overallPowerFactor;
-  }
+    public double getTotalPlantLoadKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the electrical load list for all process equipment.
-   *
-   * @return the load list, or null if calcDesign() has not been called
-   */
-  public ElectricalLoadList getLoadList() {
-    return loadList;
-  }
+    public double getMainTransformerKVA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get total process electrical load (maximum demand) in kW.
-   *
-   * @return total process load in kW
-   */
-  public double getTotalProcessLoadKW() {
-    return totalProcessLoadKW;
-  }
+    public double getEmergencyGeneratorKVA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get total plant electrical load including utility and UPS in kW.
-   *
-   * @return total plant load in kW
-   */
-  public double getTotalPlantLoadKW() {
-    return totalPlantLoadKW;
-  }
+    public double getOverallPowerFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the required main transformer rating in kVA.
-   *
-   * @return main transformer kVA
-   */
-  public double getMainTransformerKVA() {
-    return mainTransformerKVA;
-  }
+    public double getUtilityLoadKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the required emergency generator rating in kVA.
-   *
-   * @return emergency generator kVA
-   */
-  public double getEmergencyGeneratorKVA() {
-    return emergencyGeneratorKVA;
-  }
+    public void setUtilityLoadKW(double utilityLoadKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the overall power factor for the plant.
-   *
-   * @return overall power factor
-   */
-  public double getOverallPowerFactor() {
-    return overallPowerFactor;
-  }
+    public double getUpsLoadKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get utility load in kW.
-   *
-   * @return utility load in kW
-   */
-  public double getUtilityLoadKW() {
-    return utilityLoadKW;
-  }
+    public void setUpsLoadKW(double upsLoadKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set utility load in kW. Set to 0 to use automatic estimation (7% of process load).
-   *
-   * @param utilityLoadKW utility load in kW
-   */
-  public void setUtilityLoadKW(double utilityLoadKW) {
-    this.utilityLoadKW = utilityLoadKW;
-  }
+    public double getFutureExpansionFraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get UPS load in kW.
-   *
-   * @return UPS load in kW
-   */
-  public double getUpsLoadKW() {
-    return upsLoadKW;
-  }
+    public void setFutureExpansionFraction(double futureExpansionFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set UPS load in kW. Set to 0 to use automatic estimation (2% of process load).
-   *
-   * @param upsLoadKW UPS load in kW
-   */
-  public void setUpsLoadKW(double upsLoadKW) {
-    this.upsLoadKW = upsLoadKW;
-  }
+    public double getMainBusVoltageV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get future expansion margin fraction.
-   *
-   * @return expansion fraction (e.g. 0.15 for 15%)
-   */
-  public double getFutureExpansionFraction() {
-    return futureExpansionFraction;
-  }
+    public void setMainBusVoltageV(double mainBusVoltageV) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set future expansion margin fraction.
-   *
-   * @param futureExpansionFraction expansion fraction (e.g. 0.15 for 15%)
-   */
-  public void setFutureExpansionFraction(double futureExpansionFraction) {
-    this.futureExpansionFraction = futureExpansionFraction;
-  }
+    public double getDistributionVoltageV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get main bus voltage in volts.
-   *
-   * @return main bus voltage in V
-   */
-  public double getMainBusVoltageV() {
-    return mainBusVoltageV;
-  }
+    public void setDistributionVoltageV(double distributionVoltageV) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set main bus voltage in volts.
-   *
-   * @param mainBusVoltageV main bus voltage in V
-   */
-  public void setMainBusVoltageV(double mainBusVoltageV) {
-    this.mainBusVoltageV = mainBusVoltageV;
-  }
+    public double getFrequencyHz() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get distribution voltage in volts.
-   *
-   * @return distribution voltage in V
-   */
-  public double getDistributionVoltageV() {
-    return distributionVoltageV;
-  }
+    public void setFrequencyHz(double frequencyHz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set distribution voltage in volts.
-   *
-   * @param distributionVoltageV distribution voltage in V
-   */
-  public void setDistributionVoltageV(double distributionVoltageV) {
-    this.distributionVoltageV = distributionVoltageV;
-  }
-
-  /**
-   * Get system frequency in Hz.
-   *
-   * @return frequency in Hz
-   */
-  public double getFrequencyHz() {
-    return frequencyHz;
-  }
-
-  /**
-   * Set system frequency in Hz.
-   *
-   * @param frequencyHz frequency in Hz
-   */
-  public void setFrequencyHz(double frequencyHz) {
-    this.frequencyHz = frequencyHz;
-  }
-
-  /**
-   * Get the process system.
-   *
-   * @return the process system
-   */
-  public ProcessSystem getProcessSystem() {
-    return processSystem;
-  }
+    public ProcessSystem getProcessSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

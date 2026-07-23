@@ -60,304 +60,164 @@ import neqsim.thermo.system.SystemInterface;
  * @version 1.0
  */
 public class RadialExpanderGeometryMap implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Logger object for class. */
-  static final Logger logger = LogManager.getLogger(RadialExpanderGeometryMap.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Impeller (rotor inlet) outer diameter in m. */
-  private double impellerOuterDiameter = 0.424;
+    /**
+     * Logger object for class.
+     */
+    static final Logger logger = LogManager.getLogger(RadialExpanderGeometryMap.class);
 
-  /** Exit/inlet radius ratio r3/r2 (dimensionless). */
-  private double radiusRatio = 0.45;
+    /**
+     * Impeller (rotor inlet) outer diameter in m.
+     */
+    private double impellerOuterDiameter = 0.424;
 
-  /** Stage degree of reaction (0 = impulse, 0.5 = 50% reaction). */
-  private double degreeOfReaction = 0.45;
+    /**
+     * Exit/inlet radius ratio r3/r2 (dimensionless).
+     */
+    private double radiusRatio = 0.45;
 
-  /** Nozzle (stator) kinetic-energy loss coefficient. */
-  private double nozzleLossCoefficient = 0.08;
+    /**
+     * Stage degree of reaction (0 = impulse, 0.5 = 50% reaction).
+     */
+    private double degreeOfReaction = 0.45;
 
-  /** Rotor relative kinetic-energy loss coefficient. */
-  private double rotorLossCoefficient = 0.12;
+    /**
+     * Nozzle (stator) kinetic-energy loss coefficient.
+     */
+    private double nozzleLossCoefficient = 0.08;
 
-  /** Incidence-loss factor applied to the off-nominal tangential relative velocity. */
-  private double incidenceLossFactor = 0.65;
+    /**
+     * Rotor relative kinetic-energy loss coefficient.
+     */
+    private double rotorLossCoefficient = 0.12;
 
-  /** Reference design isentropic stage head drop in kJ/kg at full IGV opening. */
-  private double designHeadDropKjPerKg = 45.0;
+    /**
+     * Incidence-loss factor applied to the off-nominal tangential relative velocity.
+     */
+    private double incidenceLossFactor = 0.65;
 
-  /** Lowest velocity ratio to evaluate on each generated curve. */
-  private double minVelocityRatio = 0.40;
+    /**
+     * Reference design isentropic stage head drop in kJ/kg at full IGV opening.
+     */
+    private double designHeadDropKjPerKg = 45.0;
 
-  /** Highest velocity ratio to evaluate on each generated curve. */
-  private double maxVelocityRatio = 0.95;
+    /**
+     * Lowest velocity ratio to evaluate on each generated curve.
+     */
+    private double minVelocityRatio = 0.40;
 
-  /** Number of velocity-ratio samples per generated curve. */
-  private int pointsPerCurve = 11;
+    /**
+     * Highest velocity ratio to evaluate on each generated curve.
+     */
+    private double maxVelocityRatio = 0.95;
 
-  /** Reference fluid used to normalise the generated map (may be {@code null}). */
-  private SystemInterface referenceFluid = null;
+    /**
+     * Number of velocity-ratio samples per generated curve.
+     */
+    private int pointsPerCurve = 11;
 
-  /**
-   * Default constructor using representative cryogenic turbo-expander geometry.
-   */
-  public RadialExpanderGeometryMap() {
-  }
+    /**
+     * Reference fluid used to normalise the generated map (may be {@code null}).
+     */
+    private SystemInterface referenceFluid = null;
 
-  /**
-   * Constructs a generator for a specific rotor geometry.
-   *
-   * @param impellerOuterDiameter the rotor inlet (tip) diameter in m
-   * @param radiusRatio the exit/inlet radius ratio r3/r2 (0..1)
-   * @param degreeOfReaction the stage degree of reaction (0..1)
-   */
-  public RadialExpanderGeometryMap(double impellerOuterDiameter, double radiusRatio, double degreeOfReaction) {
-    setImpellerOuterDiameter(impellerOuterDiameter);
-    setRadiusRatio(radiusRatio);
-    setDegreeOfReaction(degreeOfReaction);
-  }
-
-  /**
-   * Generates an {@link ExpanderChartKhader} from blade geometry for the supplied IGV schedule.
-   *
-   * @param igvPositions IGV positions (fraction of maximum area, 0..1), strictly increasing
-   * @param nozzleAngleDeg absolute rotor-inlet flow angle (from the meridional/radial direction) in degrees, one value
-   * per IGV position; larger angles correspond to more closed vanes
-   * @return a populated {@link ExpanderChartKhader} ready for use by a turbo-expander model
-   * @throws IllegalArgumentException if the inputs are null, empty or of mismatched length, or if any nozzle angle is
-   * outside the open interval (0, 90) degrees
-   */
-  public ExpanderChartKhader generateChart(double[] igvPositions, double[] nozzleAngleDeg) {
-    if (igvPositions == null || nozzleAngleDeg == null) {
-      throw new IllegalArgumentException("igvPositions and nozzleAngleDeg must not be null");
+    /**
+     * Default constructor using representative cryogenic turbo-expander geometry.
+     */
+    public RadialExpanderGeometryMap() {
     }
-    if (igvPositions.length == 0 || igvPositions.length != nozzleAngleDeg.length) {
-      throw new IllegalArgumentException("igvPositions and nozzleAngleDeg must be non-empty and of equal length");
+
+    /**
+     * Constructs a generator for a specific rotor geometry.
+     *
+     * @param impellerOuterDiameter the rotor inlet (tip) diameter in m
+     * @param radiusRatio the exit/inlet radius ratio r3/r2 (0..1)
+     * @param degreeOfReaction the stage degree of reaction (0..1)
+     */
+    public RadialExpanderGeometryMap(double impellerOuterDiameter, double radiusRatio, double degreeOfReaction) {
+        setImpellerOuterDiameter(impellerOuterDiameter);
+        setRadiusRatio(radiusRatio);
+        setDegreeOfReaction(degreeOfReaction);
     }
-    int nIgv = igvPositions.length;
-    double[][] uc = new double[nIgv][pointsPerCurve];
-    double[][] eta = new double[nIgv][pointsPerCurve];
-    double[][] headDrop = new double[nIgv][pointsPerCurve];
 
-    for (int i = 0; i < nIgv; i++) {
-      double alpha2 = Math.toRadians(nozzleAngleDeg[i]);
-      if (nozzleAngleDeg[i] <= 0.0 || nozzleAngleDeg[i] >= 90.0) {
-        throw new IllegalArgumentException(
-            "nozzleAngleDeg must be in the open interval (0, 90); got " + nozzleAngleDeg[i]);
-      }
-      double cosA = Math.cos(alpha2);
-      double sinA = Math.sin(alpha2);
-      double reactionTerm = 1.0 - degreeOfReaction;
-      double nuOpt = Math.sqrt(reactionTerm) * sinA;
-      // constant (velocity-ratio independent) loss contributions
-      double constantLoss = nozzleLossCoefficient * reactionTerm + reactionTerm * cosA * cosA;
-      // scale the available isentropic head modestly with IGV opening (more open => more flow/head)
-      double headScale = 0.6 + 0.4 * clampUnit(igvPositions[i]);
-      double headAtIgv = designHeadDropKjPerKg * headScale;
+    public ExpanderChartKhader generateChart(double[] igvPositions, double[] nozzleAngleDeg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      for (int j = 0; j < pointsPerCurve; j++) {
-        double nu = minVelocityRatio + (maxVelocityRatio - minVelocityRatio) * j / (double) (pointsPerCurve - 1);
-        double incidence = incidenceLossFactor * (nuOpt - nu) * (nuOpt - nu);
-        double rotorLoss = rotorLossCoefficient * (radiusRatio * radiusRatio * nu * nu + reactionTerm * cosA * cosA);
-        double efficiency = 1.0 - (incidence + constantLoss + rotorLoss);
-        if (efficiency < 0.0) {
-          efficiency = 0.0;
+    public double nominalVelocityRatio(double nozzleAngleDeg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Clamps a value to the closed unit interval [0, 1].
+     *
+     * @param value the value to clamp
+     * @return the clamped value
+     */
+    private double clampUnit(double value) {
+        if (value < 0.0) {
+            return 0.0;
         }
-        uc[i][j] = nu;
-        eta[i][j] = efficiency;
-        headDrop[i][j] = headAtIgv;
-      }
+        if (value > 1.0) {
+            return 1.0;
+        }
+        return value;
     }
 
-    ExpanderChartKhader chart = new ExpanderChartKhader(referenceFluid, impellerOuterDiameter);
-    chart.setCurves(igvPositions, uc, eta, headDrop);
-    logger.debug("RadialExpanderGeometryMap generated chart with {} IGV curves", nIgv);
-    return chart;
-  }
-
-  /**
-   * Computes the nominal (zero-incidence) velocity ratio for a given nozzle angle.
-   *
-   * @param nozzleAngleDeg absolute rotor-inlet flow angle from the meridional direction in degrees
-   * @return the nominal velocity ratio U/C at peak efficiency
-   * @throws IllegalArgumentException if the angle is not in the open interval (0, 90) degrees
-   */
-  public double nominalVelocityRatio(double nozzleAngleDeg) {
-    if (nozzleAngleDeg <= 0.0 || nozzleAngleDeg >= 90.0) {
-      throw new IllegalArgumentException("nozzleAngleDeg must be in the open interval (0, 90); got " + nozzleAngleDeg);
+    public void setImpellerOuterDiameter(double impellerOuterDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Math.sqrt(1.0 - degreeOfReaction) * Math.sin(Math.toRadians(nozzleAngleDeg));
-  }
 
-  /**
-   * Clamps a value to the closed unit interval [0, 1].
-   *
-   * @param value the value to clamp
-   * @return the clamped value
-   */
-  private double clampUnit(double value) {
-    if (value < 0.0) {
-      return 0.0;
+    public void setRadiusRatio(double radiusRatio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (value > 1.0) {
-      return 1.0;
+
+    public void setDegreeOfReaction(double degreeOfReaction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return value;
-  }
 
-  /**
-   * Sets the rotor inlet (tip) diameter.
-   *
-   * @param impellerOuterDiameter the rotor inlet diameter in m (must be positive)
-   * @throws IllegalArgumentException if the diameter is not positive
-   */
-  public void setImpellerOuterDiameter(double impellerOuterDiameter) {
-    if (impellerOuterDiameter <= 0.0) {
-      throw new IllegalArgumentException("impellerOuterDiameter must be positive");
+    public void setNozzleLossCoefficient(double nozzleLossCoefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.impellerOuterDiameter = impellerOuterDiameter;
-  }
 
-  /**
-   * Sets the exit/inlet radius ratio r3/r2.
-   *
-   * @param radiusRatio the radius ratio in the open interval (0, 1)
-   * @throws IllegalArgumentException if the ratio is not in (0, 1)
-   */
-  public void setRadiusRatio(double radiusRatio) {
-    if (radiusRatio <= 0.0 || radiusRatio >= 1.0) {
-      throw new IllegalArgumentException("radiusRatio must be in the open interval (0, 1)");
+    public void setRotorLossCoefficient(double rotorLossCoefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.radiusRatio = radiusRatio;
-  }
 
-  /**
-   * Sets the stage degree of reaction.
-   *
-   * @param degreeOfReaction the degree of reaction in the half-open interval [0, 1)
-   * @throws IllegalArgumentException if the reaction is not in [0, 1)
-   */
-  public void setDegreeOfReaction(double degreeOfReaction) {
-    if (degreeOfReaction < 0.0 || degreeOfReaction >= 1.0) {
-      throw new IllegalArgumentException("degreeOfReaction must be in the half-open interval [0, 1)");
+    public void setIncidenceLossFactor(double incidenceLossFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.degreeOfReaction = degreeOfReaction;
-  }
 
-  /**
-   * Sets the nozzle (stator) kinetic-energy loss coefficient.
-   *
-   * @param nozzleLossCoefficient the nozzle loss coefficient (must be non-negative)
-   * @throws IllegalArgumentException if the coefficient is negative
-   */
-  public void setNozzleLossCoefficient(double nozzleLossCoefficient) {
-    if (nozzleLossCoefficient < 0.0) {
-      throw new IllegalArgumentException("nozzleLossCoefficient must be non-negative");
+    public void setDesignHeadDropKjPerKg(double designHeadDropKjPerKg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.nozzleLossCoefficient = nozzleLossCoefficient;
-  }
 
-  /**
-   * Sets the rotor relative kinetic-energy loss coefficient.
-   *
-   * @param rotorLossCoefficient the rotor loss coefficient (must be non-negative)
-   * @throws IllegalArgumentException if the coefficient is negative
-   */
-  public void setRotorLossCoefficient(double rotorLossCoefficient) {
-    if (rotorLossCoefficient < 0.0) {
-      throw new IllegalArgumentException("rotorLossCoefficient must be non-negative");
+    public void setVelocityRatioRange(double minVelocityRatio, double maxVelocityRatio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.rotorLossCoefficient = rotorLossCoefficient;
-  }
 
-  /**
-   * Sets the incidence-loss factor applied to the off-nominal tangential relative velocity.
-   *
-   * @param incidenceLossFactor the incidence-loss factor (must be non-negative)
-   * @throws IllegalArgumentException if the factor is negative
-   */
-  public void setIncidenceLossFactor(double incidenceLossFactor) {
-    if (incidenceLossFactor < 0.0) {
-      throw new IllegalArgumentException("incidenceLossFactor must be non-negative");
+    public void setPointsPerCurve(int pointsPerCurve) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.incidenceLossFactor = incidenceLossFactor;
-  }
 
-  /**
-   * Sets the reference design isentropic stage head drop at full IGV opening.
-   *
-   * @param designHeadDropKjPerKg the design head drop in kJ/kg (must be positive)
-   * @throws IllegalArgumentException if the head drop is not positive
-   */
-  public void setDesignHeadDropKjPerKg(double designHeadDropKjPerKg) {
-    if (designHeadDropKjPerKg <= 0.0) {
-      throw new IllegalArgumentException("designHeadDropKjPerKg must be positive");
+    public void setReferenceFluid(SystemInterface referenceFluid) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.designHeadDropKjPerKg = designHeadDropKjPerKg;
-  }
 
-  /**
-   * Sets the velocity-ratio sweep range used when generating curves.
-   *
-   * @param minVelocityRatio the lowest velocity ratio (must be positive and below the maximum)
-   * @param maxVelocityRatio the highest velocity ratio (must exceed the minimum)
-   * @throws IllegalArgumentException if the range is invalid
-   */
-  public void setVelocityRatioRange(double minVelocityRatio, double maxVelocityRatio) {
-    if (minVelocityRatio <= 0.0 || maxVelocityRatio <= minVelocityRatio) {
-      throw new IllegalArgumentException("require 0 < minVelocityRatio < maxVelocityRatio");
+    public double getImpellerOuterDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.minVelocityRatio = minVelocityRatio;
-    this.maxVelocityRatio = maxVelocityRatio;
-  }
 
-  /**
-   * Sets the number of velocity-ratio samples per generated curve.
-   *
-   * @param pointsPerCurve the number of points (must be at least 3)
-   * @throws IllegalArgumentException if fewer than three points are requested
-   */
-  public void setPointsPerCurve(int pointsPerCurve) {
-    if (pointsPerCurve < 3) {
-      throw new IllegalArgumentException("pointsPerCurve must be at least 3");
+    public double getRadiusRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.pointsPerCurve = pointsPerCurve;
-  }
 
-  /**
-   * Sets the reference fluid used to normalise the generated map.
-   *
-   * @param referenceFluid the reference fluid (may be {@code null} to skip composition correction)
-   */
-  public void setReferenceFluid(SystemInterface referenceFluid) {
-    this.referenceFluid = referenceFluid;
-  }
-
-  /**
-   * Gets the rotor inlet (tip) diameter.
-   *
-   * @return the impeller outer diameter in m
-   */
-  public double getImpellerOuterDiameter() {
-    return impellerOuterDiameter;
-  }
-
-  /**
-   * Gets the exit/inlet radius ratio.
-   *
-   * @return the radius ratio r3/r2
-   */
-  public double getRadiusRatio() {
-    return radiusRatio;
-  }
-
-  /**
-   * Gets the stage degree of reaction.
-   *
-   * @return the degree of reaction
-   */
-  public double getDegreeOfReaction() {
-    return degreeOfReaction;
-  }
+    public double getDegreeOfReaction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

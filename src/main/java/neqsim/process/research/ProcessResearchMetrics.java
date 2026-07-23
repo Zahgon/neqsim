@@ -18,56 +18,28 @@ import java.util.Map;
  * @version 1.0
  */
 public class ProcessResearchMetrics {
-  private final Map<String, Double> values = new LinkedHashMap<String, Double>();
 
-  /**
-   * Creates an empty metrics container.
-   */
-  public ProcessResearchMetrics() {
-  }
+    private final Map<String, Double> values = new LinkedHashMap<String, Double>();
 
-  /**
-   * Sets a metric value.
-   *
-   * @param name metric name including units where relevant
-   * @param value metric value
-   * @return this metrics object
-   */
-  public ProcessResearchMetrics set(String name, double value) {
-    values.put(name, value);
-    return this;
-  }
+    /**
+     * Creates an empty metrics container.
+     */
+    public ProcessResearchMetrics() {
+    }
 
-  /**
-   * Adds to a metric value.
-   *
-   * @param name metric name including units where relevant
-   * @param value value to add
-   * @return this metrics object
-   */
-  public ProcessResearchMetrics add(String name, double value) {
-    values.put(name, get(name, 0.0) + value);
-    return this;
-  }
+    public ProcessResearchMetrics set(String name, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets a metric value.
-   *
-   * @param name metric name
-   * @param defaultValue value returned when the metric is absent
-   * @return metric value or default value
-   */
-  public double get(String name, double defaultValue) {
-    Double value = values.get(name);
-    return value == null ? defaultValue : value.doubleValue();
-  }
+    public ProcessResearchMetrics add(String name, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets all metric values.
-   *
-   * @return unmodifiable metric map
-   */
-  public Map<String, Double> asMap() {
-    return Collections.unmodifiableMap(values);
-  }
+    public double get(String name, double defaultValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> asMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -22,350 +22,89 @@ import neqsim.util.exception.InvalidInputException;
  * @version $Id: $Id
  */
 public class FlowSetter extends TwoPortEquipment {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  private static final Logger logger = LogManager.getLogger(FlowSetter.class);
-  double[] pressure = new double[] { 1.01325 };
-  double[] temperature = new double[] { 15.0 };
-  String unitT = "C";
-  String unitP = "bara";
 
-  private double gasFlowRate;
-  private double oilFlowRate;
-  private double waterFlowRate;
-  String unitGasFlowRate = "Sm3/day";
-  String unitOilFlowRate = "m3/hr";
-  String unitWaterFlowRate = "m3/hr";
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  ProcessSystem referenceProcess = null;
+    private static final Logger logger = LogManager.getLogger(FlowSetter.class);
 
-  /**
-   * Constructor for FlowSetter.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public FlowSetter(String name, StreamInterface stream) {
-    super(name, stream);
-  }
+    double[] pressure = new double[] { 1.01325 };
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Setter for the field <code>inletStream</code>.
-   * </p>
-   */
-  @Override
-  public void setInletStream(StreamInterface inletStream) {
-    this.inStream = inletStream;
-    try {
-      this.outStream = inletStream.clone(this.getName() + " out stream");
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
-    }
-  }
+    double[] temperature = new double[] { 15.0 };
 
-  /**
-   * Get setGasFlowRate
-   *
-   * @param flowRate flow rate
-   * @param flowUnit Supported units are Sm3/sec, Sm3/hr, Sm3/day, MSm3/day
-   */
-  public void setGasFlowRate(double flowRate, String flowUnit) {
-    double conversionFactor = 1.0;
-    switch (flowUnit) {
-    case "Sm3/sec":
-      conversionFactor = 1.0;
-      break;
-    case "Sm3/hr":
-      conversionFactor = 1.0 / 3600.0;
-      break;
-    case "Sm3/day":
-      conversionFactor = 1.0 / 3600.0 / 24.0;
-      break;
-    case "MSm3/day":
-      conversionFactor = 1.0 / 3600.0 / 24.0 * 1e6;
-      break;
-    default:
-      throw new RuntimeException("unit not supported " + flowUnit);
-    }
-    gasFlowRate = flowRate * conversionFactor;
-  }
+    String unitT = "C";
 
-  /**
-   * Get getGasFlowRate
-   *
-   * @param flowUnit Supported units are Sm3/sec, Sm3/hr, Sm3/day, MSm3/day
-   * @return gas flow rate in unit sm3/sec
-   */
-  public double getGasFlowRate(String flowUnit) {
-    double conversionFactor = 1.0;
-    switch (flowUnit) {
-    case "Sm3/sec":
-      conversionFactor = 1.0;
-      break;
-    case "Sm3/hr":
-      conversionFactor = 1.0 * 3600.0;
-      break;
-    case "Sm3/day":
-      conversionFactor = 1.0 * 3600.0 * 24.0;
-      break;
-    case "MSm3/day":
-      conversionFactor = 1.0 * 3600.0 * 24.0 / 1e6;
-      break;
-    default:
-      throw new RuntimeException("unit not supported " + flowUnit);
-    }
-    return gasFlowRate * conversionFactor;
-  }
+    String unitP = "bara";
 
-  /**
-   * Get setOilFlowRate
-   *
-   * @param flowRate flow rate
-   * @param flowUnit Supported units are m3/sec, m3/hr, m3/day
-   */
-  public void setOilFlowRate(double flowRate, String flowUnit) {
-    double conversionFactor = 1.0;
-    switch (flowUnit) {
-    case "m3/sec":
-      conversionFactor = 1.0;
-      break;
-    case "m3/hr":
-      conversionFactor = 1.0 / 3600.0;
-      break;
-    case "m3/day":
-      conversionFactor = 1.0 / 3600.0 / 24.0;
-      break;
-    default:
-      throw new RuntimeException("unit not supported " + flowUnit);
-    }
-    oilFlowRate = flowRate * conversionFactor;
-  }
+    private double gasFlowRate;
 
-  /**
-   * Get getOilFlowRate
-   *
-   * @param flowUnit Supported units are m3/sec, m3/hr, m3/day
-   * @return oil flow rate in unit m3/sec
-   */
-  public double getOilFlowRate(String flowUnit) {
-    double conversionFactor = 1.0;
-    switch (flowUnit) {
-    case "m3/sec":
-      conversionFactor = 1.0;
-      break;
-    case "m3/hr":
-      conversionFactor = 1.0 * 3600.0;
-      break;
-    case "m3/day":
-      conversionFactor = 1.0 * 3600.0 * 24.0;
-      break;
-    default:
-      throw new RuntimeException("unit not supported " + flowUnit);
-    }
-    return oilFlowRate * conversionFactor;
-  }
+    private double oilFlowRate;
 
-  /**
-   * Get setWaterFlowRate
-   *
-   * @param flowRate flow rate
-   * @param flowUnit Supported units are m3/sec, m3/hr, m3/day
-   */
-  public void setWaterFlowRate(double flowRate, String flowUnit) {
-    double conversionFactor = 1.0;
-    switch (flowUnit) {
-    case "m3/sec":
-      conversionFactor = 1.0;
-      break;
-    case "m3/hr":
-      conversionFactor = 1.0 / 3600.0;
-      break;
-    case "m3/day":
-      conversionFactor = 1.0 / 3600.0 / 24.0;
-      break;
-    default:
-      throw new RuntimeException("unit not supported " + flowUnit);
-    }
-    waterFlowRate = flowRate * conversionFactor;
-  }
+    private double waterFlowRate;
 
-  /**
-   * Get getWaterFlowRate
-   *
-   * @param flowUnit Supported units are m3/sec, m3/hr, m3/day
-   * @return water flow rate in unit m3/sec
-   */
-  public double getWaterFlowRate(String flowUnit) {
-    double conversionFactor = 1.0;
-    switch (flowUnit) {
-    case "m3/sec":
-      conversionFactor = 1.0;
-      break;
-    case "m3/hr":
-      conversionFactor = 1.0 * 3600.0;
-      break;
-    case "m3/day":
-      conversionFactor = 1.0 * 3600.0 * 24.0;
-      break;
-    default:
-      throw new RuntimeException("unit not supported " + flowUnit);
-    }
-    return waterFlowRate * conversionFactor;
-  }
+    String unitGasFlowRate = "Sm3/day";
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    SystemInterface tempFluid = inStream.getThermoSystem().clone();
+    String unitOilFlowRate = "m3/hr";
 
-    if (referenceProcess == null) {
-      referenceProcess = createReferenceProcess(inStream);
+    String unitWaterFlowRate = "m3/hr";
+
+    ProcessSystem referenceProcess = null;
+
+    /**
+     * Constructor for FlowSetter.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public FlowSetter(String name, StreamInterface stream) {
+        super(name, stream);
     }
 
-    if (tempFluid.getFlowRate("kg/sec") < 1e-6) {
-      outStream.setThermoSystem(tempFluid);
-      return;
+    @Override
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double error = 0.0;
-    do {
-      error = 0.0;
-      ((StreamInterface) referenceProcess.getUnit("feed stream")).setFluid(tempFluid);
-      referenceProcess.run();
-      referenceProcess.getUnit("gas").getFluid().initPhysicalProperties(PhysicalPropertyType.MASS_DENSITY);
-      referenceProcess.getUnit("oil").getFluid().initPhysicalProperties(PhysicalPropertyType.MASS_DENSITY);
-
-      double[] moleChange = new double[tempFluid.getNumberOfComponents()];
-      for (int i = 0; i < tempFluid.getNumberOfComponents(); i++) {
-        moleChange[i] = referenceProcess.getUnit("gas").getFluid().getComponent(i).getNumberOfMolesInPhase()
-            * (getGasFlowRate("Sm3/hr") / ((StreamInterface) referenceProcess.getUnit("gas")).getFlowRate("Sm3/hr"))
-            - referenceProcess.getUnit("gas").getFluid().getComponent(i).getNumberOfMolesInPhase()
-
-            + referenceProcess.getUnit("oil").getFluid().getComponent(i).getNumberOfMolesInPhase()
-                * (getOilFlowRate("m3/hr") / ((StreamInterface) referenceProcess.getUnit("oil")).getFlowRate("m3/hr"))
-            - referenceProcess.getUnit("oil").getFluid().getComponent(i).getNumberOfMolesInPhase();
-        error += Math.abs(moleChange[i]);
-      }
-      tempFluid.init(0);
-      for (int i = 0; i < tempFluid.getNumberOfComponents(); i++) {
-        tempFluid.addComponent(i, moleChange[i]);
-      }
-    } while (error > referenceProcess.getUnit("feed stream").getFluid().getTotalNumberOfMoles() / 1e6);
-
-    if (waterFlowRate > 0) {
-      tempFluid.addComponent("water", getWaterFlowRate("m3/hr") * 1000.0, "kg/hr");
+    public void setGasFlowRate(double flowRate, String flowUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ThermodynamicOperations thermoOps = new ThermodynamicOperations(tempFluid);
-    try {
-      thermoOps.TPflash();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    public double getGasFlowRate(String flowUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    outStream.setThermoSystem(tempFluid);
-    outStream.run();
-    outStream.getFluid().initPhysicalProperties();
-
-    outStream.setCalculationIdentifier(id);
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * createReferenceProcess.
-   *
-   * @param feedStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   * @return a {@link neqsim.process.processmodel.ProcessSystem} object
-   */
-  public ProcessSystem createReferenceProcess(StreamInterface feedStream) {
-    ProcessSystem referenceProcess = new ProcessSystem();
-
-    StreamInterface feedStream1 = new Stream("feed stream", feedStream.getFluid());
-    feedStream1.setTemperature(temperature[0], unitT);
-    feedStream1.setPressure(pressure[0], unitP);
-    referenceProcess.add(feedStream1);
-
-    ThreePhaseSeparator separator1ststage = new ThreePhaseSeparator("1st stage separator", feedStream1);
-    referenceProcess.add(separator1ststage);
-
-    Mixer gasMixer = new Mixer("gas mixer");
-    gasMixer.addStream(separator1ststage.getGasOutStream());
-
-    StreamInterface gasExport = new Stream("gas", gasMixer.getOutletStream());
-    StreamInterface oilExport = null;
-
-    if (temperature.length == 0 || temperature == null) {
-      throw new RuntimeException(
-          new InvalidInputException(this, "getReferenceProcess", "temperature", "can not be null"));
-    } else if (temperature.length == 1) {
-      oilExport = new Stream("oil", separator1ststage.getOilOutStream());
-    } else if (temperature.length == 2) {
-      Heater heater2ndstage = new Heater("2nd stage heater", separator1ststage.getOilOutStream());
-      heater2ndstage.setOutPressure(pressure[1], unitP);
-      heater2ndstage.setOutTemperature(temperature[1], unitT);
-      referenceProcess.add(heater2ndstage);
-
-      ThreePhaseSeparator separator2ndstage = new ThreePhaseSeparator("2nd stage separator",
-          heater2ndstage.getOutletStream());
-      referenceProcess.add(separator2ndstage);
-
-      gasMixer.addStream(separator2ndstage.getGasOutStream());
-      oilExport = new Stream("oil", separator2ndstage.getOilOutStream());
-    } else if (temperature.length == 3) {
-      Heater heater2ndstage = new Heater("2nd stage heater", separator1ststage.getOilOutStream());
-      heater2ndstage.setOutPressure(pressure[1], unitP);
-      heater2ndstage.setOutTemperature(temperature[1], unitT);
-      referenceProcess.add(heater2ndstage);
-
-      ThreePhaseSeparator separator2ndstage = new ThreePhaseSeparator("2nd stage separator",
-          heater2ndstage.getOutletStream());
-      referenceProcess.add(separator2ndstage);
-
-      Heater heater3rdstage = new Heater("3rd stage heater", separator2ndstage.getOilOutStream());
-      heater3rdstage.setOutPressure(pressure[2], unitP);
-      heater3rdstage.setOutTemperature(temperature[2], unitT);
-      referenceProcess.add(heater3rdstage);
-
-      ThreePhaseSeparator separator3rdstage = new ThreePhaseSeparator("3rd stage separator",
-          heater3rdstage.getOutletStream());
-      referenceProcess.add(separator3rdstage);
-
-      gasMixer.addStream(separator2ndstage.getGasOutStream());
-      gasMixer.addStream(separator3rdstage.getGasOutStream());
-      oilExport = new Stream("oil", separator3rdstage.getOilOutStream());
+    public void setOilFlowRate(double flowRate, String flowUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    referenceProcess.add(gasMixer);
-    referenceProcess.add(gasExport);
-    referenceProcess.add(oilExport);
+    public double getOilFlowRate(String flowUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return referenceProcess;
-  }
+    public void setWaterFlowRate(double flowRate, String flowUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>referenceProcess</code>.
-   *
-   * @return a {@link neqsim.process.processmodel.ProcessSystem} object
-   */
-  public ProcessSystem getReferenceProcess() {
-    return referenceProcess;
-  }
+    public double getWaterFlowRate(String flowUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setSeparationPT.
-   *
-   * @param pressure an array of type double
-   * @param unitP a {@link java.lang.String} object
-   * @param temperature an array of type double
-   * @param unitT a {@link java.lang.String} object
-   */
-  public void setSeparationPT(double[] pressure, String unitP, double[] temperature, String unitT) {
-    this.pressure = pressure;
-    this.unitP = unitP;
-    this.temperature = temperature;
-    this.unitT = unitT;
-  }
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessSystem createReferenceProcess(StreamInterface feedStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessSystem getReferenceProcess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSeparationPT(double[] pressure, String unitP, double[] temperature, String unitT) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

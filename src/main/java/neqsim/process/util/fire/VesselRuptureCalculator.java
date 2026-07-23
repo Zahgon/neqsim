@@ -10,57 +10,18 @@ package neqsim.process.util.fire;
  */
 public final class VesselRuptureCalculator {
 
-  private VesselRuptureCalculator() {
-  }
-
-  /**
-   * Calculates the von Mises equivalent stress for a cylindrical thin-walled vessel.
-   *
-   * <p>
-   * Hoop stress = P * r / t, axial stress = P * r / (2 * t). The von Mises stress combines these principal stresses to
-   * represent yielding under multiaxial loading.
-   *
-   * @param internalPressurePa Internal pressure [Pa]
-   * @param innerRadiusM Vessel inner radius [m]
-   * @param wallThicknessM Wall thickness [m]
-   * @return von Mises stress in Pascals
-   */
-  public static double vonMisesStress(double internalPressurePa, double innerRadiusM, double wallThicknessM) {
-    if (internalPressurePa < 0.0) {
-      throw new IllegalArgumentException("Internal pressure cannot be negative");
-    }
-    if (innerRadiusM <= 0.0 || wallThicknessM <= 0.0) {
-      throw new IllegalArgumentException("Radius and wall thickness must be positive");
+    private VesselRuptureCalculator() {
     }
 
-    double hoopStress = internalPressurePa * innerRadiusM / wallThicknessM;
-    double axialStress = internalPressurePa * innerRadiusM / (2.0 * wallThicknessM);
-
-    return Math.sqrt(Math.pow(hoopStress, 2) + Math.pow(axialStress, 2) - hoopStress * axialStress);
-  }
-
-  /**
-   * Calculates the safety margin relative to allowable tensile strength.
-   *
-   * @param vonMisesStressPa Calculated von Mises stress [Pa]
-   * @param allowableTensileStrengthPa Allowable tensile strength from material data [Pa]
-   * @return Positive value indicates remaining margin before rupture; negative indicates failure
-   */
-  public static double ruptureMargin(double vonMisesStressPa, double allowableTensileStrengthPa) {
-    if (vonMisesStressPa < 0.0 || allowableTensileStrengthPa <= 0.0) {
-      throw new IllegalArgumentException("Stress values must be non-negative and strength positive");
+    public static double vonMisesStress(double internalPressurePa, double innerRadiusM, double wallThicknessM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return allowableTensileStrengthPa - vonMisesStressPa;
-  }
 
-  /**
-   * Indicates whether rupture is expected under current stresses.
-   *
-   * @param vonMisesStressPa Calculated von Mises stress [Pa]
-   * @param allowableTensileStrengthPa Allowable tensile strength [Pa]
-   * @return {@code true} if von Mises stress exceeds allowable strength
-   */
-  public static boolean isRuptureLikely(double vonMisesStressPa, double allowableTensileStrengthPa) {
-    return vonMisesStressPa >= allowableTensileStrengthPa;
-  }
+    public static double ruptureMargin(double vonMisesStressPa, double allowableTensileStrengthPa) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static boolean isRuptureLikely(double vonMisesStressPa, double allowableTensileStrengthPa) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

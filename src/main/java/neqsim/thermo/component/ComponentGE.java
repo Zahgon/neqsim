@@ -3,7 +3,6 @@
  *
  * Created on 10. juli 2000, 21:05
  */
-
 package neqsim.thermo.component;
 
 import org.apache.logging.log4j.LogManager;
@@ -17,136 +16,88 @@ import neqsim.thermo.phase.PhaseInterface;
  * @author Even Solbraa
  */
 public abstract class ComponentGE extends Component implements ComponentGEInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  protected double gamma = 0;
-  protected double gammaRefCor = 0;
-  protected double lngamma = 0;
-  protected double dlngammadt = 0;
-  protected double dlngammadp = 0;
-  protected double dlngammadtdt = 0.0;
-  protected double[] dlngammadn;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(ComponentGE.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for ComponentGE.
-   *
-   * @param name Name of component.
-   * @param moles Total number of moles of component.
-   * @param molesInPhase Number of moles in phase.
-   * @param compIndex Index number of component in phase object component array.
-   */
-  public ComponentGE(String name, double moles, double molesInPhase, int compIndex) {
-    super(name, moles, molesInPhase, compIndex);
-  }
+    protected double gamma = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double fugcoef(PhaseInterface phase) {
-    logger.info("fug coef " + gamma * getAntoineVaporPressure(phase.getTemperature()) / phase.getPressure());
-    if (referenceStateType.equals("solvent")) {
-      fugacityCoefficient = gamma * getAntoineVaporPressure(phase.getTemperature()) / phase.getPressure();
-      gammaRefCor = gamma;
-    } else {
-      double activinf = 1.0;
-      if (phase.hasComponent("water")) {
-        int waternumb = phase.getComponent("water").getComponentNumber();
-        activinf = gamma / ((PhaseGE) phase).getActivityCoefficientInfDilWater(componentNumber, waternumb);
-      } else {
-        activinf = gamma / ((PhaseGE) phase).getActivityCoefficientInfDil(componentNumber);
-      }
-      double henryCoef = getHenryCoef(phase.getTemperature());
-      // Handle infinite or very large Henry coefficients (database error or insoluble component)
-      // Use a large but finite value to represent essentially insoluble components
-      if (Double.isInfinite(henryCoef) || henryCoef > 1.0e12 || isIsIon()) {
-        henryCoef = 1.0e12; // Cap at 1e12 bar - effectively insoluble
-      }
-      fugacityCoefficient = activinf * henryCoef / phase.getPressure();
-      // gamma* benyttes ikke
-      gammaRefCor = activinf;
+    protected double gammaRefCor = 0;
+
+    protected double lngamma = 0;
+
+    protected double dlngammadt = 0;
+
+    protected double dlngammadp = 0;
+
+    protected double dlngammadtdt = 0.0;
+
+    protected double[] dlngammadn;
+
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(ComponentGE.class);
+
+    /**
+     * Constructor for ComponentGE.
+     *
+     * @param name Name of component.
+     * @param moles Total number of moles of component.
+     * @param molesInPhase Number of moles in phase.
+     * @param compIndex Index number of component in phase object component array.
+     */
+    public ComponentGE(String name, double moles, double molesInPhase, int compIndex) {
+        super(name, moles, molesInPhase, compIndex);
     }
 
-    return fugacityCoefficient;
-  }
-
-  /**
-   * fugcoefDiffPres.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @return a double
-   */
-  public double fugcoefDiffPres(PhaseInterface phase) {
-    // double temperature = phase.getTemperature(), pressure = phase.getPressure();
-    // int numberOfComponents = phase.getNumberOfComponents();
-    if (referenceStateType.equals("solvent")) {
-      dfugdp = 0.0; // forelopig uten pointing
-    } else {
-      dfugdp = 0.0; // forelopig uten pointing
+    @Override
+    public double fugcoef(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return dfugdp;
-  }
 
-  /**
-   * fugcoefDiffTemp.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @return a double
-   */
-  public double fugcoefDiffTemp(PhaseInterface phase) {
-    double temperature = phase.getTemperature();
-    // double pressure = phase.getPressure();
-    // int numberOfComponents = phase.getNumberOfComponents();
-
-    if (referenceStateType.equals("solvent")) {
-      dfugdt = dlngammadt + 1.0 / getAntoineVaporPressure(temperature) * getAntoineVaporPressuredT(temperature);
-      logger.info("check this dfug dt - antoine");
-    } else {
-      dfugdt = dlngammadt + getHenryCoefdT(temperature);
+    public double fugcoefDiffPres(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return dfugdt;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getGamma() {
-    return gamma;
-  }
+    public double fugcoefDiffTemp(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getLnGamma() {
-    return lngamma;
-  }
+    @Override
+    public double getGamma() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getLnGammadt() {
-    return dlngammadt;
-  }
+    @Override
+    public double getLnGamma() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getLnGammadtdt() {
-    return dlngammadtdt;
-  }
+    @Override
+    public double getLnGammadt() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getLnGammadn(int k) {
-    return dlngammadn[k];
-  }
+    @Override
+    public double getLnGammadtdt() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setLnGammadn(int k, double val) {
-    dlngammadn[k] = val;
-  }
+    @Override
+    public double getLnGammadn(int k) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getGammaRefCor() {
-    return gammaRefCor;
-  }
+    @Override
+    public void setLnGammadn(int k, double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getGammaRefCor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

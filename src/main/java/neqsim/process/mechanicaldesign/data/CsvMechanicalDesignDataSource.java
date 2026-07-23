@@ -16,130 +16,90 @@ import neqsim.process.mechanicaldesign.DesignLimitData;
  * {@code CORROSIONALLOWANCE}, and {@code JOINTEFFICIENCY}. Column order is flexible as long as the header matches.
  */
 public class CsvMechanicalDesignDataSource implements MechanicalDesignDataSource {
-  private static final Logger logger = LogManager.getLogger(CsvMechanicalDesignDataSource.class);
 
-  private final Path csvPath;
+    private static final Logger logger = LogManager.getLogger(CsvMechanicalDesignDataSource.class);
 
-  public CsvMechanicalDesignDataSource(Path csvPath) {
-    this.csvPath = csvPath;
-  }
+    private final Path csvPath;
 
-  @Override
-  public Optional<DesignLimitData> getDesignLimits(String equipmentTypeName, String companyIdentifier) {
-    if (csvPath == null) {
-      return Optional.empty();
+    public CsvMechanicalDesignDataSource(Path csvPath) {
+        this.csvPath = csvPath;
     }
 
-    if (!Files.isReadable(csvPath)) {
-      logger.warn("Design limit CSV file {} is not readable", csvPath);
-      return Optional.empty();
+    @Override
+    public Optional<DesignLimitData> getDesignLimits(String equipmentTypeName, String companyIdentifier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String normalizedEquipment = normalize(equipmentTypeName);
-    String normalizedCompany = normalize(companyIdentifier);
+    private DesignLimitData parse(String[] tokens, ColumnIndex index) {
+        DesignLimitData.Builder builder = DesignLimitData.builder();
+        builder.maxPressure(parseDouble(tokens, index.maxPressureIndex));
+        builder.minPressure(parseDouble(tokens, index.minPressureIndex));
+        builder.maxTemperature(parseDouble(tokens, index.maxTemperatureIndex));
+        builder.minTemperature(parseDouble(tokens, index.minTemperatureIndex));
+        builder.corrosionAllowance(parseDouble(tokens, index.corrosionAllowanceIndex));
+        builder.jointEfficiency(parseDouble(tokens, index.jointEfficiencyIndex));
+        return builder.build();
+    }
 
-    try (BufferedReader reader = Files.newBufferedReader(csvPath)) {
-      String header = reader.readLine();
-      if (header == null) {
-        return Optional.empty();
-      }
-      String[] columns = header.split(",");
-      ColumnIndex index = ColumnIndex.from(columns);
-      String line;
-      while ((line = reader.readLine()) != null) {
-        String[] tokens = line.split(",");
-        if (tokens.length < index.requiredLength()) {
-          continue;
+    private double parseDouble(String[] tokens, int index) {
+        if (index < 0 || index >= tokens.length) {
+            return Double.NaN;
         }
-        if (!normalize(tokens[index.equipmentTypeIndex]).equals(normalizedEquipment)) {
-          continue;
+        try {
+            return Double.parseDouble(tokens[index].trim());
+        } catch (NumberFormatException ex) {
+            return Double.NaN;
         }
-        if (!normalize(tokens[index.companyIndex]).equals(normalizedCompany)) {
-          continue;
+    }
+
+    private String normalize(String value) {
+        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static final class ColumnIndex {
+
+        private final int equipmentTypeIndex;
+
+        private final int companyIndex;
+
+        private final int maxPressureIndex;
+
+        private final int minPressureIndex;
+
+        private final int maxTemperatureIndex;
+
+        private final int minTemperatureIndex;
+
+        private final int corrosionAllowanceIndex;
+
+        private final int jointEfficiencyIndex;
+
+        private ColumnIndex(int equipmentTypeIndex, int companyIndex, int maxPressureIndex, int minPressureIndex, int maxTemperatureIndex, int minTemperatureIndex, int corrosionAllowanceIndex, int jointEfficiencyIndex) {
+            this.equipmentTypeIndex = equipmentTypeIndex;
+            this.companyIndex = companyIndex;
+            this.maxPressureIndex = maxPressureIndex;
+            this.minPressureIndex = minPressureIndex;
+            this.maxTemperatureIndex = maxTemperatureIndex;
+            this.minTemperatureIndex = minTemperatureIndex;
+            this.corrosionAllowanceIndex = corrosionAllowanceIndex;
+            this.jointEfficiencyIndex = jointEfficiencyIndex;
         }
-        return Optional.of(parse(tokens, index));
-      }
-    } catch (IOException ex) {
-      logger.error("Failed to read mechanical design CSV {}", csvPath, ex);
-    }
-    return Optional.empty();
-  }
 
-  private DesignLimitData parse(String[] tokens, ColumnIndex index) {
-    DesignLimitData.Builder builder = DesignLimitData.builder();
-    builder.maxPressure(parseDouble(tokens, index.maxPressureIndex));
-    builder.minPressure(parseDouble(tokens, index.minPressureIndex));
-    builder.maxTemperature(parseDouble(tokens, index.maxTemperatureIndex));
-    builder.minTemperature(parseDouble(tokens, index.minTemperatureIndex));
-    builder.corrosionAllowance(parseDouble(tokens, index.corrosionAllowanceIndex));
-    builder.jointEfficiency(parseDouble(tokens, index.jointEfficiencyIndex));
-    return builder.build();
-  }
-
-  private double parseDouble(String[] tokens, int index) {
-    if (index < 0 || index >= tokens.length) {
-      return Double.NaN;
-    }
-    try {
-      return Double.parseDouble(tokens[index].trim());
-    } catch (NumberFormatException ex) {
-      return Double.NaN;
-    }
-  }
-
-  private String normalize(String value) {
-    return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
-  }
-
-  private static final class ColumnIndex {
-    private final int equipmentTypeIndex;
-    private final int companyIndex;
-    private final int maxPressureIndex;
-    private final int minPressureIndex;
-    private final int maxTemperatureIndex;
-    private final int minTemperatureIndex;
-    private final int corrosionAllowanceIndex;
-    private final int jointEfficiencyIndex;
-
-    private ColumnIndex(int equipmentTypeIndex, int companyIndex, int maxPressureIndex, int minPressureIndex,
-        int maxTemperatureIndex, int minTemperatureIndex, int corrosionAllowanceIndex, int jointEfficiencyIndex) {
-      this.equipmentTypeIndex = equipmentTypeIndex;
-      this.companyIndex = companyIndex;
-      this.maxPressureIndex = maxPressureIndex;
-      this.minPressureIndex = minPressureIndex;
-      this.maxTemperatureIndex = maxTemperatureIndex;
-      this.minTemperatureIndex = minTemperatureIndex;
-      this.corrosionAllowanceIndex = corrosionAllowanceIndex;
-      this.jointEfficiencyIndex = jointEfficiencyIndex;
-    }
-
-    static ColumnIndex from(String[] columns) {
-      int equipment = indexOf(columns, "EQUIPMENTTYPE");
-      int company = indexOf(columns, "COMPANY");
-      int maxPressure = indexOf(columns, "MAXPRESSURE");
-      int minPressure = indexOf(columns, "MINPRESSURE");
-      int maxTemperature = indexOf(columns, "MAXTEMPERATURE");
-      int minTemperature = indexOf(columns, "MINTEMPERATURE");
-      int corrosionAllowance = indexOf(columns, "CORROSIONALLOWANCE");
-      int jointEfficiency = indexOf(columns, "JOINTEFFICIENCY");
-      return new ColumnIndex(equipment, company, maxPressure, minPressure, maxTemperature, minTemperature,
-          corrosionAllowance, jointEfficiency);
-    }
-
-    int requiredLength() {
-      return Math.max(Math.max(Math.max(
-          Math.max(Math.max(Math.max(Math.max(equipmentTypeIndex, companyIndex), maxPressureIndex), minPressureIndex),
-              maxTemperatureIndex),
-          minTemperatureIndex), corrosionAllowanceIndex), jointEfficiencyIndex) + 1;
-    }
-
-    private static int indexOf(String[] columns, String name) {
-      for (int i = 0; i < columns.length; i++) {
-        if (name.equalsIgnoreCase(columns[i].trim())) {
-          return i;
+        static ColumnIndex from(String[] columns) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
-      return -1;
+
+        int requiredLength() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static int indexOf(String[] columns, String name) {
+            for (int i = 0; i < columns.length; i++) {
+                if (name.equalsIgnoreCase(columns[i].trim())) {
+                    return i;
+                }
+            }
+            return -1;
+        }
     }
-  }
 }

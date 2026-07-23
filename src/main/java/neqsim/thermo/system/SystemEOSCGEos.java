@@ -5,58 +5,56 @@ import neqsim.thermo.phase.PhaseHydrate;
 import neqsim.thermo.phase.PhasePureComponentSolid;
 import neqsim.thermo.phase.PhaseType;
 
-/** Thermodynamic system using the EOS-CG equation of state. */
+/**
+ * Thermodynamic system using the EOS-CG equation of state.
+ */
 public class SystemEOSCGEos extends SystemEos {
-  private static final long serialVersionUID = 1000;
 
-  public SystemEOSCGEos() {
-    this(298.15, 1.0, false);
-  }
+    private static final long serialVersionUID = 1000;
 
-  public SystemEOSCGEos(double T, double P) {
-    this(T, P, false);
-  }
-
-  public SystemEOSCGEos(double T, double P, boolean checkForSolids) {
-    super(T, P, checkForSolids);
-    modelName = "EOS-CG";
-
-    for (int i = 0; i < numberOfPhases; i++) {
-      phaseArray[i] = new PhaseEOSCGEos();
-      phaseArray[i].setTemperature(T);
-      phaseArray[i].setPressure(P);
-    }
-    phaseArray[0].setType(PhaseType.GAS);
-    if (numberOfPhases > 1) {
-      phaseArray[1].setType(PhaseType.LIQUID);
+    public SystemEOSCGEos() {
+        this(298.15, 1.0, false);
     }
 
-    if (solidPhaseCheck) {
-      setNumberOfPhases(5);
-      phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
-      phaseArray[numberOfPhases - 1].setTemperature(T);
-      phaseArray[numberOfPhases - 1].setPressure(P);
-      phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+    public SystemEOSCGEos(double T, double P) {
+        this(T, P, false);
     }
 
-    if (hydrateCheck) {
-      phaseArray[numberOfPhases - 1] = new PhaseHydrate();
-      phaseArray[numberOfPhases - 1].setTemperature(T);
-      phaseArray[numberOfPhases - 1].setPressure(P);
-      phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+    public SystemEOSCGEos(double T, double P, boolean checkForSolids) {
+        super(T, P, checkForSolids);
+        modelName = "EOS-CG";
+        for (int i = 0; i < numberOfPhases; i++) {
+            phaseArray[i] = new PhaseEOSCGEos();
+            phaseArray[i].setTemperature(T);
+            phaseArray[i].setPressure(P);
+        }
+        phaseArray[0].setType(PhaseType.GAS);
+        if (numberOfPhases > 1) {
+            phaseArray[1].setType(PhaseType.LIQUID);
+        }
+        if (solidPhaseCheck) {
+            setNumberOfPhases(5);
+            phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
+            phaseArray[numberOfPhases - 1].setTemperature(T);
+            phaseArray[numberOfPhases - 1].setPressure(P);
+            phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+        }
+        if (hydrateCheck) {
+            phaseArray[numberOfPhases - 1] = new PhaseHydrate();
+            phaseArray[numberOfPhases - 1].setTemperature(T);
+            phaseArray[numberOfPhases - 1].setPressure(P);
+            phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+        }
+        this.useVolumeCorrection(false);
+        commonInitialization();
     }
-    this.useVolumeCorrection(false);
-    commonInitialization();
-  }
 
-  @Override
-  public SystemEOSCGEos clone() {
-    return (SystemEOSCGEos) super.clone();
-  }
+    @Override
+    public SystemEOSCGEos clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void commonInitialization() {
-    setImplementedCompositionDeriativesofFugacity(true);
-    setImplementedPressureDeriativesofFugacity(true);
-    setImplementedTemperatureDeriativesofFugacity(true);
-  }
+    public void commonInitialization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -10,29 +10,30 @@ import neqsim.process.mechanicaldesign.separator.sectiontype.MechNozzleSection;
  * @version $Id: $Id
  */
 public class NozzleSection extends SeparatorSection {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for NozzleSection.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param type a {@link java.lang.String} object
-   * @param sep a {@link neqsim.process.equipment.separator.Separator} object
-   */
-  public NozzleSection(String name, String type, Separator sep) {
-    super(name, type, sep);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public MechNozzleSection getMechanicalDesign() {
-    return new MechNozzleSection(this);
-  }
+    /**
+     * Constructor for NozzleSection.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param type a {@link java.lang.String} object
+     * @param sep a {@link neqsim.process.equipment.separator.Separator} object
+     */
+    public NozzleSection(String name, String type, Separator sep) {
+        super(name, type, sep);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcEfficiency() {
-    return 1.0;
-  }
+    @Override
+    public MechNozzleSection getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double calcEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

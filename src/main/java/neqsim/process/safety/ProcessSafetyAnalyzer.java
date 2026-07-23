@@ -20,126 +20,108 @@ import neqsim.process.safety.dto.DisposalNetworkSummaryDTO;
  * High level helper coordinating load case evaluation for disposal networks.
  */
 public class ProcessSafetyAnalyzer implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final DisposalNetwork disposalNetwork = new DisposalNetwork();
-  private final List<ProcessSafetyLoadCase> loadCases = new ArrayList<>();
-  private final ProcessSystem baseProcessSystem;
-  private final transient ProcessSafetyResultRepository resultRepository;
+    private static final long serialVersionUID = 1L;
 
-  public ProcessSafetyAnalyzer() {
-    this(null, null);
-  }
+    private final DisposalNetwork disposalNetwork = new DisposalNetwork();
 
-  public ProcessSafetyAnalyzer(ProcessSystem baseProcessSystem) {
-    this(baseProcessSystem, null);
-  }
+    private final List<ProcessSafetyLoadCase> loadCases = new ArrayList<>();
 
-  public ProcessSafetyAnalyzer(ProcessSystem baseProcessSystem, ProcessSafetyResultRepository resultRepository) {
-    this.baseProcessSystem = baseProcessSystem == null ? null : baseProcessSystem.copy();
-    this.resultRepository = resultRepository;
-  }
+    private final ProcessSystem baseProcessSystem;
 
-  public void registerDisposalUnit(Flare flare) {
-    disposalNetwork.registerDisposalUnit(flare);
-  }
+    private final transient ProcessSafetyResultRepository resultRepository;
 
-  public void mapSourceToDisposal(String sourceId, String disposalUnitName) {
-    disposalNetwork.mapSourceToDisposal(sourceId, disposalUnitName);
-  }
-
-  public void addLoadCase(ProcessSafetyLoadCase loadCase) {
-    loadCases.add(loadCase);
-  }
-
-  public List<ProcessSafetyLoadCase> getLoadCases() {
-    return Collections.unmodifiableList(loadCases);
-  }
-
-  public DisposalNetworkSummaryDTO analyze() {
-    return disposalNetwork.evaluate(loadCases);
-  }
-
-  public ProcessSafetyAnalysisSummary analyze(ProcessSafetyScenario scenario) {
-    Objects.requireNonNull(scenario, "scenario");
-    ProcessSystem referenceSystem = requireBaseProcessSystem();
-    ProcessSystem scenarioSystem = referenceSystem.copy();
-    scenario.applyTo(scenarioSystem);
-    scenarioSystem.run();
-
-    ProcessSafetyAnalysisSummary summary = buildSummary(scenario, referenceSystem, scenarioSystem);
-    if (resultRepository != null) {
-      resultRepository.save(summary);
+    public ProcessSafetyAnalyzer() {
+        this(null, null);
     }
-    return summary;
-  }
 
-  public List<ProcessSafetyAnalysisSummary> analyze(Collection<ProcessSafetyScenario> scenarios) {
-    Objects.requireNonNull(scenarios, "scenarios");
-    List<ProcessSafetyAnalysisSummary> summaries = new ArrayList<>();
-    for (ProcessSafetyScenario scenario : scenarios) {
-      summaries.add(analyze(scenario));
+    public ProcessSafetyAnalyzer(ProcessSystem baseProcessSystem) {
+        this(baseProcessSystem, null);
     }
-    return summaries;
-  }
 
-  private ProcessSystem requireBaseProcessSystem() {
-    if (baseProcessSystem == null) {
-      throw new IllegalStateException("ProcessSystem must be provided to analyse scenarios.");
+    public ProcessSafetyAnalyzer(ProcessSystem baseProcessSystem, ProcessSafetyResultRepository resultRepository) {
+        this.baseProcessSystem = baseProcessSystem == null ? null : baseProcessSystem.copy();
+        this.resultRepository = resultRepository;
     }
-    return baseProcessSystem;
-  }
 
-  private ProcessSafetyAnalysisSummary buildSummary(ProcessSafetyScenario scenario, ProcessSystem referenceSystem,
-      ProcessSystem scenarioSystem) {
-    Set<String> affectedUnits = new LinkedHashSet<>(scenario.getTargetUnits());
-    Map<String, String> conditionMessages = new LinkedHashMap<>();
-    Map<String, ProcessSafetyAnalysisSummary.UnitKpiSnapshot> unitKpis = new LinkedHashMap<>();
+    public void registerDisposalUnit(Flare flare) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    for (String unitName : affectedUnits) {
-      ProcessEquipmentInterface scenarioUnit = scenarioSystem.getUnit(unitName);
-      if (scenarioUnit == null) {
-        continue;
-      }
-      ProcessEquipmentInterface referenceUnit = referenceSystem.getUnit(unitName);
-      if (referenceUnit != null) {
-        try {
-          scenarioUnit.runConditionAnalysis(referenceUnit);
-        } catch (RuntimeException ex) {
-          // Ignore condition analysis failures for individual units while still capturing
-          // KPIs.
+    public void mapSourceToDisposal(String sourceId, String disposalUnitName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addLoadCase(ProcessSafetyLoadCase loadCase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ProcessSafetyLoadCase> getLoadCases() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DisposalNetworkSummaryDTO analyze() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessSafetyAnalysisSummary analyze(ProcessSafetyScenario scenario) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ProcessSafetyAnalysisSummary> analyze(Collection<ProcessSafetyScenario> scenarios) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private ProcessSystem requireBaseProcessSystem() {
+        if (baseProcessSystem == null) {
+            throw new IllegalStateException("ProcessSystem must be provided to analyse scenarios.");
         }
-      }
-
-      String message = scenarioUnit.getConditionAnalysisMessage();
-      if (message == null) {
-        message = "";
-      }
-      conditionMessages.put(unitName, message);
-
-      double massBalance = captureSafely(() -> scenarioUnit.getMassBalance("kg/s"));
-      double pressure = captureSafely(scenarioUnit::getPressure);
-      double temperature = captureSafely(scenarioUnit::getTemperature);
-      unitKpis.put(unitName, new ProcessSafetyAnalysisSummary.UnitKpiSnapshot(massBalance, pressure, temperature));
+        return baseProcessSystem;
     }
 
-    String conditionReport = conditionMessages.values().stream()
-        .filter(message -> message != null && !message.isEmpty()).collect(Collectors.joining(System.lineSeparator()));
-
-    return new ProcessSafetyAnalysisSummary(scenario.getName(), affectedUnits, conditionReport, conditionMessages,
-        unitKpis);
-  }
-
-  private double captureSafely(DoubleSupplierWithException supplier) {
-    try {
-      return supplier.getAsDouble();
-    } catch (RuntimeException ex) {
-      return Double.NaN;
+    private ProcessSafetyAnalysisSummary buildSummary(ProcessSafetyScenario scenario, ProcessSystem referenceSystem, ProcessSystem scenarioSystem) {
+        Set<String> affectedUnits = new LinkedHashSet<>(scenario.getTargetUnits());
+        Map<String, String> conditionMessages = new LinkedHashMap<>();
+        Map<String, ProcessSafetyAnalysisSummary.UnitKpiSnapshot> unitKpis = new LinkedHashMap<>();
+        for (String unitName : affectedUnits) {
+            ProcessEquipmentInterface scenarioUnit = scenarioSystem.getUnit(unitName);
+            if (scenarioUnit == null) {
+                continue;
+            }
+            ProcessEquipmentInterface referenceUnit = referenceSystem.getUnit(unitName);
+            if (referenceUnit != null) {
+                try {
+                    scenarioUnit.runConditionAnalysis(referenceUnit);
+                } catch (RuntimeException ex) {
+                    // Ignore condition analysis failures for individual units while still capturing
+                    // KPIs.
+                }
+            }
+            String message = scenarioUnit.getConditionAnalysisMessage();
+            if (message == null) {
+                message = "";
+            }
+            conditionMessages.put(unitName, message);
+            double massBalance = captureSafely(() -> scenarioUnit.getMassBalance("kg/s"));
+            double pressure = captureSafely(scenarioUnit::getPressure);
+            double temperature = captureSafely(scenarioUnit::getTemperature);
+            unitKpis.put(unitName, new ProcessSafetyAnalysisSummary.UnitKpiSnapshot(massBalance, pressure, temperature));
+        }
+        String conditionReport = conditionMessages.values().stream().filter(message -> message != null && !message.isEmpty()).collect(Collectors.joining(System.lineSeparator()));
+        return new ProcessSafetyAnalysisSummary(scenario.getName(), affectedUnits, conditionReport, conditionMessages, unitKpis);
     }
-  }
 
-  @FunctionalInterface
-  private interface DoubleSupplierWithException {
-    double getAsDouble();
-  }
+    private double captureSafely(DoubleSupplierWithException supplier) {
+        try {
+            return supplier.getAsDouble();
+        } catch (RuntimeException ex) {
+            return Double.NaN;
+        }
+    }
+
+    @FunctionalInterface
+    private interface DoubleSupplierWithException {
+
+        double getAsDouble();
+    }
 }

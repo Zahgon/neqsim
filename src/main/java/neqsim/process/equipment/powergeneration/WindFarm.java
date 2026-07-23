@@ -33,561 +33,330 @@ import neqsim.process.equipment.ProcessEquipmentBaseClass;
  * @version 1.0
  */
 public class WindFarm extends ProcessEquipmentBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Number of turbines in the farm. */
-  private int numberOfTurbines = 1;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Rated power per turbine [W]. */
-  private double ratedPowerPerTurbine = 15.0e6;
+    /**
+     * Number of turbines in the farm.
+     */
+    private int numberOfTurbines = 1;
 
-  /** Rotor diameter [m]. */
-  private double rotorDiameter = 236.0;
+    /**
+     * Rated power per turbine [W].
+     */
+    private double ratedPowerPerTurbine = 15.0e6;
 
-  /** Hub height above sea level [m]. */
-  private double hubHeight = 135.0;
+    /**
+     * Rotor diameter [m].
+     */
+    private double rotorDiameter = 236.0;
 
-  /** Current wind speed at hub height [m/s]. */
-  private double windSpeed = 0.0;
+    /**
+     * Hub height above sea level [m].
+     */
+    private double hubHeight = 135.0;
 
-  /** Cut-in wind speed [m/s]. */
-  private double cutInSpeed = 3.0;
+    /**
+     * Current wind speed at hub height [m/s].
+     */
+    private double windSpeed = 0.0;
 
-  /** Rated wind speed [m/s]. */
-  private double ratedSpeed = 12.0;
+    /**
+     * Cut-in wind speed [m/s].
+     */
+    private double cutInSpeed = 3.0;
 
-  /** Cut-out wind speed [m/s]. */
-  private double cutOutSpeed = 25.0;
+    /**
+     * Rated wind speed [m/s].
+     */
+    private double ratedSpeed = 12.0;
 
-  /** Air density at hub height [kg/m3]. */
-  private double airDensity = 1.225;
+    /**
+     * Cut-out wind speed [m/s].
+     */
+    private double cutOutSpeed = 25.0;
 
-  /** Air temperature [C] for density correction. */
-  private double airTemperature = 15.0;
+    /**
+     * Air density at hub height [kg/m3].
+     */
+    private double airDensity = 1.225;
 
-  /** Atmospheric pressure [Pa] for density correction. */
-  private double atmosphericPressure = 101325.0;
+    /**
+     * Air temperature [C] for density correction.
+     */
+    private double airTemperature = 15.0;
 
-  /** Maximum power coefficient (Betz limit is 0.593). */
-  private double maxPowerCoefficient = 0.48;
+    /**
+     * Atmospheric pressure [Pa] for density correction.
+     */
+    private double atmosphericPressure = 101325.0;
 
-  /** Wake loss factor [0-1], typical 0.05 to 0.15 for offshore. */
-  private double wakeLossFactor = 0.10;
+    /**
+     * Maximum power coefficient (Betz limit is 0.593).
+     */
+    private double maxPowerCoefficient = 0.48;
 
-  /** Availability factor [0-1], accounts for maintenance downtime. */
-  private double availabilityFactor = 0.95;
+    /**
+     * Wake loss factor [0-1], typical 0.05 to 0.15 for offshore.
+     */
+    private double wakeLossFactor = 0.10;
 
-  /** Electrical losses [0-1], cables, transformers, etc. */
-  private double electricalLossFactor = 0.03;
+    /**
+     * Availability factor [0-1], accounts for maintenance downtime.
+     */
+    private double availabilityFactor = 0.95;
 
-  /** Calculated total farm power output [W]. */
-  private double power = 0.0;
+    /**
+     * Electrical losses [0-1], cables, transformers, etc.
+     */
+    private double electricalLossFactor = 0.03;
 
-  /** Calculated capacity factor [0-1]. */
-  private double capacityFactor = 0.0;
+    /**
+     * Calculated total farm power output [W].
+     */
+    private double power = 0.0;
 
-  /** Weibull shape parameter for AEP calculation. */
-  private double weibullShape = 2.0;
+    /**
+     * Calculated capacity factor [0-1].
+     */
+    private double capacityFactor = 0.0;
 
-  /** Weibull scale parameter [m/s] for AEP calculation. */
-  private double weibullScale = 10.0;
+    /**
+     * Weibull shape parameter for AEP calculation.
+     */
+    private double weibullShape = 2.0;
 
-  /** Time-series wind speeds for dynamic simulation [m/s]. */
-  private double[] windSpeedTimeSeries;
+    /**
+     * Weibull scale parameter [m/s] for AEP calculation.
+     */
+    private double weibullScale = 10.0;
 
-  /** Time-series power output [W]. */
-  private double[] powerTimeSeries;
+    /**
+     * Time-series wind speeds for dynamic simulation [m/s].
+     */
+    private double[] windSpeedTimeSeries;
 
-  /** Current time step index for dynamic simulation. */
-  private int currentTimeStep = 0;
+    /**
+     * Time-series power output [W].
+     */
+    private double[] powerTimeSeries;
 
-  /**
-   * Default constructor.
-   */
-  public WindFarm() {
-    this("WindFarm");
-  }
+    /**
+     * Current time step index for dynamic simulation.
+     */
+    private int currentTimeStep = 0;
 
-  /**
-   * Construct with name.
-   *
-   * @param name equipment name
-   */
-  public WindFarm(String name) {
-    super(name);
-  }
-
-  /**
-   * Construct with name and number of turbines.
-   *
-   * @param name equipment name
-   * @param numberOfTurbines number of wind turbines
-   */
-  public WindFarm(String name, int numberOfTurbines) {
-    super(name);
-    this.numberOfTurbines = numberOfTurbines;
-  }
-
-  /**
-   * Calculate single turbine power from wind speed using cubic power curve model.
-   *
-   * <p>
-   * Uses the standard regions:
-   * </p>
-   * <ul>
-   * <li>Below cut-in: 0 W</li>
-   * <li>Cut-in to rated: cubic interpolation P = Prated * ((v - vci)/(vr - vci))^3</li>
-   * <li>Rated to cut-out: Prated</li>
-   * <li>Above cut-out: 0 W</li>
-   * </ul>
-   *
-   * @param speed wind speed at hub height [m/s]
-   * @return single turbine power output [W]
-   */
-  public double calculateTurbinePower(double speed) {
-    if (speed < cutInSpeed || speed > cutOutSpeed) {
-      return 0.0;
+    /**
+     * Default constructor.
+     */
+    public WindFarm() {
+        this("WindFarm");
     }
-    if (speed >= ratedSpeed) {
-      return ratedPowerPerTurbine;
+
+    /**
+     * Construct with name.
+     *
+     * @param name equipment name
+     */
+    public WindFarm(String name) {
+        super(name);
     }
-    // Cubic interpolation between cut-in and rated
-    double fraction = (speed - cutInSpeed) / (ratedSpeed - cutInSpeed);
-    return ratedPowerPerTurbine * fraction * fraction * fraction;
-  }
 
-  /**
-   * Get corrected air density based on temperature and pressure.
-   *
-   * <p>
-   * Uses ideal gas law: rho = P / (R_air * T) where R_air = 287.058 J/(kg K).
-   * </p>
-   *
-   * @return corrected air density [kg/m3]
-   */
-  public double getCorrectedAirDensity() {
-    double tempK = airTemperature + 273.15;
-    return atmosphericPressure / (287.058 * tempK);
-  }
-
-  /**
-   * Calculate annual energy production using Weibull distribution.
-   *
-   * <p>
-   * Integrates the power curve against the Weibull probability density function using numerical integration from 0 to
-   * 35 m/s with 0.5 m/s steps.
-   * </p>
-   *
-   * @return annual energy production [Wh]
-   */
-  public double calculateAEP() {
-    double aep = 0.0;
-    double dv = 0.5;
-    for (double v = 0.0; v <= 35.0; v += dv) {
-      double probability = weibullPDF(v);
-      double singleTurbinePower = calculateTurbinePower(v);
-      aep += singleTurbinePower * probability * dv;
+    /**
+     * Construct with name and number of turbines.
+     *
+     * @param name equipment name
+     * @param numberOfTurbines number of wind turbines
+     */
+    public WindFarm(String name, int numberOfTurbines) {
+        super(name);
+        this.numberOfTurbines = numberOfTurbines;
     }
-    // Hours per year * number of turbines * losses
-    double hoursPerYear = 8760.0;
-    aep = aep * hoursPerYear * numberOfTurbines * (1.0 - wakeLossFactor) * availabilityFactor
-        * (1.0 - electricalLossFactor);
-    return aep;
-  }
 
-  /**
-   * Weibull probability density function.
-   *
-   * @param v wind speed [m/s]
-   * @return probability density [1/(m/s)]
-   */
-  private double weibullPDF(double v) {
-    if (v < 0.0) {
-      return 0.0;
+    public double calculateTurbinePower(double speed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double k = weibullShape;
-    double c = weibullScale;
-    return (k / c) * Math.pow(v / c, k - 1.0) * Math.exp(-Math.pow(v / c, k));
-  }
 
-  /**
-   * Set time-series wind speeds for dynamic simulation.
-   *
-   * @param windSpeeds array of wind speeds [m/s], one per time step
-   */
-  public void setWindSpeedTimeSeries(double[] windSpeeds) {
-    this.windSpeedTimeSeries = windSpeeds;
-    this.powerTimeSeries = new double[windSpeeds.length];
-    this.currentTimeStep = 0;
-  }
-
-  /**
-   * Get time-series power output after running dynamic simulation.
-   *
-   * @return array of power outputs [W]
-   */
-  public double[] getPowerTimeSeries() {
-    return powerTimeSeries;
-  }
-
-  /**
-   * Run the full time series and populate powerTimeSeries array.
-   */
-  public void runTimeSeries() {
-    if (windSpeedTimeSeries == null) {
-      return;
+    public double getCorrectedAirDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    for (int i = 0; i < windSpeedTimeSeries.length; i++) {
-      double singlePower = calculateTurbinePower(windSpeedTimeSeries[i]);
-      powerTimeSeries[i] = singlePower * numberOfTurbines * (1.0 - wakeLossFactor) * availabilityFactor
-          * (1.0 - electricalLossFactor);
+
+    public double calculateAEP() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    // Correct air density for conditions
-    airDensity = getCorrectedAirDensity();
-
-    // Calculate single turbine power
-    double singlePower = calculateTurbinePower(windSpeed);
-
-    // Apply farm-level losses
-    power = singlePower * numberOfTurbines * (1.0 - wakeLossFactor) * availabilityFactor * (1.0 - electricalLossFactor);
-
-    // Update capacity factor
-    double totalRated = ratedPowerPerTurbine * numberOfTurbines;
-    capacityFactor = totalRated > 0 ? power / totalRated : 0.0;
-
-    // Set energy stream (negative = produced/available)
-    getEnergyStream().setDuty(-power);
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * Get total farm power output [W].
-   *
-   * @return power [W]
-   */
-  public double getPower() {
-    return power;
-  }
-
-  /**
-   * Get total farm power output in specified unit.
-   *
-   * @param unit unit string: "W", "kW", "MW", "GW"
-   * @return power in specified unit
-   */
-  public double getPower(String unit) {
-    switch (unit) {
-    case "kW":
-      return power / 1.0e3;
-    case "MW":
-      return power / 1.0e6;
-    case "GW":
-      return power / 1.0e9;
-    default:
-      return power;
+    /**
+     * Weibull probability density function.
+     *
+     * @param v wind speed [m/s]
+     * @return probability density [1/(m/s)]
+     */
+    private double weibullPDF(double v) {
+        if (v < 0.0) {
+            return 0.0;
+        }
+        double k = weibullShape;
+        double c = weibullScale;
+        return (k / c) * Math.pow(v / c, k - 1.0) * Math.exp(-Math.pow(v / c, k));
     }
-  }
 
-  /**
-   * Get calculated capacity factor.
-   *
-   * @return capacity factor [0-1]
-   */
-  public double getCapacityFactor() {
-    return capacityFactor;
-  }
+    public void setWindSpeedTimeSeries(double[] windSpeeds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get total rated farm capacity [W].
-   *
-   * @return total rated power [W]
-   */
-  public double getTotalRatedPower() {
-    return ratedPowerPerTurbine * numberOfTurbines;
-  }
+    public double[] getPowerTimeSeries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of turbines.
-   *
-   * @param n number of turbines
-   */
-  public void setNumberOfTurbines(int n) {
-    this.numberOfTurbines = n;
-  }
+    public void runTimeSeries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of turbines.
-   *
-   * @return number of turbines
-   */
-  public int getNumberOfTurbines() {
-    return numberOfTurbines;
-  }
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set rated power per turbine [W].
-   *
-   * @param ratedPower rated power [W]
-   */
-  public void setRatedPowerPerTurbine(double ratedPower) {
-    this.ratedPowerPerTurbine = ratedPower;
-  }
+    public double getPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rated power per turbine [W].
-   *
-   * @return rated power [W]
-   */
-  public double getRatedPowerPerTurbine() {
-    return ratedPowerPerTurbine;
-  }
+    public double getPower(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set rotor diameter [m].
-   *
-   * @param diameter rotor diameter [m]
-   */
-  public void setRotorDiameter(double diameter) {
-    this.rotorDiameter = diameter;
-  }
+    public double getCapacityFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rotor diameter [m].
-   *
-   * @return rotor diameter [m]
-   */
-  public double getRotorDiameter() {
-    return rotorDiameter;
-  }
+    public double getTotalRatedPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set hub height [m].
-   *
-   * @param height hub height [m]
-   */
-  public void setHubHeight(double height) {
-    this.hubHeight = height;
-  }
+    public void setNumberOfTurbines(int n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get hub height [m].
-   *
-   * @return hub height [m]
-   */
-  public double getHubHeight() {
-    return hubHeight;
-  }
+    public int getNumberOfTurbines() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set current wind speed at hub height [m/s].
-   *
-   * @param speed wind speed [m/s]
-   */
-  public void setWindSpeed(double speed) {
-    this.windSpeed = speed;
-  }
+    public void setRatedPowerPerTurbine(double ratedPower) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get current wind speed [m/s].
-   *
-   * @return wind speed [m/s]
-   */
-  public double getWindSpeed() {
-    return windSpeed;
-  }
+    public double getRatedPowerPerTurbine() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set cut-in wind speed [m/s].
-   *
-   * @param cutIn cut-in speed [m/s]
-   */
-  public void setCutInSpeed(double cutIn) {
-    this.cutInSpeed = cutIn;
-  }
+    public void setRotorDiameter(double diameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get cut-in wind speed [m/s].
-   *
-   * @return cut-in speed [m/s]
-   */
-  public double getCutInSpeed() {
-    return cutInSpeed;
-  }
+    public double getRotorDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set rated wind speed [m/s].
-   *
-   * @param rated rated speed [m/s]
-   */
-  public void setRatedSpeed(double rated) {
-    this.ratedSpeed = rated;
-  }
+    public void setHubHeight(double height) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rated wind speed [m/s].
-   *
-   * @return rated speed [m/s]
-   */
-  public double getRatedSpeed() {
-    return ratedSpeed;
-  }
+    public double getHubHeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set cut-out wind speed [m/s].
-   *
-   * @param cutOut cut-out speed [m/s]
-   */
-  public void setCutOutSpeed(double cutOut) {
-    this.cutOutSpeed = cutOut;
-  }
+    public void setWindSpeed(double speed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get cut-out wind speed [m/s].
-   *
-   * @return cut-out speed [m/s]
-   */
-  public double getCutOutSpeed() {
-    return cutOutSpeed;
-  }
+    public double getWindSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set air temperature for density correction [C].
-   *
-   * @param temp air temperature [C]
-   */
-  public void setAirTemperature(double temp) {
-    this.airTemperature = temp;
-  }
+    public void setCutInSpeed(double cutIn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set atmospheric pressure for density correction [Pa].
-   *
-   * @param pressure atmospheric pressure [Pa]
-   */
-  public void setAtmosphericPressure(double pressure) {
-    this.atmosphericPressure = pressure;
-  }
+    public double getCutInSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set wake loss factor [0-1].
-   *
-   * @param factor wake loss factor
-   */
-  public void setWakeLossFactor(double factor) {
-    this.wakeLossFactor = factor;
-  }
+    public void setRatedSpeed(double rated) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get wake loss factor.
-   *
-   * @return wake loss factor [0-1]
-   */
-  public double getWakeLossFactor() {
-    return wakeLossFactor;
-  }
+    public double getRatedSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set availability factor [0-1].
-   *
-   * @param factor availability factor
-   */
-  public void setAvailabilityFactor(double factor) {
-    this.availabilityFactor = factor;
-  }
+    public void setCutOutSpeed(double cutOut) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get availability factor.
-   *
-   * @return availability factor [0-1]
-   */
-  public double getAvailabilityFactor() {
-    return availabilityFactor;
-  }
+    public double getCutOutSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set electrical loss factor [0-1].
-   *
-   * @param factor electrical loss factor
-   */
-  public void setElectricalLossFactor(double factor) {
-    this.electricalLossFactor = factor;
-  }
+    public void setAirTemperature(double temp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set Weibull shape parameter for AEP calculation.
-   *
-   * @param shape Weibull shape parameter k [-]
-   */
-  public void setWeibullShape(double shape) {
-    this.weibullShape = shape;
-  }
+    public void setAtmosphericPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set Weibull scale parameter for AEP calculation.
-   *
-   * @param scale Weibull scale parameter c [m/s]
-   */
-  public void setWeibullScale(double scale) {
-    this.weibullScale = scale;
-  }
+    public void setWakeLossFactor(double factor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get Weibull shape parameter.
-   *
-   * @return shape parameter [-]
-   */
-  public double getWeibullShape() {
-    return weibullShape;
-  }
+    public double getWakeLossFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get Weibull scale parameter.
-   *
-   * @return scale parameter [m/s]
-   */
-  public double getWeibullScale() {
-    return weibullScale;
-  }
+    public void setAvailabilityFactor(double factor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set max power coefficient (Cp).
-   *
-   * @param cp power coefficient [-]
-   */
-  public void setMaxPowerCoefficient(double cp) {
-    this.maxPowerCoefficient = cp;
-  }
+    public double getAvailabilityFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get current air density [kg/m3].
-   *
-   * @return air density
-   */
-  public double getAirDensity() {
-    return airDensity;
-  }
+    public void setElectricalLossFactor(double factor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rotor swept area [m2].
-   *
-   * @return swept area
-   */
-  public double getRotorArea() {
-    return Math.PI * rotorDiameter * rotorDiameter / 4.0;
-  }
+    public void setWeibullShape(double shape) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get current time step index.
-   *
-   * @return time step index
-   */
-  public int getCurrentTimeStep() {
-    return currentTimeStep;
-  }
+    public void setWeibullScale(double scale) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWeibullShape() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWeibullScale() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxPowerCoefficient(double cp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getAirDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRotorArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getCurrentTimeStep() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

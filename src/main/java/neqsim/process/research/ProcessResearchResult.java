@@ -17,86 +17,36 @@ import java.util.List;
  * @version 1.0
  */
 public class ProcessResearchResult {
-  private final List<ProcessCandidate> candidates = new ArrayList<>();
-  private final List<String> messages = new ArrayList<>();
 
-  /**
-   * Adds a candidate.
-   *
-   * @param candidate candidate to add
-   */
-  public void addCandidate(ProcessCandidate candidate) {
-    candidates.add(candidate);
-  }
+    private final List<ProcessCandidate> candidates = new ArrayList<>();
 
-  /**
-   * Adds a study-level message.
-   *
-   * @param message message text
-   */
-  public void addMessage(String message) {
-    messages.add(message);
-  }
+    private final List<String> messages = new ArrayList<>();
 
-  /**
-   * Sorts candidates by descending score with feasible candidates first.
-   */
-  public void sortCandidates() {
-    Collections.sort(candidates, new Comparator<ProcessCandidate>() {
-      @Override
-      public int compare(ProcessCandidate left, ProcessCandidate right) {
-        if (left.isFeasible() != right.isFeasible()) {
-          return left.isFeasible() ? -1 : 1;
-        }
-        return Double.compare(right.getScore(), left.getScore());
-      }
-    });
-  }
-
-  /**
-   * Gets all candidates.
-   *
-   * @return unmodifiable candidate list
-   */
-  public List<ProcessCandidate> getCandidates() {
-    return Collections.unmodifiableList(candidates);
-  }
-
-  /**
-   * Gets feasible candidates that are not dominated by another candidate.
-   *
-   * @return unmodifiable non-dominated candidate list
-   */
-  public List<ProcessCandidate> getNonDominatedCandidates() {
-    List<ProcessCandidate> nonDominated = new ArrayList<ProcessCandidate>();
-    for (ProcessCandidate candidate : candidates) {
-      if (candidate.isFeasible() && !candidate.isDominated()) {
-        nonDominated.add(candidate);
-      }
+    public void addCandidate(ProcessCandidate candidate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Collections.unmodifiableList(nonDominated);
-  }
 
-  /**
-   * Gets study messages.
-   *
-   * @return unmodifiable message list
-   */
-  public List<String> getMessages() {
-    return Collections.unmodifiableList(messages);
-  }
-
-  /**
-   * Gets the best feasible candidate.
-   *
-   * @return best feasible candidate, or null if none are feasible
-   */
-  public ProcessCandidate getBestCandidate() {
-    for (ProcessCandidate candidate : candidates) {
-      if (candidate.isFeasible()) {
-        return candidate;
-      }
+    public void addMessage(String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
+
+    public void sortCandidates() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ProcessCandidate> getCandidates() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ProcessCandidate> getNonDominatedCandidates() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getMessages() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessCandidate getBestCandidate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

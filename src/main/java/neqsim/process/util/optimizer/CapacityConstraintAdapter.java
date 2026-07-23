@@ -38,129 +38,94 @@ import neqsim.process.processmodel.ProcessSystem;
  */
 public class CapacityConstraintAdapter implements ProcessConstraint {
 
-  /** The wrapped equipment capacity constraint. */
-  private final CapacityConstraint delegate;
+    /**
+     * The wrapped equipment capacity constraint.
+     */
+    private final CapacityConstraint delegate;
 
-  /** Qualified name (typically "equipmentName/constraintName"). */
-  private final String qualifiedName;
+    /**
+     * Qualified name (typically "equipmentName/constraintName").
+     */
+    private final String qualifiedName;
 
-  /** Default penalty weight for capacity constraints. */
-  private static final double DEFAULT_PENALTY_WEIGHT = 100.0;
+    /**
+     * Default penalty weight for capacity constraints.
+     */
+    private static final double DEFAULT_PENALTY_WEIGHT = 100.0;
 
-  /** Custom penalty weight (negative means use default). */
-  private double penaltyWeight = -1.0;
+    /**
+     * Custom penalty weight (negative means use default).
+     */
+    private double penaltyWeight = -1.0;
 
-  /**
-   * Creates an adapter wrapping the given capacity constraint.
-   *
-   * @param qualifiedName qualified name for this constraint (e.g., "Compressor1/speed")
-   * @param delegate the equipment capacity constraint to wrap
-   * @throws IllegalArgumentException if qualifiedName or delegate is null
-   */
-  public CapacityConstraintAdapter(String qualifiedName, CapacityConstraint delegate) {
-    if (qualifiedName == null) {
-      throw new IllegalArgumentException("qualifiedName must not be null");
+    /**
+     * Creates an adapter wrapping the given capacity constraint.
+     *
+     * @param qualifiedName qualified name for this constraint (e.g., "Compressor1/speed")
+     * @param delegate the equipment capacity constraint to wrap
+     * @throws IllegalArgumentException if qualifiedName or delegate is null
+     */
+    public CapacityConstraintAdapter(String qualifiedName, CapacityConstraint delegate) {
+        if (qualifiedName == null) {
+            throw new IllegalArgumentException("qualifiedName must not be null");
+        }
+        if (delegate == null) {
+            throw new IllegalArgumentException("delegate constraint must not be null");
+        }
+        this.qualifiedName = qualifiedName;
+        this.delegate = delegate;
     }
-    if (delegate == null) {
-      throw new IllegalArgumentException("delegate constraint must not be null");
+
+    /**
+     * Creates an adapter with a custom penalty weight.
+     *
+     * @param qualifiedName qualified name for this constraint
+     * @param delegate the equipment capacity constraint to wrap
+     * @param penaltyWeight custom penalty weight (must be non-negative)
+     * @throws IllegalArgumentException if arguments are invalid
+     */
+    public CapacityConstraintAdapter(String qualifiedName, CapacityConstraint delegate, double penaltyWeight) {
+        this(qualifiedName, delegate);
+        if (penaltyWeight < 0) {
+            throw new IllegalArgumentException("penaltyWeight must be non-negative");
+        }
+        this.penaltyWeight = penaltyWeight;
     }
-    this.qualifiedName = qualifiedName;
-    this.delegate = delegate;
-  }
 
-  /**
-   * Creates an adapter with a custom penalty weight.
-   *
-   * @param qualifiedName qualified name for this constraint
-   * @param delegate the equipment capacity constraint to wrap
-   * @param penaltyWeight custom penalty weight (must be non-negative)
-   * @throws IllegalArgumentException if arguments are invalid
-   */
-  public CapacityConstraintAdapter(String qualifiedName, CapacityConstraint delegate, double penaltyWeight) {
-    this(qualifiedName, delegate);
-    if (penaltyWeight < 0) {
-      throw new IllegalArgumentException("penaltyWeight must be non-negative");
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.penaltyWeight = penaltyWeight;
-  }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Returns the qualified name (e.g., "Compressor1/speed").
-   * </p>
-   */
-  @Override
-  public String getName() {
-    return qualifiedName;
-  }
+    @Override
+    public double margin(ProcessSystem process) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Margin is computed as {@code 1.0 - utilization}, where utilization is the equipment's current operating point
-   * relative to its design value. A value of 0.2 means 20% headroom remains.
-   * </p>
-   *
-   * @param process the process system (not used for value lookup, since the underlying {@link CapacityConstraint} has
-   * its own value supplier; the process must have been run so equipment state is current)
-   * @return margin (positive = satisfied, negative = violated)
-   */
-  @Override
-  public double margin(ProcessSystem process) {
-    return delegate.getMargin();
-  }
+    @Override
+    public ConstraintSeverityLevel getSeverityLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Maps from the 4-level {@link CapacityConstraint.ConstraintSeverity} to the unified {@link ConstraintSeverityLevel}.
-   * </p>
-   */
-  @Override
-  public ConstraintSeverityLevel getSeverityLevel() {
-    return ConstraintSeverityLevel.fromCapacitySeverity(delegate.getSeverity());
-  }
+    @Override
+    public double getPenaltyWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getPenaltyWeight() {
-    return penaltyWeight >= 0 ? penaltyWeight : DEFAULT_PENALTY_WEIGHT;
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getDescription() {
-    return delegate.getDescription();
-  }
+    public CapacityConstraint getDelegate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the underlying equipment capacity constraint.
-   *
-   * @return the wrapped CapacityConstraint
-   */
-  public CapacityConstraint getDelegate() {
-    return delegate;
-  }
+    public double getUtilization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the current utilization of the equipment for this constraint.
-   *
-   * @return utilization as fraction (1.0 = 100% of design)
-   */
-  public double getUtilization() {
-    return delegate.getUtilization();
-  }
-
-  /**
-   * Returns the unit of measurement for the underlying constraint.
-   *
-   * @return unit string
-   */
-  public String getUnit() {
-    return delegate.getUnit();
-  }
+    public String getUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -18,42 +18,32 @@ import neqsim.process.mechanicaldesign.MechanicalDesign;
  * @version 1.0
  */
 public class WellFlowMechanicalDesign extends MechanicalDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /**
-   * Constructor for WellFlowMechanicalDesign.
-   *
-   * @param processEquipment the well equipment
-   */
-  public WellFlowMechanicalDesign(ProcessEquipmentInterface processEquipment) {
-    super(processEquipment);
-    costEstimate = new WellFlowCostEstimate(this);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    // Rough well CAPEX is independent of detailed mechanical sizing; the well carries no shell
-    // weight.
-    setWeightTotal(0.0);
-  }
+    /**
+     * Constructor for WellFlowMechanicalDesign.
+     *
+     * @param processEquipment the well equipment
+     */
+    public WellFlowMechanicalDesign(ProcessEquipmentInterface processEquipment) {
+        super(processEquipment);
+        costEstimate = new WellFlowCostEstimate(this);
+    }
 
-  /**
-   * Get the rough all-in well CAPEX.
-   *
-   * @return well CAPEX in USD
-   */
-  public double getWellCapexUsd() {
-    return ((WellFlowCostEstimate) costEstimate).getWellCapexUsd();
-  }
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the rough all-in well CAPEX (drilling + completion + wellhead).
-   *
-   * @param wellCapexUsd well CAPEX in USD
-   */
-  public void setWellCapexUsd(double wellCapexUsd) {
-    ((WellFlowCostEstimate) costEstimate).setWellCapexUsd(wellCapexUsd);
-  }
+    public double getWellCapexUsd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWellCapexUsd(double wellCapexUsd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -51,859 +51,816 @@ import com.google.gson.JsonParser;
  * @version 1.0
  */
 public class MechanicalDesignResponse implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
-
-  // ============================================================================
-  // Equipment Identification
-  // ============================================================================
-
-  /** Equipment name. */
-  private String name;
-
-  /** Equipment type (e.g., "Separator", "Compressor", "Valve"). */
-  private String equipmentType;
-
-  /** Equipment class name. */
-  private String equipmentClass;
-
-  /** Design standard used (e.g., "API 610", "ASME VIII"). */
-  private String designStandard;
-
-  // ============================================================================
-  // Weight Data
-  // ============================================================================
-
-  /** Total weight in kg. */
-  private double totalWeight;
-
-  /** Vessel shell weight in kg. */
-  private double vesselWeight;
-
-  /** Internals weight in kg. */
-  private double internalsWeight;
-
-  /** Piping weight in kg. */
-  private double pipingWeight;
-
-  /** Nozzles weight in kg. */
-  private double nozzlesWeight;
-
-  /** Electrical and instrumentation weight in kg. */
-  private double eiWeight;
-
-  /** Structural steel weight in kg. */
-  private double structuralWeight;
-
-  /** Operating weight (with contents) in kg. */
-  private double operatingWeight;
-
-  // ============================================================================
-  // Design Conditions
-  // ============================================================================
-
-  /** Maximum design pressure in bara. */
-  private double maxDesignPressure;
-
-  /** Minimum design pressure in bara. */
-  private double minDesignPressure;
-
-  /** Maximum design temperature in °C. */
-  private double maxDesignTemperature;
-
-  /** Minimum design temperature in °C. */
-  private double minDesignTemperature;
-
-  /** Maximum operating pressure in bara. */
-  private double maxOperatingPressure;
-
-  /** Maximum operating temperature in °C. */
-  private double maxOperatingTemperature;
-
-  // ============================================================================
-  // Dimensions
-  // ============================================================================
-
-  /** Inner diameter in meters. */
-  private double innerDiameter;
-
-  /** Outer diameter in meters. */
-  private double outerDiameter;
-
-  /** Tangent-to-tangent length in meters. */
-  private double tangentLength;
-
-  /** Wall thickness in mm. */
-  private double wallThickness;
-
-  /** Module length (plot space) in meters. */
-  private double moduleLength;
-
-  /** Module width (plot space) in meters. */
-  private double moduleWidth;
-
-  /** Module height in meters. */
-  private double moduleHeight;
-
-  /** Total volume in m3. */
-  private double totalVolume;
-
-  // ============================================================================
-  // Materials
-  // ============================================================================
-
-  /** Shell material. */
-  private String shellMaterial;
-
-  /** Head material. */
-  private String headMaterial;
-
-  /** Corrosion allowance in mm. */
-  private double corrosionAllowance;
-
-  // ============================================================================
-  // Utility Requirements
-  // ============================================================================
-
-  /** Power requirement in kW (positive = consumed, negative = produced). */
-  private double power;
-
-  /** Heating/Cooling duty in kW (positive = heating, negative = cooling). */
-  private double duty;
-
-  // ============================================================================
-  // Equipment-Specific Data
-  // ============================================================================
-
-  /** Equipment-specific design parameters. */
-  private Map<String, Object> specificParameters = new LinkedHashMap<String, Object>();
-
-  // ============================================================================
-  // System-Level Data (for SystemMechanicalDesign)
-  // ============================================================================
-
-  /** Flag indicating if this is a system-level response. */
-  private boolean isSystemLevel = false;
-
-  /** Process/system name. */
-  private String processName;
-
-  /** Total equipment count. */
-  private int equipmentCount;
-
-  /** Total power required in kW. */
-  private double totalPowerRequired;
-
-  /** Total power recovered in kW. */
-  private double totalPowerRecovered;
-
-  /** Net power requirement in kW. */
-  private double netPower;
-
-  /** Total heating duty in kW. */
-  private double totalHeatingDuty;
-
-  /** Total cooling duty in kW. */
-  private double totalCoolingDuty;
-
-  /** Total plot space in m2. */
-  private double totalPlotSpace;
-
-  /** Footprint length in m. */
-  private double footprintLength;
-
-  /** Footprint width in m. */
-  private double footprintWidth;
-
-  /** Maximum height in m. */
-  private double maxHeight;
-
-  /** Weight breakdown by equipment type. */
-  private Map<String, Double> weightByType = new LinkedHashMap<String, Double>();
-
-  /** Count breakdown by equipment type. */
-  private Map<String, Integer> countByType = new LinkedHashMap<String, Integer>();
-
-  /** Weight breakdown by discipline. */
-  private Map<String, Double> weightByDiscipline = new LinkedHashMap<String, Double>();
-
-  /** Equipment list with summaries. */
-  private List<EquipmentSummary> equipmentList = new ArrayList<EquipmentSummary>();
-
-  // ============================================================================
-  // Equipment Summary Inner Class
-  // ============================================================================
-
-  /**
-   * Summary of individual equipment for system-level reports.
-   */
-  public static class EquipmentSummary implements java.io.Serializable {
-    private static final long serialVersionUID = 1000L;
-
-    private String name;
-    private String type;
-    private double weight;
-    private double designPressure;
-    private double designTemperature;
-    private double power;
-    private double duty;
-    private String dimensions;
 
     /**
-     * Constructor.
-     *
-     * @param name equipment name
-     * @param type equipment type
+     * Serialization version UID.
      */
-    public EquipmentSummary(String name, String type) {
-      this.name = name;
-      this.type = type;
+    private static final long serialVersionUID = 1001L;
+
+    // ============================================================================
+    // Equipment Identification
+    // ============================================================================
+    /**
+     * Equipment name.
+     */
+    private String name;
+
+    /**
+     * Equipment type (e.g., "Separator", "Compressor", "Valve").
+     */
+    private String equipmentType;
+
+    /**
+     * Equipment class name.
+     */
+    private String equipmentClass;
+
+    /**
+     * Design standard used (e.g., "API 610", "ASME VIII").
+     */
+    private String designStandard;
+
+    // ============================================================================
+    // Weight Data
+    // ============================================================================
+    /**
+     * Total weight in kg.
+     */
+    private double totalWeight;
+
+    /**
+     * Vessel shell weight in kg.
+     */
+    private double vesselWeight;
+
+    /**
+     * Internals weight in kg.
+     */
+    private double internalsWeight;
+
+    /**
+     * Piping weight in kg.
+     */
+    private double pipingWeight;
+
+    /**
+     * Nozzles weight in kg.
+     */
+    private double nozzlesWeight;
+
+    /**
+     * Electrical and instrumentation weight in kg.
+     */
+    private double eiWeight;
+
+    /**
+     * Structural steel weight in kg.
+     */
+    private double structuralWeight;
+
+    /**
+     * Operating weight (with contents) in kg.
+     */
+    private double operatingWeight;
+
+    // ============================================================================
+    // Design Conditions
+    // ============================================================================
+    /**
+     * Maximum design pressure in bara.
+     */
+    private double maxDesignPressure;
+
+    /**
+     * Minimum design pressure in bara.
+     */
+    private double minDesignPressure;
+
+    /**
+     * Maximum design temperature in °C.
+     */
+    private double maxDesignTemperature;
+
+    /**
+     * Minimum design temperature in °C.
+     */
+    private double minDesignTemperature;
+
+    /**
+     * Maximum operating pressure in bara.
+     */
+    private double maxOperatingPressure;
+
+    /**
+     * Maximum operating temperature in °C.
+     */
+    private double maxOperatingTemperature;
+
+    // ============================================================================
+    // Dimensions
+    // ============================================================================
+    /**
+     * Inner diameter in meters.
+     */
+    private double innerDiameter;
+
+    /**
+     * Outer diameter in meters.
+     */
+    private double outerDiameter;
+
+    /**
+     * Tangent-to-tangent length in meters.
+     */
+    private double tangentLength;
+
+    /**
+     * Wall thickness in mm.
+     */
+    private double wallThickness;
+
+    /**
+     * Module length (plot space) in meters.
+     */
+    private double moduleLength;
+
+    /**
+     * Module width (plot space) in meters.
+     */
+    private double moduleWidth;
+
+    /**
+     * Module height in meters.
+     */
+    private double moduleHeight;
+
+    /**
+     * Total volume in m3.
+     */
+    private double totalVolume;
+
+    // ============================================================================
+    // Materials
+    // ============================================================================
+    /**
+     * Shell material.
+     */
+    private String shellMaterial;
+
+    /**
+     * Head material.
+     */
+    private String headMaterial;
+
+    /**
+     * Corrosion allowance in mm.
+     */
+    private double corrosionAllowance;
+
+    // ============================================================================
+    // Utility Requirements
+    // ============================================================================
+    /**
+     * Power requirement in kW (positive = consumed, negative = produced).
+     */
+    private double power;
+
+    /**
+     * Heating/Cooling duty in kW (positive = heating, negative = cooling).
+     */
+    private double duty;
+
+    // ============================================================================
+    // Equipment-Specific Data
+    // ============================================================================
+    /**
+     * Equipment-specific design parameters.
+     */
+    private Map<String, Object> specificParameters = new LinkedHashMap<String, Object>();
+
+    // ============================================================================
+    // System-Level Data (for SystemMechanicalDesign)
+    // ============================================================================
+    /**
+     * Flag indicating if this is a system-level response.
+     */
+    private boolean isSystemLevel = false;
+
+    /**
+     * Process/system name.
+     */
+    private String processName;
+
+    /**
+     * Total equipment count.
+     */
+    private int equipmentCount;
+
+    /**
+     * Total power required in kW.
+     */
+    private double totalPowerRequired;
+
+    /**
+     * Total power recovered in kW.
+     */
+    private double totalPowerRecovered;
+
+    /**
+     * Net power requirement in kW.
+     */
+    private double netPower;
+
+    /**
+     * Total heating duty in kW.
+     */
+    private double totalHeatingDuty;
+
+    /**
+     * Total cooling duty in kW.
+     */
+    private double totalCoolingDuty;
+
+    /**
+     * Total plot space in m2.
+     */
+    private double totalPlotSpace;
+
+    /**
+     * Footprint length in m.
+     */
+    private double footprintLength;
+
+    /**
+     * Footprint width in m.
+     */
+    private double footprintWidth;
+
+    /**
+     * Maximum height in m.
+     */
+    private double maxHeight;
+
+    /**
+     * Weight breakdown by equipment type.
+     */
+    private Map<String, Double> weightByType = new LinkedHashMap<String, Double>();
+
+    /**
+     * Count breakdown by equipment type.
+     */
+    private Map<String, Integer> countByType = new LinkedHashMap<String, Integer>();
+
+    /**
+     * Weight breakdown by discipline.
+     */
+    private Map<String, Double> weightByDiscipline = new LinkedHashMap<String, Double>();
+
+    /**
+     * Equipment list with summaries.
+     */
+    private List<EquipmentSummary> equipmentList = new ArrayList<EquipmentSummary>();
+
+    // ============================================================================
+    // Equipment Summary Inner Class
+    // ============================================================================
+    /**
+     * Summary of individual equipment for system-level reports.
+     */
+    public static class EquipmentSummary implements java.io.Serializable {
+
+        private static final long serialVersionUID = 1000L;
+
+        private String name;
+
+        private String type;
+
+        private double weight;
+
+        private double designPressure;
+
+        private double designTemperature;
+
+        private double power;
+
+        private double duty;
+
+        private String dimensions;
+
+        /**
+         * Constructor.
+         *
+         * @param name equipment name
+         * @param type equipment type
+         */
+        public EquipmentSummary(String name, String type) {
+            this.name = name;
+            this.type = type;
+        }
+
+        // Getters and setters
+        public String getName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getType() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getWeight() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setWeight(double weight) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDesignPressure() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setDesignPressure(double designPressure) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDesignTemperature() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setDesignTemperature(double designTemperature) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getPower() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setPower(double power) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDuty() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setDuty(double duty) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getDimensions() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setDimensions(String dimensions) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    // Getters and setters
+    // ============================================================================
+    // Constructors
+    // ============================================================================
+    /**
+     * Default constructor.
+     */
+    public MechanicalDesignResponse() {
+    }
+
+    /**
+     * Constructor from individual MechanicalDesign.
+     *
+     * @param mecDesign the mechanical design object
+     */
+    public MechanicalDesignResponse(MechanicalDesign mecDesign) {
+        populateFromMechanicalDesign(mecDesign);
+    }
+
+    /**
+     * Constructor from SystemMechanicalDesign.
+     *
+     * @param sysMecDesign the system mechanical design object
+     */
+    public MechanicalDesignResponse(SystemMechanicalDesign sysMecDesign) {
+        populateFromSystemMechanicalDesign(sysMecDesign);
+    }
+
+    // ============================================================================
+    // Population Methods
+    // ============================================================================
+    public void populateFromMechanicalDesign(MechanicalDesign mecDesign) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void populateFromSystemMechanicalDesign(SystemMechanicalDesign sysMecDesign) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // JSON Export Methods
+    // ============================================================================
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toCompactJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static MechanicalDesignResponse fromJson(String json) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String mergeWithEquipmentJson(String equipmentJson) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // Getters and Setters
+    // ============================================================================
     public String getName() {
-      return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public String getType() {
-      return type;
+    public void setName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public double getWeight() {
-      return weight;
+    public String getEquipmentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void setWeight(double weight) {
-      this.weight = weight;
+    public void setEquipmentType(String equipmentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public double getDesignPressure() {
-      return designPressure;
+    public String getEquipmentClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void setDesignPressure(double designPressure) {
-      this.designPressure = designPressure;
+    public void setEquipmentClass(String equipmentClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public double getDesignTemperature() {
-      return designTemperature;
+    public String getDesignStandard() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void setDesignTemperature(double designTemperature) {
-      this.designTemperature = designTemperature;
+    public void setDesignStandard(String designStandard) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalWeight(double totalWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getVesselWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setVesselWeight(double vesselWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInternalsWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInternalsWeight(double internalsWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPipingWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPipingWeight(double pipingWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getNozzlesWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNozzlesWeight(double nozzlesWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEiWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEiWeight(double eiWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getStructuralWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStructuralWeight(double structuralWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOperatingWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOperatingWeight(double operatingWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxDesignPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxDesignPressure(double maxDesignPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMinDesignPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinDesignPressure(double minDesignPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxDesignTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxDesignTemperature(double maxDesignTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMinDesignTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinDesignTemperature(double minDesignTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxOperatingPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxOperatingPressure(double maxOperatingPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxOperatingTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxOperatingTemperature(double maxOperatingTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInnerDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInnerDiameter(double innerDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOuterDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOuterDiameter(double outerDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTangentLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTangentLength(double tangentLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWallThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWallThickness(double wallThickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getModuleLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setModuleLength(double moduleLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getModuleWidth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setModuleWidth(double moduleWidth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getModuleHeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setModuleHeight(double moduleHeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalVolume(double totalVolume) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getShellMaterial() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setShellMaterial(String shellMaterial) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getHeadMaterial() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHeadMaterial(String headMaterial) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCorrosionAllowance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCorrosionAllowance(double corrosionAllowance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getPower() {
-      return power;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPower(double power) {
-      this.power = power;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getDuty() {
-      return duty;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDuty(double duty) {
-      this.duty = duty;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public String getDimensions() {
-      return dimensions;
+    public Map<String, Object> getSpecificParameters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void setDimensions(String dimensions) {
-      this.dimensions = dimensions;
-    }
-  }
-
-  // ============================================================================
-  // Constructors
-  // ============================================================================
-
-  /**
-   * Default constructor.
-   */
-  public MechanicalDesignResponse() {
-  }
-
-  /**
-   * Constructor from individual MechanicalDesign.
-   *
-   * @param mecDesign the mechanical design object
-   */
-  public MechanicalDesignResponse(MechanicalDesign mecDesign) {
-    populateFromMechanicalDesign(mecDesign);
-  }
-
-  /**
-   * Constructor from SystemMechanicalDesign.
-   *
-   * @param sysMecDesign the system mechanical design object
-   */
-  public MechanicalDesignResponse(SystemMechanicalDesign sysMecDesign) {
-    populateFromSystemMechanicalDesign(sysMecDesign);
-  }
-
-  // ============================================================================
-  // Population Methods
-  // ============================================================================
-
-  /**
-   * Populate from individual MechanicalDesign.
-   *
-   * @param mecDesign the mechanical design object
-   */
-  public void populateFromMechanicalDesign(MechanicalDesign mecDesign) {
-    if (mecDesign == null) {
-      return;
+    public void setSpecificParameters(Map<String, Object> specificParameters) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    this.isSystemLevel = false;
-
-    // Equipment identification
-    if (mecDesign.getProcessEquipment() != null) {
-      this.name = mecDesign.getProcessEquipment().getName();
-      this.equipmentClass = mecDesign.getProcessEquipment().getClass().getSimpleName();
+    public void addSpecificParameter(String key, Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Weight data
-    this.totalWeight = mecDesign.getWeightTotal();
-    this.vesselWeight = mecDesign.getWeigthVesselShell();
-    this.internalsWeight = mecDesign.getWeigthInternals();
-    this.pipingWeight = mecDesign.getWeightPiping();
-    this.nozzlesWeight = mecDesign.getWeightNozzle();
-    this.eiWeight = mecDesign.getWeightElectroInstrument();
-    this.structuralWeight = mecDesign.getWeightStructualSteel();
-
-    // Design conditions
-    this.maxDesignPressure = mecDesign.getMaxDesignPressure();
-    this.maxDesignTemperature = mecDesign.getDesignMaxTemperatureLimit();
-    this.minDesignTemperature = mecDesign.getDesignMinTemperatureLimit();
-    this.maxOperatingPressure = mecDesign.getMaxOperationPressure();
-    this.maxOperatingTemperature = mecDesign.getMaxOperationTemperature();
-
-    // Dimensions
-    this.innerDiameter = mecDesign.getInnerDiameter();
-    this.outerDiameter = mecDesign.getOuterDiameter();
-    this.tangentLength = mecDesign.getTantanLength();
-    this.wallThickness = mecDesign.getWallThickness();
-    this.moduleLength = mecDesign.getModuleLength();
-    this.moduleWidth = mecDesign.getModuleWidth();
-    this.moduleHeight = mecDesign.getModuleHeight();
-    this.totalVolume = mecDesign.getVolumeTotal();
-
-    // Materials
-    this.corrosionAllowance = mecDesign.getCorrosionAllowance();
-  }
-
-  /**
-   * Populate from SystemMechanicalDesign.
-   *
-   * @param sysMecDesign the system mechanical design object
-   */
-  public void populateFromSystemMechanicalDesign(SystemMechanicalDesign sysMecDesign) {
-    if (sysMecDesign == null) {
-      return;
+    public boolean isSystemLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    this.isSystemLevel = true;
-
-    // Process identification
-    if (sysMecDesign.getProcess() != null) {
-      this.processName = sysMecDesign.getProcess().getName();
+    public void setSystemLevel(boolean isSystemLevel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Totals
-    this.totalWeight = sysMecDesign.getTotalWeight();
-    this.totalVolume = sysMecDesign.getTotalVolume();
-    this.totalPlotSpace = sysMecDesign.getTotalPlotSpace();
-    this.equipmentCount = sysMecDesign.getTotalNumberOfModules();
-
-    // Utility requirements
-    this.totalPowerRequired = sysMecDesign.getTotalPowerRequired();
-    this.totalPowerRecovered = sysMecDesign.getTotalPowerRecovered();
-    this.netPower = sysMecDesign.getNetPowerRequirement();
-    this.totalHeatingDuty = sysMecDesign.getTotalHeatingDuty();
-    this.totalCoolingDuty = sysMecDesign.getTotalCoolingDuty();
-
-    // Footprint
-    this.footprintLength = sysMecDesign.getTotalFootprintLength();
-    this.footprintWidth = sysMecDesign.getTotalFootprintWidth();
-    this.maxHeight = sysMecDesign.getMaxEquipmentHeight();
-
-    // Breakdowns
-    this.weightByType = new LinkedHashMap<String, Double>(sysMecDesign.getWeightByEquipmentType());
-    this.countByType = new LinkedHashMap<String, Integer>(sysMecDesign.getEquipmentCountByType());
-    this.weightByDiscipline = new LinkedHashMap<String, Double>(sysMecDesign.getWeightByDiscipline());
-
-    // Equipment list
-    for (SystemMechanicalDesign.EquipmentDesignSummary eds : sysMecDesign.getEquipmentList()) {
-      EquipmentSummary summary = new EquipmentSummary(eds.getName(), eds.getType());
-      summary.setWeight(eds.getWeight());
-      summary.setDesignPressure(eds.getDesignPressure());
-      summary.setDesignTemperature(eds.getDesignTemperature());
-      summary.setPower(eds.getPower());
-      summary.setDuty(eds.getDuty());
-      summary.setDimensions(eds.getDimensions());
-      this.equipmentList.add(summary);
-    }
-  }
-
-  // ============================================================================
-  // JSON Export Methods
-  // ============================================================================
-
-  /**
-   * Convert to JSON string.
-   *
-   * @return JSON representation
-   */
-  public String toJson() {
-    Gson gson = new GsonBuilder().serializeSpecialFloatingPointValues().setPrettyPrinting().serializeNulls().create();
-    return gson.toJson(this);
-  }
-
-  /**
-   * Convert to JSON string with compact format (no pretty printing).
-   *
-   * @return compact JSON representation
-   */
-  public String toCompactJson() {
-    Gson gson = new GsonBuilder().serializeSpecialFloatingPointValues().create();
-    return gson.toJson(this);
-  }
-
-  /**
-   * Parse from JSON string.
-   *
-   * @param json the JSON string
-   * @return MechanicalDesignResponse object
-   */
-  public static MechanicalDesignResponse fromJson(String json) {
-    Gson gson = new GsonBuilder().serializeSpecialFloatingPointValues().create();
-    return gson.fromJson(json, MechanicalDesignResponse.class);
-  }
-
-  /**
-   * Merge this response with JSON from equipment toJson().
-   *
-   * @param equipmentJson JSON from equipment.toJson()
-   * @return merged JSON string
-   */
-  public String mergeWithEquipmentJson(String equipmentJson) {
-    if (equipmentJson == null || equipmentJson.isEmpty()) {
-      return toJson();
+    public String getProcessName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try {
-      Gson gson = new GsonBuilder().serializeSpecialFloatingPointValues().setPrettyPrinting().create();
-
-      // Parse both JSONs
-      JsonObject mecDesignJson = JsonParser.parseString(toJson()).getAsJsonObject();
-      JsonObject eqJson = JsonParser.parseString(equipmentJson).getAsJsonObject();
-
-      // Create combined object
-      JsonObject combined = new JsonObject();
-      combined.add("processData", eqJson);
-      combined.add("mechanicalDesign", mecDesignJson);
-
-      return gson.toJson(combined);
-    } catch (Exception e) {
-      return toJson();
+    public void setProcessName(String processName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
-
-  // ============================================================================
-  // Getters and Setters
-  // ============================================================================
-
-  public String getName() {
-    return name;
-  }
-
-  public void setName(String name) {
-    this.name = name;
-  }
-
-  public String getEquipmentType() {
-    return equipmentType;
-  }
-
-  public void setEquipmentType(String equipmentType) {
-    this.equipmentType = equipmentType;
-  }
-
-  public String getEquipmentClass() {
-    return equipmentClass;
-  }
-
-  public void setEquipmentClass(String equipmentClass) {
-    this.equipmentClass = equipmentClass;
-  }
-
-  public String getDesignStandard() {
-    return designStandard;
-  }
-
-  public void setDesignStandard(String designStandard) {
-    this.designStandard = designStandard;
-  }
-
-  public double getTotalWeight() {
-    return totalWeight;
-  }
-
-  public void setTotalWeight(double totalWeight) {
-    this.totalWeight = totalWeight;
-  }
-
-  public double getVesselWeight() {
-    return vesselWeight;
-  }
-
-  public void setVesselWeight(double vesselWeight) {
-    this.vesselWeight = vesselWeight;
-  }
-
-  public double getInternalsWeight() {
-    return internalsWeight;
-  }
-
-  public void setInternalsWeight(double internalsWeight) {
-    this.internalsWeight = internalsWeight;
-  }
-
-  public double getPipingWeight() {
-    return pipingWeight;
-  }
-
-  public void setPipingWeight(double pipingWeight) {
-    this.pipingWeight = pipingWeight;
-  }
-
-  public double getNozzlesWeight() {
-    return nozzlesWeight;
-  }
-
-  public void setNozzlesWeight(double nozzlesWeight) {
-    this.nozzlesWeight = nozzlesWeight;
-  }
-
-  public double getEiWeight() {
-    return eiWeight;
-  }
-
-  public void setEiWeight(double eiWeight) {
-    this.eiWeight = eiWeight;
-  }
-
-  public double getStructuralWeight() {
-    return structuralWeight;
-  }
-
-  public void setStructuralWeight(double structuralWeight) {
-    this.structuralWeight = structuralWeight;
-  }
-
-  public double getOperatingWeight() {
-    return operatingWeight;
-  }
-
-  public void setOperatingWeight(double operatingWeight) {
-    this.operatingWeight = operatingWeight;
-  }
-
-  public double getMaxDesignPressure() {
-    return maxDesignPressure;
-  }
-
-  public void setMaxDesignPressure(double maxDesignPressure) {
-    this.maxDesignPressure = maxDesignPressure;
-  }
-
-  public double getMinDesignPressure() {
-    return minDesignPressure;
-  }
-
-  public void setMinDesignPressure(double minDesignPressure) {
-    this.minDesignPressure = minDesignPressure;
-  }
-
-  public double getMaxDesignTemperature() {
-    return maxDesignTemperature;
-  }
-
-  public void setMaxDesignTemperature(double maxDesignTemperature) {
-    this.maxDesignTemperature = maxDesignTemperature;
-  }
-
-  public double getMinDesignTemperature() {
-    return minDesignTemperature;
-  }
-
-  public void setMinDesignTemperature(double minDesignTemperature) {
-    this.minDesignTemperature = minDesignTemperature;
-  }
-
-  public double getMaxOperatingPressure() {
-    return maxOperatingPressure;
-  }
-
-  public void setMaxOperatingPressure(double maxOperatingPressure) {
-    this.maxOperatingPressure = maxOperatingPressure;
-  }
-
-  public double getMaxOperatingTemperature() {
-    return maxOperatingTemperature;
-  }
-
-  public void setMaxOperatingTemperature(double maxOperatingTemperature) {
-    this.maxOperatingTemperature = maxOperatingTemperature;
-  }
-
-  public double getInnerDiameter() {
-    return innerDiameter;
-  }
-
-  public void setInnerDiameter(double innerDiameter) {
-    this.innerDiameter = innerDiameter;
-  }
-
-  public double getOuterDiameter() {
-    return outerDiameter;
-  }
-
-  public void setOuterDiameter(double outerDiameter) {
-    this.outerDiameter = outerDiameter;
-  }
-
-  public double getTangentLength() {
-    return tangentLength;
-  }
-
-  public void setTangentLength(double tangentLength) {
-    this.tangentLength = tangentLength;
-  }
-
-  public double getWallThickness() {
-    return wallThickness;
-  }
-
-  public void setWallThickness(double wallThickness) {
-    this.wallThickness = wallThickness;
-  }
-
-  public double getModuleLength() {
-    return moduleLength;
-  }
-
-  public void setModuleLength(double moduleLength) {
-    this.moduleLength = moduleLength;
-  }
-
-  public double getModuleWidth() {
-    return moduleWidth;
-  }
-
-  public void setModuleWidth(double moduleWidth) {
-    this.moduleWidth = moduleWidth;
-  }
-
-  public double getModuleHeight() {
-    return moduleHeight;
-  }
-
-  public void setModuleHeight(double moduleHeight) {
-    this.moduleHeight = moduleHeight;
-  }
-
-  public double getTotalVolume() {
-    return totalVolume;
-  }
-
-  public void setTotalVolume(double totalVolume) {
-    this.totalVolume = totalVolume;
-  }
-
-  public String getShellMaterial() {
-    return shellMaterial;
-  }
-
-  public void setShellMaterial(String shellMaterial) {
-    this.shellMaterial = shellMaterial;
-  }
-
-  public String getHeadMaterial() {
-    return headMaterial;
-  }
-
-  public void setHeadMaterial(String headMaterial) {
-    this.headMaterial = headMaterial;
-  }
-
-  public double getCorrosionAllowance() {
-    return corrosionAllowance;
-  }
-
-  public void setCorrosionAllowance(double corrosionAllowance) {
-    this.corrosionAllowance = corrosionAllowance;
-  }
-
-  public double getPower() {
-    return power;
-  }
-
-  public void setPower(double power) {
-    this.power = power;
-  }
-
-  public double getDuty() {
-    return duty;
-  }
-
-  public void setDuty(double duty) {
-    this.duty = duty;
-  }
-
-  public Map<String, Object> getSpecificParameters() {
-    return specificParameters;
-  }
-
-  public void setSpecificParameters(Map<String, Object> specificParameters) {
-    this.specificParameters = specificParameters;
-  }
-
-  public void addSpecificParameter(String key, Object value) {
-    this.specificParameters.put(key, value);
-  }
-
-  public boolean isSystemLevel() {
-    return isSystemLevel;
-  }
-
-  public void setSystemLevel(boolean isSystemLevel) {
-    this.isSystemLevel = isSystemLevel;
-  }
-
-  public String getProcessName() {
-    return processName;
-  }
-
-  public void setProcessName(String processName) {
-    this.processName = processName;
-  }
-
-  public int getEquipmentCount() {
-    return equipmentCount;
-  }
-
-  public void setEquipmentCount(int equipmentCount) {
-    this.equipmentCount = equipmentCount;
-  }
-
-  public double getTotalPowerRequired() {
-    return totalPowerRequired;
-  }
-
-  public void setTotalPowerRequired(double totalPowerRequired) {
-    this.totalPowerRequired = totalPowerRequired;
-  }
-
-  public double getTotalPowerRecovered() {
-    return totalPowerRecovered;
-  }
-
-  public void setTotalPowerRecovered(double totalPowerRecovered) {
-    this.totalPowerRecovered = totalPowerRecovered;
-  }
-
-  public double getNetPower() {
-    return netPower;
-  }
-
-  public void setNetPower(double netPower) {
-    this.netPower = netPower;
-  }
-
-  public double getTotalHeatingDuty() {
-    return totalHeatingDuty;
-  }
-
-  public void setTotalHeatingDuty(double totalHeatingDuty) {
-    this.totalHeatingDuty = totalHeatingDuty;
-  }
-
-  public double getTotalCoolingDuty() {
-    return totalCoolingDuty;
-  }
-
-  public void setTotalCoolingDuty(double totalCoolingDuty) {
-    this.totalCoolingDuty = totalCoolingDuty;
-  }
-
-  public double getTotalPlotSpace() {
-    return totalPlotSpace;
-  }
-
-  public void setTotalPlotSpace(double totalPlotSpace) {
-    this.totalPlotSpace = totalPlotSpace;
-  }
-
-  public double getFootprintLength() {
-    return footprintLength;
-  }
-
-  public void setFootprintLength(double footprintLength) {
-    this.footprintLength = footprintLength;
-  }
-
-  public double getFootprintWidth() {
-    return footprintWidth;
-  }
-
-  public void setFootprintWidth(double footprintWidth) {
-    this.footprintWidth = footprintWidth;
-  }
-
-  public double getMaxHeight() {
-    return maxHeight;
-  }
-
-  public void setMaxHeight(double maxHeight) {
-    this.maxHeight = maxHeight;
-  }
-
-  public Map<String, Double> getWeightByType() {
-    return weightByType;
-  }
-
-  public void setWeightByType(Map<String, Double> weightByType) {
-    this.weightByType = weightByType;
-  }
-
-  public Map<String, Integer> getCountByType() {
-    return countByType;
-  }
-
-  public void setCountByType(Map<String, Integer> countByType) {
-    this.countByType = countByType;
-  }
-
-  public Map<String, Double> getWeightByDiscipline() {
-    return weightByDiscipline;
-  }
-
-  public void setWeightByDiscipline(Map<String, Double> weightByDiscipline) {
-    this.weightByDiscipline = weightByDiscipline;
-  }
-
-  public List<EquipmentSummary> getEquipmentList() {
-    return equipmentList;
-  }
-
-  public void setEquipmentList(List<EquipmentSummary> equipmentList) {
-    this.equipmentList = equipmentList;
-  }
+
+    public int getEquipmentCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEquipmentCount(int equipmentCount) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalPowerRequired() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalPowerRequired(double totalPowerRequired) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalPowerRecovered() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalPowerRecovered(double totalPowerRecovered) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getNetPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNetPower(double netPower) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalHeatingDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalHeatingDuty(double totalHeatingDuty) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalCoolingDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalCoolingDuty(double totalCoolingDuty) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalPlotSpace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalPlotSpace(double totalPlotSpace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getFootprintLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFootprintLength(double footprintLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getFootprintWidth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFootprintWidth(double footprintWidth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxHeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxHeight(double maxHeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> getWeightByType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWeightByType(Map<String, Double> weightByType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Integer> getCountByType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCountByType(Map<String, Integer> countByType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> getWeightByDiscipline() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWeightByDiscipline(Map<String, Double> weightByDiscipline) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<EquipmentSummary> getEquipmentList() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEquipmentList(List<EquipmentSummary> equipmentList) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

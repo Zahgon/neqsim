@@ -26,124 +26,69 @@ import java.io.Serializable;
  * @version 1.0
  */
 public class MDMTCalculator implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /**
-   * UCS-66 impact test exemption curves. Selection per Fig. UCS-66 based on material grade and thickness.
-   */
-  public enum MaterialCurve {
-    /** Curve A — most restrictive (e.g., SA-516 Gr 60 as-rolled). */
-    A,
-    /** Curve B — common carbon steels (e.g., SA-516 Gr 70 as-rolled, SA-105). */
-    B,
-    /** Curve C — normalized carbon steels (e.g., SA-516 Gr 70 normalized). */
-    C,
-    /** Curve D — quenched and tempered or fine-grain steels. */
-    D
-  }
+    private static final long serialVersionUID = 1L;
 
-  private final MaterialCurve curve;
-  private final double governingThicknessMm;
-  private double stressRatio = 1.0; // applied stress / allowable
+    /**
+     * UCS-66 impact test exemption curves. Selection per Fig. UCS-66 based on material grade and thickness.
+     */
+    public enum MaterialCurve {
 
-  /**
-   * Construct an MDMT calculator.
-   *
-   * @param curve material toughness curve from UCS-66
-   * @param governingThicknessMm governing thickness per UCS-66.3 in mm
-   */
-  public MDMTCalculator(MaterialCurve curve, double governingThicknessMm) {
-    if (curve == null) {
-      throw new IllegalArgumentException("curve must not be null");
+        /**
+         * Curve A — most restrictive (e.g., SA-516 Gr 60 as-rolled).
+         */
+        A,
+        /**
+         * Curve B — common carbon steels (e.g., SA-516 Gr 70 as-rolled, SA-105).
+         */
+        B,
+        /**
+         * Curve C — normalized carbon steels (e.g., SA-516 Gr 70 normalized).
+         */
+        C,
+        /**
+         * Curve D — quenched and tempered or fine-grain steels.
+         */
+        D
     }
-    if (governingThicknessMm <= 0.0) {
-      throw new IllegalArgumentException("governingThicknessMm must be positive");
-    }
-    this.curve = curve;
-    this.governingThicknessMm = governingThicknessMm;
-  }
 
-  /**
-   * Set the stress ratio (applied / allowable). Lower stress ratios permit colder MDMT per UCS-66.1.
-   *
-   * @param ratio stress ratio in [0, 1]
-   * @return this calculator for chaining
-   */
-  public MDMTCalculator setStressRatio(double ratio) {
-    if (ratio <= 0.0 || ratio > 1.0) {
-      throw new IllegalArgumentException("stressRatio must be in (0,1]");
-    }
-    this.stressRatio = ratio;
-    return this;
-  }
+    private final MaterialCurve curve;
 
-  /**
-   * Compute the MDMT in °C without impact testing per UCS-66 Figure curves.
-   *
-   * <p>
-   * Approximates Fig. UCS-66 with simple analytic curves of MDMT vs thickness for the four UCS-66 groups, then applies
-   * the stress-ratio reduction per UCS-66.1 Fig. UCS-66.1 (up to 55 °C colder for low stress).
-   *
-   * @return MDMT in °C
-   */
-  public double getMDMT_C() {
-    double t = Math.max(6.0, Math.min(governingThicknessMm, 100.0));
-    double mdmtBase;
-    switch (curve) {
-    case A:
-      // Curve A approximate: MDMT = -29 + 18*ln(t/6) for t in mm (warmest)
-      mdmtBase = -29.0 + 18.0 * Math.log(t / 6.0);
-      break;
-    case B:
-      mdmtBase = -48.0 + 22.0 * Math.log(t / 6.0);
-      break;
-    case C:
-      mdmtBase = -55.0 + 20.0 * Math.log(t / 6.0);
-      break;
-    case D:
-    default:
-      mdmtBase = -65.0 + 18.0 * Math.log(t / 6.0);
-      break;
-    }
-    // Stress-ratio reduction per UCS-66.1 — up to 55 K colder when ratio ≤ 0.35
-    double reduction;
-    if (stressRatio <= 0.35) {
-      reduction = 55.0;
-    } else if (stressRatio >= 1.0) {
-      reduction = 0.0;
-    } else {
-      reduction = 55.0 * (1.0 - stressRatio) / 0.65;
-    }
-    return mdmtBase - reduction;
-  }
+    private final double governingThicknessMm;
 
-  /**
-   * Brittle-fracture screening verdict per API 579 Procedure 3-A.
-   *
-   * @param minOperatingTempC minimum operating metal temperature seen in blowdown / cold service
-   * @return {@code true} if the operating temperature is warmer than or equal to the MDMT
-   */
-  public boolean isAcceptable(double minOperatingTempC) {
-    return minOperatingTempC >= getMDMT_C();
-  }
+    // applied stress / allowable
+    private double stressRatio = 1.0;
 
-  /**
-   * Build a multi-line text report.
-   *
-   * @param minOperatingTempC minimum operating metal temperature in °C
-   * @return human-readable summary
-   */
-  public String report(double minOperatingTempC) {
-    double mdmt = getMDMT_C();
-    StringBuilder sb = new StringBuilder();
-    sb.append("MDMT Assessment (API 579 / ASME UCS-66):\n");
-    sb.append("  Material curve         : ").append(curve).append('\n');
-    sb.append(String.format("  Governing thickness    : %.2f mm%n", governingThicknessMm));
-    sb.append(String.format("  Stress ratio           : %.3f%n", stressRatio));
-    sb.append(String.format("  MDMT (allowed coldest) : %.1f °C%n", mdmt));
-    sb.append(String.format("  Min operating temp     : %.1f °C%n", minOperatingTempC));
-    sb.append("  Verdict                : ")
-        .append(isAcceptable(minOperatingTempC) ? "PASS" : "FAIL — brittle fracture risk").append('\n');
-    return sb.toString();
-  }
+    /**
+     * Construct an MDMT calculator.
+     *
+     * @param curve material toughness curve from UCS-66
+     * @param governingThicknessMm governing thickness per UCS-66.3 in mm
+     */
+    public MDMTCalculator(MaterialCurve curve, double governingThicknessMm) {
+        if (curve == null) {
+            throw new IllegalArgumentException("curve must not be null");
+        }
+        if (governingThicknessMm <= 0.0) {
+            throw new IllegalArgumentException("governingThicknessMm must be positive");
+        }
+        this.curve = curve;
+        this.governingThicknessMm = governingThicknessMm;
+    }
+
+    public MDMTCalculator setStressRatio(double ratio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMDMT_C() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isAcceptable(double minOperatingTempC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String report(double minOperatingTempC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

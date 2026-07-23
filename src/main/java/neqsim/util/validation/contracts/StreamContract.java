@@ -30,102 +30,46 @@ import neqsim.util.validation.ValidationResult;
  * @version 1.0
  */
 public class StreamContract implements ModuleContract<StreamInterface> {
-  /** Singleton instance. */
-  private static final StreamContract INSTANCE = new StreamContract();
 
-  /** Minimum valid flow rate. */
-  private static final double MIN_FLOW_RATE = 1e-12;
+    /**
+     * Singleton instance.
+     */
+    private static final StreamContract INSTANCE = new StreamContract();
 
-  private StreamContract() {
-  }
+    /**
+     * Minimum valid flow rate.
+     */
+    private static final double MIN_FLOW_RATE = 1e-12;
 
-  /**
-   * Get the singleton instance.
-   *
-   * @return contract instance
-   */
-  public static StreamContract getInstance() {
-    return INSTANCE;
-  }
-
-  @Override
-  public String getContractName() {
-    return "StreamContract";
-  }
-
-  @Override
-  public ValidationResult checkPreconditions(StreamInterface stream) {
-    ValidationResult result = new ValidationResult("Stream:" + stream.getName());
-
-    // Check: Has a name
-    if (stream.getName() == null || stream.getName().isEmpty()) {
-      result.addError("stream.name", "Stream has no name",
-          "Set stream name in constructor: new Stream(\"feed\", system)");
+    private StreamContract() {
     }
 
-    // Check: Has fluid attached
-    SystemInterface fluid = stream.getFluid();
-    if (fluid == null) {
-      result.addError("stream.fluid", "No fluid/thermodynamic system attached",
-          "Create stream with fluid: new Stream(\"name\", system)");
-      return result; // Can't check more without fluid
+    public static StreamContract getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Delegate thermo checks
-    ThermodynamicSystemContract thermoContract = ThermodynamicSystemContract.getInstance();
-    ValidationResult thermoResult = thermoContract.checkPreconditions(fluid);
-    for (ValidationResult.ValidationIssue issue : thermoResult.getIssues()) {
-      if (issue.getSeverity() == ValidationResult.Severity.CRITICAL) {
-        result.addError("stream.fluid." + issue.getCategory(), issue.getMessage(), issue.getRemediation());
-      } else if (issue.getSeverity() == ValidationResult.Severity.MAJOR) {
-        result.addWarning("stream.fluid." + issue.getCategory(), issue.getMessage(), issue.getRemediation());
-      }
+    @Override
+    public String getContractName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Check: Flow rate
-    double flowRate = fluid.getTotalNumberOfMoles();
-    if (flowRate <= MIN_FLOW_RATE) {
-      result.addWarning("stream.flowRate", "Flow rate is very low: " + flowRate + " mol/s",
-          "Set flow rate: stream.setFlowRate(100.0, \"kg/hr\")");
+    @Override
+    public ValidationResult checkPreconditions(StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return result;
-  }
-
-  @Override
-  public ValidationResult checkPostconditions(StreamInterface stream) {
-    ValidationResult result = new ValidationResult("Stream:" + stream.getName() + " (post-run)");
-
-    SystemInterface fluid = stream.getFluid();
-    if (fluid == null) {
-      result.addError("stream.fluid", "No fluid after run()", "Check stream initialization");
-      return result;
+    @Override
+    public ValidationResult checkPostconditions(StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Delegate to thermo postconditions
-    ThermodynamicSystemContract thermoContract = ThermodynamicSystemContract.getInstance();
-    ValidationResult thermoResult = thermoContract.checkPostconditions(fluid);
-    for (ValidationResult.ValidationIssue issue : thermoResult.getIssues()) {
-      if (issue.getSeverity() == ValidationResult.Severity.CRITICAL) {
-        result.addError("stream.fluid." + issue.getCategory(), issue.getMessage(), issue.getRemediation());
-      } else if (issue.getSeverity() == ValidationResult.Severity.MAJOR) {
-        result.addWarning("stream.fluid." + issue.getCategory(), issue.getMessage(), issue.getRemediation());
-      }
+    @Override
+    public String getRequirementsDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return result;
-  }
-
-  @Override
-  public String getRequirementsDescription() {
-    return "Stream Requirements:\n" + "- Valid name (non-empty string)\n" + "- Thermodynamic system attached\n"
-        + "- Flow rate > 0 (via setFlowRate or component moles)\n" + "- Valid temperature and pressure in fluid";
-  }
-
-  @Override
-  public String getProvidesDescription() {
-    return "Stream Provides (after run()):\n" + "- Outlet temperature and pressure\n" + "- Phase distribution\n"
-        + "- Component mass/mole fractions\n" + "- Enthalpy, entropy, density\n"
-        + "- Can connect to downstream equipment";
-  }
+    @Override
+    public String getProvidesDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

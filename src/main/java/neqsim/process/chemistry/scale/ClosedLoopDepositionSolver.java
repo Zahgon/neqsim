@@ -40,206 +40,80 @@ import neqsim.process.equipment.pipeline.PipeBeggsAndBrills;
  */
 public class ClosedLoopDepositionSolver implements Serializable {
 
-  private static final long serialVersionUID = 1000L;
+    private static final long serialVersionUID = 1000L;
 
-  private final transient PipeBeggsAndBrills pipe;
-  private final transient ScaleDepositionAccumulator accumulator;
-  private double toleranceM = 1e-4;
-  private int maxIterations = 10;
+    private final transient PipeBeggsAndBrills pipe;
 
-  private final List<Double> diameterHistoryM = new ArrayList<Double>();
-  private final List<Double> maxThicknessHistoryMm = new ArrayList<Double>();
-  private final List<Double> velocityHistoryMs = new ArrayList<Double>();
-  private boolean converged = false;
-  private int iterationsTaken = 0;
-  private double finalEffectiveDiameterM = 0.0;
+    private final transient ScaleDepositionAccumulator accumulator;
 
-  /**
-   * Constructs a solver bound to the given pipe and accumulator.
-   *
-   * @param pipe the host Beggs-and-Brills pipe
-   * @param accumulator the scale deposition accumulator (already configured with brine chemistry)
-   */
-  public ClosedLoopDepositionSolver(PipeBeggsAndBrills pipe, ScaleDepositionAccumulator accumulator) {
-    this.pipe = pipe;
-    this.accumulator = accumulator;
-  }
+    private double toleranceM = 1e-4;
 
-  /**
-   * Sets the convergence tolerance on the effective diameter (m).
-   *
-   * @param tolM tolerance [m], default 1e-4 m
-   * @return this for chaining
-   */
-  public ClosedLoopDepositionSolver setToleranceM(double tolM) {
-    this.toleranceM = Math.max(1e-7, tolM);
-    return this;
-  }
+    private int maxIterations = 10;
 
-  /**
-   * Sets the maximum number of iterations.
-   *
-   * @param n maximum iterations, default 10
-   * @return this for chaining
-   */
-  public ClosedLoopDepositionSolver setMaxIterations(int n) {
-    this.maxIterations = Math.max(1, n);
-    return this;
-  }
+    private final List<Double> diameterHistoryM = new ArrayList<Double>();
 
-  /**
-   * Runs the coupled deposition-flow loop.
-   *
-   * @return this for chaining
-   */
-  public ClosedLoopDepositionSolver solve() {
-    diameterHistoryM.clear();
-    maxThicknessHistoryMm.clear();
-    velocityHistoryMs.clear();
-    converged = false;
+    private final List<Double> maxThicknessHistoryMm = new ArrayList<Double>();
 
-    final double originalDiameter = pipe.getDiameter();
-    double currentD = originalDiameter;
-    double previousD = originalDiameter;
-    iterationsTaken = 0;
+    private final List<Double> velocityHistoryMs = new ArrayList<Double>();
 
-    try {
-      for (int k = 0; k < maxIterations; k++) {
-        iterationsTaken = k + 1;
-        pipe.setDiameter(currentD);
-        try {
-          pipe.run();
-        } catch (Exception ignore) {
-          // pipe may have already converged; tolerate failure and proceed with last
-          // profile
-        }
+    private boolean converged = false;
 
-        accumulator.evaluate();
-        double thMm = accumulator.getMaxThicknessMm();
+    private int iterationsTaken = 0;
 
-        diameterHistoryM.add(currentD);
-        maxThicknessHistoryMm.add(thMm);
+    private double finalEffectiveDiameterM = 0.0;
 
-        double avgVelocity = 0.0;
-        try {
-          List<Double> vProfile = pipe.getMixtureSuperficialVelocityProfile();
-          if (vProfile != null && !vProfile.isEmpty()) {
-            double sum = 0.0;
-            for (Double v : vProfile) {
-              sum += v;
-            }
-            avgVelocity = sum / vProfile.size();
-          }
-        } catch (Exception ignore) {
-          // velocity profile not always available; default 0
-        }
-        velocityHistoryMs.add(avgVelocity);
-
-        double newD = originalDiameter - 2.0 * thMm / 1000.0;
-        if (newD <= 0.0) {
-          // pipe blocked
-          finalEffectiveDiameterM = 0.0;
-          converged = true;
-          break;
-        }
-
-        if (Math.abs(newD - previousD) < toleranceM) {
-          converged = true;
-          finalEffectiveDiameterM = newD;
-          break;
-        }
-        previousD = currentD;
-        currentD = newD;
-      }
-      if (!converged) {
-        finalEffectiveDiameterM = currentD;
-      }
-    } finally {
-      // restore original geometry so process state is unchanged
-      pipe.setDiameter(originalDiameter);
+    /**
+     * Constructs a solver bound to the given pipe and accumulator.
+     *
+     * @param pipe the host Beggs-and-Brills pipe
+     * @param accumulator the scale deposition accumulator (already configured with brine chemistry)
+     */
+    public ClosedLoopDepositionSolver(PipeBeggsAndBrills pipe, ScaleDepositionAccumulator accumulator) {
+        this.pipe = pipe;
+        this.accumulator = accumulator;
     }
-    return this;
-  }
 
-  /**
-   * Returns the iteration history of effective diameters.
-   *
-   * @return list of diameters [m]
-   */
-  public List<Double> getDiameterHistoryM() {
-    return new ArrayList<Double>(diameterHistoryM);
-  }
+    public ClosedLoopDepositionSolver setToleranceM(double tolM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the iteration history of maximum thicknesses.
-   *
-   * @return list of thicknesses [mm]
-   */
-  public List<Double> getMaxThicknessHistoryMm() {
-    return new ArrayList<Double>(maxThicknessHistoryMm);
-  }
+    public ClosedLoopDepositionSolver setMaxIterations(int n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the iteration history of average mixture velocities.
-   *
-   * @return list of velocities [m/s]
-   */
-  public List<Double> getVelocityHistoryMs() {
-    return new ArrayList<Double>(velocityHistoryMs);
-  }
+    public ClosedLoopDepositionSolver solve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether the solver converged within tolerance.
-   *
-   * @return true if converged
-   */
-  public boolean isConverged() {
-    return converged;
-  }
+    public List<Double> getDiameterHistoryM() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the number of iterations taken.
-   *
-   * @return iteration count
-   */
-  public int getIterationsTaken() {
-    return iterationsTaken;
-  }
+    public List<Double> getMaxThicknessHistoryMm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the final effective inner diameter after deposition.
-   *
-   * @return diameter [m]; zero if pipe was blocked
-   */
-  public double getFinalEffectiveDiameterM() {
-    return finalEffectiveDiameterM;
-  }
+    public List<Double> getVelocityHistoryMs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a structured map representation.
-   *
-   * @return ordered map
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("iterationsTaken", iterationsTaken);
-    map.put("converged", converged);
-    map.put("toleranceM", toleranceM);
-    map.put("maxIterations", maxIterations);
-    map.put("finalEffectiveDiameterM", finalEffectiveDiameterM);
-    map.put("diameterHistoryM", new ArrayList<Double>(diameterHistoryM));
-    map.put("maxThicknessHistoryMm", new ArrayList<Double>(maxThicknessHistoryMm));
-    map.put("velocityHistoryMs", new ArrayList<Double>(velocityHistoryMs));
-    return map;
-  }
+    public boolean isConverged() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a JSON representation.
-   *
-   * @return pretty-printed JSON string
-   */
-  public String toJson() {
-    Gson gson = new GsonBuilder().setPrettyPrinting().serializeNulls().serializeSpecialFloatingPointValues().create();
-    return gson.toJson(toMap());
-  }
+    public int getIterationsTaken() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getFinalEffectiveDiameterM() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

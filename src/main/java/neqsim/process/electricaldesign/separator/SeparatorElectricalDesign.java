@@ -21,190 +21,109 @@ import neqsim.process.equipment.ProcessEquipmentInterface;
  * @version 1.0
  */
 public class SeparatorElectricalDesign extends ElectricalDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  // === Auxiliary loads ===
-  private int numberOfControlValves = 3;
-  private double controlValvePowerKW = 1.0;
-  private double instrumentationKW = 2.0;
-  private double lightingKW = 0.5;
-  private double heatTracingKW = 0.0;
-  private boolean hasHeatTracing = false;
-  private double totalAuxiliaryKW;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Constructor for SeparatorElectricalDesign.
-   *
-   * @param processEquipment the separator equipment
-   */
-  public SeparatorElectricalDesign(ProcessEquipmentInterface processEquipment) {
-    super(processEquipment);
-  }
+    // === Auxiliary loads ===
+    private int numberOfControlValves = 3;
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Separators have no rotating equipment, so shaft power is zero. All electrical loads are auxiliary.
-   * </p>
-   */
-  @Override
-  protected double getProcessShaftPowerKW() {
-    return 0.0;
-  }
+    private double controlValvePowerKW = 1.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void readDesignSpecifications() {
-    // Separators use low voltage for auxiliary loads
-    setRatedVoltageV(400);
-  }
+    private double instrumentationKW = 2.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    readDesignSpecifications();
-    calculateAuxiliaryLoads();
-    setShaftPowerKW(0.0);
-    setElectricalInputKW(totalAuxiliaryKW);
+    private double lightingKW = 0.5;
 
-    if (totalAuxiliaryKW > 0 && getPowerFactor() > 0) {
-      setApparentPowerKVA(totalAuxiliaryKW / getPowerFactor());
-      setReactivePowerKVAR(getApparentPowerKVA() * Math.sin(Math.acos(getPowerFactor())));
+    private double heatTracingKW = 0.0;
+
+    private boolean hasHeatTracing = false;
+
+    private double totalAuxiliaryKW;
+
+    /**
+     * Constructor for SeparatorElectricalDesign.
+     *
+     * @param processEquipment the separator equipment
+     */
+    public SeparatorElectricalDesign(ProcessEquipmentInterface processEquipment) {
+        super(processEquipment);
     }
 
-    // Size cable for auxiliary power feed
-    double current = getFullLoadCurrentA();
-    if (current > 0) {
-      getPowerCable().sizeCable(current, getRatedVoltageV(), getPowerCable().getLengthM(), "Tray", 40.0);
-      getSwitchgear().sizeSwitchgear(current, totalAuxiliaryKW, getRatedVoltageV(), false);
+    @Override
+    protected double getProcessShaftPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Calculate the total auxiliary electrical loads for the separator.
-   */
-  private void calculateAuxiliaryLoads() {
-    double valveLoad = numberOfControlValves * controlValvePowerKW;
-    double tracing = hasHeatTracing ? heatTracingKW : 0.0;
-    totalAuxiliaryKW = valveLoad + instrumentationKW + lightingKW + tracing;
-  }
+    @Override
+    public void readDesignSpecifications() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the total auxiliary power in kW.
-   *
-   * @return total auxiliary power in kW
-   */
-  public double getTotalAuxiliaryKW() {
-    return totalAuxiliaryKW;
-  }
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the number of actuated control valves.
-   *
-   * @return number of control valves
-   */
-  public int getNumberOfControlValves() {
-    return numberOfControlValves;
-  }
+    /**
+     * Calculate the total auxiliary electrical loads for the separator.
+     */
+    private void calculateAuxiliaryLoads() {
+        double valveLoad = numberOfControlValves * controlValvePowerKW;
+        double tracing = hasHeatTracing ? heatTracingKW : 0.0;
+        totalAuxiliaryKW = valveLoad + instrumentationKW + lightingKW + tracing;
+    }
 
-  /**
-   * Set the number of actuated control valves.
-   *
-   * @param numberOfControlValves number of control valves
-   */
-  public void setNumberOfControlValves(int numberOfControlValves) {
-    this.numberOfControlValves = numberOfControlValves;
-  }
+    public double getTotalAuxiliaryKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get power per control valve actuator in kW.
-   *
-   * @return power per valve in kW
-   */
-  public double getControlValvePowerKW() {
-    return controlValvePowerKW;
-  }
+    public int getNumberOfControlValves() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set power per control valve actuator in kW.
-   *
-   * @param controlValvePowerKW power per valve in kW
-   */
-  public void setControlValvePowerKW(double controlValvePowerKW) {
-    this.controlValvePowerKW = controlValvePowerKW;
-  }
+    public void setNumberOfControlValves(int numberOfControlValves) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get instrumentation power in kW.
-   *
-   * @return instrumentation power in kW
-   */
-  public double getInstrumentationKW() {
-    return instrumentationKW;
-  }
+    public double getControlValvePowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set instrumentation power in kW.
-   *
-   * @param instrumentationKW instrumentation power in kW
-   */
-  public void setInstrumentationKW(double instrumentationKW) {
-    this.instrumentationKW = instrumentationKW;
-  }
+    public void setControlValvePowerKW(double controlValvePowerKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get lighting power in kW.
-   *
-   * @return lighting power in kW
-   */
-  public double getLightingKW() {
-    return lightingKW;
-  }
+    public double getInstrumentationKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set lighting power in kW.
-   *
-   * @param lightingKW lighting power in kW
-   */
-  public void setLightingKW(double lightingKW) {
-    this.lightingKW = lightingKW;
-  }
+    public void setInstrumentationKW(double instrumentationKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get heat tracing power in kW.
-   *
-   * @return heat tracing power in kW
-   */
-  public double getHeatTracingKW() {
-    return heatTracingKW;
-  }
+    public double getLightingKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set heat tracing power in kW.
-   *
-   * @param heatTracingKW heat tracing power in kW
-   */
-  public void setHeatTracingKW(double heatTracingKW) {
-    this.heatTracingKW = heatTracingKW;
-  }
+    public void setLightingKW(double lightingKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if heat tracing is enabled.
-   *
-   * @return true if heat tracing is enabled
-   */
-  public boolean isHasHeatTracing() {
-    return hasHeatTracing;
-  }
+    public double getHeatTracingKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether heat tracing is enabled.
-   *
-   * @param hasHeatTracing true to enable heat tracing
-   */
-  public void setHasHeatTracing(boolean hasHeatTracing) {
-    this.hasHeatTracing = hasHeatTracing;
-  }
+    public void setHeatTracingKW(double heatTracingKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isHasHeatTracing() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHasHeatTracing(boolean hasHeatTracing) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

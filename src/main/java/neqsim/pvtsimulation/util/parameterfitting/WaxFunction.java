@@ -9,40 +9,23 @@ import neqsim.statistics.parameterfitting.nonlinearparameterfitting.LevenbergMar
  * @version $Id: $Id
  */
 public class WaxFunction extends LevenbergMarquardtFunction {
-  double molarMass = 0.0;
 
-  /**
-   * Constructor for WaxFunction.
-   */
-  public WaxFunction() {
-    params = new double[3];
-  }
+    double molarMass = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcValue(double[] dependentValues) {
-    system.setTemperature(dependentValues[0]);
-    thermoOps.TPflash();
-    double waxFraction = 0.0;
-    if (system.hasPhaseType("wax")) {
-      waxFraction = system.getWtFraction(system.getPhaseNumberOfPhase("wax"));
+    /**
+     * Constructor for WaxFunction.
+     */
+    public WaxFunction() {
+        params = new double[3];
     }
-    // system.display();
-    return waxFraction * 100.0; // %wax
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setFittingParams(int i, double value) {
-    params[i] = value;
-    if (i < 3) {
-      system.getWaxModel().setWaxParameter(i, params[i]);
-    } else if (i == 3) {
-      system.getWaxModel().setParameterWaxHeatOfFusion(i - 3, value);
-    } else {
-      system.getWaxModel().setParameterWaxTriplePointTemperature(i - 4, value);
+    @Override
+    public double calcValue(double[] dependentValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    system.getWaxModel().removeWax();
-    system.getWaxModel().addTBPWax();
-  }
+
+    @Override
+    public void setFittingParams(int i, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

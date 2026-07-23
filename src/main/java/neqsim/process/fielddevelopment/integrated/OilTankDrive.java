@@ -24,61 +24,59 @@ package neqsim.process.fielddevelopment.integrated;
  * @see ReservoirDrive
  */
 public class OilTankDrive implements ReservoirDrive {
-  private static final long serialVersionUID = 1000L;
 
-  private final double initialPressure; // bara
-  private final double stoiipSm3; // stock-tank oil in place, Sm3
-  private final double depletionGradientBarPerFraction; // bar drop per fraction recovered
-  private final double abandonmentPressure; // bara floor
-  private double cumulativeProduction; // Sm3
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Creates an oil-tank depletion drive.
-   *
-   * @param initialPressureBara initial reservoir pressure in bara
-   * @param stoiipSm3 stock-tank oil in place in Sm3
-   * @param depletionGradientBarPerFraction pressure drop in bar per unit fraction of STOIIP produced
-   * @param abandonmentPressureBara minimum (abandonment) pressure in bara
-   */
-  public OilTankDrive(double initialPressureBara, double stoiipSm3, double depletionGradientBarPerFraction,
-      double abandonmentPressureBara) {
-    if (initialPressureBara <= 0.0 || stoiipSm3 <= 0.0) {
-      throw new IllegalArgumentException("pressure and STOIIP must be positive");
+    // bara
+    private final double initialPressure;
+
+    // stock-tank oil in place, Sm3
+    private final double stoiipSm3;
+
+    // bar drop per fraction recovered
+    private final double depletionGradientBarPerFraction;
+
+    // bara floor
+    private final double abandonmentPressure;
+
+    // Sm3
+    private double cumulativeProduction;
+
+    /**
+     * Creates an oil-tank depletion drive.
+     *
+     * @param initialPressureBara initial reservoir pressure in bara
+     * @param stoiipSm3 stock-tank oil in place in Sm3
+     * @param depletionGradientBarPerFraction pressure drop in bar per unit fraction of STOIIP produced
+     * @param abandonmentPressureBara minimum (abandonment) pressure in bara
+     */
+    public OilTankDrive(double initialPressureBara, double stoiipSm3, double depletionGradientBarPerFraction, double abandonmentPressureBara) {
+        if (initialPressureBara <= 0.0 || stoiipSm3 <= 0.0) {
+            throw new IllegalArgumentException("pressure and STOIIP must be positive");
+        }
+        this.initialPressure = initialPressureBara;
+        this.stoiipSm3 = stoiipSm3;
+        this.depletionGradientBarPerFraction = Math.max(0.0, depletionGradientBarPerFraction);
+        this.abandonmentPressure = Math.max(0.0, abandonmentPressureBara);
     }
-    this.initialPressure = initialPressureBara;
-    this.stoiipSm3 = stoiipSm3;
-    this.depletionGradientBarPerFraction = Math.max(0.0, depletionGradientBarPerFraction);
-    this.abandonmentPressure = Math.max(0.0, abandonmentPressureBara);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getReservoirPressure() {
-    double recovery = cumulativeProduction / stoiipSm3;
-    double p = initialPressure - depletionGradientBarPerFraction * recovery;
-    return Math.max(abandonmentPressure, p);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void produce(double producedVolumeSm3, double dtDays) {
-    if (producedVolumeSm3 > 0.0) {
-      cumulativeProduction += producedVolumeSm3;
-      if (cumulativeProduction > stoiipSm3) {
-        cumulativeProduction = stoiipSm3;
-      }
+    @Override
+    public double getReservoirPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getCumulativeProduction() {
-    return cumulativeProduction;
-  }
+    @Override
+    public void produce(double producedVolumeSm3, double dtDays) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getInPlaceVolume() {
-    return stoiipSm3;
-  }
+    @Override
+    public double getCumulativeProduction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getInPlaceVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

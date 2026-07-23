@@ -16,134 +16,74 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public class StreamSaturatorUtil extends TwoPortEquipment {
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(StreamSaturatorUtil.class);
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  SystemInterface thermoSystem;
-  private boolean multiPhase = true;
-  private double approachToSaturation = 1.0;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(StreamSaturatorUtil.class);
 
-  protected double oldInletFlowRate = 0.0;
-  /** Cached inlet composition for needRecalculation check. */
-  protected double[] lastComposition = null;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for StreamSaturatorUtil with name only.
-   *
-   * @param name name of unit operation
-   */
-  public StreamSaturatorUtil(String name) {
-    super(name);
-  }
+    SystemInterface thermoSystem;
 
-  /**
-   * Constructor for StreamSaturatorUtil.
-   *
-   * @param name name of unit opeation
-   * @param inStream input stream
-   */
-  public StreamSaturatorUtil(String name, StreamInterface inStream) {
-    super(name);
-    setInletStream(inStream);
-  }
+    private boolean multiPhase = true;
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Setter for the field <code>inletStream</code>.
-   * </p>
-   */
-  @Override
-  public void setInletStream(StreamInterface inletStream) {
-    this.inStream = inletStream;
+    private double approachToSaturation = 1.0;
 
-    thermoSystem = inletStream.getThermoSystem().clone();
-    outStream = new Stream("outStream", thermoSystem);
-  }
+    protected double oldInletFlowRate = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean needRecalculation() {
-    // First check if inlet stream needs recalculation
-    if (inStream != null && inStream.needRecalculation()) {
-      return true;
-    }
-    if (outStream == null || inStream == null) {
-      return true;
-    }
-    if (lastComposition == null || inStream.getFlowRate("kg/hr") <= 0.0) {
-      return true;
-    }
-    if (inStream.getTemperature() == outStream.getTemperature() && inStream.getPressure() == outStream.getPressure()
-        && Math.abs(inStream.getFlowRate("kg/hr") - oldInletFlowRate) / inStream.getFlowRate("kg/hr") < 1e-3
-        && java.util.Arrays.equals(inStream.getThermoSystem().getMolarComposition(), lastComposition)) {
-      return false;
-    } else {
-      return true;
-    }
-  }
+    /**
+     * Cached inlet composition for needRecalculation check.
+     */
+    protected double[] lastComposition = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    boolean changeBack = false;
-
-    thermoSystem = inStream.getThermoSystem().clone();
-    if (multiPhase && !thermoSystem.doMultiPhaseCheck()) {
-      thermoSystem.setMultiPhaseCheck(true);
-      changeBack = true;
-    }
-    ThermodynamicOperations thermoOps = new ThermodynamicOperations(thermoSystem);
-    thermoOps.saturateWithWater();
-
-    if (thermoSystem.getPhase(0).hasComponent("water") && approachToSaturation < 1.0) {
-      try {
-        thermoSystem.addComponent("water",
-            -thermoSystem.getComponent("water").getNumberOfmoles() * (1.0 - approachToSaturation));
-        thermoOps.TPflash();
-      } catch (Exception e) {
-        logger.error(e.getMessage());
-      }
+    /**
+     * Constructor for StreamSaturatorUtil with name only.
+     *
+     * @param name name of unit operation
+     */
+    public StreamSaturatorUtil(String name) {
+        super(name);
     }
 
-    thermoSystem.init(3);
-    if (changeBack) {
-      thermoSystem.setMultiPhaseCheck(false);
+    /**
+     * Constructor for StreamSaturatorUtil.
+     *
+     * @param name name of unit opeation
+     * @param inStream input stream
+     */
+    public StreamSaturatorUtil(String name, StreamInterface inStream) {
+        super(name);
+        setInletStream(inStream);
     }
 
-    outStream.setThermoSystem(thermoSystem);
-    oldInletFlowRate = inStream.getFlowRate("kg/hr");
-    lastComposition = inStream.getThermoSystem().getMolarComposition().clone();
-    setCalculationIdentifier(id);
-  }
+    @Override
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * isMultiPhase.
-   *
-   * @return a boolean
-   */
-  public boolean isMultiPhase() {
-    return multiPhase;
-  }
+    @Override
+    public boolean needRecalculation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>multiPhase</code>.
-   *
-   * @param multiPhase a boolean
-   */
-  public void setMultiPhase(boolean multiPhase) {
-    this.multiPhase = multiPhase;
-  }
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setApprachToSaturation.
-   *
-   * @param approachToSaturation a double
-   */
-  public void setApprachToSaturation(double approachToSaturation) {
-    this.approachToSaturation = approachToSaturation;
-  }
+    public boolean isMultiPhase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMultiPhase(boolean multiPhase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setApprachToSaturation(double approachToSaturation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

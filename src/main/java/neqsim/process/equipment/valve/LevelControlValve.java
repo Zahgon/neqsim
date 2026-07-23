@@ -62,228 +62,141 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public class LevelControlValve extends ControlValve {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /** Control action enumeration. */
-  public enum ControlAction {
     /**
-     * Direct action: increase opening increases outflow, decreases level (normal for discharge valves).
+     * Serialization version UID.
      */
-    DIRECT,
-    /** Reverse action: increase opening decreases outflow, increases level. */
-    REVERSE
-  }
+    private static final long serialVersionUID = 1000;
 
-  /** Level setpoint in % (0-100). */
-  private double levelSetpoint = 50.0;
+    /**
+     * Control action enumeration.
+     */
+    public enum ControlAction {
 
-  /** Measured level in % (0-100). */
-  private double measuredLevel = 50.0;
-
-  /** Control action. */
-  private ControlAction controlAction = ControlAction.DIRECT;
-
-  /** Proportional controller gain. */
-  private double controllerGain = 3.0;
-
-  /** Control error (setpoint - measured level). */
-  private double controlError = 0.0;
-
-  /** Enable/disable automatic control. */
-  private boolean autoMode = true;
-
-  /** Fail-safe position on loss of instrument air or power (% opening). */
-  private double failSafePosition = 0.0; // Default fail-closed
-
-  /**
-   * Constructor for LevelControlValve.
-   *
-   * @param name name of the level control valve
-   */
-  public LevelControlValve(String name) {
-    super(name);
-  }
-
-  /**
-   * Constructor for LevelControlValve.
-   *
-   * @param name name of the level control valve
-   * @param inStream inlet stream
-   */
-  public LevelControlValve(String name, StreamInterface inStream) {
-    super(name, inStream);
-  }
-
-  /**
-   * Set the level setpoint.
-   *
-   * @param setpoint level setpoint in % (0-100)
-   */
-  public void setLevelSetpoint(double setpoint) {
-    this.levelSetpoint = Math.max(0.0, Math.min(100.0, setpoint));
-  }
-
-  /**
-   * Get the level setpoint.
-   *
-   * @return level setpoint in %
-   */
-  public double getLevelSetpoint() {
-    return levelSetpoint;
-  }
-
-  /**
-   * Set the measured level from level transmitter.
-   *
-   * @param level measured level in % (0-100)
-   */
-  public void setMeasuredLevel(double level) {
-    this.measuredLevel = Math.max(0.0, Math.min(100.0, level));
-  }
-
-  /**
-   * Get the measured level.
-   *
-   * @return measured level in %
-   */
-  public double getMeasuredLevel() {
-    return measuredLevel;
-  }
-
-  /**
-   * Set the control action.
-   *
-   * @param action control action (DIRECT or REVERSE)
-   */
-  public void setControlAction(ControlAction action) {
-    this.controlAction = action;
-  }
-
-  /**
-   * Get the control action.
-   *
-   * @return current control action
-   */
-  public ControlAction getControlAction() {
-    return controlAction;
-  }
-
-  /**
-   * Set the controller gain.
-   *
-   * @param gain proportional gain (typical range: 1.0 to 10.0)
-   */
-  public void setControllerGain(double gain) {
-    this.controllerGain = gain;
-  }
-
-  /**
-   * Get the controller gain.
-   *
-   * @return controller gain
-   */
-  public double getControllerGain() {
-    return controllerGain;
-  }
-
-  /**
-   * Get the control error.
-   *
-   * @return control error (setpoint - measured level) in %
-   */
-  public double getControlError() {
-    return controlError;
-  }
-
-  /**
-   * Enable or disable automatic control mode.
-   *
-   * @param auto true for automatic, false for manual
-   */
-  public void setAutoMode(boolean auto) {
-    this.autoMode = auto;
-  }
-
-  /**
-   * Check if valve is in automatic control mode.
-   *
-   * @return true if automatic, false if manual
-   */
-  public boolean isAutoMode() {
-    return autoMode;
-  }
-
-  /**
-   * Set the fail-safe position.
-   *
-   * @param position fail-safe position in % (0=fail-closed, 100=fail-open)
-   */
-  public void setFailSafePosition(double position) {
-    this.failSafePosition = Math.max(0.0, Math.min(100.0, position));
-  }
-
-  /**
-   * Get the fail-safe position.
-   *
-   * @return fail-safe position in %
-   */
-  public double getFailSafePosition() {
-    return failSafePosition;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Override run method to implement level control logic.
-   * </p>
-   */
-  @Override
-  public void run() {
-    if (!autoMode) {
-      // Manual mode - just run parent with current opening
-      super.run();
-      return;
+        /**
+         * Direct action: increase opening increases outflow, decreases level (normal for discharge valves).
+         */
+        DIRECT,
+        /**
+         * Reverse action: increase opening decreases outflow, increases level.
+         */
+        REVERSE
     }
 
-    // Calculate control error
-    controlError = levelSetpoint - measuredLevel;
+    /**
+     * Level setpoint in % (0-100).
+     */
+    private double levelSetpoint = 50.0;
 
-    // Proportional control action
-    double currentOpening = getPercentValveOpening();
-    double adjustment = controllerGain * controlError;
+    /**
+     * Measured level in % (0-100).
+     */
+    private double measuredLevel = 50.0;
 
-    // Apply adjustment based on control action
-    double newOpening;
-    if (controlAction == ControlAction.DIRECT) {
-      // Direct action: high level -> open more to increase outflow
-      newOpening = currentOpening + adjustment;
-    } else {
-      // Reverse action: high level -> close to decrease outflow
-      newOpening = currentOpening - adjustment;
+    /**
+     * Control action.
+     */
+    private ControlAction controlAction = ControlAction.DIRECT;
+
+    /**
+     * Proportional controller gain.
+     */
+    private double controllerGain = 3.0;
+
+    /**
+     * Control error (setpoint - measured level).
+     */
+    private double controlError = 0.0;
+
+    /**
+     * Enable/disable automatic control.
+     */
+    private boolean autoMode = true;
+
+    /**
+     * Fail-safe position on loss of instrument air or power (% opening).
+     */
+    // Default fail-closed
+    private double failSafePosition = 0.0;
+
+    /**
+     * Constructor for LevelControlValve.
+     *
+     * @param name name of the level control valve
+     */
+    public LevelControlValve(String name) {
+        super(name);
     }
 
-    // Limit to 0-100%
-    newOpening = Math.max(0.0, Math.min(100.0, newOpening));
+    /**
+     * Constructor for LevelControlValve.
+     *
+     * @param name name of the level control valve
+     * @param inStream inlet stream
+     */
+    public LevelControlValve(String name, StreamInterface inStream) {
+        super(name, inStream);
+    }
 
-    // Set new opening and run
-    setPercentValveOpening(newOpening);
-    super.run();
-  }
+    public void setLevelSetpoint(double setpoint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Returns a string representation specific to level control valves.
-   * </p>
-   */
-  @Override
-  public String toString() {
-    return String.format(
-        "%s [Level Control Valve] - Mode: %s, Action: %s, SP: %.1f%%, PV: %.1f%%, Error: %.1f%%, Opening: %.1f%%",
-        getName(), autoMode ? "AUTO" : "MANUAL", controlAction, levelSetpoint, measuredLevel, controlError,
-        getPercentValveOpening());
-  }
+    public double getLevelSetpoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMeasuredLevel(double level) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMeasuredLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setControlAction(ControlAction action) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ControlAction getControlAction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setControllerGain(double gain) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getControllerGain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getControlError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setAutoMode(boolean auto) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isAutoMode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFailSafePosition(double position) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getFailSafePosition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

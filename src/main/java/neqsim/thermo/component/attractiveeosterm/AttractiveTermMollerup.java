@@ -9,85 +9,69 @@ import neqsim.thermo.component.ComponentEosInterface;
  * @version $Id: $Id
  */
 public class AttractiveTermMollerup extends AttractiveTermBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for AttractiveTermMollerup.
-   *
-   * @param component a {@link neqsim.thermo.component.ComponentEosInterface} object
-   */
-  public AttractiveTermMollerup(ComponentEosInterface component) {
-    super(component);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for AttractiveTermMollerup.
-   *
-   * @param component a {@link neqsim.thermo.component.ComponentEosInterface} object
-   * @param params an array of type double
-   */
-  public AttractiveTermMollerup(ComponentEosInterface component, double[] params) {
-    this(component);
-    System.arraycopy(params, 0, this.parameters, 0, params.length);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void init() {
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public AttractiveTermMollerup clone() {
-    AttractiveTermMollerup attractiveTerm = null;
-    try {
-      attractiveTerm = (AttractiveTermMollerup) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for AttractiveTermMollerup.
+     *
+     * @param component a {@link neqsim.thermo.component.ComponentEosInterface} object
+     */
+    public AttractiveTermMollerup(ComponentEosInterface component) {
+        super(component);
     }
 
-    return attractiveTerm;
-  }
+    /**
+     * Constructor for AttractiveTermMollerup.
+     *
+     * @param component a {@link neqsim.thermo.component.ComponentEosInterface} object
+     * @param params an array of type double
+     */
+    public AttractiveTermMollerup(ComponentEosInterface component, double[] params) {
+        this(component);
+        System.arraycopy(params, 0, this.parameters, 0, params.length);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double alpha(double temperature) {
-    return 1.0 + parameters[0] * (1 / temperature * getComponent().getTC() - 1.0)
-        + parameters[1] * temperature / getComponent().getTC() * Math.log(temperature / getComponent().getTC())
-        + parameters[2] * (temperature / getComponent().getTC() - 1.0);
-  }
+    @Override
+    public void init() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double aT(double temperature) {
-    return getComponent().geta() * alpha(temperature);
-  }
+    @Override
+    public AttractiveTermMollerup clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double diffalphaT(double temperature) {
-    return -parameters[0] / (temperature * temperature) * getComponent().getTC()
-        + parameters[1] / getComponent().getTC() * Math.log(temperature / getComponent().getTC())
-        + parameters[1] / getComponent().getTC() + parameters[2] / getComponent().getTC();
-  }
+    @Override
+    public double alpha(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double diffdiffalphaT(double temperature) {
-    return 2.0 * parameters[0] / (temperature * temperature * temperature) * getComponent().getTC()
-        + parameters[1] / getComponent().getTC() / temperature;
-  }
+    @Override
+    public double aT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double diffaT(double temperature) {
-    return getComponent().geta() * diffalphaT(temperature);
-  }
+    @Override
+    public double diffalphaT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double diffdiffaT(double temperature) {
-    return getComponent().geta() * diffdiffalphaT(temperature);
-  }
+    @Override
+    public double diffdiffalphaT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double diffaT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double diffdiffaT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

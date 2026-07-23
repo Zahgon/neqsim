@@ -21,311 +21,158 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class ProcessModelThroughputResult implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Study name. */
-  private String studyName;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Objective name. */
-  private String objectiveName;
+    /**
+     * Study name.
+     */
+    private String studyName;
 
-  /** Objective unit. */
-  private String objectiveUnit;
+    /**
+     * Objective name.
+     */
+    private String objectiveName;
 
-  /** Evaluated cases. */
-  private final List<ThroughputCaseRow> caseRows = new ArrayList<ThroughputCaseRow>();
+    /**
+     * Objective unit.
+     */
+    private String objectiveUnit;
 
-  /** Best feasible row found. */
-  private ThroughputCaseRow bestFeasibleCase;
+    /**
+     * Evaluated cases.
+     */
+    private final List<ThroughputCaseRow> caseRows = new ArrayList<ThroughputCaseRow>();
 
-  /** First or lowest infeasible row found. */
-  private ThroughputCaseRow firstInfeasibleCase;
+    /**
+     * Best feasible row found.
+     */
+    private ThroughputCaseRow bestFeasibleCase;
 
-  /** Whether the lower bound case was feasible. */
-  private boolean lowerBoundFeasible;
+    /**
+     * First or lowest infeasible row found.
+     */
+    private ThroughputCaseRow firstInfeasibleCase;
 
-  /** Whether the upper bound case was feasible. */
-  private boolean upperBoundFeasible;
+    /**
+     * Whether the lower bound case was feasible.
+     */
+    private boolean lowerBoundFeasible;
 
-  /**
-   * Creates a throughput result.
-   *
-   * @param studyName study name
-   * @param objectiveName objective name
-   * @param objectiveUnit objective unit
-   */
-  public ProcessModelThroughputResult(String studyName, String objectiveName, String objectiveUnit) {
-    this.studyName = studyName;
-    this.objectiveName = objectiveName;
-    this.objectiveUnit = objectiveUnit;
-  }
+    /**
+     * Whether the upper bound case was feasible.
+     */
+    private boolean upperBoundFeasible;
 
-  /**
-   * Adds an evaluated case row.
-   *
-   * @param row evaluated case row
-   */
-  public void addCase(ThroughputCaseRow row) {
-    if (row == null) {
-      return;
+    /**
+     * Creates a throughput result.
+     *
+     * @param studyName study name
+     * @param objectiveName objective name
+     * @param objectiveUnit objective unit
+     */
+    public ProcessModelThroughputResult(String studyName, String objectiveName, String objectiveUnit) {
+        this.studyName = studyName;
+        this.objectiveName = objectiveName;
+        this.objectiveUnit = objectiveUnit;
     }
-    caseRows.add(row);
-    if (row.isFeasible()) {
-      if (bestFeasibleCase == null || row.getThroughputMultiplier() > bestFeasibleCase.getThroughputMultiplier()) {
-        bestFeasibleCase = row;
-      }
-    } else if (firstInfeasibleCase == null
-        || row.getThroughputMultiplier() < firstInfeasibleCase.getThroughputMultiplier()) {
-      firstInfeasibleCase = row;
+
+    public void addCase(ThroughputCaseRow row) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Gets the study name.
-   *
-   * @return study name
-   */
-  public String getStudyName() {
-    return studyName;
-  }
-
-  /**
-   * Sets the study name.
-   *
-   * @param studyName study name
-   */
-  public void setStudyName(String studyName) {
-    this.studyName = studyName;
-  }
-
-  /**
-   * Gets the objective name.
-   *
-   * @return objective name
-   */
-  public String getObjectiveName() {
-    return objectiveName;
-  }
-
-  /**
-   * Sets the objective name.
-   *
-   * @param objectiveName objective name
-   */
-  public void setObjectiveName(String objectiveName) {
-    this.objectiveName = objectiveName;
-  }
-
-  /**
-   * Gets the objective unit.
-   *
-   * @return objective unit
-   */
-  public String getObjectiveUnit() {
-    return objectiveUnit;
-  }
-
-  /**
-   * Sets the objective unit.
-   *
-   * @param objectiveUnit objective unit
-   */
-  public void setObjectiveUnit(String objectiveUnit) {
-    this.objectiveUnit = objectiveUnit;
-  }
-
-  /**
-   * Gets evaluated case rows.
-   *
-   * @return immutable list of case rows
-   */
-  public List<ThroughputCaseRow> getCaseRows() {
-    return Collections.unmodifiableList(caseRows);
-  }
-
-  /**
-   * Gets the best feasible case.
-   *
-   * @return best feasible case, or null when none was found
-   */
-  public ThroughputCaseRow getBestFeasibleCase() {
-    return bestFeasibleCase;
-  }
-
-  /**
-   * Gets the first infeasible case.
-   *
-   * @return first infeasible case, or null when all evaluated cases were feasible
-   */
-  public ThroughputCaseRow getFirstInfeasibleCase() {
-    return firstInfeasibleCase;
-  }
-
-  /**
-   * Gets the optimal throughput multiplier.
-   *
-   * @return best feasible multiplier, or NaN when no feasible case was found
-   */
-  public double getOptimalMultiplier() {
-    return bestFeasibleCase == null ? Double.NaN : bestFeasibleCase.getThroughputMultiplier();
-  }
-
-  /**
-   * Gets the optimal objective value.
-   *
-   * @return objective value at the best feasible case, or NaN when none exists
-   */
-  public double getOptimalObjectiveValue() {
-    return bestFeasibleCase == null ? Double.NaN : bestFeasibleCase.getObjectiveValue();
-  }
-
-  /**
-   * Checks whether the lower bound was feasible.
-   *
-   * @return true when the lower bound case was feasible
-   */
-  public boolean isLowerBoundFeasible() {
-    return lowerBoundFeasible;
-  }
-
-  /**
-   * Sets lower-bound feasibility.
-   *
-   * @param lowerBoundFeasible true when the lower bound case was feasible
-   */
-  public void setLowerBoundFeasible(boolean lowerBoundFeasible) {
-    this.lowerBoundFeasible = lowerBoundFeasible;
-  }
-
-  /**
-   * Checks whether the upper bound was feasible.
-   *
-   * @return true when the upper bound case was feasible
-   */
-  public boolean isUpperBoundFeasible() {
-    return upperBoundFeasible;
-  }
-
-  /**
-   * Sets upper-bound feasibility.
-   *
-   * @param upperBoundFeasible true when the upper bound case was feasible
-   */
-  public void setUpperBoundFeasible(boolean upperBoundFeasible) {
-    this.upperBoundFeasible = upperBoundFeasible;
-  }
-
-  /**
-   * Converts the result to a JSON-friendly map.
-   *
-   * @return result map
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("studyName", studyName);
-    map.put("objectiveName", objectiveName);
-    map.put("objectiveUnit", objectiveUnit);
-    map.put("optimalMultiplier", getOptimalMultiplier());
-    map.put("optimalObjectiveValue", getOptimalObjectiveValue());
-    map.put("lowerBoundFeasible", lowerBoundFeasible);
-    map.put("upperBoundFeasible", upperBoundFeasible);
-    map.put("bestFeasibleCase", bestFeasibleCase == null ? null : bestFeasibleCase.toMap());
-    map.put("firstInfeasibleCase", firstInfeasibleCase == null ? null : firstInfeasibleCase.toMap());
-
-    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    for (ThroughputCaseRow row : caseRows) {
-      rows.add(row.toMap());
+    public String getStudyName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    map.put("caseRows", rows);
-    return map;
-  }
 
-  /**
-   * Serializes the result as JSON.
-   *
-   * @return JSON result string
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(toMap());
-  }
-
-  /**
-   * Exports the case table to CSV.
-   *
-   * @param filePath output file path
-   * @throws IOException if writing fails
-   */
-  public void exportToCSV(String filePath) throws IOException {
-    exportToCSV(Paths.get(filePath));
-  }
-
-  /**
-   * Exports the case table to CSV.
-   *
-   * @param filePath output file path
-   * @throws IOException if writing fails
-   */
-  public void exportToCSV(Path filePath) throws IOException {
-    BufferedWriter writer = Files.newBufferedWriter(filePath, StandardCharsets.UTF_8);
-    try {
-      writer.write("caseNumber,throughputMultiplier,objectiveValue,feasible,"
-          + "simulationConverged,activeArea,activeEquipment,activeConstraint,"
-          + "utilization,currentValue,designValue,capacityMargin,utilizationMargin,unit,"
-          + "errorMessage,evaluationTimeMs");
-      writer.newLine();
-      for (ThroughputCaseRow row : caseRows) {
-        writer.write(Integer.toString(row.getCaseNumber()));
-        writer.write(",");
-        writer.write(Double.toString(row.getThroughputMultiplier()));
-        writer.write(",");
-        writer.write(Double.toString(row.getObjectiveValue()));
-        writer.write(",");
-        writer.write(Boolean.toString(row.isFeasible()));
-        writer.write(",");
-        writer.write(Boolean.toString(row.isSimulationConverged()));
-        writer.write(",");
-        writer.write(csvEscape(row.getActiveArea()));
-        writer.write(",");
-        writer.write(csvEscape(row.getActiveEquipment()));
-        writer.write(",");
-        writer.write(csvEscape(row.getActiveConstraint()));
-        writer.write(",");
-        writer.write(Double.toString(row.getUtilization()));
-        writer.write(",");
-        writer.write(Double.toString(row.getCurrentValue()));
-        writer.write(",");
-        writer.write(Double.toString(row.getDesignValue()));
-        writer.write(",");
-        writer.write(Double.toString(row.getCapacityMargin()));
-        writer.write(",");
-        writer.write(Double.toString(row.getUtilizationMargin()));
-        writer.write(",");
-        writer.write(csvEscape(row.getUnit()));
-        writer.write(",");
-        writer.write(csvEscape(row.getErrorMessage()));
-        writer.write(",");
-        writer.write(Long.toString(row.getEvaluationTimeMs()));
-        writer.newLine();
-      }
-    } finally {
-      writer.close();
+    public void setStudyName(String studyName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Escapes a value for CSV output.
-   *
-   * @param value value to escape
-   * @return escaped CSV value
-   */
-  private String csvEscape(String value) {
-    if (value == null) {
-      return "";
+    public String getObjectiveName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (value.indexOf(',') < 0 && value.indexOf('"') < 0 && value.indexOf('\n') < 0 && value.indexOf('\r') < 0) {
-      return value;
+
+    public void setObjectiveName(String objectiveName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return "\"" + value.replace("\"", "\"\"") + "\"";
-  }
+
+    public String getObjectiveUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setObjectiveUnit(String objectiveUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ThroughputCaseRow> getCaseRows() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ThroughputCaseRow getBestFeasibleCase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ThroughputCaseRow getFirstInfeasibleCase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOptimalMultiplier() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOptimalObjectiveValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isLowerBoundFeasible() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLowerBoundFeasible(boolean lowerBoundFeasible) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isUpperBoundFeasible() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setUpperBoundFeasible(boolean upperBoundFeasible) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void exportToCSV(String filePath) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void exportToCSV(Path filePath) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Escapes a value for CSV output.
+     *
+     * @param value value to escape
+     * @return escaped CSV value
+     */
+    private String csvEscape(String value) {
+        if (value == null) {
+            return "";
+        }
+        if (value.indexOf(',') < 0 && value.indexOf('"') < 0 && value.indexOf('\n') < 0 && value.indexOf('\r') < 0) {
+            return value;
+        }
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
 }

@@ -38,214 +38,126 @@ import neqsim.process.chemistry.util.StandardsRegistry.StandardReference;
  */
 public class ThermodynamicHydrateInhibitorPerformance implements Serializable {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
-
-  /**
-   * Inhibitor chemistry.
-   */
-  public enum InhibitorChemistry {
-    /** Methanol — molar mass 32.04 g/mol, Hammerschmidt constant K=1297. */
-    METHANOL(32.04, 1297.0),
-    /** Mono-ethylene glycol — molar mass 62.07 g/mol, K=2335. */
-    MEG(62.07, 2335.0),
-    /** Di-ethylene glycol — molar mass 106.12 g/mol, K=4370. */
-    DEG(106.12, 4370.0),
-    /** Tri-ethylene glycol — molar mass 150.17 g/mol, K=5400. */
-    TEG(150.17, 5400.0);
-
-    private final double molarMassGmol;
-    private final double hammerschmidtK;
-
-    InhibitorChemistry(double molarMassGmol, double hammerschmidtK) {
-      this.molarMassGmol = molarMassGmol;
-      this.hammerschmidtK = hammerschmidtK;
-    }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
     /**
-     * Returns the molar mass of the inhibitor.
-     *
-     * @return molar mass in g/mol
+     * Inhibitor chemistry.
      */
-    public double getMolarMassGmol() {
-      return molarMassGmol;
+    public enum InhibitorChemistry {
+
+        /**
+         * Methanol — molar mass 32.04 g/mol, Hammerschmidt constant K=1297.
+         */
+        METHANOL(32.04, 1297.0),
+        /**
+         * Mono-ethylene glycol — molar mass 62.07 g/mol, K=2335.
+         */
+        MEG(62.07, 2335.0),
+        /**
+         * Di-ethylene glycol — molar mass 106.12 g/mol, K=4370.
+         */
+        DEG(106.12, 4370.0),
+        /**
+         * Tri-ethylene glycol — molar mass 150.17 g/mol, K=5400.
+         */
+        TEG(150.17, 5400.0);
+
+        private final double molarMassGmol;
+
+        private final double hammerschmidtK;
+
+        InhibitorChemistry(double molarMassGmol, double hammerschmidtK) {
+            this.molarMassGmol = molarMassGmol;
+            this.hammerschmidtK = hammerschmidtK;
+        }
+
+        public double getMolarMassGmol() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getHammerschmidtK() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
+
+    // ─── Inputs ─────────────────────────────────────────────
+    private InhibitorChemistry chemistry = InhibitorChemistry.MEG;
+
+    private double targetSubcoolingC = 5.0;
+
+    private double waterFlowKgPerHour = 1000.0;
+
+    private double inhibitorPurityWtPct = 90.0;
+
+    private double leanInhibitorWtPctInWater = 0.0;
+
+    // ─── Outputs ────────────────────────────────────────────
+    private double requiredInhibitorWtPctInWater;
+
+    private double requiredInjectionKgPerHour;
+
+    private boolean evaluated = false;
+
+    private final List<String> warnings = new ArrayList<String>();
 
     /**
-     * Returns the Hammerschmidt constant K.
-     *
-     * @return Hammerschmidt constant
+     * Default constructor.
      */
-    public double getHammerschmidtK() {
-      return hammerschmidtK;
-    }
-  }
-
-  // ─── Inputs ─────────────────────────────────────────────
-
-  private InhibitorChemistry chemistry = InhibitorChemistry.MEG;
-  private double targetSubcoolingC = 5.0;
-  private double waterFlowKgPerHour = 1000.0;
-  private double inhibitorPurityWtPct = 90.0;
-  private double leanInhibitorWtPctInWater = 0.0;
-
-  // ─── Outputs ────────────────────────────────────────────
-
-  private double requiredInhibitorWtPctInWater;
-  private double requiredInjectionKgPerHour;
-  private boolean evaluated = false;
-  private final List<String> warnings = new ArrayList<String>();
-
-  /**
-   * Default constructor.
-   */
-  public ThermodynamicHydrateInhibitorPerformance() {
-  }
-
-  /**
-   * Sets the inhibitor chemistry.
-   *
-   * @param chemistry inhibitor chemistry
-   */
-  public void setInhibitorChemistry(InhibitorChemistry chemistry) {
-    this.chemistry = chemistry;
-  }
-
-  /**
-   * Sets the target subcooling (C below hydrate equilibrium temperature).
-   *
-   * @param dT subcooling in Celsius
-   */
-  public void setTargetSubcoolingC(double dT) {
-    this.targetSubcoolingC = dT;
-  }
-
-  /**
-   * Sets the produced-water flow rate.
-   *
-   * @param kgHr water flow in kg/h
-   */
-  public void setWaterFlowKgPerHour(double kgHr) {
-    this.waterFlowKgPerHour = kgHr;
-  }
-
-  /**
-   * Sets the purity of the neat inhibitor.
-   *
-   * @param wtPct weight percent active ingredient (0-100)
-   */
-  public void setInhibitorPurityWtPct(double wtPct) {
-    this.inhibitorPurityWtPct = wtPct;
-  }
-
-  /**
-   * Sets the lean inhibitor concentration already present in the produced water (e.g. from carry-over of regenerated
-   * MEG).
-   *
-   * @param wtPct weight percent (0-100)
-   */
-  public void setLeanInhibitorWtPctInWater(double wtPct) {
-    this.leanInhibitorWtPctInWater = wtPct;
-  }
-
-  /**
-   * Runs the Hammerschmidt screening calculation.
-   */
-  public void evaluate() {
-    warnings.clear();
-    double k = chemistry.getHammerschmidtK();
-    double mw = chemistry.getMolarMassGmol();
-    // Hammerschmidt: dT = K * w / (MW * (100 - w)) ⇒ w = 100 * dT * MW / (K + dT * MW)
-    double w = 100.0 * targetSubcoolingC * mw / (k + targetSubcoolingC * mw);
-    requiredInhibitorWtPctInWater = w;
-    if (w > 60.0) {
-      warnings
-          .add("Required inhibitor wt% > 60 — Hammerschmidt accuracy degraded; use rigorous" + " NeqSim hydrate flash");
-    }
-    if (w <= leanInhibitorWtPctInWater) {
-      warnings.add("Lean carry-over already meets target — no make-up required");
+    public ThermodynamicHydrateInhibitorPerformance() {
     }
 
-    // Mass balance: w*M_total = leanW*M_water + 100*M_pure
-    // M_pure = (w - leanW) * M_water / (100 - w)
-    double makeupPureKgHr = Math.max(0.0,
-        (w - leanInhibitorWtPctInWater) * waterFlowKgPerHour / Math.max(1.0e-3, 100.0 - w));
-    requiredInjectionKgPerHour = makeupPureKgHr / Math.max(1.0e-3, inhibitorPurityWtPct / 100.0);
-    evaluated = true;
-  }
+    public void setInhibitorChemistry(InhibitorChemistry chemistry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the required inhibitor weight percent in the water phase.
-   *
-   * @return required wt%
-   */
-  public double getRequiredInhibitorWtPctInWater() {
-    return requiredInhibitorWtPctInWater;
-  }
+    public void setTargetSubcoolingC(double dT) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the required injection rate of the neat product.
-   *
-   * @return injection rate in kg/h
-   */
-  public double getRequiredInjectionKgPerHour() {
-    return requiredInjectionKgPerHour;
-  }
+    public void setWaterFlowKgPerHour(double kgHr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns warnings raised during evaluation.
-   *
-   * @return list of warnings
-   */
-  public List<String> getWarnings() {
-    return new ArrayList<String>(warnings);
-  }
+    public void setInhibitorPurityWtPct(double wtPct) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether evaluate() has been called.
-   *
-   * @return true if evaluated
-   */
-  public boolean isEvaluated() {
-    return evaluated;
-  }
+    public void setLeanInhibitorWtPctInWater(double wtPct) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the standards applied by this model.
-   *
-   * @return list of standard reference maps
-   */
-  public List<Map<String, Object>> getStandardsApplied() {
-    return StandardsRegistry.toMapList(StandardsRegistry.GPSA_DB, new StandardReference("Hammerschmidt 1934",
-        "Industrial", "Original empirical hydrate suppression correlation"));
-  }
+    public void evaluate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the structured result map.
-   *
-   * @return ordered map
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("inhibitorChemistry", chemistry.name());
-    map.put("targetSubcoolingC", targetSubcoolingC);
-    map.put("waterFlowKgPerHour", waterFlowKgPerHour);
-    map.put("inhibitorPurityWtPct", inhibitorPurityWtPct);
-    map.put("leanInhibitorWtPctInWater", leanInhibitorWtPctInWater);
-    map.put("requiredInhibitorWtPctInWater", requiredInhibitorWtPctInWater);
-    map.put("requiredInjectionKgPerHour", requiredInjectionKgPerHour);
-    map.put("warnings", warnings);
-    map.put("standardsApplied", getStandardsApplied());
-    return map;
-  }
+    public double getRequiredInhibitorWtPctInWater() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the result as JSON.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    Gson gson = new GsonBuilder().setPrettyPrinting().serializeNulls().create();
-    return gson.toJson(toMap());
-  }
+    public double getRequiredInjectionKgPerHour() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isEvaluated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Map<String, Object>> getStandardsApplied() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

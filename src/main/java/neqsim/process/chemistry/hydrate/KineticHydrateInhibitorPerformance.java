@@ -37,170 +37,91 @@ import neqsim.process.chemistry.util.StandardsRegistry.StandardReference;
  */
 public class KineticHydrateInhibitorPerformance implements Serializable {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // ─── Coefficients (literature defaults for PVP-class polymers) ──
+    // ─── Coefficients (literature defaults for PVP-class polymers) ──
+    private double a = 1.0;
 
-  private double a = 1.0;
-  private double b = 0.6;
-  private double c = 0.25;
-  private double maxAllowedSubcoolingC = 12.0;
-  private double minDoseWtPct = 0.25;
-  private double maxDoseWtPct = 3.0;
+    private double b = 0.6;
 
-  // ─── Inputs ─────────────────────────────────────────────
+    private double c = 0.25;
 
-  private double subcoolingC = 5.0;
-  private double doseWtPct = 1.0;
-  private double targetInductionTimeHours = 24.0;
+    private double maxAllowedSubcoolingC = 12.0;
 
-  // ─── Outputs ────────────────────────────────────────────
+    private double minDoseWtPct = 0.25;
 
-  private double predictedInductionTimeHours;
-  private double requiredDoseWtPct;
-  private boolean evaluated = false;
-  private final List<String> warnings = new ArrayList<String>();
+    private double maxDoseWtPct = 3.0;
 
-  /**
-   * Default constructor.
-   */
-  public KineticHydrateInhibitorPerformance() {
-  }
+    // ─── Inputs ─────────────────────────────────────────────
+    private double subcoolingC = 5.0;
 
-  /**
-   * Sets the empirical coefficients.
-   *
-   * @param a intercept
-   * @param b dose coefficient (per wt%)
-   * @param c subcooling coefficient (per Celsius)
-   */
-  public void setCoefficients(double a, double b, double c) {
-    this.a = a;
-    this.b = b;
-    this.c = c;
-  }
+    private double doseWtPct = 1.0;
 
-  /**
-   * Sets the operating subcooling.
-   *
-   * @param dT subcooling in Celsius
-   */
-  public void setSubcoolingC(double dT) {
-    this.subcoolingC = dT;
-  }
+    private double targetInductionTimeHours = 24.0;
 
-  /**
-   * Sets the inhibitor dose in weight percent of the water phase.
-   *
-   * @param wtPct dose in wt%
-   */
-  public void setDoseWtPct(double wtPct) {
-    this.doseWtPct = wtPct;
-  }
+    // ─── Outputs ────────────────────────────────────────────
+    private double predictedInductionTimeHours;
 
-  /**
-   * Sets the target induction time used for the inverse problem.
-   *
-   * @param hours target induction time in hours
-   */
-  public void setTargetInductionTimeHours(double hours) {
-    this.targetInductionTimeHours = hours;
-  }
+    private double requiredDoseWtPct;
 
-  /**
-   * Runs the calculation.
-   */
-  public void evaluate() {
-    warnings.clear();
-    double log10t = a + b * doseWtPct - c * subcoolingC;
-    predictedInductionTimeHours = Math.pow(10.0, log10t);
-    // Inverse: required dose for target induction time.
-    requiredDoseWtPct = (Math.log10(Math.max(1.0e-3, targetInductionTimeHours)) - a + c * subcoolingC) / b;
-    if (subcoolingC > maxAllowedSubcoolingC) {
-      warnings.add("Subcooling " + subcoolingC + " C exceeds typical KHI envelope (" + maxAllowedSubcoolingC
-          + " C) — switch to THI or AA-LDHI");
+    private boolean evaluated = false;
+
+    private final List<String> warnings = new ArrayList<String>();
+
+    /**
+     * Default constructor.
+     */
+    public KineticHydrateInhibitorPerformance() {
     }
-    if (requiredDoseWtPct > maxDoseWtPct) {
-      warnings.add("Required dose " + String.format("%.2f", requiredDoseWtPct) + " wt% exceeds typical maximum "
-          + maxDoseWtPct + " wt%");
+
+    public void setCoefficients(double a, double b, double c) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (requiredDoseWtPct < minDoseWtPct) {
-      warnings.add("Required dose below typical minimum effective " + minDoseWtPct + " wt%");
+
+    public void setSubcoolingC(double dT) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    evaluated = true;
-  }
 
-  /**
-   * Returns the predicted induction time.
-   *
-   * @return induction time in hours
-   */
-  public double getPredictedInductionTimeHours() {
-    return predictedInductionTimeHours;
-  }
+    public void setDoseWtPct(double wtPct) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the required dose for the target induction time.
-   *
-   * @return required dose in wt%
-   */
-  public double getRequiredDoseWtPct() {
-    return requiredDoseWtPct;
-  }
+    public void setTargetInductionTimeHours(double hours) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns warnings.
-   *
-   * @return list of warnings
-   */
-  public List<String> getWarnings() {
-    return new ArrayList<String>(warnings);
-  }
+    public void evaluate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether evaluate() has been called.
-   *
-   * @return true if evaluated
-   */
-  public boolean isEvaluated() {
-    return evaluated;
-  }
+    public double getPredictedInductionTimeHours() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns standards used.
-   *
-   * @return list of standards
-   */
-  public List<Map<String, Object>> getStandardsApplied() {
-    return StandardsRegistry.toMapList(new StandardReference("Sloan & Koh 2008", "Industrial",
-        "Clathrate Hydrates of Natural Gases — LDHI screening"));
-  }
+    public double getRequiredDoseWtPct() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the structured result.
-   *
-   * @return ordered map
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("subcoolingC", subcoolingC);
-    map.put("doseWtPct", doseWtPct);
-    map.put("targetInductionTimeHours", targetInductionTimeHours);
-    map.put("predictedInductionTimeHours", predictedInductionTimeHours);
-    map.put("requiredDoseWtPct", requiredDoseWtPct);
-    map.put("warnings", warnings);
-    map.put("standardsApplied", getStandardsApplied());
-    return map;
-  }
+    public List<String> getWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the result as JSON.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    Gson gson = new GsonBuilder().setPrettyPrinting().serializeNulls().create();
-    return gson.toJson(toMap());
-  }
+    public boolean isEvaluated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Map<String, Object>> getStandardsApplied() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

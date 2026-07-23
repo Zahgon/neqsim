@@ -10,63 +10,38 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public class HydrateEquilibriumLine extends ConstantDutyTemperatureFlash {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  double[][] hydratePoints = null;
-  double minPressure = 1.0, maxPressure = 200.0;
-  int numberOfPoints = 10;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for HydrateEquilibriumLine.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   * @param minPres a double
-   * @param maxPres a double
-   */
-  public HydrateEquilibriumLine(SystemInterface system, double minPres, double maxPres) {
-    super(system);
-    minPressure = minPres;
-    maxPressure = maxPres;
-  }
+    double[][] hydratePoints = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public void run() {
-    SystemInterface system = this.system.clone();
-    hydratePoints = new double[2][numberOfPoints];
-    system.setHydrateCheck(true);
-    ThermodynamicOperations ops = new ThermodynamicOperations(system);
+    double minPressure = 1.0, maxPressure = 200.0;
 
-    system.setPressure(minPressure);
-    double dp = (maxPressure - minPressure) / (numberOfPoints - 1.0);
+    int numberOfPoints = 10;
 
-    // Use previous temperature as initial guess for faster convergence
-    double previousTemp = system.getTemperature();
-
-    for (int i = 0; i < numberOfPoints; i++) {
-      system.setPressure(minPressure + dp * i);
-
-      // Set temperature to previous result as starting guess (hydrate T increases with P)
-      if (i > 0 && previousTemp > 0) {
-        system.setTemperature(previousTemp);
-      }
-
-      try {
-        ops.hydrateFormationTemperature();
-        previousTemp = system.getTemperature();
-      } catch (Exception ex) {
-        // logger.error(ex.getMessage(),e);
-      }
-      hydratePoints[0][i] = system.getTemperature();
-      hydratePoints[1][i] = system.getPressure();
-      // system.display();
+    /**
+     * Constructor for HydrateEquilibriumLine.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     * @param minPres a double
+     * @param maxPres a double
+     */
+    public HydrateEquilibriumLine(SystemInterface system, double minPres, double maxPres) {
+        super(system);
+        minPressure = minPres;
+        maxPressure = maxPres;
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double[][] getPoints(int i) {
-    return hydratePoints;
-  }
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double[][] getPoints(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

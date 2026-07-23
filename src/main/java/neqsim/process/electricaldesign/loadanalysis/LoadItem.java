@@ -15,344 +15,179 @@ import java.util.Map;
  * @version 1.0
  */
 public class LoadItem implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  private String tagNumber;
-  private String description;
-  private String loadCategory;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // === Power values ===
-  private double ratedPowerKW;
-  private double absorbedPowerKW;
-  private double apparentPowerKVA;
-  private double powerFactor;
+    private String tagNumber;
 
-  // === Factors ===
-  private double demandFactor = 1.0;
-  private double diversityFactor = 1.0;
+    private String description;
 
-  // === Electrical ===
-  private double ratedVoltageV;
-  private double ratedCurrentA;
-  private boolean continuousDuty = true;
-  private boolean hasVFD = false;
-  private boolean isSpare = false;
+    private String loadCategory;
 
-  /**
-   * Construct a LoadItem.
-   *
-   * @param tagNumber equipment tag number
-   * @param description load description
-   * @param ratedPowerKW rated power in kW
-   */
-  public LoadItem(String tagNumber, String description, double ratedPowerKW) {
-    this.tagNumber = tagNumber;
-    this.description = description;
-    this.ratedPowerKW = ratedPowerKW;
-    this.absorbedPowerKW = ratedPowerKW;
-  }
+    // === Power values ===
+    private double ratedPowerKW;
 
-  /**
-   * Get the maximum demand power contribution.
-   *
-   * @return maximum demand in kW
-   */
-  public double getMaxDemandKW() {
-    if (isSpare) {
-      return 0.0;
+    private double absorbedPowerKW;
+
+    private double apparentPowerKVA;
+
+    private double powerFactor;
+
+    // === Factors ===
+    private double demandFactor = 1.0;
+
+    private double diversityFactor = 1.0;
+
+    // === Electrical ===
+    private double ratedVoltageV;
+
+    private double ratedCurrentA;
+
+    private boolean continuousDuty = true;
+
+    private boolean hasVFD = false;
+
+    private boolean isSpare = false;
+
+    /**
+     * Construct a LoadItem.
+     *
+     * @param tagNumber equipment tag number
+     * @param description load description
+     * @param ratedPowerKW rated power in kW
+     */
+    public LoadItem(String tagNumber, String description, double ratedPowerKW) {
+        this.tagNumber = tagNumber;
+        this.description = description;
+        this.ratedPowerKW = ratedPowerKW;
+        this.absorbedPowerKW = ratedPowerKW;
     }
-    return absorbedPowerKW * demandFactor * diversityFactor;
-  }
 
-  /**
-   * Get the maximum demand in kVA.
-   *
-   * @return maximum demand in kVA
-   */
-  public double getMaxDemandKVA() {
-    if (powerFactor > 0) {
-      return getMaxDemandKW() / powerFactor;
+    public double getMaxDemandKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return getMaxDemandKW();
-  }
 
-  /**
-   * Convert to a map.
-   *
-   * @return map of load item parameters
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("tagNumber", tagNumber);
-    map.put("description", description);
-    map.put("loadCategory", loadCategory);
-    map.put("ratedPowerKW", ratedPowerKW);
-    map.put("absorbedPowerKW", absorbedPowerKW);
-    map.put("apparentPowerKVA", apparentPowerKVA);
-    map.put("powerFactor", powerFactor);
-    map.put("demandFactor", demandFactor);
-    map.put("diversityFactor", diversityFactor);
-    map.put("maxDemandKW", getMaxDemandKW());
-    map.put("maxDemandKVA", getMaxDemandKVA());
-    map.put("ratedVoltageV", ratedVoltageV);
-    map.put("continuousDuty", continuousDuty);
-    map.put("hasVFD", hasVFD);
-    map.put("isSpare", isSpare);
-    return map;
-  }
+    public double getMaxDemandKVA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // === Getters and Setters ===
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get tag number.
-   *
-   * @return tag number
-   */
-  public String getTagNumber() {
-    return tagNumber;
-  }
+    // === Getters and Setters ===
+    public String getTagNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set tag number.
-   *
-   * @param tagNumber tag number
-   */
-  public void setTagNumber(String tagNumber) {
-    this.tagNumber = tagNumber;
-  }
+    public void setTagNumber(String tagNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get description.
-   *
-   * @return description
-   */
-  public String getDescription() {
-    return description;
-  }
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set description.
-   *
-   * @param description description
-   */
-  public void setDescription(String description) {
-    this.description = description;
-  }
+    public void setDescription(String description) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get load category.
-   *
-   * @return load category
-   */
-  public String getLoadCategory() {
-    return loadCategory;
-  }
+    public String getLoadCategory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set load category.
-   *
-   * @param loadCategory load category (e.g., "Continuous", "Intermittent", "Standby")
-   */
-  public void setLoadCategory(String loadCategory) {
-    this.loadCategory = loadCategory;
-  }
+    public void setLoadCategory(String loadCategory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rated power in kW.
-   *
-   * @return rated power in kW
-   */
-  public double getRatedPowerKW() {
-    return ratedPowerKW;
-  }
+    public double getRatedPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set rated power in kW.
-   *
-   * @param ratedPowerKW rated power in kW
-   */
-  public void setRatedPowerKW(double ratedPowerKW) {
-    this.ratedPowerKW = ratedPowerKW;
-  }
+    public void setRatedPowerKW(double ratedPowerKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get absorbed power in kW.
-   *
-   * @return absorbed power in kW
-   */
-  public double getAbsorbedPowerKW() {
-    return absorbedPowerKW;
-  }
+    public double getAbsorbedPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set absorbed power in kW.
-   *
-   * @param absorbedPowerKW absorbed power in kW
-   */
-  public void setAbsorbedPowerKW(double absorbedPowerKW) {
-    this.absorbedPowerKW = absorbedPowerKW;
-  }
+    public void setAbsorbedPowerKW(double absorbedPowerKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get apparent power in kVA.
-   *
-   * @return apparent power in kVA
-   */
-  public double getApparentPowerKVA() {
-    return apparentPowerKVA;
-  }
+    public double getApparentPowerKVA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set apparent power in kVA.
-   *
-   * @param apparentPowerKVA apparent power in kVA
-   */
-  public void setApparentPowerKVA(double apparentPowerKVA) {
-    this.apparentPowerKVA = apparentPowerKVA;
-  }
+    public void setApparentPowerKVA(double apparentPowerKVA) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get power factor.
-   *
-   * @return power factor
-   */
-  public double getPowerFactor() {
-    return powerFactor;
-  }
+    public double getPowerFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set power factor.
-   *
-   * @param powerFactor power factor
-   */
-  public void setPowerFactor(double powerFactor) {
-    this.powerFactor = powerFactor;
-  }
+    public void setPowerFactor(double powerFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get demand factor.
-   *
-   * @return demand factor (0-1)
-   */
-  public double getDemandFactor() {
-    return demandFactor;
-  }
+    public double getDemandFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set demand factor.
-   *
-   * @param demandFactor demand factor (0-1)
-   */
-  public void setDemandFactor(double demandFactor) {
-    this.demandFactor = demandFactor;
-  }
+    public void setDemandFactor(double demandFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get diversity factor.
-   *
-   * @return diversity factor (0-1)
-   */
-  public double getDiversityFactor() {
-    return diversityFactor;
-  }
+    public double getDiversityFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set diversity factor.
-   *
-   * @param diversityFactor diversity factor (0-1)
-   */
-  public void setDiversityFactor(double diversityFactor) {
-    this.diversityFactor = diversityFactor;
-  }
+    public void setDiversityFactor(double diversityFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rated voltage in V.
-   *
-   * @return rated voltage in V
-   */
-  public double getRatedVoltageV() {
-    return ratedVoltageV;
-  }
+    public double getRatedVoltageV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set rated voltage in V.
-   *
-   * @param ratedVoltageV rated voltage in V
-   */
-  public void setRatedVoltageV(double ratedVoltageV) {
-    this.ratedVoltageV = ratedVoltageV;
-  }
+    public void setRatedVoltageV(double ratedVoltageV) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rated current in A.
-   *
-   * @return rated current in A
-   */
-  public double getRatedCurrentA() {
-    return ratedCurrentA;
-  }
+    public double getRatedCurrentA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set rated current in A.
-   *
-   * @param ratedCurrentA rated current in A
-   */
-  public void setRatedCurrentA(double ratedCurrentA) {
-    this.ratedCurrentA = ratedCurrentA;
-  }
+    public void setRatedCurrentA(double ratedCurrentA) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if continuous duty.
-   *
-   * @return true if continuous duty
-   */
-  public boolean isContinuousDuty() {
-    return continuousDuty;
-  }
+    public boolean isContinuousDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set continuous duty flag.
-   *
-   * @param continuousDuty true for continuous duty
-   */
-  public void setContinuousDuty(boolean continuousDuty) {
-    this.continuousDuty = continuousDuty;
-  }
+    public void setContinuousDuty(boolean continuousDuty) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if VFD equipped.
-   *
-   * @return true if VFD equipped
-   */
-  public boolean isHasVFD() {
-    return hasVFD;
-  }
+    public boolean isHasVFD() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set VFD equipped flag.
-   *
-   * @param hasVFD true if VFD equipped
-   */
-  public void setHasVFD(boolean hasVFD) {
-    this.hasVFD = hasVFD;
-  }
+    public void setHasVFD(boolean hasVFD) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if this is a spare load.
-   *
-   * @return true if spare
-   */
-  public boolean isSpare() {
-    return isSpare;
-  }
+    public boolean isSpare() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set spare flag.
-   *
-   * @param spare true if spare
-   */
-  public void setSpare(boolean spare) {
-    isSpare = spare;
-  }
+    public void setSpare(boolean spare) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

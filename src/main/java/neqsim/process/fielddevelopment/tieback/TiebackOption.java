@@ -23,1139 +23,686 @@ import neqsim.process.fielddevelopment.screening.FlowAssuranceResult;
  * @see HostFacility
  */
 public class TiebackOption implements Serializable, Comparable<TiebackOption> {
-  private static final long serialVersionUID = 1000L;
 
-  // ============================================================================
-  // IDENTIFICATION
-  // ============================================================================
+    private static final long serialVersionUID = 1000L;
 
-  private String discoveryName;
-  private String hostName;
-  private String optionId;
+    // ============================================================================
+    // IDENTIFICATION
+    // ============================================================================
+    private String discoveryName;
 
-  // ============================================================================
-  // TECHNICAL PARAMETERS
-  // ============================================================================
+    private String hostName;
 
-  /** Tieback distance in kilometers. */
-  private double distanceKm;
+    private String optionId;
 
-  /** Pipeline diameter in inches. */
-  private double pipelineDiameterInches;
+    // ============================================================================
+    // TECHNICAL PARAMETERS
+    // ============================================================================
+    /**
+     * Tieback distance in kilometers.
+     */
+    private double distanceKm;
 
-  /** Maximum water depth along route in meters. */
-  private double maxWaterDepthM;
+    /**
+     * Pipeline diameter in inches.
+     */
+    private double pipelineDiameterInches;
 
-  /** Optional route-network name for multi-segment routes. */
-  private String routeNetworkName = "";
+    /**
+     * Maximum water depth along route in meters.
+     */
+    private double maxWaterDepthM;
 
-  /** Route summary with branches, risers, shared corridor, and host hub information. */
-  private String routeSummary = "";
+    /**
+     * Optional route-network name for multi-segment routes.
+     */
+    private String routeNetworkName = "";
 
-  /** Total installed route length including branch segments in kilometres. */
-  private double routeInstalledLengthKm;
+    /**
+     * Route summary with branches, risers, shared corridor, and host hub information.
+     */
+    private String routeSummary = "";
 
-  /** Shared corridor length in kilometres. */
-  private double routeSharedCorridorLengthKm;
+    /**
+     * Total installed route length including branch segments in kilometres.
+     */
+    private double routeInstalledLengthKm;
 
-  /** Number of branch segments in the route network. */
-  private int routeBranchCount;
+    /**
+     * Shared corridor length in kilometres.
+     */
+    private double routeSharedCorridorLengthKm;
 
-  /** Number of riser segments in the route network. */
-  private int routeRiserCount;
+    /**
+     * Number of branch segments in the route network.
+     */
+    private int routeBranchCount;
 
-  /** Estimated arrival pressure at host in bara. */
-  private double arrivalPressureBara;
+    /**
+     * Number of riser segments in the route network.
+     */
+    private int routeRiserCount;
 
-  /** Estimated arrival temperature at host in Celsius. */
-  private double arrivalTemperatureC;
+    /**
+     * Estimated arrival pressure at host in bara.
+     */
+    private double arrivalPressureBara;
 
-  /** Pipeline heat transfer coefficient used in hydraulic screening in W/m2K. */
-  private double pipelineHeatTransferCoefficientWm2K;
+    /**
+     * Estimated arrival temperature at host in Celsius.
+     */
+    private double arrivalTemperatureC;
 
-  /** Whether the hydraulic screening case meets pressure and velocity constraints. */
-  private boolean hydraulicFeasible = true;
+    /**
+     * Pipeline heat transfer coefficient used in hydraulic screening in W/m2K.
+     */
+    private double pipelineHeatTransferCoefficientWm2K;
 
-  /** Reason for hydraulic infeasibility if hydraulic screening fails. */
-  private String hydraulicInfeasibilityReason;
+    /**
+     * Whether the hydraulic screening case meets pressure and velocity constraints.
+     */
+    private boolean hydraulicFeasible = true;
 
-  /** Flow regime identified for the tieback route. */
-  private String flowRegime;
+    /**
+     * Reason for hydraulic infeasibility if hydraulic screening fails.
+     */
+    private String hydraulicInfeasibilityReason;
 
-  /** Mixture velocity divided by erosional velocity limit. */
-  private double erosionalVelocityRatio;
+    /**
+     * Flow regime identified for the tieback route.
+     */
+    private String flowRegime;
 
-  /** Hydrate formation temperature calculated for route arrival pressure in Celsius. */
-  private double hydrateFormationTemperatureC;
+    /**
+     * Mixture velocity divided by erosional velocity limit.
+     */
+    private double erosionalVelocityRatio;
 
-  /** Screening score for shutdown cooldown risk from 0 (low) to 1 (high). */
-  private double shutdownCooldownRiskScore;
+    /**
+     * Hydrate formation temperature calculated for route arrival pressure in Celsius.
+     */
+    private double hydrateFormationTemperatureC;
 
-  /** Estimated cooldown time to hydrate risk during shutdown in hours. */
-  private double shutdownCooldownTimeToHydrateHours;
+    /**
+     * Screening score for shutdown cooldown risk from 0 (low) to 1 (high).
+     */
+    private double shutdownCooldownRiskScore;
 
-  /** Host capacity summary from nameplate and optional process-model screening. */
-  private String hostCapacitySummary;
+    /**
+     * Estimated cooldown time to hydrate risk during shutdown in hours.
+     */
+    private double shutdownCooldownTimeToHydrateHours;
 
-  /** Number of subsea wells. */
-  private int wellCount;
+    /**
+     * Host capacity summary from nameplate and optional process-model screening.
+     */
+    private String hostCapacitySummary;
 
-  // ============================================================================
-  // PRODUCTION PARAMETERS
-  // ============================================================================
+    /**
+     * Number of subsea wells.
+     */
+    private int wellCount;
 
-  /** Maximum production rate constrained by host capacity (gas: MSm3/d, oil: bbl/d). */
-  private double maxProductionRate;
+    // ============================================================================
+    // PRODUCTION PARAMETERS
+    // ============================================================================
+    /**
+     * Maximum production rate constrained by host capacity (gas: MSm3/d, oil: bbl/d).
+     */
+    private double maxProductionRate;
 
-  /** Production rate unit. */
-  private String rateUnit;
+    /**
+     * Production rate unit.
+     */
+    private String rateUnit;
 
-  /** Total recoverable reserves. */
-  private double recoverableReserves;
+    /**
+     * Total recoverable reserves.
+     */
+    private double recoverableReserves;
 
-  /** Reserves unit. */
-  private String reservesUnit;
+    /**
+     * Reserves unit.
+     */
+    private String reservesUnit;
 
-  /** Expected field life in years. */
-  private double fieldLifeYears;
+    /**
+     * Expected field life in years.
+     */
+    private double fieldLifeYears;
 
-  // ============================================================================
-  // CAPEX BREAKDOWN (MUSD)
-  // ============================================================================
+    // ============================================================================
+    // CAPEX BREAKDOWN (MUSD)
+    // ============================================================================
+    /**
+     * Subsea equipment CAPEX (trees, manifolds, controls).
+     */
+    private double subseaCapexMusd;
 
-  /** Subsea equipment CAPEX (trees, manifolds, controls). */
-  private double subseaCapexMusd;
+    /**
+     * Pipeline CAPEX.
+     */
+    private double pipelineCapexMusd;
 
-  /** Pipeline CAPEX. */
-  private double pipelineCapexMusd;
+    /**
+     * Umbilical CAPEX.
+     */
+    private double umbilicalCapexMusd;
 
-  /** Umbilical CAPEX. */
-  private double umbilicalCapexMusd;
+    /**
+     * Drilling and completion CAPEX.
+     */
+    private double drillingCapexMusd;
 
-  /** Drilling and completion CAPEX. */
-  private double drillingCapexMusd;
+    /**
+     * Host modifications CAPEX.
+     */
+    private double hostModificationCapexMusd;
 
-  /** Host modifications CAPEX. */
-  private double hostModificationCapexMusd;
+    /**
+     * Total CAPEX.
+     */
+    private double totalCapexMusd;
 
-  /** Total CAPEX. */
-  private double totalCapexMusd;
+    // ============================================================================
+    // ECONOMIC RESULTS
+    // ============================================================================
+    /**
+     * Net Present Value in MUSD.
+     */
+    private double npvMusd;
 
-  // ============================================================================
-  // ECONOMIC RESULTS
-  // ============================================================================
+    /**
+     * Internal Rate of Return (0-1).
+     */
+    private double irr;
 
-  /** Net Present Value in MUSD. */
-  private double npvMusd;
+    /**
+     * Payback period in years.
+     */
+    private double paybackYears;
 
-  /** Internal Rate of Return (0-1). */
-  private double irr;
+    /**
+     * Breakeven price (oil: USD/bbl, gas: USD/Sm3).
+     */
+    private double breakevenPrice;
 
-  /** Payback period in years. */
-  private double paybackYears;
+    // ============================================================================
+    // FLOW ASSURANCE
+    // ============================================================================
+    /**
+     * Hydrate screening result.
+     */
+    private FlowAssuranceResult hydrateResult;
 
-  /** Breakeven price (oil: USD/bbl, gas: USD/Sm3). */
-  private double breakevenPrice;
+    /**
+     * Wax screening result.
+     */
+    private FlowAssuranceResult waxResult;
 
-  // ============================================================================
-  // FLOW ASSURANCE
-  // ============================================================================
+    /**
+     * Corrosion screening result.
+     */
+    private FlowAssuranceResult corrosionResult;
 
-  /** Hydrate screening result. */
-  private FlowAssuranceResult hydrateResult;
+    /**
+     * Hydrate subcooling margin in Celsius.
+     */
+    private double hydrateMarginC;
 
-  /** Wax screening result. */
-  private FlowAssuranceResult waxResult;
+    /**
+     * WAT margin in Celsius.
+     */
+    private double watMarginC;
 
-  /** Corrosion screening result. */
-  private FlowAssuranceResult corrosionResult;
+    /**
+     * Flow assurance notes/recommendations.
+     */
+    private String flowAssuranceNotes;
 
-  /** Hydrate subcooling margin in Celsius. */
-  private double hydrateMarginC;
+    // ============================================================================
+    // FEASIBILITY FLAGS
+    // ============================================================================
+    /**
+     * Whether the option is technically feasible.
+     */
+    private boolean feasible;
 
-  /** WAT margin in Celsius. */
-  private double watMarginC;
+    /**
+     * Reason for infeasibility (if not feasible).
+     */
+    private String infeasibilityReason;
 
-  /** Flow assurance notes/recommendations. */
-  private String flowAssuranceNotes;
-
-  // ============================================================================
-  // FEASIBILITY FLAGS
-  // ============================================================================
-
-  /** Whether the option is technically feasible. */
-  private boolean feasible;
-
-  /** Reason for infeasibility (if not feasible). */
-  private String infeasibilityReason;
-
-  // ============================================================================
-  // CONSTRUCTORS
-  // ============================================================================
-
-  /**
-   * Creates a new tieback option.
-   *
-   * @param discoveryName name of the satellite field
-   * @param hostName name of the host facility
-   */
-  public TiebackOption(String discoveryName, String hostName) {
-    this.discoveryName = discoveryName;
-    this.hostName = hostName;
-    this.optionId = discoveryName + " -> " + hostName;
-    this.feasible = true;
-    this.hydrateResult = FlowAssuranceResult.PASS;
-    this.waxResult = FlowAssuranceResult.PASS;
-    this.corrosionResult = FlowAssuranceResult.PASS;
-  }
-
-  // ============================================================================
-  // DERIVED CALCULATIONS
-  // ============================================================================
-
-  /**
-   * Calculates total CAPEX from breakdown.
-   *
-   * @return total CAPEX in MUSD
-   */
-  public double calculateTotalCapex() {
-    this.totalCapexMusd = subseaCapexMusd + pipelineCapexMusd + umbilicalCapexMusd + drillingCapexMusd
-        + hostModificationCapexMusd;
-    return totalCapexMusd;
-  }
-
-  /**
-   * Estimates pipeline CAPEX based on distance and diameter.
-   *
-   * @param costPerKmMusd cost per km in MUSD
-   * @return pipeline CAPEX in MUSD
-   */
-  public double estimatePipelineCapex(double costPerKmMusd) {
-    this.pipelineCapexMusd = distanceKm * costPerKmMusd;
-    return pipelineCapexMusd;
-  }
-
-  /**
-   * Checks if the option has any critical flow assurance issues.
-   *
-   * @return true if any flow assurance category fails
-   */
-  public boolean hasFlowAssuranceIssues() {
-    return hydrateResult == FlowAssuranceResult.FAIL || waxResult == FlowAssuranceResult.FAIL
-        || corrosionResult == FlowAssuranceResult.FAIL;
-  }
-
-  /**
-   * Gets the overall flow assurance status.
-   *
-   * @return worst flow assurance result across all categories
-   */
-  public FlowAssuranceResult getOverallFlowAssuranceResult() {
-    if (hydrateResult == FlowAssuranceResult.FAIL || waxResult == FlowAssuranceResult.FAIL
-        || corrosionResult == FlowAssuranceResult.FAIL) {
-      return FlowAssuranceResult.FAIL;
+    // ============================================================================
+    // CONSTRUCTORS
+    // ============================================================================
+    /**
+     * Creates a new tieback option.
+     *
+     * @param discoveryName name of the satellite field
+     * @param hostName name of the host facility
+     */
+    public TiebackOption(String discoveryName, String hostName) {
+        this.discoveryName = discoveryName;
+        this.hostName = hostName;
+        this.optionId = discoveryName + " -> " + hostName;
+        this.feasible = true;
+        this.hydrateResult = FlowAssuranceResult.PASS;
+        this.waxResult = FlowAssuranceResult.PASS;
+        this.corrosionResult = FlowAssuranceResult.PASS;
     }
-    if (hydrateResult == FlowAssuranceResult.MARGINAL || waxResult == FlowAssuranceResult.MARGINAL
-        || corrosionResult == FlowAssuranceResult.MARGINAL) {
-      return FlowAssuranceResult.MARGINAL;
+
+    // ============================================================================
+    // DERIVED CALCULATIONS
+    // ============================================================================
+    public double calculateTotalCapex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return FlowAssuranceResult.PASS;
-  }
 
-  /**
-   * Gets CAPEX per km of tieback.
-   *
-   * @return CAPEX intensity in MUSD/km
-   */
-  public double getCapexPerKm() {
-    if (distanceKm <= 0) {
-      return 0.0;
+    public double estimatePipelineCapex(double costPerKmMusd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return totalCapexMusd / distanceKm;
-  }
 
-  /**
-   * Gets CAPEX per unit of reserves.
-   *
-   * @return CAPEX intensity in MUSD per reserve unit
-   */
-  public double getCapexPerReserveUnit() {
-    if (recoverableReserves <= 0) {
-      return 0.0;
+    public boolean hasFlowAssuranceIssues() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return totalCapexMusd / recoverableReserves;
-  }
 
-  // ============================================================================
-  // COMPARABLE IMPLEMENTATION
-  // ============================================================================
-
-  /**
-   * Compares by NPV (descending - higher NPV is better).
-   *
-   * @param other other option to compare
-   * @return comparison result
-   */
-  @Override
-  public int compareTo(TiebackOption other) {
-    // Higher NPV is better, so negate for descending order
-    return Double.compare(other.npvMusd, this.npvMusd);
-  }
-
-  // ============================================================================
-  // SUMMARY METHODS
-  // ============================================================================
-
-  /**
-   * Generates a summary string.
-   *
-   * @return formatted summary
-   */
-  public String getSummary() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("=== Tieback Option: ").append(optionId).append(" ===\n");
-    sb.append(String.format("Distance: %.1f km, Depth: %.0f m\n", distanceKm, maxWaterDepthM));
-    if (routeSummary != null && !routeSummary.isEmpty()) {
-      sb.append("Route: ").append(routeSummary).append("\n");
+    public FlowAssuranceResult getOverallFlowAssuranceResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    sb.append(
-        String.format("Production: %.2f %s, Field life: %.1f years\n", maxProductionRate, rateUnit, fieldLifeYears));
-    sb.append(String.format("CAPEX: %.0f MUSD (%.1f MUSD/km)\n", totalCapexMusd, getCapexPerKm()));
-    sb.append(String.format("NPV: %.0f MUSD, IRR: %.1f%%, Payback: %.1f years\n", npvMusd, irr * 100, paybackYears));
-    sb.append(String.format("Arrival: %.1f bara, %.1f C, hydraulic=%s\n", arrivalPressureBara, arrivalTemperatureC,
-        hydraulicFeasible ? "PASS" : "CHECK"));
-    sb.append(
-        String.format("Flow Assurance: Hydrate=%s, Wax=%s, Corrosion=%s\n", hydrateResult, waxResult, corrosionResult));
-    sb.append(String.format("Feasible: %s", feasible ? "YES" : "NO - " + infeasibilityReason));
-    return sb.toString();
-  }
-
-  @Override
-  public String toString() {
-    return String.format("TiebackOption[%s, %.0fkm, NPV=%.0f MUSD, %s]", optionId, distanceKm, npvMusd,
-        feasible ? "FEASIBLE" : "INFEASIBLE");
-  }
-
-  // ============================================================================
-  // GETTERS AND SETTERS
-  // ============================================================================
-
-  /**
-   * Gets the discovery name.
-   *
-   * @return discovery name
-   */
-  public String getDiscoveryName() {
-    return discoveryName;
-  }
-
-  /**
-   * Gets the host name.
-   *
-   * @return host name
-   */
-  public String getHostName() {
-    return hostName;
-  }
-
-  /**
-   * Gets the option ID.
-   *
-   * @return option ID
-   */
-  public String getOptionId() {
-    return optionId;
-  }
-
-  /**
-   * Gets the distance.
-   *
-   * @return distance in km
-   */
-  public double getDistanceKm() {
-    return distanceKm;
-  }
-
-  /**
-   * Sets the distance.
-   *
-   * @param distanceKm distance in km
-   */
-  public void setDistanceKm(double distanceKm) {
-    this.distanceKm = distanceKm;
-  }
-
-  /**
-   * Gets the pipeline diameter.
-   *
-   * @return pipeline diameter in inches
-   */
-  public double getPipelineDiameterInches() {
-    return pipelineDiameterInches;
-  }
-
-  /**
-   * Sets the pipeline diameter.
-   *
-   * @param pipelineDiameterInches pipeline diameter in inches
-   */
-  public void setPipelineDiameterInches(double pipelineDiameterInches) {
-    this.pipelineDiameterInches = pipelineDiameterInches;
-  }
-
-  /**
-   * Gets the maximum water depth.
-   *
-   * @return water depth in meters
-   */
-  public double getMaxWaterDepthM() {
-    return maxWaterDepthM;
-  }
-
-  /**
-   * Sets the maximum water depth.
-   *
-   * @param maxWaterDepthM water depth in meters
-   */
-  public void setMaxWaterDepthM(double maxWaterDepthM) {
-    this.maxWaterDepthM = maxWaterDepthM;
-  }
-
-  /**
-   * Gets the route-network name.
-   *
-   * @return route-network name, or an empty string for scalar-distance screening
-   */
-  public String getRouteNetworkName() {
-    return routeNetworkName;
-  }
-
-  /**
-   * Sets the route-network name.
-   *
-   * @param routeNetworkName route-network name
-   */
-  public void setRouteNetworkName(String routeNetworkName) {
-    this.routeNetworkName = routeNetworkName == null ? "" : routeNetworkName;
-  }
-
-  /**
-   * Gets the route-network summary.
-   *
-   * @return route-network summary text
-   */
-  public String getRouteSummary() {
-    return routeSummary;
-  }
-
-  /**
-   * Sets the route-network summary.
-   *
-   * @param routeSummary route-network summary text
-   */
-  public void setRouteSummary(String routeSummary) {
-    this.routeSummary = routeSummary == null ? "" : routeSummary;
-  }
-
-  /**
-   * Gets installed route length.
-   *
-   * @return installed route length in kilometres
-   */
-  public double getRouteInstalledLengthKm() {
-    return routeInstalledLengthKm;
-  }
-
-  /**
-   * Sets installed route length.
-   *
-   * @param routeInstalledLengthKm installed route length in kilometres
-   */
-  public void setRouteInstalledLengthKm(double routeInstalledLengthKm) {
-    this.routeInstalledLengthKm = routeInstalledLengthKm;
-  }
-
-  /**
-   * Gets shared corridor length.
-   *
-   * @return shared corridor length in kilometres
-   */
-  public double getRouteSharedCorridorLengthKm() {
-    return routeSharedCorridorLengthKm;
-  }
-
-  /**
-   * Sets shared corridor length.
-   *
-   * @param routeSharedCorridorLengthKm shared corridor length in kilometres
-   */
-  public void setRouteSharedCorridorLengthKm(double routeSharedCorridorLengthKm) {
-    this.routeSharedCorridorLengthKm = routeSharedCorridorLengthKm;
-  }
-
-  /**
-   * Gets branch count.
-   *
-   * @return number of branch segments
-   */
-  public int getRouteBranchCount() {
-    return routeBranchCount;
-  }
-
-  /**
-   * Sets branch count.
-   *
-   * @param routeBranchCount number of branch segments
-   */
-  public void setRouteBranchCount(int routeBranchCount) {
-    this.routeBranchCount = routeBranchCount;
-  }
-
-  /**
-   * Gets riser count.
-   *
-   * @return number of riser segments
-   */
-  public int getRouteRiserCount() {
-    return routeRiserCount;
-  }
-
-  /**
-   * Sets riser count.
-   *
-   * @param routeRiserCount number of riser segments
-   */
-  public void setRouteRiserCount(int routeRiserCount) {
-    this.routeRiserCount = routeRiserCount;
-  }
-
-  /**
-   * Gets the arrival pressure.
-   *
-   * @return arrival pressure in bara
-   */
-  public double getArrivalPressureBara() {
-    return arrivalPressureBara;
-  }
-
-  /**
-   * Sets the arrival pressure.
-   *
-   * @param arrivalPressureBara arrival pressure in bara
-   */
-  public void setArrivalPressureBara(double arrivalPressureBara) {
-    this.arrivalPressureBara = arrivalPressureBara;
-  }
-
-  /**
-   * Gets the arrival temperature.
-   *
-   * @return arrival temperature in Celsius
-   */
-  public double getArrivalTemperatureC() {
-    return arrivalTemperatureC;
-  }
-
-  /**
-   * Sets the arrival temperature.
-   *
-   * @param arrivalTemperatureC arrival temperature in Celsius
-   */
-  public void setArrivalTemperatureC(double arrivalTemperatureC) {
-    this.arrivalTemperatureC = arrivalTemperatureC;
-  }
-
-  /**
-   * Gets the pipeline heat transfer coefficient used in hydraulic screening.
-   *
-   * @return pipeline heat transfer coefficient in W/m2K
-   */
-  public double getPipelineHeatTransferCoefficientWm2K() {
-    return pipelineHeatTransferCoefficientWm2K;
-  }
-
-  /**
-   * Sets the pipeline heat transfer coefficient used in hydraulic screening.
-   *
-   * @param pipelineHeatTransferCoefficientWm2K heat transfer coefficient in W/m2K
-   */
-  public void setPipelineHeatTransferCoefficientWm2K(double pipelineHeatTransferCoefficientWm2K) {
-    this.pipelineHeatTransferCoefficientWm2K = pipelineHeatTransferCoefficientWm2K;
-  }
-
-  /**
-   * Checks whether hydraulic screening passed.
-   *
-   * @return true if hydraulic screening passed
-   */
-  public boolean isHydraulicFeasible() {
-    return hydraulicFeasible;
-  }
-
-  /**
-   * Sets whether hydraulic screening passed.
-   *
-   * @param hydraulicFeasible true if hydraulic screening passed
-   */
-  public void setHydraulicFeasible(boolean hydraulicFeasible) {
-    this.hydraulicFeasible = hydraulicFeasible;
-  }
-
-  /**
-   * Gets the hydraulic infeasibility reason.
-   *
-   * @return hydraulic infeasibility reason, or null if hydraulic screening passed
-   */
-  public String getHydraulicInfeasibilityReason() {
-    return hydraulicInfeasibilityReason;
-  }
-
-  /**
-   * Sets the hydraulic infeasibility reason.
-   *
-   * @param hydraulicInfeasibilityReason hydraulic infeasibility reason
-   */
-  public void setHydraulicInfeasibilityReason(String hydraulicInfeasibilityReason) {
-    this.hydraulicInfeasibilityReason = hydraulicInfeasibilityReason;
-  }
-
-  /**
-   * Gets the flow regime identified for the route.
-   *
-   * @return flow regime description
-   */
-  public String getFlowRegime() {
-    return flowRegime;
-  }
-
-  /**
-   * Sets the flow regime identified for the route.
-   *
-   * @param flowRegime flow regime description
-   */
-  public void setFlowRegime(String flowRegime) {
-    this.flowRegime = flowRegime;
-  }
-
-  /**
-   * Gets the erosional velocity ratio.
-   *
-   * @return mixture velocity divided by erosional velocity limit
-   */
-  public double getErosionalVelocityRatio() {
-    return erosionalVelocityRatio;
-  }
-
-  /**
-   * Sets the erosional velocity ratio.
-   *
-   * @param erosionalVelocityRatio mixture velocity divided by erosional velocity limit
-   */
-  public void setErosionalVelocityRatio(double erosionalVelocityRatio) {
-    this.erosionalVelocityRatio = erosionalVelocityRatio;
-  }
-
-  /**
-   * Gets the well count.
-   *
-   * @return well count
-   */
-  public int getWellCount() {
-    return wellCount;
-  }
-
-  /**
-   * Sets the well count.
-   *
-   * @param wellCount well count
-   */
-  public void setWellCount(int wellCount) {
-    this.wellCount = wellCount;
-  }
-
-  /**
-   * Gets the maximum production rate.
-   *
-   * @return production rate
-   */
-  public double getMaxProductionRate() {
-    return maxProductionRate;
-  }
-
-  /**
-   * Sets the maximum production rate.
-   *
-   * @param maxProductionRate production rate
-   */
-  public void setMaxProductionRate(double maxProductionRate) {
-    this.maxProductionRate = maxProductionRate;
-  }
-
-  /**
-   * Gets the rate unit.
-   *
-   * @return rate unit string
-   */
-  public String getRateUnit() {
-    return rateUnit;
-  }
-
-  /**
-   * Sets the rate unit.
-   *
-   * @param rateUnit rate unit string
-   */
-  public void setRateUnit(String rateUnit) {
-    this.rateUnit = rateUnit;
-  }
-
-  /**
-   * Gets the recoverable reserves.
-   *
-   * @return recoverable reserves
-   */
-  public double getRecoverableReserves() {
-    return recoverableReserves;
-  }
-
-  /**
-   * Sets the recoverable reserves.
-   *
-   * @param recoverableReserves reserves amount
-   */
-  public void setRecoverableReserves(double recoverableReserves) {
-    this.recoverableReserves = recoverableReserves;
-  }
-
-  /**
-   * Gets the reserves unit.
-   *
-   * @return reserves unit string
-   */
-  public String getReservesUnit() {
-    return reservesUnit;
-  }
-
-  /**
-   * Sets the reserves unit.
-   *
-   * @param reservesUnit reserves unit string
-   */
-  public void setReservesUnit(String reservesUnit) {
-    this.reservesUnit = reservesUnit;
-  }
-
-  /**
-   * Gets the field life.
-   *
-   * @return field life in years
-   */
-  public double getFieldLifeYears() {
-    return fieldLifeYears;
-  }
-
-  /**
-   * Sets the field life.
-   *
-   * @param fieldLifeYears field life in years
-   */
-  public void setFieldLifeYears(double fieldLifeYears) {
-    this.fieldLifeYears = fieldLifeYears;
-  }
-
-  /**
-   * Gets the subsea CAPEX.
-   *
-   * @return subsea CAPEX in MUSD
-   */
-  public double getSubseaCapexMusd() {
-    return subseaCapexMusd;
-  }
-
-  /**
-   * Sets the subsea CAPEX.
-   *
-   * @param subseaCapexMusd subsea CAPEX in MUSD
-   */
-  public void setSubseaCapexMusd(double subseaCapexMusd) {
-    this.subseaCapexMusd = subseaCapexMusd;
-  }
-
-  /**
-   * Gets the pipeline CAPEX.
-   *
-   * @return pipeline CAPEX in MUSD
-   */
-  public double getPipelineCapexMusd() {
-    return pipelineCapexMusd;
-  }
-
-  /**
-   * Sets the pipeline CAPEX.
-   *
-   * @param pipelineCapexMusd pipeline CAPEX in MUSD
-   */
-  public void setPipelineCapexMusd(double pipelineCapexMusd) {
-    this.pipelineCapexMusd = pipelineCapexMusd;
-  }
-
-  /**
-   * Gets the umbilical CAPEX.
-   *
-   * @return umbilical CAPEX in MUSD
-   */
-  public double getUmbilicalCapexMusd() {
-    return umbilicalCapexMusd;
-  }
-
-  /**
-   * Sets the umbilical CAPEX.
-   *
-   * @param umbilicalCapexMusd umbilical CAPEX in MUSD
-   */
-  public void setUmbilicalCapexMusd(double umbilicalCapexMusd) {
-    this.umbilicalCapexMusd = umbilicalCapexMusd;
-  }
-
-  /**
-   * Gets the drilling CAPEX.
-   *
-   * @return drilling CAPEX in MUSD
-   */
-  public double getDrillingCapexMusd() {
-    return drillingCapexMusd;
-  }
-
-  /**
-   * Sets the drilling CAPEX.
-   *
-   * @param drillingCapexMusd drilling CAPEX in MUSD
-   */
-  public void setDrillingCapexMusd(double drillingCapexMusd) {
-    this.drillingCapexMusd = drillingCapexMusd;
-  }
-
-  /**
-   * Gets the host modification CAPEX.
-   *
-   * @return host modification CAPEX in MUSD
-   */
-  public double getHostModificationCapexMusd() {
-    return hostModificationCapexMusd;
-  }
-
-  /**
-   * Sets the host modification CAPEX.
-   *
-   * @param hostModificationCapexMusd host modification CAPEX in MUSD
-   */
-  public void setHostModificationCapexMusd(double hostModificationCapexMusd) {
-    this.hostModificationCapexMusd = hostModificationCapexMusd;
-  }
-
-  /**
-   * Gets the total CAPEX.
-   *
-   * @return total CAPEX in MUSD
-   */
-  public double getTotalCapexMusd() {
-    return totalCapexMusd;
-  }
-
-  /**
-   * Sets the total CAPEX.
-   *
-   * @param totalCapexMusd total CAPEX in MUSD
-   */
-  public void setTotalCapexMusd(double totalCapexMusd) {
-    this.totalCapexMusd = totalCapexMusd;
-  }
-
-  /**
-   * Gets the NPV.
-   *
-   * @return NPV in MUSD
-   */
-  public double getNpvMusd() {
-    return npvMusd;
-  }
-
-  /**
-   * Sets the NPV.
-   *
-   * @param npvMusd NPV in MUSD
-   */
-  public void setNpvMusd(double npvMusd) {
-    this.npvMusd = npvMusd;
-  }
-
-  /**
-   * Gets the IRR.
-   *
-   * @return IRR (0-1)
-   */
-  public double getIrr() {
-    return irr;
-  }
-
-  /**
-   * Sets the IRR.
-   *
-   * @param irr IRR (0-1)
-   */
-  public void setIrr(double irr) {
-    this.irr = irr;
-  }
-
-  /**
-   * Gets the payback period.
-   *
-   * @return payback in years
-   */
-  public double getPaybackYears() {
-    return paybackYears;
-  }
-
-  /**
-   * Sets the payback period.
-   *
-   * @param paybackYears payback in years
-   */
-  public void setPaybackYears(double paybackYears) {
-    this.paybackYears = paybackYears;
-  }
-
-  /**
-   * Gets the breakeven price.
-   *
-   * @return breakeven price
-   */
-  public double getBreakevenPrice() {
-    return breakevenPrice;
-  }
-
-  /**
-   * Sets the breakeven price.
-   *
-   * @param breakevenPrice breakeven price
-   */
-  public void setBreakevenPrice(double breakevenPrice) {
-    this.breakevenPrice = breakevenPrice;
-  }
-
-  /**
-   * Gets the hydrate result.
-   *
-   * @return hydrate screening result
-   */
-  public FlowAssuranceResult getHydrateResult() {
-    return hydrateResult;
-  }
-
-  /**
-   * Sets the hydrate result.
-   *
-   * @param hydrateResult hydrate screening result
-   */
-  public void setHydrateResult(FlowAssuranceResult hydrateResult) {
-    this.hydrateResult = hydrateResult;
-  }
-
-  /**
-   * Gets the wax result.
-   *
-   * @return wax screening result
-   */
-  public FlowAssuranceResult getWaxResult() {
-    return waxResult;
-  }
-
-  /**
-   * Sets the wax result.
-   *
-   * @param waxResult wax screening result
-   */
-  public void setWaxResult(FlowAssuranceResult waxResult) {
-    this.waxResult = waxResult;
-  }
-
-  /**
-   * Gets the corrosion result.
-   *
-   * @return corrosion screening result
-   */
-  public FlowAssuranceResult getCorrosionResult() {
-    return corrosionResult;
-  }
-
-  /**
-   * Sets the corrosion result.
-   *
-   * @param corrosionResult corrosion screening result
-   */
-  public void setCorrosionResult(FlowAssuranceResult corrosionResult) {
-    this.corrosionResult = corrosionResult;
-  }
-
-  /**
-   * Gets the hydrate margin.
-   *
-   * @return hydrate margin in Celsius
-   */
-  public double getHydrateMarginC() {
-    return hydrateMarginC;
-  }
-
-  /**
-   * Sets the hydrate margin.
-   *
-   * @param hydrateMarginC hydrate margin in Celsius
-   */
-  public void setHydrateMarginC(double hydrateMarginC) {
-    this.hydrateMarginC = hydrateMarginC;
-  }
-
-  /**
-   * Gets the hydrate formation temperature.
-   *
-   * @return hydrate formation temperature in Celsius
-   */
-  public double getHydrateFormationTemperatureC() {
-    return hydrateFormationTemperatureC;
-  }
-
-  /**
-   * Sets the hydrate formation temperature.
-   *
-   * @param hydrateFormationTemperatureC hydrate formation temperature in Celsius
-   */
-  public void setHydrateFormationTemperatureC(double hydrateFormationTemperatureC) {
-    this.hydrateFormationTemperatureC = hydrateFormationTemperatureC;
-  }
-
-  /**
-   * Gets the shutdown cooldown risk score.
-   *
-   * @return risk score from 0 (low) to 1 (high)
-   */
-  public double getShutdownCooldownRiskScore() {
-    return shutdownCooldownRiskScore;
-  }
-
-  /**
-   * Sets the shutdown cooldown risk score.
-   *
-   * @param shutdownCooldownRiskScore risk score from 0 (low) to 1 (high)
-   */
-  public void setShutdownCooldownRiskScore(double shutdownCooldownRiskScore) {
-    this.shutdownCooldownRiskScore = shutdownCooldownRiskScore;
-  }
-
-  /**
-   * Gets the estimated shutdown cooldown time to hydrate risk.
-   *
-   * @return cooldown time in hours
-   */
-  public double getShutdownCooldownTimeToHydrateHours() {
-    return shutdownCooldownTimeToHydrateHours;
-  }
-
-  /**
-   * Sets the estimated shutdown cooldown time to hydrate risk.
-   *
-   * @param shutdownCooldownTimeToHydrateHours cooldown time in hours
-   */
-  public void setShutdownCooldownTimeToHydrateHours(double shutdownCooldownTimeToHydrateHours) {
-    this.shutdownCooldownTimeToHydrateHours = shutdownCooldownTimeToHydrateHours;
-  }
-
-  /**
-   * Gets the host capacity summary.
-   *
-   * @return host capacity summary text
-   */
-  public String getHostCapacitySummary() {
-    return hostCapacitySummary;
-  }
-
-  /**
-   * Sets the host capacity summary.
-   *
-   * @param hostCapacitySummary host capacity summary text
-   */
-  public void setHostCapacitySummary(String hostCapacitySummary) {
-    this.hostCapacitySummary = hostCapacitySummary;
-  }
-
-  /**
-   * Gets the WAT margin.
-   *
-   * @return WAT margin in Celsius
-   */
-  public double getWatMarginC() {
-    return watMarginC;
-  }
-
-  /**
-   * Sets the WAT margin.
-   *
-   * @param watMarginC WAT margin in Celsius
-   */
-  public void setWatMarginC(double watMarginC) {
-    this.watMarginC = watMarginC;
-  }
-
-  /**
-   * Gets the flow assurance notes.
-   *
-   * @return flow assurance notes
-   */
-  public String getFlowAssuranceNotes() {
-    return flowAssuranceNotes;
-  }
-
-  /**
-   * Sets the flow assurance notes.
-   *
-   * @param flowAssuranceNotes notes string
-   */
-  public void setFlowAssuranceNotes(String flowAssuranceNotes) {
-    this.flowAssuranceNotes = flowAssuranceNotes;
-  }
-
-  /**
-   * Checks if the option is feasible.
-   *
-   * @return true if feasible
-   */
-  public boolean isFeasible() {
-    return feasible;
-  }
-
-  /**
-   * Sets the feasibility flag.
-   *
-   * @param feasible true if feasible
-   */
-  public void setFeasible(boolean feasible) {
-    this.feasible = feasible;
-  }
-
-  /**
-   * Gets the infeasibility reason.
-   *
-   * @return reason string or null
-   */
-  public String getInfeasibilityReason() {
-    return infeasibilityReason;
-  }
-
-  /**
-   * Sets the infeasibility reason.
-   *
-   * @param infeasibilityReason reason string
-   */
-  public void setInfeasibilityReason(String infeasibilityReason) {
-    this.infeasibilityReason = infeasibilityReason;
-  }
+
+    public double getCapexPerKm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCapexPerReserveUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // COMPARABLE IMPLEMENTATION
+    // ============================================================================
+    @Override
+    public int compareTo(TiebackOption other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // SUMMARY METHODS
+    // ============================================================================
+    public String getSummary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // GETTERS AND SETTERS
+    // ============================================================================
+    public String getDiscoveryName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getHostName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getOptionId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDistanceKm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDistanceKm(double distanceKm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPipelineDiameterInches() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPipelineDiameterInches(double pipelineDiameterInches) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxWaterDepthM() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxWaterDepthM(double maxWaterDepthM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRouteNetworkName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRouteNetworkName(String routeNetworkName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRouteSummary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRouteSummary(String routeSummary) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRouteInstalledLengthKm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRouteInstalledLengthKm(double routeInstalledLengthKm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRouteSharedCorridorLengthKm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRouteSharedCorridorLengthKm(double routeSharedCorridorLengthKm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getRouteBranchCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRouteBranchCount(int routeBranchCount) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getRouteRiserCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRouteRiserCount(int routeRiserCount) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getArrivalPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setArrivalPressureBara(double arrivalPressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getArrivalTemperatureC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setArrivalTemperatureC(double arrivalTemperatureC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPipelineHeatTransferCoefficientWm2K() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPipelineHeatTransferCoefficientWm2K(double pipelineHeatTransferCoefficientWm2K) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isHydraulicFeasible() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHydraulicFeasible(boolean hydraulicFeasible) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getHydraulicInfeasibilityReason() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHydraulicInfeasibilityReason(String hydraulicInfeasibilityReason) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getFlowRegime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFlowRegime(String flowRegime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getErosionalVelocityRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setErosionalVelocityRatio(double erosionalVelocityRatio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getWellCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWellCount(int wellCount) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxProductionRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxProductionRate(double maxProductionRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRateUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRateUnit(String rateUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRecoverableReserves() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRecoverableReserves(double recoverableReserves) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getReservesUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setReservesUnit(String reservesUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getFieldLifeYears() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFieldLifeYears(double fieldLifeYears) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSubseaCapexMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSubseaCapexMusd(double subseaCapexMusd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPipelineCapexMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPipelineCapexMusd(double pipelineCapexMusd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getUmbilicalCapexMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setUmbilicalCapexMusd(double umbilicalCapexMusd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDrillingCapexMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDrillingCapexMusd(double drillingCapexMusd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getHostModificationCapexMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHostModificationCapexMusd(double hostModificationCapexMusd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalCapexMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalCapexMusd(double totalCapexMusd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getNpvMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNpvMusd(double npvMusd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getIrr() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setIrr(double irr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPaybackYears() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPaybackYears(double paybackYears) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBreakevenPrice() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setBreakevenPrice(double breakevenPrice) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FlowAssuranceResult getHydrateResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHydrateResult(FlowAssuranceResult hydrateResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FlowAssuranceResult getWaxResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaxResult(FlowAssuranceResult waxResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FlowAssuranceResult getCorrosionResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCorrosionResult(FlowAssuranceResult corrosionResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getHydrateMarginC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHydrateMarginC(double hydrateMarginC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getHydrateFormationTemperatureC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHydrateFormationTemperatureC(double hydrateFormationTemperatureC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getShutdownCooldownRiskScore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setShutdownCooldownRiskScore(double shutdownCooldownRiskScore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getShutdownCooldownTimeToHydrateHours() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setShutdownCooldownTimeToHydrateHours(double shutdownCooldownTimeToHydrateHours) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getHostCapacitySummary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHostCapacitySummary(String hostCapacitySummary) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWatMarginC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWatMarginC(double watMarginC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getFlowAssuranceNotes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFlowAssuranceNotes(String flowAssuranceNotes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isFeasible() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFeasible(boolean feasible) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getInfeasibilityReason() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInfeasibilityReason(String infeasibilityReason) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

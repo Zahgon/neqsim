@@ -60,65 +60,50 @@ package neqsim.thermo.system;
  * @version $Id: $Id
  */
 public class SystemUMRPRUEos extends SystemPrEos {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemUMRPRUEos.
-   */
-  public SystemUMRPRUEos() {
-    this(298.15, 1.0, false);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemUMRPRUEos.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   */
-  public SystemUMRPRUEos(double T, double P) {
-    this(T, P, false);
-  }
-
-  /**
-   * Constructor for SystemUMRPRUEos.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   * @param checkForSolids Set true to do solid phase check and calculations
-   */
-  public SystemUMRPRUEos(double T, double P, boolean checkForSolids) {
-    super(T, P, checkForSolids);
-    setBmixType(1);
-    modelName = "UMR-PRU-EoS";
-    attractiveTermNumber = 1;
-
-    CapeOpenProperties11 = new String[] { "speedOfSound", "jouleThomsonCoefficient", "internalEnergy",
-        "internalEnergy.Dtemperature", "gibbsEnergy", "helmholtzEnergy", "fugacityCoefficient",
-        "logFugacityCoefficient", "logFugacityCoefficient.Dtemperature", "logFugacityCoefficient.Dpressure",
-        "logFugacityCoefficient.Dmoles", "enthalpy", "enthalpy.Dtemperature", "entropy", "heatCapacityCp",
-        "heatCapacityCv", "density", "volume" };
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public SystemUMRPRUEos clone() {
-    SystemUMRPRUEos clonedSystem = null;
-    try {
-      clonedSystem = (SystemUMRPRUEos) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for SystemUMRPRUEos.
+     */
+    public SystemUMRPRUEos() {
+        this(298.15, 1.0, false);
     }
 
-    return clonedSystem;
-  }
+    /**
+     * Constructor for SystemUMRPRUEos.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     */
+    public SystemUMRPRUEos(double T, double P) {
+        this(T, P, false);
+    }
 
-  /**
-   * commonInitialization.
-   */
-  public void commonInitialization() {
-    setImplementedCompositionDeriativesofFugacity(true);
-    setImplementedPressureDeriativesofFugacity(true);
-    setImplementedTemperatureDeriativesofFugacity(true);
-  }
+    /**
+     * Constructor for SystemUMRPRUEos.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     * @param checkForSolids Set true to do solid phase check and calculations
+     */
+    public SystemUMRPRUEos(double T, double P, boolean checkForSolids) {
+        super(T, P, checkForSolids);
+        setBmixType(1);
+        modelName = "UMR-PRU-EoS";
+        attractiveTermNumber = 1;
+        CapeOpenProperties11 = new String[] { "speedOfSound", "jouleThomsonCoefficient", "internalEnergy", "internalEnergy.Dtemperature", "gibbsEnergy", "helmholtzEnergy", "fugacityCoefficient", "logFugacityCoefficient", "logFugacityCoefficient.Dtemperature", "logFugacityCoefficient.Dpressure", "logFugacityCoefficient.Dmoles", "enthalpy", "enthalpy.Dtemperature", "entropy", "heatCapacityCp", "heatCapacityCv", "density", "volume" };
+    }
+
+    @Override
+    public SystemUMRPRUEos clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void commonInitialization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

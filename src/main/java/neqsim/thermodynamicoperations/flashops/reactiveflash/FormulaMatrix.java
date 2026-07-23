@@ -35,318 +35,199 @@ import neqsim.thermo.system.SystemInterface;
  * @version 1.0
  */
 public class FormulaMatrix implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /** Element names in order (rows of A). */
-  private String[] elementNames;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** Component names in order (columns of A). */
-  private String[] componentNames;
+    /**
+     * Element names in order (rows of A).
+     */
+    private String[] elementNames;
 
-  /** The formula matrix A[NE][NC]. A[k][i] = count of element k in component i. */
-  private double[][] A;
+    /**
+     * Component names in order (columns of A).
+     */
+    private String[] componentNames;
 
-  /** Number of elements (rows), including charge balance row if ionic species present. */
-  private int numElements;
+    /**
+     * The formula matrix A[NE][NC]. A[k][i] = count of element k in component i.
+     */
+    private double[][] A;
 
-  /** Number of components (columns). */
-  private int numComponents;
+    /**
+     * Number of elements (rows), including charge balance row if ionic species present.
+     */
+    private int numElements;
 
-  /** Whether the system contains ionic species (at least one component with nonzero charge). */
-  private boolean hasIonicSpecies;
+    /**
+     * Number of components (columns).
+     */
+    private int numComponents;
 
-  /** Ionic charges for each component (0 for non-ionic). */
-  private double[] ionicCharges;
+    /**
+     * Whether the system contains ionic species (at least one component with nonzero charge).
+     */
+    private boolean hasIonicSpecies;
 
-  /**
-   * Construct formula matrix from a NeqSim system.
-   *
-   * <p>
-   * Extracts elemental composition from each component's Element data (stored in the NeqSim database). Components
-   * without element data (e.g. pseudo-components) are assigned a unique pseudo-element so that their conservation is
-   * still enforced.
-   * </p>
-   *
-   * @param system the thermodynamic system
-   */
-  public FormulaMatrix(SystemInterface system) {
-    PhaseInterface phase = system.getPhase(0);
-    numComponents = phase.getNumberOfComponents();
-    componentNames = new String[numComponents];
+    /**
+     * Ionic charges for each component (0 for non-ionic).
+     */
+    private double[] ionicCharges;
 
-    // Collect all unique element names from all components
-    Set<String> elementSet = new LinkedHashSet<String>();
-    List<Map<String, Double>> componentElements = new ArrayList<Map<String, Double>>();
-
-    // Detect ionic species and collect charges
-    ionicCharges = new double[numComponents];
-    hasIonicSpecies = false;
-
-    for (int i = 0; i < numComponents; i++) {
-      ComponentInterface comp = phase.getComponent(i);
-      componentNames[i] = comp.getComponentName();
-      ionicCharges[i] = comp.getIonicCharge();
-      if (ionicCharges[i] != 0.0) {
-        hasIonicSpecies = true;
-      }
-
-      Map<String, Double> elemMap = new LinkedHashMap<String, Double>();
-      neqsim.thermo.atomelement.Element elems = comp.getElements();
-
-      if (elems != null && elems.getElementNames() != null && elems.getElementNames().length > 0) {
-        String[] names = elems.getElementNames();
-        double[] coefs = elems.getElementCoefs();
-        for (int k = 0; k < names.length; k++) {
-          elementSet.add(names[k]);
-          elemMap.put(names[k], coefs[k]);
-        }
-      } else {
-        // No element data: assign a unique pseudo-element for mass conservation
-        String pseudoElem = "Pseudo_" + componentNames[i];
-        elementSet.add(pseudoElem);
-        elemMap.put(pseudoElem, 1.0);
-      }
-      componentElements.add(elemMap);
-    }
-
-    // Build element name array; add "Charge" as final element if ionic species present
-    List<String> elemList = new ArrayList<String>(elementSet);
-    if (hasIonicSpecies) {
-      elemList.add("Charge");
-    }
-    elementNames = elemList.toArray(new String[0]);
-    numElements = elementNames.length;
-
-    // Build A matrix
-    A = new double[numElements][numComponents];
-    int baseElements = elementSet.size(); // number of actual elements (before charge row)
-    for (int i = 0; i < numComponents; i++) {
-      Map<String, Double> elemMap = componentElements.get(i);
-      for (int k = 0; k < baseElements; k++) {
-        Double coef = elemMap.get(elementNames[k]);
-        if (coef != null) {
-          A[k][i] = coef;
-        }
-      }
-    }
-
-    // Add charge balance row: A[chargeRow][i] = ionicCharge of component i
-    // This enforces electroneutrality: sum_i (n_i * z_i) = 0
-    if (hasIonicSpecies) {
-      int chargeRow = numElements - 1;
-      for (int i = 0; i < numComponents; i++) {
-        A[chargeRow][i] = ionicCharges[i];
-      }
-    }
-  }
-
-  /**
-   * Construct formula matrix from explicit data.
-   *
-   * @param elementNames array of element names
-   * @param componentNames array of component names
-   * @param A the formula matrix A[NE][NC]
-   */
-  public FormulaMatrix(String[] elementNames, String[] componentNames, double[][] A) {
-    this.elementNames = elementNames.clone();
-    this.componentNames = componentNames.clone();
-    this.numElements = elementNames.length;
-    this.numComponents = componentNames.length;
-    this.A = new double[numElements][numComponents];
-    for (int k = 0; k < numElements; k++) {
-      for (int i = 0; i < numComponents; i++) {
-        this.A[k][i] = A[k][i];
-      }
-    }
-    // Detect if charge row is present (named "Charge")
-    this.hasIonicSpecies = false;
-    this.ionicCharges = new double[numComponents];
-    for (int k = 0; k < numElements; k++) {
-      if ("Charge".equals(elementNames[k])) {
-        this.hasIonicSpecies = true;
+    /**
+     * Construct formula matrix from a NeqSim system.
+     *
+     * <p>
+     * Extracts elemental composition from each component's Element data (stored in the NeqSim database). Components
+     * without element data (e.g. pseudo-components) are assigned a unique pseudo-element so that their conservation is
+     * still enforced.
+     * </p>
+     *
+     * @param system the thermodynamic system
+     */
+    public FormulaMatrix(SystemInterface system) {
+        PhaseInterface phase = system.getPhase(0);
+        numComponents = phase.getNumberOfComponents();
+        componentNames = new String[numComponents];
+        // Collect all unique element names from all components
+        Set<String> elementSet = new LinkedHashSet<String>();
+        List<Map<String, Double>> componentElements = new ArrayList<Map<String, Double>>();
+        // Detect ionic species and collect charges
+        ionicCharges = new double[numComponents];
+        hasIonicSpecies = false;
         for (int i = 0; i < numComponents; i++) {
-          this.ionicCharges[i] = A[k][i];
+            ComponentInterface comp = phase.getComponent(i);
+            componentNames[i] = comp.getComponentName();
+            ionicCharges[i] = comp.getIonicCharge();
+            if (ionicCharges[i] != 0.0) {
+                hasIonicSpecies = true;
+            }
+            Map<String, Double> elemMap = new LinkedHashMap<String, Double>();
+            neqsim.thermo.atomelement.Element elems = comp.getElements();
+            if (elems != null && elems.getElementNames() != null && elems.getElementNames().length > 0) {
+                String[] names = elems.getElementNames();
+                double[] coefs = elems.getElementCoefs();
+                for (int k = 0; k < names.length; k++) {
+                    elementSet.add(names[k]);
+                    elemMap.put(names[k], coefs[k]);
+                }
+            } else {
+                // No element data: assign a unique pseudo-element for mass conservation
+                String pseudoElem = "Pseudo_" + componentNames[i];
+                elementSet.add(pseudoElem);
+                elemMap.put(pseudoElem, 1.0);
+            }
+            componentElements.add(elemMap);
         }
-        break;
-      }
-    }
-  }
-
-  /**
-   * Compute the total element vector b from mole fractions z.
-   *
-   * <p>
-   * b[k] = sum_i A[k][i] * z[i]
-   * </p>
-   *
-   * @param z mole fractions (length NC)
-   * @return element vector b (length NE)
-   */
-  public double[] computeElementVector(double[] z) {
-    double[] b = new double[numElements];
-    for (int k = 0; k < numElements; k++) {
-      for (int i = 0; i < numComponents; i++) {
-        b[k] += A[k][i] * z[i];
-      }
-    }
-    return b;
-  }
-
-  /**
-   * Return the formula matrix.
-   *
-   * @return A[NE][NC]
-   */
-  public double[][] getMatrix() {
-    return A;
-  }
-
-  /**
-   * Return a single entry.
-   *
-   * @param element row index
-   * @param component column index
-   * @return A[element][component]
-   */
-  public double get(int element, int component) {
-    return A[element][component];
-  }
-
-  /**
-   * Return element names.
-   *
-   * @return array of element names
-   */
-  public String[] getElementNames() {
-    return elementNames;
-  }
-
-  /**
-   * Return component names.
-   *
-   * @return array of component names
-   */
-  public String[] getComponentNames() {
-    return componentNames;
-  }
-
-  /**
-   * Return number of elements.
-   *
-   * @return NE
-   */
-  public int getNumberOfElements() {
-    return numElements;
-  }
-
-  /**
-   * Return number of components.
-   *
-   * @return NC
-   */
-  public int getNumberOfComponents() {
-    return numComponents;
-  }
-
-  /**
-   * Compute the rank of the formula matrix using Gaussian elimination.
-   *
-   * <p>
-   * The rank equals the number of independent element constraints. The number of independent reactions is NR = NC -
-   * rank(A).
-   * </p>
-   *
-   * @return the rank of A
-   */
-  public int getRank() {
-    // Work on a copy
-    double[][] M = new double[numElements][numComponents];
-    for (int k = 0; k < numElements; k++) {
-      for (int i = 0; i < numComponents; i++) {
-        M[k][i] = A[k][i];
-      }
-    }
-
-    int rank = 0;
-    int rows = numElements;
-    int cols = numComponents;
-    boolean[] rowUsed = new boolean[rows];
-
-    for (int col = 0; col < cols && rank < rows; col++) {
-      // Find pivot
-      int pivotRow = -1;
-      double maxVal = 1e-12;
-      for (int row = 0; row < rows; row++) {
-        if (!rowUsed[row] && Math.abs(M[row][col]) > maxVal) {
-          maxVal = Math.abs(M[row][col]);
-          pivotRow = row;
+        // Build element name array; add "Charge" as final element if ionic species present
+        List<String> elemList = new ArrayList<String>(elementSet);
+        if (hasIonicSpecies) {
+            elemList.add("Charge");
         }
-      }
-      if (pivotRow == -1) {
-        continue;
-      }
-      rowUsed[pivotRow] = true;
-      rank++;
-
-      // Eliminate
-      double pivot = M[pivotRow][col];
-      for (int row = 0; row < rows; row++) {
-        if (row != pivotRow && Math.abs(M[row][col]) > 1e-15) {
-          double factor = M[row][col] / pivot;
-          for (int c = col; c < cols; c++) {
-            M[row][c] -= factor * M[pivotRow][c];
-          }
+        elementNames = elemList.toArray(new String[0]);
+        numElements = elementNames.length;
+        // Build A matrix
+        A = new double[numElements][numComponents];
+        // number of actual elements (before charge row)
+        int baseElements = elementSet.size();
+        for (int i = 0; i < numComponents; i++) {
+            Map<String, Double> elemMap = componentElements.get(i);
+            for (int k = 0; k < baseElements; k++) {
+                Double coef = elemMap.get(elementNames[k]);
+                if (coef != null) {
+                    A[k][i] = coef;
+                }
+            }
         }
-      }
+        // Add charge balance row: A[chargeRow][i] = ionicCharge of component i
+        // This enforces electroneutrality: sum_i (n_i * z_i) = 0
+        if (hasIonicSpecies) {
+            int chargeRow = numElements - 1;
+            for (int i = 0; i < numComponents; i++) {
+                A[chargeRow][i] = ionicCharges[i];
+            }
+        }
     }
-    return rank;
-  }
 
-  /**
-   * Get the number of independent reactions.
-   *
-   * <p>
-   * NR = NC - rank(A)
-   * </p>
-   *
-   * @return number of independent reactions
-   */
-  public int getNumberOfIndependentReactions() {
-    return numComponents - getRank();
-  }
+    /**
+     * Construct formula matrix from explicit data.
+     *
+     * @param elementNames array of element names
+     * @param componentNames array of component names
+     * @param A the formula matrix A[NE][NC]
+     */
+    public FormulaMatrix(String[] elementNames, String[] componentNames, double[][] A) {
+        this.elementNames = elementNames.clone();
+        this.componentNames = componentNames.clone();
+        this.numElements = elementNames.length;
+        this.numComponents = componentNames.length;
+        this.A = new double[numElements][numComponents];
+        for (int k = 0; k < numElements; k++) {
+            for (int i = 0; i < numComponents; i++) {
+                this.A[k][i] = A[k][i];
+            }
+        }
+        // Detect if charge row is present (named "Charge")
+        this.hasIonicSpecies = false;
+        this.ionicCharges = new double[numComponents];
+        for (int k = 0; k < numElements; k++) {
+            if ("Charge".equals(elementNames[k])) {
+                this.hasIonicSpecies = true;
+                for (int i = 0; i < numComponents; i++) {
+                    this.ionicCharges[i] = A[k][i];
+                }
+                break;
+            }
+        }
+    }
 
-  /**
-   * Check whether the system contains ionic species.
-   *
-   * <p>
-   * When true, the formula matrix includes a charge balance row (electroneutrality constraint) as its last row, and the
-   * element name for that row is "Charge".
-   * </p>
-   *
-   * @return true if any component has nonzero ionic charge
-   */
-  public boolean hasIonicSpecies() {
-    return hasIonicSpecies;
-  }
+    public double[] computeElementVector(double[] z) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the ionic charges for all components.
-   *
-   * @return array of ionic charges (length NC), 0 for non-ionic species
-   */
-  public double[] getIonicCharges() {
-    return ionicCharges;
-  }
+    public double[][] getMatrix() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if a component is ionic (has nonzero charge).
-   *
-   * @param componentIndex the component index
-   * @return true if the component is an ion
-   */
-  public boolean isIon(int componentIndex) {
-    return ionicCharges != null && componentIndex >= 0 && componentIndex < numComponents
-        && ionicCharges[componentIndex] != 0.0;
-  }
+    public double get(int element, int component) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String[] getElementNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String[] getComponentNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getNumberOfElements() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getNumberOfComponents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getRank() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getNumberOfIndependentReactions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasIonicSpecies() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getIonicCharges() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isIon(int componentIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

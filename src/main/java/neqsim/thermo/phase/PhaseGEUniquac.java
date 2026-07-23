@@ -3,7 +3,6 @@
  *
  * Created on 11. juli 2000, 21:01
  */
-
 package neqsim.thermo.phase;
 
 import neqsim.thermo.ThermodynamicModelSettings;
@@ -19,105 +18,90 @@ import neqsim.util.exception.TooManyIterationsException;
  * @version $Id: $Id
  */
 public class PhaseGEUniquac extends PhaseGE {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  double[][] alpha;
-  String[][] mixRule;
-  double[][] intparam;
-  double[][] Dij;
-  double GE = 0.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for PhaseGEUniquac.
-   */
-  public PhaseGEUniquac() {
-    componentArray = new ComponentGEInterface[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
-  }
+    double[][] alpha;
 
-  /**
-   * Constructor for PhaseGEUniquac.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @param alpha an array of type double
-   * @param Dij an array of type double
-   * @param mixRule an array of {@link java.lang.String} objects
-   * @param intparam an array of type double
-   */
-  public PhaseGEUniquac(PhaseInterface phase, double[][] alpha, double[][] Dij, String[][] mixRule,
-      double[][] intparam) {
-    this.mixRule = mixRule;
-    this.alpha = alpha;
-    this.Dij = Dij;
-    this.intparam = intparam;
-    numberOfComponents = alpha[0].length;
-    componentArray = new ComponentGEUniquac[numberOfComponents];
-    if (!this.getClass().equals(PhaseGEUniquac.class)) {
-      return;
-    }
-    for (int i = 0; i < numberOfComponents; i++) {
-      componentArray[i] = new ComponentGEUniquac(phase.getComponent(i).getName(),
-          phase.getComponent(i).getNumberOfmoles(), phase.getComponent(i).getNumberOfMolesInPhase(),
-          phase.getComponent(i).getComponentNumber());
-    }
-  }
+    String[][] mixRule;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setAlpha(double[][] alpha) {
-    throw new UnsupportedOperationException("Unimplemented method 'setAlpha'");
-  }
+    double[][] intparam;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setDij(double[][] Dij) {
-    throw new UnsupportedOperationException("Unimplemented method 'setDij'");
-  }
+    double[][] Dij;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setDijT(double[][] DijT) {
-    throw new UnsupportedOperationException("Unimplemented method 'setDijT'");
-  }
+    double GE = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
-    super.addComponent(name, molesInPhase, compNumber);
-    componentArray[compNumber] = new ComponentGEUniquac(name, moles, molesInPhase, compNumber);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getGibbsEnergy() {
-    return R * temperature * numberOfMolesInPhase * (GE + Math.log(pressure));
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getExcessGibbsEnergy() {
-    // GE = getExcessGibbsEnergy(this, numberOfComponents, temperature, pressure,
-    // pt);
-    return GE;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getExcessGibbsEnergy(PhaseInterface phase, int numberOfComponents, double temperature, double pressure,
-      PhaseType pt) {
-    GE = 0;
-    for (int i = 0; i < numberOfComponents; i++) {
-      GE += phase.getComponent(i).getx() * Math.log(((ComponentGEInterface) componentArray[i]).getGamma(phase,
-          numberOfComponents, temperature, pressure, pt, alpha, Dij, intparam, mixRule));
+    /**
+     * Constructor for PhaseGEUniquac.
+     */
+    public PhaseGEUniquac() {
+        componentArray = new ComponentGEInterface[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
     }
 
-    return R * temperature * numberOfMolesInPhase * GE;
-  }
+    /**
+     * Constructor for PhaseGEUniquac.
+     *
+     * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
+     * @param alpha an array of type double
+     * @param Dij an array of type double
+     * @param mixRule an array of {@link java.lang.String} objects
+     * @param intparam an array of type double
+     */
+    public PhaseGEUniquac(PhaseInterface phase, double[][] alpha, double[][] Dij, String[][] mixRule, double[][] intparam) {
+        this.mixRule = mixRule;
+        this.alpha = alpha;
+        this.Dij = Dij;
+        this.intparam = intparam;
+        numberOfComponents = alpha[0].length;
+        componentArray = new ComponentGEUniquac[numberOfComponents];
+        if (!this.getClass().equals(PhaseGEUniquac.class)) {
+            return;
+        }
+        for (int i = 0; i < numberOfComponents; i++) {
+            componentArray[i] = new ComponentGEUniquac(phase.getComponent(i).getName(), phase.getComponent(i).getNumberOfmoles(), phase.getComponent(i).getNumberOfMolesInPhase(), phase.getComponent(i).getComponentNumber());
+        }
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double molarVolume(double pressure, double temperature, double A, double B, PhaseType pt)
-      throws IsNaNException, TooManyIterationsException {
-    throw new UnsupportedOperationException("Unimplemented method 'molarVolume'");
-  }
+    @Override
+    public void setAlpha(double[][] alpha) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setDij(double[][] Dij) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setDijT(double[][] DijT) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getGibbsEnergy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getExcessGibbsEnergy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getExcessGibbsEnergy(PhaseInterface phase, int numberOfComponents, double temperature, double pressure, PhaseType pt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double molarVolume(double pressure, double temperature, double A, double B, PhaseType pt) throws IsNaNException, TooManyIterationsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

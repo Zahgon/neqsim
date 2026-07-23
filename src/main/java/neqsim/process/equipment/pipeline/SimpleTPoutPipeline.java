@@ -27,85 +27,69 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version 2.0
  */
 public class SimpleTPoutPipeline extends Pipeline {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  boolean setTemperature = false;
-  protected double temperatureOutValue = 0;
-  protected double pressureOutValue = 0.0;
-  double dH = 0.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SimpleTPoutPipeline.
-   *
-   * @param name name of pipeline
-   */
-  public SimpleTPoutPipeline(String name) {
-    super(name);
-    this.adiabatic = false;
-  }
+    boolean setTemperature = false;
 
-  /**
-   * Constructor for SimpleTPoutPipeline.
-   *
-   * @param name name of pipeline
-   * @param inStream the inlet stream
-   */
-  public SimpleTPoutPipeline(String name, StreamInterface inStream) {
-    super(name, inStream);
-    this.adiabatic = false;
-  }
+    protected double temperatureOutValue = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setOutletTemperature(double temperature) {
-    this.temperatureOutValue = temperature;
-  }
+    protected double pressureOutValue = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setOutletPressure(double pressure) {
-    this.pressureOutValue = pressure;
-  }
+    double dH = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    system = inStream.getThermoSystem().clone();
-    double inletPressure = system.getPressure();
-    system.setTemperature(this.temperatureOutValue);
-    system.setPressure(this.pressureOutValue);
-    ThermodynamicOperations testOps = new ThermodynamicOperations(system);
-    testOps.TPflash();
-    outStream.setThermoSystem(system);
-    outStream.getThermoSystem().initProperties();
+    /**
+     * Constructor for SimpleTPoutPipeline.
+     *
+     * @param name name of pipeline
+     */
+    public SimpleTPoutPipeline(String name) {
+        super(name);
+        this.adiabatic = false;
+    }
 
-    // Calculate pressure drop
-    pressureDrop = inletPressure - this.pressureOutValue;
+    /**
+     * Constructor for SimpleTPoutPipeline.
+     *
+     * @param name name of pipeline
+     * @param inStream the inlet stream
+     */
+    public SimpleTPoutPipeline(String name, StreamInterface inStream) {
+        super(name, inStream);
+        this.adiabatic = false;
+    }
 
-    setCalculationIdentifier(id);
-  }
+    @Override
+    public void setOutletTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    outStream.getThermoSystem().display(name);
-    outStream.getThermoSystem().initPhysicalProperties();
-    System.out.println("Superficial velocity out gas : " + getSuperficialVelocity(0));
-    System.out.println("Superficial velocity out condensate : " + getSuperficialVelocity(1));
-    System.out.println("Superficial velocity out MEG/water : " + getSuperficialVelocity(2));
-  }
+    @Override
+    public void setOutletPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public FlowSystemInterface getPipe() {
-    return null;
-  }
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setInitialFlowPattern(String flowPattern) {
-    // Not applicable for simple T-P out pipeline
-  }
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public FlowSystemInterface getPipe() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setInitialFlowPattern(String flowPattern) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

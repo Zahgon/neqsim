@@ -3,7 +3,6 @@
  *
  * Created on 14. mai 2000, 21:27
  */
-
 package neqsim.thermo.component;
 
 import org.apache.logging.log4j.LogManager;
@@ -41,763 +40,419 @@ import neqsim.thermo.phase.PhaseInterface;
  * @author Even Solbraa
  */
 public abstract class ComponentEos extends Component implements ComponentEosInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  public double a = 1;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  public double b = 1;
+    public double a = 1;
 
-  /** Per-component OmegaA override. NaN means use the EOS default. */
-  protected double omegaAOverride = Double.NaN;
+    public double b = 1;
 
-  public double m = 0;
+    /**
+     * Per-component OmegaA override. NaN means use the EOS default.
+     */
+    protected double omegaAOverride = Double.NaN;
 
-  public double alpha = 0;
+    public double m = 0;
 
-  public double aT = 1;
+    public double alpha = 0;
 
-  /**
-   * Cached {@code Math.sqrt(aT)} for use by mixing-rule inner loops. Kept in sync with aT by init().
-   */
-  public double sqrtAT = 1;
+    public double aT = 1;
 
-  public double aDiffT = 0;
+    /**
+     * Cached {@code Math.sqrt(aT)} for use by mixing-rule inner loops. Kept in sync with aT by init().
+     */
+    public double sqrtAT = 1;
 
-  public double Bi = 0;
+    public double aDiffT = 0;
 
-  public double Ai = 0;
+    public double Bi = 0;
 
-  public double AiT = 0;
+    public double Ai = 0;
 
-  public double aDiffDiffT = 0;
+    public double AiT = 0;
 
-  public double[] Aij = new double[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
-  public double[] Bij = new double[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
-  protected double delta1 = 0;
+    public double aDiffDiffT = 0;
 
-  protected double delta2 = 0;
+    public double[] Aij = new double[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
 
-  protected double aDern = 0;
+    public double[] Bij = new double[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
 
-  protected double aDerT = 0;
+    protected double delta1 = 0;
 
-  protected double aDerTT = 0;
+    protected double delta2 = 0;
 
-  protected double aDerTn = 0;
+    protected double aDern = 0;
 
-  protected double bDern = 0;
+    protected double aDerT = 0;
 
-  protected double bDerTn = 0;
+    protected double aDerTT = 0;
 
-  protected double[] dAdndn = new double[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
-  protected double[] dBdndn = new double[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
-  private AttractiveTermInterface attractiveParameter;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(ComponentEos.class);
+    protected double aDerTn = 0;
 
-  /**
-   * Constructor for ComponentEos.
-   *
-   * @param name Name of component.
-   * @param moles Total number of moles of component.
-   * @param molesInPhase Number of moles in phase.
-   * @param compIndex Index number of component in phase object component array.
-   */
-  public ComponentEos(String name, double moles, double molesInPhase, int compIndex) {
-    super(name, moles, molesInPhase, compIndex);
-  }
+    protected double bDern = 0;
 
-  /**
-   * Constructor for ComponentEos.
-   *
-   * @param number a int. Not used.
-   * @param TC Critical temperature [K]
-   * @param PC Critical pressure [bara]
-   * @param M Molar mass
-   * @param a Acentric factor
-   * @param moles Total number of moles of component.
-   */
-  public ComponentEos(int number, double TC, double PC, double M, double a, double moles) {
-    super(number, TC, PC, M, a, moles);
-  }
+    protected double bDerTn = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public ComponentEos clone() {
-    ComponentEos clonedComponent = null;
-    try {
-      clonedComponent = (ComponentEos) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    protected double[] dAdndn = new double[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
+
+    protected double[] dBdndn = new double[ThermodynamicModelSettings.MAX_NUMBER_OF_COMPONENTS];
+
+    private AttractiveTermInterface attractiveParameter;
+
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(ComponentEos.class);
+
+    /**
+     * Constructor for ComponentEos.
+     *
+     * @param name Name of component.
+     * @param moles Total number of moles of component.
+     * @param molesInPhase Number of moles in phase.
+     * @param compIndex Index number of component in phase object component array.
+     */
+    public ComponentEos(String name, double moles, double molesInPhase, int compIndex) {
+        super(name, moles, molesInPhase, compIndex);
     }
 
-    clonedComponent.setAttractiveParameter(this.getAttractiveParameter().clone());
-
-    return clonedComponent;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void init(double temp, double pres, double totMoles, double beta, int initType) {
-    super.init(temp, pres, totMoles, beta, initType);
-    a = calca();
-    b = calcb();
-    aT = a * alpha(temp);
-    sqrtAT = aT > 0 ? Math.sqrt(aT) : 0.0;
-    if (initType >= 2) {
-      aDiffT = diffaT(temp);
-      aDiffDiffT = diffdiffaT(temp);
+    /**
+     * Constructor for ComponentEos.
+     *
+     * @param number a int. Not used.
+     * @param TC Critical temperature [K]
+     * @param PC Critical pressure [bara]
+     * @param M Molar mass
+     * @param a Acentric factor
+     * @param moles Total number of moles of component.
+     */
+    public ComponentEos(int number, double TC, double PC, double M, double a, double moles) {
+        super(number, TC, PC, M, a, moles);
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void Finit(PhaseInterface phase, double temp, double pres, double totMoles, double beta,
-      int numberOfComponents, int initType) {
-    Bi = phase.calcBi(componentNumber, phase, temp, pres, numberOfComponents);
-    Ai = phase.calcAi(componentNumber, phase, temp, pres, numberOfComponents);
-    if (initType >= 2) {
-      AiT = phase.calcAiT(componentNumber, phase, temp, pres, numberOfComponents);
+    @Override
+    public ComponentEos clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double totVol = phase.getMolarVolume() * phase.getNumberOfMolesInPhase();
-    voli = -(-R * temp * dFdNdV(phase, numberOfComponents, temp, pres)
-        + R * temp / (phase.getMolarVolume() * phase.getNumberOfMolesInPhase()))
-        / (-R * temp * phase.dFdVdV() - phase.getNumberOfMolesInPhase() * R * temp / (totVol * totVol));
 
-    if (initType >= 3) {
-      for (int j = 0; j < numberOfComponents; j++) {
-        Aij[j] = phase.calcAij(componentNumber, j, phase, temp, pres, numberOfComponents);
-        Bij[j] = phase.calcBij(componentNumber, j, phase, temp, pres, numberOfComponents);
-      }
+    @Override
+    public void init(double temp, double pres, double totMoles, double beta, int initType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setAttractiveTerm(int i) {
-    attractiveTermNumber = i;
-    if (i == 0) {
-      setAttractiveParameter(new AttractiveTermSrk(this));
-    } else if (i == 1) {
-      setAttractiveParameter(new AttractiveTermPr(this));
-    } else if (i == 2) {
-      setAttractiveParameter(new AttractiveTermSchwartzentruber(this, getSchwartzentruberParams()));
-    } else if (i == 3) {
-      setAttractiveParameter(new AttractiveTermMollerup(this, getSchwartzentruberParams()));
-    } else if (i == 4) {
-      setAttractiveParameter(new AttractiveTermMatCop(this, getMatiascopemanParams()));
-    } else if (i == 5) {
-      setAttractiveParameter(new AttractiveTermRk(this));
-    } else if (i == 6) {
-      setAttractiveParameter(new AttractiveTermPr1978(this));
-    } else if (i == 7) {
-      setAttractiveParameter(new AttractiveTermPrDelft1998(this));
-    } else if (i == 8) {
-      setAttractiveParameter(new AttractiveTermPrGassem2001(this));
-    } else if (i == 9) {
-      setAttractiveParameter(new AttractiveTermPrDanesh(this));
-    } else if (i == 10) {
-      setAttractiveParameter(new AttractiveTermGERG(this));
-    } else if (i == 11) {
-      setAttractiveParameter(new AttractiveTermTwuCoon(this));
-    } else if (i == 12) {
-      setAttractiveParameter(new AttractiveTermTwuCoonParam(this, getTwuCoonParams()));
-    } else if (i == 13) {
-      setAttractiveParameter(new AttractiveTermMatCopPR(this, getMatiascopemanParamsPR()));
-    } else if (i == 14) {
-      setAttractiveParameter(new AttractiveTermTwu(this));
-    } else if (i == 15) {
-      setAttractiveParameter(new AttractiveTermCPAstatoil(this));
-    } else if (i == 16) {
-      setAttractiveParameter(new AttractiveTermUMRPRU(this));
-    } else if (i == 17) {
-      setAttractiveParameter(new AttractiveTermMatCopPRUMR(this));
-    } else if (i == 18) {
-      if (componentName.equals("mercury")) {
-        setAttractiveParameter(new AttractiveTermTwuCoonStatoil(this, getTwuCoonParams()));
-      } else {
-        setAttractiveParameter(new AttractiveTermSrk(this));
-      }
-    } else if (i == 19) {
-      setAttractiveParameter(new AtractiveTermMatCopPRUMRNew(this, getMatiascopemanParamsUMRPRU()));
-    } else if (i == 20) {
-      setAttractiveParameter(new AttractiveTermSoreideWhitson(this));
-    } else if (i == 21) {
-      setAttractiveParameter(new AttractiveTermPrLeeKesler(this));
-    } else if (i == 22) {
-      setAttractiveParameter(new AttractiveTermMatCop5PRUMR(this, getMatiascopemanParamsUMRCPA()));
-    } else {
-      logger.error("error selecting an alpha formulation term");
-      logger.info("ok setting alpha function");
+    @Override
+    public void Finit(PhaseInterface phase, double temp, double pres, double totMoles, double beta, int numberOfComponents, int initType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public AttractiveTermInterface getAttractiveTerm() {
-    return this.getAttractiveParameter();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double geta() {
-    return a;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getb() {
-    return b;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double dFdN(PhaseInterface phase, int numberOfComponents, double temperature, double pressure) {
-    return phase.Fn() + phase.FB() * getBi() + phase.FD() * getAi();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double dFdNdT(PhaseInterface phase, int numberOfComponents, double temperature, double pressure) {
-    return (phase.FBT() + phase.FBD() * phase.getAT()) * getBi() + phase.FDT() * getAi() + phase.FD() * getAiT();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double dFdNdV(PhaseInterface phase, int numberOfComponents, double temperature, double pressure) {
-    return phase.FnV() + phase.FBV() * getBi() + phase.FDV() * getAi();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double dFdNdN(int j, PhaseInterface phase, int numberOfComponents, double temperature, double pressure) {
-    ComponentEosInterface[] comp_Array = (ComponentEosInterface[]) phase.getcomponentArray();
-    return phase.FnB() * (getBi() + comp_Array[j].getBi())
-        + phase.FBD() * (getBi() * comp_Array[j].getAi() + comp_Array[j].getBi() * getAi()) + phase.FB() * getBij(j)
-        + phase.FBB() * getBi() * comp_Array[j].getBi() + phase.FD() * getAij(j);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getAi() {
-    return Ai;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getAiT() {
-    return AiT;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getBi() {
-    return Bi;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getBij(int j) {
-    return Bij[j];
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getAij(int j) {
-    return Aij[j];
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getaDiffT() {
-    return aDiffT;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getaDiffDiffT() {
-    return aDiffDiffT;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getaT() {
-    return aT;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double fugcoef(PhaseInterface phase) {
-    double temperature = phase.getTemperature();
-    double pressure = phase.getPressure();
-    double logFugacityCoefficient = dFdN(phase, phase.getNumberOfComponents(), temperature, pressure)
-        - Math.log(pressure * phase.getMolarVolume() / (R * temperature));
-    fugacityCoefficient = Math.exp(logFugacityCoefficient);
-    return fugacityCoefficient;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double logfugcoefdP(PhaseInterface phase) {
-    double temperature = phase.getTemperature();
-    double pressure = phase.getPressure();
-    dfugdp = getVoli() / R / temperature - 1.0 / pressure;
-    return dfugdp;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double logfugcoefdT(PhaseInterface phase) {
-    double temperature = phase.getTemperature();
-    double pressure = phase.getPressure();
-    int numberOfComponents = phase.getNumberOfComponents();
-    dfugdt = (this.dFdNdT(phase, numberOfComponents, temperature, pressure) + 1.0 / temperature
-        - getVoli() / R / temperature * (-R * temperature * phase.dFdTdV() + pressure / temperature));
-    return dfugdt;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double[] logfugcoefdN(PhaseInterface phase) {
-    double temperature = phase.getTemperature();
-    double pressure = phase.getPressure();
-    int numberOfComponents = phase.getNumberOfComponents();
-    ComponentEosInterface[] comp_Array = (ComponentEosInterface[]) phase.getComponents();
-
-    for (int i = 0; i < numberOfComponents; i++) {
-      // System.out.println("dfdndn " + dFdNdN(i, phase, numberOfComponents,
-      // temperature, pressure) + " n " + phase.getNumberOfMolesInPhase() + " voli " +
-      // getVoli()/R/temperature + " dFdNdV " + comp_Array[i].dFdNdV(phase,
-      // numberOfComponents, temperature, pressure));
-      dfugdn[i] = (this.dFdNdN(i, phase, numberOfComponents, temperature, pressure)
-          + 1.0 / phase.getNumberOfMolesInPhase()
-          - getVoli() / R / temperature
-              * (-R * temperature * comp_Array[i].dFdNdV(phase, numberOfComponents, temperature, pressure)
-                  + R * temperature / phase.getTotalVolume()));
-      // System.out.println("dfugdn " + dfugdn[i]);
-      // System.out.println("dFdndn " + dFdNdN(i, phase, numberOfComponents,
-      // temperature, pressure) + " voli " + voli + " dFdvdn " +
-      // comp_Array[i].dFdNdV(phase, numberOfComponents, temperature, pressure) + "
-      // dfugdn " + dfugdn[i]);
-      dfugdx[i] = dfugdn[i] * phase.getNumberOfMolesInPhase();
+    @Override
+    public void setAttractiveTerm(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // System.out.println("diffN: " + 1 + dfugdn[0]);
-    return dfugdn;
-  }
 
-  // Method added by Neeraj
-  /*
+    @Override
+    public AttractiveTermInterface getAttractiveTerm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double geta() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getb() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdN(PhaseInterface phase, int numberOfComponents, double temperature, double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdNdT(PhaseInterface phase, int numberOfComponents, double temperature, double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdNdV(PhaseInterface phase, int numberOfComponents, double temperature, double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double dFdNdN(int j, PhaseInterface phase, int numberOfComponents, double temperature, double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getAi() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getAiT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getBi() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getBij(int j) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getAij(int j) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getaDiffT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getaDiffDiffT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getaT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double fugcoef(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double logfugcoefdP(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double logfugcoefdT(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double[] logfugcoefdN(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // Method added by Neeraj
+    /*
    * public double getdfugdn(int i){ double[] dfugdnv = this.logfugcoefdN(phase); //return 0.0001; return dfugdnv[i]; }
    */
-  // Added By Neeraj
-  /** {@inheritDoc} */
-  @Override
-  public double logfugcoefdNi(PhaseInterface phase, int k) {
-    double temperature = phase.getTemperature();
-    double pressure = phase.getPressure();
-    int numberOfComponents = phase.getNumberOfComponents();
-    double vol;
-    double voli;
-    ComponentEosInterface[] comp_Array = (ComponentEosInterface[]) phase.getcomponentArray();
-    vol = phase.getMolarVolume();
-    voli = getVoli();
+    // Added By Neeraj
+    @Override
+    public double logfugcoefdNi(PhaseInterface phase, int k) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    dfugdn[k] = (this.dFdNdN(k, phase, numberOfComponents, temperature, pressure)
-        + 1.0 / phase.getNumberOfMolesInPhase()
-        - voli / R / temperature
-            * (-R * temperature * comp_Array[k].dFdNdV(phase, numberOfComponents, temperature, pressure)
-                + R * temperature / (vol * phase.getNumberOfMolesInPhase())));
-    dfugdx[k] = dfugdn[k] * (phase.getNumberOfMolesInPhase());
-    // System.out.println("Main dfugdn "+dfugdn[k]);
-    return dfugdn[k];
-  }
+    @Override
+    public double getAder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getAder() {
-    return aDern;
-  }
+    @Override
+    public void setAder(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setAder(double val) {
-    aDern = val;
-  }
+    @Override
+    public double getdAdndn(int j) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getdAdndn(int j) {
-    return dAdndn[j];
-  }
+    @Override
+    public void setdAdndn(int jComp, double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setdAdndn(int jComp, double val) {
-    dAdndn[jComp] = val;
-  }
+    @Override
+    public void setdAdT(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setdAdT(double val) {
-    aDerT = val;
-  }
+    @Override
+    public double getdAdT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getdAdT() {
-    return aDerT;
-  }
+    @Override
+    public void setdAdTdn(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setdAdTdn(double val) {
-    aDerTn = val;
-  }
+    @Override
+    public double getdAdTdn() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getdAdTdn() {
-    return aDerTn;
-  }
+    public double getdAdTdT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getdAdTdT.
-   *
-   * @return a double
-   */
-  public double getdAdTdT() {
-    return aDerTT;
-  }
+    @Override
+    public void setdAdTdT(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setdAdTdT(double val) {
-    aDerTT = val;
-  }
+    @Override
+    public double getBder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getBder() {
-    return bDern;
-  }
+    @Override
+    public void setBder(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setBder(double val) {
-    bDern = val;
-  }
+    @Override
+    public double getdBdndn(int j) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getdBdndn(int j) {
-    return dBdndn[j];
-  }
+    @Override
+    public void setdBdndn(int jComp, double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setdBdndn(int jComp, double val) {
-    dBdndn[jComp] = val;
-  }
+    @Override
+    public double getdBdT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getdBdT() {
-    return 0.0;
-  }
+    @Override
+    public void setdBdTdT(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setdBdTdT(double val) {
-  }
+    @Override
+    public double getdBdndT() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getdBdndT() {
-    return bDerTn;
-  }
+    @Override
+    public void setdBdndT(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setdBdndT(double val) {
-    bDerTn = val;
-  }
+    public double alpha(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * alpha.
-   *
-   * @param temperature a double
-   * @return a double
-   */
-  public double alpha(double temperature) {
-    return getAttractiveParameter().alpha(temperature);
-  }
+    @Override
+    public double aT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double aT(double temperature) {
-    return getAttractiveParameter().aT(temperature);
-  }
+    public double diffalphaT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * diffalphaT.
-   *
-   * @param temperature a double
-   * @return a double
-   */
-  public double diffalphaT(double temperature) {
-    return getAttractiveParameter().diffalphaT(temperature);
-  }
+    public double diffdiffalphaT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * diffdiffalphaT.
-   *
-   * @param temperature a double
-   * @return a double
-   */
-  public double diffdiffalphaT(double temperature) {
-    return getAttractiveParameter().diffdiffalphaT(temperature);
-  }
+    @Override
+    public double diffaT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double diffaT(double temperature) {
-    return getAttractiveParameter().diffaT(temperature);
-  }
+    @Override
+    public double diffdiffaT(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double diffdiffaT(double temperature) {
-    return getAttractiveParameter().diffdiffaT(temperature);
-  }
+    @Override
+    public double[] getDeltaEosParameters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double[] getDeltaEosParameters() {
-    double[] param = { delta1, delta2 };
-    return param;
-  }
+    @Override
+    public void seta(double a) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void seta(double a) {
-    this.a = a;
-  }
+    public void setOmegaA(double omegaA) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Override the OmegaA parameter used in {@link #calca()}. Once set, every call to {@code calca()} (including those
-   * triggered by {@code init()}) will use this value instead of the EOS class default. Use {@code Double.NaN} to revert
-   * to the EOS default.
-   *
-   * @param omegaA the OmegaA value, e.g. 0.45724 for PR or 0.42748 for SRK.
-   */
-  public void setOmegaA(double omegaA) {
-    this.omegaAOverride = omegaA;
-  }
+    public boolean hasOmegaAOverride() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns true when a per-component OmegaA override has been set via {@link #setOmegaA}.
-   *
-   * @return true if an OmegaA override is active
-   */
-  public boolean hasOmegaAOverride() {
-    return !Double.isNaN(omegaAOverride);
-  }
+    public double getOmegaAOverride() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the active OmegaA value, or {@code Double.NaN} when no override has been set.
-   *
-   * @return active OmegaA override, or NaN
-   */
-  public double getOmegaAOverride() {
-    return omegaAOverride;
-  }
+    @Override
+    public void setb(double b) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setb(double b) {
-    this.b = b;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public abstract double calca();
-
-  /** {@inheritDoc} */
-  @Override
-  public abstract double calcb();
-
-  /** {@inheritDoc} */
-  @Override
-  public double getSurfaceTenisionInfluenceParameter(double temperature) {
-    /*
-     * double a_inf = -3.471 + 4.927 * getCriticalCompressibilityFactor() + 13.085 *
-     * Math.pow(getCriticalCompressibilityFactor(), 2.0) - 2.067 * getAcentricFactor() + 1.891 *
-     * Math.pow(getAcentricFactor(), 2.0); double b_inf = -1.690 + 2.311 * getCriticalCompressibilityFactor() + 5.644 *
-     * Math.pow(getCriticalCompressibilityFactor(), 2.0) - 1.027 * getAcentricFactor() + 1.424 *
-     * Math.pow(getAcentricFactor(), 2.0); double c_inf = -0.318 + 0.299 * getCriticalCompressibilityFactor() + 1.710 *
-     * Math.pow(getCriticalCompressibilityFactor(), 2.0) - 0.174 * getAcentricFactor() + 0.157 *
-     * Math.pow(getAcentricFactor(), 2.0);
+    /**
+     * {@inheritDoc}
      */
+    @Override
+    public abstract double calca();
 
-    double TR = 1.0 - temperature / getTC();
-    TR = Math.max(TR, 1e-6);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public abstract double calcb();
 
-    // double scale1 = aT * 1e-5 * Math.pow(b * 1e-5, 2.0 / 3.0) * Math.exp(a_inf +
-    // b_inf *
-    // Math.log(TR) + c_inf * (Math.pow(Math.log(TR), 2.0))) /
-    // Math.pow(ThermodynamicConstantsInterface.avagadroNumber, 8.0 / 3.0);
-
-    // System.out.println("scale1 " + scale1);
-    // return scale1;
-    // getAttractiveTerm().alpha(temperature)*1e-5 * Math.pow(b*1e-5, 2.0 / 3.0) *
-    // Math.exp(a_inf + b_inf * Math.log(TR) + c_inf * (Math.pow(Math.log(TR),
-    // 2.0)))/ Math.pow(ThermodynamicConstantsInterface.avagadroNumber, 8.0 / 3.0);
-
-    double AA = -1.0e-16 / (1.2326 + 1.3757 * getAcentricFactor());
-    double BB = 1.0e-16 / (0.9051 + 1.541 * getAcentricFactor());
-
-    // double scale2 = getAttractiveTerm().alpha(temperature) * 1e-5 * Math.pow(b *
-    // 1e-5, 2.0 /
-    // 3.0) * (AA * TR + BB);
-    // System.out.println("scale2 " + scale2);
-    return aT * 1e-5 * Math.pow(b * 1e-5, 2.0 / 3.0) * (AA * TR + BB);
-    // Math.pow(ThermodynamicConstantsInterface.avagadroNumber, // 2.0 / 3.0);
-  }
-
-  /**
-   * getAresnTV.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @return a double
-   */
-  public double getAresnTV(PhaseInterface phase) {
-    return R * phase.getTemperature()
-        * dFdN(phase, phase.getNumberOfComponents(), phase.getTemperature(), phase.getPressure());
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getChemicalPotential(PhaseInterface phase) {
-    double entalp = getHID(phase.getTemperature()) * numberOfMolesInPhase;
-    double entrop = numberOfMolesInPhase * getIdEntropy(phase.getTemperature());
-    // double chempot = ((entalp - phase.getTemperature() * entrop) +
-    // numberOfMolesInPhase * R *
-    // phase.getTemperature() * Math.log(numberOfMolesInPhase * R *
-    // phase.getTemperature() /
-    // phase.getVolume() / referencePressure) + getAresnTV(phase) *
-    // numberOfMolesInPhase) /
-    // numberOfMolesInPhase;
-
-    // double chempot2 = super.getChemicalPotential(phase);
-    // System.out.println("d " + chempot + " " + chempot2);
-    return ((entalp - phase.getTemperature() * entrop)
-        + numberOfMolesInPhase * R * phase.getTemperature()
-            * Math.log(numberOfMolesInPhase * R * phase.getTemperature() / phase.getVolume() / referencePressure)
-        + getAresnTV(phase) * numberOfMolesInPhase) / numberOfMolesInPhase;
-    // return dF;
-  }
-
-  /**
-   * getdUdnSV.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @return a double
-   */
-  public double getdUdnSV(PhaseInterface phase) {
-    return getChemicalPotential(phase);
-  }
-
-  /**
-   * getdUdSdnV.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @return a double
-   */
-  public double getdUdSdnV(PhaseInterface phase) {
-    return -1.0 / phase.FTT()
-        * dFdNdT(phase, phase.getNumberOfComponents(), phase.getTemperature(), phase.getPressure());
-  }
-
-  /**
-   * getdUdVdnS.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @return a double
-   */
-  public double getdUdVdnS(PhaseInterface phase) {
-    return 1.0 / phase.FTT()
-        * dFdNdV(phase, phase.getNumberOfComponents(), phase.getTemperature(), phase.getPressure());
-  }
-
-  /**
-   * getdUdndnSV.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @param compNumb1 a int
-   * @param compNumb2 a int
-   * @return a double
-   */
-  public double getdUdndnSV(PhaseInterface phase, int compNumb1, int compNumb2) {
-    return dFdNdN(compNumb2, phase, phase.getNumberOfComponents(), phase.getTemperature(), phase.getPressure())
-        - dFdNdT(phase, phase.getNumberOfComponents(), phase.getTemperature(), phase.getPressure()) * 1.0 / phase.FTT();
-    // * phase.getComponent(compNumb2).getF;
-  }
-
-  /**
-   * Getter for the field <code>attractiveParameter</code>.
-   *
-   * @return a {@link neqsim.thermo.component.attractiveeosterm.AttractiveTermInterface} object
-   */
-  public AttractiveTermInterface getAttractiveParameter() {
-    return attractiveParameter;
-  }
-
-  /**
-   * Setter for the field <code>attractiveParameter</code>.
-   *
-   * @param attractiveParameter a {@link neqsim.thermo.component.attractiveeosterm.AttractiveTermInterface} object
-   */
-  public void setAttractiveParameter(AttractiveTermInterface attractiveParameter) {
-    this.attractiveParameter = attractiveParameter;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
+    @Override
+    public double getSurfaceTenisionInfluenceParameter(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (obj == null || getClass() != obj.getClass()) {
-      return false;
+
+    public double getAresnTV(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ComponentEos other = (ComponentEos) obj;
-    boolean result = true;
-    result = result && Double.compare(a, other.a) == 0;
-    result = result && Double.compare(b, other.b) == 0;
-    result = result && Double.compare(m, other.m) == 0;
-    result = result && Double.compare(alpha, other.alpha) == 0;
-    result = result && Double.compare(aT, other.aT) == 0;
-    result = result && Double.compare(aDiffT, other.aDiffT) == 0;
-    result = result && Double.compare(Bi, other.Bi) == 0;
-    result = result && Double.compare(Ai, other.Ai) == 0;
-    result = result && Double.compare(AiT, other.AiT) == 0;
-    result = result && Double.compare(aDiffDiffT, other.aDiffDiffT) == 0;
-    result = result && Double.compare(delta1, other.delta1) == 0;
-    result = result && Double.compare(delta2, other.delta2) == 0;
-    result = result && Double.compare(aDern, other.aDern) == 0;
-    result = result && Double.compare(aDerT, other.aDerT) == 0;
-    result = result && Double.compare(aDerTT, other.aDerTT) == 0;
-    result = result && Double.compare(aDerTn, other.aDerTn) == 0;
-    result = result && Double.compare(bDern, other.bDern) == 0;
-    result = result && Double.compare(bDerTn, other.bDerTn) == 0;
-    result = result && java.util.Arrays.equals(Aij, other.Aij);
-    result = result && java.util.Arrays.equals(Bij, other.Bij);
-    result = result && java.util.Arrays.equals(dAdndn, other.dAdndn);
-    result = result && java.util.Arrays.equals(dBdndn, other.dBdndn);
-    result = result && (attractiveParameter == null ? other.attractiveParameter == null
-        : attractiveParameter.equals(other.attractiveParameter));
-    result = result && super.equals(obj);
-    return result;
-  }
+
+    @Override
+    public double getChemicalPotential(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getdUdnSV(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getdUdSdnV(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getdUdVdnS(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getdUdndnSV(PhaseInterface phase, int compNumb1, int compNumb2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public AttractiveTermInterface getAttractiveParameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setAttractiveParameter(AttractiveTermInterface attractiveParameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

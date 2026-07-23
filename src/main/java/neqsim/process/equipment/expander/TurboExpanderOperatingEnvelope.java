@@ -34,255 +34,158 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version 1.0
  */
 public class TurboExpanderOperatingEnvelope implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Logger object for class. */
-  static final Logger logger = LogManager.getLogger(TurboExpanderOperatingEnvelope.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** The machine to sweep. */
-  private TurboExpanderCompressor machine = null;
+    /**
+     * Logger object for class.
+     */
+    static final Logger logger = LogManager.getLogger(TurboExpanderOperatingEnvelope.class);
 
-  /** Inlet pressure grid in bara. */
-  private double[] inletPressures = null;
+    /**
+     * The machine to sweep.
+     */
+    private TurboExpanderCompressor machine = null;
 
-  /** Feed flow grid in kg/hr. */
-  private double[] flowRates = null;
+    /**
+     * Inlet pressure grid in bara.
+     */
+    private double[] inletPressures = null;
 
-  /** Compressor surge Q/N ratio limit (operating below this is surge). */
-  private double surgeQnLimit = 0.6;
+    /**
+     * Feed flow grid in kg/hr.
+     */
+    private double[] flowRates = null;
 
-  /** Maximum allowable shaft speed in rpm for the feasibility check. */
-  private double maxAllowableSpeed = 8950.0;
+    /**
+     * Compressor surge Q/N ratio limit (operating below this is surge).
+     */
+    private double surgeQnLimit = 0.6;
 
-  /** Minimum allowable shaft speed in rpm for the feasibility check. */
-  private double minAllowableSpeed = 1100.0;
+    /**
+     * Maximum allowable shaft speed in rpm for the feasibility check.
+     */
+    private double maxAllowableSpeed = 8950.0;
 
-  // --- Result grids [pressure index][flow index] ---
-  /** Feasibility grid. */
-  private boolean[][] feasibility = null;
-  /** Surge-margin grid (dimensionless). */
-  private double[][] surgeMargin = null;
-  /** Cold-end (expander outlet) temperature grid in deg C. */
-  private double[][] coldEndTemperature = null;
-  /** Hydrate-margin grid in deg C. */
-  private double[][] hydrateMargin = null;
-  /** Shaft-speed grid in rpm. */
-  private double[][] shaftSpeed = null;
+    /**
+     * Minimum allowable shaft speed in rpm for the feasibility check.
+     */
+    private double minAllowableSpeed = 1100.0;
 
-  /**
-   * Default constructor.
-   */
-  public TurboExpanderOperatingEnvelope() {
-  }
+    // --- Result grids [pressure index][flow index] ---
+    /**
+     * Feasibility grid.
+     */
+    private boolean[][] feasibility = null;
 
-  /**
-   * Constructs an operating-envelope sweep for the given machine.
-   *
-   * @param machine the turbo-expander-compressor to sweep
-   */
-  public TurboExpanderOperatingEnvelope(TurboExpanderCompressor machine) {
-    this.machine = machine;
-  }
+    /**
+     * Surge-margin grid (dimensionless).
+     */
+    private double[][] surgeMargin = null;
 
-  /**
-   * Set the inlet pressure and feed flow grids for the sweep.
-   *
-   * @param inletPressures inlet pressure grid in bara
-   * @param flowRates feed flow grid in kg/hr
-   */
-  public void setGrid(double[] inletPressures, double[] flowRates) {
-    this.inletPressures = inletPressures == null ? null
-        : java.util.Arrays.copyOf(inletPressures, inletPressures.length);
-    this.flowRates = flowRates == null ? null : java.util.Arrays.copyOf(flowRates, flowRates.length);
-  }
+    /**
+     * Cold-end (expander outlet) temperature grid in deg C.
+     */
+    private double[][] coldEndTemperature = null;
 
-  /**
-   * Run the two-dimensional sweep and populate the result grids. The machine inlet stream is set to each pressure/flow
-   * combination, the model is run, and the feasibility, surge margin, cold-end temperature and hydrate margin are
-   * recorded.
-   *
-   * @throws IllegalStateException if the machine or grid has not been configured
-   */
-  public void run() {
-    if (machine == null) {
-      throw new IllegalStateException("TurboExpanderOperatingEnvelope: machine not set");
+    /**
+     * Hydrate-margin grid in deg C.
+     */
+    private double[][] hydrateMargin = null;
+
+    /**
+     * Shaft-speed grid in rpm.
+     */
+    private double[][] shaftSpeed = null;
+
+    /**
+     * Default constructor.
+     */
+    public TurboExpanderOperatingEnvelope() {
     }
-    if (inletPressures == null || flowRates == null) {
-      throw new IllegalStateException("TurboExpanderOperatingEnvelope: grid not set");
+
+    /**
+     * Constructs an operating-envelope sweep for the given machine.
+     *
+     * @param machine the turbo-expander-compressor to sweep
+     */
+    public TurboExpanderOperatingEnvelope(TurboExpanderCompressor machine) {
+        this.machine = machine;
     }
-    int nP = inletPressures.length;
-    int nF = flowRates.length;
-    feasibility = new boolean[nP][nF];
-    surgeMargin = new double[nP][nF];
-    coldEndTemperature = new double[nP][nF];
-    hydrateMargin = new double[nP][nF];
-    shaftSpeed = new double[nP][nF];
 
-    StreamInterface inlet = machine.getInletStream();
-    StreamInterface compFeed = machine.getCompressorFeedStream();
+    public void setGrid(double[] inletPressures, double[] flowRates) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    for (int i = 0; i < nP; i++) {
-      for (int j = 0; j < nF; j++) {
-        double pressure = inletPressures[i];
-        double flow = flowRates[j];
-        boolean feasible = false;
-        double margin = Double.NaN;
-        double coldT = Double.NaN;
-        double hydMargin = Double.NaN;
-        double speed = Double.NaN;
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Compute the hydrate margin (stream temperature minus hydrate formation temperature) for the expander outlet stream.
+     * Returns {@link Double#NaN} when the fluid carries no water or the hydrate calculation does not converge.
+     *
+     * @param stream the expander outlet stream
+     * @return the hydrate margin in deg C, or {@link Double#NaN} if not available
+     */
+    private double calcHydrateMargin(StreamInterface stream) {
         try {
-          inlet.setPressure(pressure, "bara");
-          inlet.setFlowRate(flow, "kg/hr");
-          inlet.run();
-          if (compFeed != null && compFeed != inlet) {
-            compFeed.setPressure(compFeed.getPressure("bara"), "bara");
-            compFeed.run();
-          }
-          machine.run();
-          speed = machine.getSpeed();
-          feasible = speed > minAllowableSpeed && speed < maxAllowableSpeed;
-          double qnComp = machine.getQNratiocompressor();
-          margin = (qnComp - surgeQnLimit) / surgeQnLimit;
-          StreamInterface expOut = machine.getExpanderOutletStream();
-          coldT = expOut.getTemperature("C");
-          hydMargin = calcHydrateMargin(expOut);
+            SystemInterface fluid = stream.getFluid().clone();
+            if (!fluid.getPhase(0).hasComponent("water")) {
+                return Double.NaN;
+            }
+            double streamTempC = stream.getTemperature("C");
+            ThermodynamicOperations ops = new ThermodynamicOperations(fluid);
+            ops.hydrateFormationTemperature();
+            double hydrateTempC = fluid.getTemperature("C");
+            return streamTempC - hydrateTempC;
         } catch (Exception ex) {
-          logger.debug("Envelope point P=" + pressure + " flow=" + flow + " failed", ex);
+            logger.debug("Hydrate margin not available", ex);
+            return Double.NaN;
         }
-        feasibility[i][j] = feasible;
-        surgeMargin[i][j] = margin;
-        coldEndTemperature[i][j] = coldT;
-        hydrateMargin[i][j] = hydMargin;
-        shaftSpeed[i][j] = speed;
-      }
     }
-  }
 
-  /**
-   * Compute the hydrate margin (stream temperature minus hydrate formation temperature) for the expander outlet stream.
-   * Returns {@link Double#NaN} when the fluid carries no water or the hydrate calculation does not converge.
-   *
-   * @param stream the expander outlet stream
-   * @return the hydrate margin in deg C, or {@link Double#NaN} if not available
-   */
-  private double calcHydrateMargin(StreamInterface stream) {
-    try {
-      SystemInterface fluid = stream.getFluid().clone();
-      if (!fluid.getPhase(0).hasComponent("water")) {
-        return Double.NaN;
-      }
-      double streamTempC = stream.getTemperature("C");
-      ThermodynamicOperations ops = new ThermodynamicOperations(fluid);
-      ops.hydrateFormationTemperature();
-      double hydrateTempC = fluid.getTemperature("C");
-      return streamTempC - hydrateTempC;
-    } catch (Exception ex) {
-      logger.debug("Hydrate margin not available", ex);
-      return Double.NaN;
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Build a map of the operating-envelope results suitable for JSON export and reporting.
-   *
-   * @return an ordered map of the grid axes and result grids
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<>();
-    map.put("inletPressures_bara", inletPressures);
-    map.put("flowRates_kghr", flowRates);
-    map.put("feasibility", feasibility);
-    map.put("surgeMargin", surgeMargin);
-    map.put("coldEndTemperature_C", coldEndTemperature);
-    map.put("hydrateMargin_C", hydrateMargin);
-    map.put("shaftSpeed_rpm", shaftSpeed);
-    map.put("surgeQnLimit", surgeQnLimit);
-    return map;
-  }
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serialise the operating-envelope results to JSON.
-   *
-   * @return a pretty-printed JSON string of the envelope result grids
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(toMap());
-  }
+    // --- Getters / setters ---
+    public boolean[][] getFeasibility() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // --- Getters / setters ---
+    public double[][] getSurgeMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the feasibility grid.
-   *
-   * @return the feasibility grid [pressure index][flow index], or {@code null} if not yet run
-   */
-  public boolean[][] getFeasibility() {
-    return feasibility;
-  }
+    public double[][] getColdEndTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the surge-margin grid.
-   *
-   * @return the surge-margin grid [pressure index][flow index], or {@code null} if not yet run
-   */
-  public double[][] getSurgeMargin() {
-    return surgeMargin;
-  }
+    public double[][] getHydrateMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the cold-end temperature grid.
-   *
-   * @return the cold-end temperature grid in deg C, or {@code null} if not yet run
-   */
-  public double[][] getColdEndTemperature() {
-    return coldEndTemperature;
-  }
+    public double[][] getShaftSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the hydrate-margin grid.
-   *
-   * @return the hydrate-margin grid in deg C, or {@code null} if not yet run
-   */
-  public double[][] getHydrateMargin() {
-    return hydrateMargin;
-  }
+    public void setMachine(TurboExpanderCompressor machine) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the shaft-speed grid.
-   *
-   * @return the shaft-speed grid in rpm, or {@code null} if not yet run
-   */
-  public double[][] getShaftSpeed() {
-    return shaftSpeed;
-  }
+    public void setSurgeQnLimit(double surgeQnLimit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the machine to sweep.
-   *
-   * @param machine the turbo-expander-compressor
-   */
-  public void setMachine(TurboExpanderCompressor machine) {
-    this.machine = machine;
-  }
-
-  /**
-   * Set the compressor surge Q/N ratio limit used for the surge-margin calculation.
-   *
-   * @param surgeQnLimit the surge Q/N ratio limit
-   */
-  public void setSurgeQnLimit(double surgeQnLimit) {
-    this.surgeQnLimit = surgeQnLimit;
-  }
-
-  /**
-   * Set the allowable shaft-speed range for the feasibility check.
-   *
-   * @param minAllowableSpeed the minimum allowable speed in rpm
-   * @param maxAllowableSpeed the maximum allowable speed in rpm
-   */
-  public void setSpeedLimits(double minAllowableSpeed, double maxAllowableSpeed) {
-    this.minAllowableSpeed = minAllowableSpeed;
-    this.maxAllowableSpeed = maxAllowableSpeed;
-  }
+    public void setSpeedLimits(double minAllowableSpeed, double maxAllowableSpeed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

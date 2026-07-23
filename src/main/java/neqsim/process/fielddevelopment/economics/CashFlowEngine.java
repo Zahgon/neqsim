@@ -83,1111 +83,685 @@ import java.util.Map;
  * @see NorwegianTaxModel
  */
 public class CashFlowEngine implements Serializable {
-  private static final long serialVersionUID = 1001L;
 
-  // ============================================================================
-  // DEFAULT CONSTANTS
-  // ============================================================================
-
-  /** Default discount rate (8%). */
-  public static final double DEFAULT_DISCOUNT_RATE = 0.08;
-
-  /** Default OPEX as percentage of CAPEX (4%). */
-  public static final double DEFAULT_OPEX_PERCENT = 0.04;
-
-  /** Days per year for conversions. */
-  private static final double DAYS_PER_YEAR = 365.25;
-
-  // ============================================================================
-  // INSTANCE VARIABLES - TAX MODEL
-  // ============================================================================
-
-  /** Tax model for calculating country-specific taxes. */
-  private TaxModel taxModel;
-
-  // ============================================================================
-  // INSTANCE VARIABLES - PRICES
-  // ============================================================================
-
-  /** Oil price in USD per barrel. */
-  private double oilPriceUsdPerBbl = 75.0;
-
-  /** Gas price in USD per Sm3. */
-  private double gasPriceUsdPerSm3 = 0.25;
-
-  /** NGL price in USD per barrel. */
-  private double nglPriceUsdPerBbl = 40.0;
-
-  /** Gas transport tariff in USD per Sm3. */
-  private double gasTariffUsdPerSm3 = 0.02;
-
-  /** Oil transport tariff in USD per barrel. */
-  private double oilTariffUsdPerBbl = 2.0;
-
-  // ============================================================================
-  // INSTANCE VARIABLES - CAPEX
-  // ============================================================================
-
-  /** CAPEX by year (year to amount in MUSD). */
-  private Map<Integer, Double> capexByYear = new LinkedHashMap<Integer, Double>();
-
-  /** Total CAPEX for depreciation calculation. */
-  private double totalCapex = 0.0;
-
-  // ============================================================================
-  // INSTANCE VARIABLES - OPEX
-  // ============================================================================
-
-  /** OPEX as percentage of total CAPEX per year. */
-  private double opexPercentOfCapex = DEFAULT_OPEX_PERCENT;
-
-  /** Fixed OPEX per year (MUSD). */
-  private double fixedOpexPerYear = 0.0;
-
-  /** Variable OPEX per barrel of oil equivalent (USD/boe). */
-  private double variableOpexPerBoe = 0.0;
-
-  // ============================================================================
-  // INSTANCE VARIABLES - PRODUCTION
-  // ============================================================================
-
-  /** Annual oil production by year (year to barrels). */
-  private Map<Integer, Double> oilProductionByYear = new LinkedHashMap<Integer, Double>();
-
-  /** Annual gas production by year (year to Sm3). */
-  private Map<Integer, Double> gasProductionByYear = new LinkedHashMap<Integer, Double>();
-
-  /** Annual NGL production by year (year to barrels). */
-  private Map<Integer, Double> nglProductionByYear = new LinkedHashMap<Integer, Double>();
-
-  // ============================================================================
-  // INSTANCE VARIABLES - PROJECT TIMING
-  // ============================================================================
-
-  /** First year of project (for analysis purposes). */
-  private int firstYear = 0;
-
-  /** Last year of project. */
-  private int lastYear = 0;
-
-  // ============================================================================
-  // CONSTRUCTORS
-  // ============================================================================
-
-  /**
-   * Creates a new cash flow engine with default Norwegian tax model.
-   */
-  public CashFlowEngine() {
-    this.taxModel = TaxModelRegistry.createModel("NO");
-  }
-
-  /**
-   * Creates a new cash flow engine with specified country code.
-   *
-   * @param countryCode country code (e.g., "NO", "UK", "BR", "US-GOM")
-   * @throws IllegalArgumentException if country code is not registered
-   */
-  public CashFlowEngine(String countryCode) {
-    this.taxModel = TaxModelRegistry.createModel(countryCode);
-  }
-
-  /**
-   * Creates a new cash flow engine with specified tax model.
-   *
-   * @param taxModel tax model to use for calculations
-   */
-  public CashFlowEngine(TaxModel taxModel) {
-    this.taxModel = taxModel != null ? taxModel : TaxModelRegistry.createModel("NO");
-  }
-
-  /**
-   * Creates a new cash flow engine with legacy Norwegian tax model.
-   *
-   * @param taxModel Norwegian tax model to use for calculations
-   * @deprecated Use {@link #CashFlowEngine(TaxModel)} or {@link #CashFlowEngine(String)} instead
-   */
-  @Deprecated
-  public CashFlowEngine(NorwegianTaxModel taxModel) {
-    this.taxModel = taxModel != null ? taxModel : TaxModelRegistry.createModel("NO");
-  }
-
-  // ============================================================================
-  // CAPEX METHODS
-  // ============================================================================
-
-  /**
-   * Sets total CAPEX for a single year.
-   *
-   * @param capexMusd CAPEX in million USD
-   * @param year year of expenditure
-   */
-  public void setCapex(double capexMusd, int year) {
-    capexByYear.clear();
-    capexByYear.put(year, capexMusd);
-    totalCapex = capexMusd;
-    updateProjectYears();
-  }
-
-  /**
-   * Adds CAPEX for a specific year.
-   *
-   * @param capexMusd CAPEX in million USD
-   * @param year year of expenditure
-   */
-  public void addCapex(double capexMusd, int year) {
-    Double existing = capexByYear.get(year);
-    if (existing != null) {
-      capexByYear.put(year, existing + capexMusd);
-    } else {
-      capexByYear.put(year, capexMusd);
-    }
-    totalCapex += capexMusd;
-    updateProjectYears();
-  }
-
-  /**
-   * Sets CAPEX schedule from a map.
-   *
-   * @param capexSchedule map of year to CAPEX in MUSD
-   */
-  public void setCapexSchedule(Map<Integer, Double> capexSchedule) {
-    this.capexByYear = new LinkedHashMap<Integer, Double>(capexSchedule);
-    this.totalCapex = 0.0;
-    for (Double value : capexSchedule.values()) {
-      this.totalCapex += value;
-    }
-    updateProjectYears();
-  }
-
-  // ============================================================================
-  // OPEX METHODS
-  // ============================================================================
-
-  /**
-   * Sets OPEX as percentage of total CAPEX per year.
-   *
-   * @param percentage OPEX percentage (e.g., 0.04 for 4%)
-   */
-  public void setOpexPercentOfCapex(double percentage) {
-    this.opexPercentOfCapex = percentage;
-  }
-
-  /**
-   * Sets fixed OPEX per year.
-   *
-   * @param fixedOpexMusd fixed OPEX in million USD per year
-   */
-  public void setFixedOpexPerYear(double fixedOpexMusd) {
-    this.fixedOpexPerYear = fixedOpexMusd;
-  }
-
-  /**
-   * Sets variable OPEX per barrel of oil equivalent.
-   *
-   * @param opexPerBoe variable OPEX in USD per BOE
-   */
-  public void setVariableOpexPerBoe(double opexPerBoe) {
-    this.variableOpexPerBoe = opexPerBoe;
-  }
-
-  // ============================================================================
-  // PRICE METHODS
-  // ============================================================================
-
-  /**
-   * Sets oil price.
-   *
-   * @param priceUsdPerBbl oil price in USD per barrel
-   */
-  public void setOilPrice(double priceUsdPerBbl) {
-    this.oilPriceUsdPerBbl = priceUsdPerBbl;
-  }
-
-  /**
-   * Sets gas price.
-   *
-   * @param priceUsdPerSm3 gas price in USD per Sm3
-   */
-  public void setGasPrice(double priceUsdPerSm3) {
-    this.gasPriceUsdPerSm3 = priceUsdPerSm3;
-  }
-
-  /**
-   * Sets NGL price.
-   *
-   * @param priceUsdPerBbl NGL price in USD per barrel
-   */
-  public void setNglPrice(double priceUsdPerBbl) {
-    this.nglPriceUsdPerBbl = priceUsdPerBbl;
-  }
-
-  /**
-   * Sets gas transport tariff.
-   *
-   * @param tariffUsdPerSm3 tariff in USD per Sm3
-   */
-  public void setGasTariff(double tariffUsdPerSm3) {
-    this.gasTariffUsdPerSm3 = tariffUsdPerSm3;
-  }
-
-  /**
-   * Sets oil transport tariff.
-   *
-   * @param tariffUsdPerBbl tariff in USD per barrel
-   */
-  public void setOilTariff(double tariffUsdPerBbl) {
-    this.oilTariffUsdPerBbl = tariffUsdPerBbl;
-  }
-
-  // ============================================================================
-  // PRODUCTION METHODS
-  // ============================================================================
-
-  /**
-   * Adds annual production for a specific year.
-   *
-   * @param year production year
-   * @param oilBbl annual oil production in barrels
-   * @param gasSm3 annual gas production in Sm3
-   * @param nglBbl annual NGL production in barrels
-   */
-  public void addAnnualProduction(int year, double oilBbl, double gasSm3, double nglBbl) {
-    if (oilBbl > 0) {
-      Double existing = oilProductionByYear.get(year);
-      oilProductionByYear.put(year, existing != null ? existing + oilBbl : oilBbl);
-    }
-    if (gasSm3 > 0) {
-      Double existing = gasProductionByYear.get(year);
-      gasProductionByYear.put(year, existing != null ? existing + gasSm3 : gasSm3);
-    }
-    if (nglBbl > 0) {
-      Double existing = nglProductionByYear.get(year);
-      nglProductionByYear.put(year, existing != null ? existing + nglBbl : nglBbl);
-    }
-    updateProjectYears();
-  }
-
-  /**
-   * Sets complete production profile from maps.
-   *
-   * @param oilByYear map of year to oil production in barrels
-   * @param gasByYear map of year to gas production in Sm3
-   * @param nglByYear map of year to NGL production in barrels (can be null)
-   */
-  public void setProductionProfile(Map<Integer, Double> oilByYear, Map<Integer, Double> gasByYear,
-      Map<Integer, Double> nglByYear) {
-    this.oilProductionByYear = oilByYear != null ? new LinkedHashMap<Integer, Double>(oilByYear)
-        : new LinkedHashMap<Integer, Double>();
-    this.gasProductionByYear = gasByYear != null ? new LinkedHashMap<Integer, Double>(gasByYear)
-        : new LinkedHashMap<Integer, Double>();
-    this.nglProductionByYear = nglByYear != null ? new LinkedHashMap<Integer, Double>(nglByYear)
-        : new LinkedHashMap<Integer, Double>();
-    updateProjectYears();
-  }
-
-  // ============================================================================
-  // CALCULATION METHODS
-  // ============================================================================
-
-  /**
-   * Calculates cash flow for the project.
-   *
-   * @param discountRate discount rate for NPV calculation (e.g., 0.08 for 8%)
-   * @return cash flow result with all metrics
-   */
-  public CashFlowResult calculate(double discountRate) {
-    if (firstYear == 0 || lastYear == 0) {
-      throw new IllegalStateException("No CAPEX or production data set");
-    }
-
-    // Reset tax model loss carry-forward for new project
-    taxModel.reset();
-
-    List<AnnualCashFlow> annualCashFlows = new ArrayList<AnnualCashFlow>();
-    double cumulativeCashFlow = 0.0;
-    double npv = 0.0;
-    int paybackYear = -1;
-
-    for (int year = firstYear; year <= lastYear; year++) {
-      int projectYear = year - firstYear + 1;
-
-      // Get production for this year
-      double oilProd = getOrDefault(oilProductionByYear, year, 0.0);
-      double gasProd = getOrDefault(gasProductionByYear, year, 0.0);
-      double nglProd = getOrDefault(nglProductionByYear, year, 0.0);
-
-      // Calculate revenue (in MUSD)
-      double oilRevenue = oilProd * oilPriceUsdPerBbl / 1.0e6;
-      double gasRevenue = gasProd * gasPriceUsdPerSm3 / 1.0e6;
-      double nglRevenue = nglProd * nglPriceUsdPerBbl / 1.0e6;
-      double grossRevenue = oilRevenue + gasRevenue + nglRevenue;
-
-      // Calculate tariffs (in MUSD)
-      double oilTariffCost = oilProd * oilTariffUsdPerBbl / 1.0e6;
-      double gasTariffCost = gasProd * gasTariffUsdPerSm3 / 1.0e6;
-      double tariff = oilTariffCost + gasTariffCost;
-
-      // Net revenue after tariff
-      double netRevenue = grossRevenue - tariff;
-
-      // Get CAPEX for this year
-      double capex = getOrDefault(capexByYear, year, 0.0);
-
-      // Calculate OPEX
-      double boe = oilProd + nglProd + gasProd / 1000.0; // Simplified BOE conversion
-      double opex = fixedOpexPerYear + (totalCapex * opexPercentOfCapex) + (boe * variableOpexPerBoe / 1.0e6);
-
-      // Calculate depreciation and uplift
-      double depreciation = calculateDepreciation(year);
-      double uplift = calculateUplift(year);
-
-      // Calculate taxes using country-specific tax model
-      TaxModel.TaxResult taxResult = taxModel.calculateTax(netRevenue, opex, depreciation, uplift);
-
-      // Cash flow (before tax = net revenue - opex - capex)
-      double preTaxCashFlow = netRevenue - opex - capex;
-
-      // After-tax cash flow = pre-tax cash flow - tax
-      double afterTaxCashFlow = preTaxCashFlow - taxResult.getTotalTax();
-
-      // Cumulative cash flow
-      cumulativeCashFlow += afterTaxCashFlow;
-
-      // Discounted cash flow
-      double discountFactor = 1.0 / Math.pow(1.0 + discountRate, projectYear);
-      double discountedCashFlow = afterTaxCashFlow * discountFactor;
-      npv += discountedCashFlow;
-
-      // Track payback
-      if (paybackYear < 0 && cumulativeCashFlow >= 0) {
-        paybackYear = year;
-      }
-
-      // Create annual record
-      AnnualCashFlow annual = new AnnualCashFlow(year, grossRevenue, tariff, netRevenue, capex, opex, depreciation,
-          uplift, taxResult.getCorporateTax(), taxResult.getPetroleumTax(), taxResult.getTotalTax(), preTaxCashFlow,
-          afterTaxCashFlow, cumulativeCashFlow, discountedCashFlow);
-      annualCashFlows.add(annual);
-    }
-
-    // Calculate IRR
-    double irr = calculateIRR(annualCashFlows);
-
-    // Calculate payback period
-    double paybackYears = paybackYear > 0 ? paybackYear - firstYear + 1 : Double.NaN;
-
-    return new CashFlowResult(annualCashFlows, npv, irr, paybackYears, discountRate, totalCapex, firstYear, lastYear);
-  }
-
-  /**
-   * Calculates NPV at specified discount rate.
-   *
-   * @param discountRate discount rate (e.g., 0.08 for 8%)
-   * @return NPV in MUSD
-   */
-  public double calculateNPV(double discountRate) {
-    return calculate(discountRate).getNpv();
-  }
-
-  /**
-   * Calculates breakeven oil price for zero NPV.
-   *
-   * @param discountRate discount rate for NPV calculation
-   * @return breakeven oil price in USD/bbl
-   */
-  public double calculateBreakevenOilPrice(double discountRate) {
-    double originalPrice = oilPriceUsdPerBbl;
-
-    // Binary search for breakeven price
-    double low = 0.0;
-    double high = 200.0;
-    double tolerance = 0.01;
-
-    while (high - low > tolerance) {
-      double mid = (low + high) / 2.0;
-      oilPriceUsdPerBbl = mid;
-      double npv = calculateNPV(discountRate);
-
-      if (npv < 0) {
-        low = mid;
-      } else {
-        high = mid;
-      }
-    }
-
-    double breakeven = (low + high) / 2.0;
-    oilPriceUsdPerBbl = originalPrice;
-    return breakeven;
-  }
-
-  /**
-   * Calculates breakeven gas price for zero NPV.
-   *
-   * @param discountRate discount rate for NPV calculation
-   * @return breakeven gas price in USD/Sm3
-   */
-  public double calculateBreakevenGasPrice(double discountRate) {
-    double originalPrice = gasPriceUsdPerSm3;
-
-    // Binary search for breakeven price
-    double low = 0.0;
-    double high = 1.0;
-    double tolerance = 0.001;
-
-    while (high - low > tolerance) {
-      double mid = (low + high) / 2.0;
-      gasPriceUsdPerSm3 = mid;
-      double npv = calculateNPV(discountRate);
-
-      if (npv < 0) {
-        low = mid;
-      } else {
-        high = mid;
-      }
-    }
-
-    double breakeven = (low + high) / 2.0;
-    gasPriceUsdPerSm3 = originalPrice;
-    return breakeven;
-  }
-
-  // ============================================================================
-  // PRIVATE HELPER METHODS
-  // ============================================================================
-
-  private void updateProjectYears() {
-    int minYear = Integer.MAX_VALUE;
-    int maxYear = Integer.MIN_VALUE;
-
-    for (Integer year : capexByYear.keySet()) {
-      minYear = Math.min(minYear, year);
-      maxYear = Math.max(maxYear, year);
-    }
-    for (Integer year : oilProductionByYear.keySet()) {
-      minYear = Math.min(minYear, year);
-      maxYear = Math.max(maxYear, year);
-    }
-    for (Integer year : gasProductionByYear.keySet()) {
-      minYear = Math.min(minYear, year);
-      maxYear = Math.max(maxYear, year);
-    }
-    for (Integer year : nglProductionByYear.keySet()) {
-      minYear = Math.min(minYear, year);
-      maxYear = Math.max(maxYear, year);
-    }
-
-    if (minYear != Integer.MAX_VALUE) {
-      firstYear = minYear;
-    }
-    if (maxYear != Integer.MIN_VALUE) {
-      lastYear = maxYear;
-    }
-  }
-
-  private double getOrDefault(Map<Integer, Double> map, Integer key, double defaultValue) {
-    Double value = map.get(key);
-    return value != null ? value : defaultValue;
-  }
-
-  private double calculateDepreciation(int year) {
-    double totalDepreciation = 0.0;
-    int depreciationYears = taxModel.getParameters().getDepreciationYears();
-
-    for (Map.Entry<Integer, Double> entry : capexByYear.entrySet()) {
-      int capexYear = entry.getKey();
-      double capex = entry.getValue();
-      int depYear = year - capexYear + 1;
-
-      if (depYear >= 1 && depYear <= depreciationYears) {
-        totalDepreciation += taxModel.calculateDepreciation(capex, depYear);
-      }
-    }
-
-    return totalDepreciation;
-  }
-
-  private double calculateUplift(int year) {
-    double totalUplift = 0.0;
-    int upliftYears = taxModel.getParameters().getUpliftYears();
-
-    for (Map.Entry<Integer, Double> entry : capexByYear.entrySet()) {
-      int capexYear = entry.getKey();
-      double capex = entry.getValue();
-      int upliftYear = year - capexYear + 1;
-
-      if (upliftYear >= 1 && upliftYear <= upliftYears) {
-        totalUplift += taxModel.calculateUplift(capex, upliftYear);
-      }
-    }
-
-    return totalUplift;
-  }
-
-  private double calculateIRR(List<AnnualCashFlow> cashFlows) {
-    // Newton-Raphson method for IRR
-    double irr = 0.1; // Initial guess
-    double tolerance = 0.0001;
-    int maxIterations = 100;
-
-    for (int i = 0; i < maxIterations; i++) {
-      double npv = 0.0;
-      double npvDerivative = 0.0;
-
-      for (int j = 0; j < cashFlows.size(); j++) {
-        double cf = cashFlows.get(j).getAfterTaxCashFlow();
-        int year = j + 1;
-        double factor = Math.pow(1.0 + irr, year);
-        npv += cf / factor;
-        npvDerivative -= year * cf / (factor * (1.0 + irr));
-      }
-
-      if (Math.abs(npvDerivative) < 1e-10) {
-        break;
-      }
-
-      double newIrr = irr - npv / npvDerivative;
-
-      if (Math.abs(newIrr - irr) < tolerance) {
-        return newIrr;
-      }
-
-      irr = newIrr;
-
-      // Bound the IRR
-      if (irr < -0.99) {
-        irr = -0.99;
-      }
-      if (irr > 10.0) {
-        irr = 10.0;
-      }
-    }
-
-    return irr;
-  }
-
-  // ============================================================================
-  // GETTERS AND SETTERS
-  // ============================================================================
-
-  /**
-   * Gets the tax model.
-   *
-   * @return tax model
-   */
-  public TaxModel getTaxModel() {
-    return taxModel;
-  }
-
-  /**
-   * Sets the tax model.
-   *
-   * @param taxModel tax model to use
-   */
-  public void setTaxModel(TaxModel taxModel) {
-    this.taxModel = taxModel != null ? taxModel : TaxModelRegistry.createModel("NO");
-  }
-
-  /**
-   * Sets the tax model using a country code from the registry.
-   *
-   * @param countryCode country code (e.g., "NO", "UK", "BR", "US-GOM")
-   * @throws IllegalArgumentException if country code is not registered
-   */
-  public void setTaxModel(String countryCode) {
-    this.taxModel = TaxModelRegistry.createModel(countryCode);
-  }
-
-  /**
-   * Gets the country code of the current tax model.
-   *
-   * @return country code
-   */
-  public String getCountryCode() {
-    return taxModel.getCountryCode();
-  }
-
-  /**
-   * Gets the country name of the current tax model.
-   *
-   * @return country name
-   */
-  public String getCountryName() {
-    return taxModel.getCountryName();
-  }
-
-  /**
-   * Gets total CAPEX.
-   *
-   * @return total CAPEX in MUSD
-   */
-  public double getTotalCapex() {
-    return totalCapex;
-  }
-
-  /**
-   * Gets the oil price.
-   *
-   * @return oil price in USD per barrel
-   */
-  public double getOilPrice() {
-    return oilPriceUsdPerBbl;
-  }
-
-  /**
-   * Gets the gas price.
-   *
-   * @return gas price in USD per Sm3
-   */
-  public double getGasPrice() {
-    return gasPriceUsdPerSm3;
-  }
-
-  /**
-   * Gets the NGL price.
-   *
-   * @return NGL price in USD per barrel
-   */
-  public double getNglPrice() {
-    return nglPriceUsdPerBbl;
-  }
-
-  /**
-   * Gets the gas transport tariff.
-   *
-   * @return gas tariff in USD per Sm3
-   */
-  public double getGasTariff() {
-    return gasTariffUsdPerSm3;
-  }
-
-  /**
-   * Gets the oil transport tariff.
-   *
-   * @return oil tariff in USD per barrel
-   */
-  public double getOilTariff() {
-    return oilTariffUsdPerBbl;
-  }
-
-  /**
-   * Gets OPEX as a fraction of total CAPEX per year.
-   *
-   * @return OPEX fraction of CAPEX
-   */
-  public double getOpexPercentOfCapex() {
-    return opexPercentOfCapex;
-  }
-
-  /**
-   * Gets fixed annual OPEX.
-   *
-   * @return fixed OPEX in MUSD per year
-   */
-  public double getFixedOpexPerYear() {
-    return fixedOpexPerYear;
-  }
-
-  /**
-   * Gets variable OPEX.
-   *
-   * @return variable OPEX in USD per BOE
-   */
-  public double getVariableOpexPerBoe() {
-    return variableOpexPerBoe;
-  }
-
-  /**
-   * Gets the CAPEX schedule.
-   *
-   * @return defensive copy of year-to-CAPEX map in MUSD
-   */
-  public Map<Integer, Double> getCapexSchedule() {
-    return new LinkedHashMap<Integer, Double>(capexByYear);
-  }
-
-  /**
-   * Gets the annual oil production profile.
-   *
-   * @return defensive copy of year-to-oil-production map in barrels
-   */
-  public Map<Integer, Double> getOilProductionProfile() {
-    return new LinkedHashMap<Integer, Double>(oilProductionByYear);
-  }
-
-  /**
-   * Gets the annual gas production profile.
-   *
-   * @return defensive copy of year-to-gas-production map in Sm3
-   */
-  public Map<Integer, Double> getGasProductionProfile() {
-    return new LinkedHashMap<Integer, Double>(gasProductionByYear);
-  }
-
-  /**
-   * Gets the annual NGL production profile.
-   *
-   * @return defensive copy of year-to-NGL-production map in barrels
-   */
-  public Map<Integer, Double> getNglProductionProfile() {
-    return new LinkedHashMap<Integer, Double>(nglProductionByYear);
-  }
-
-  /**
-   * Gets the first project year represented by CAPEX or production data.
-   *
-   * @return first project year, or 0 if no project data is set
-   */
-  public int getFirstYear() {
-    return firstYear;
-  }
-
-  /**
-   * Gets the last project year represented by CAPEX or production data.
-   *
-   * @return last project year, or 0 if no project data is set
-   */
-  public int getLastYear() {
-    return lastYear;
-  }
-
-  /**
-   * Creates a defensive copy preserving prices, tariffs, OPEX, CAPEX timing, and production.
-   *
-   * @return copied cash-flow engine with independent maps and tax model state reset
-   */
-  public CashFlowEngine copy() {
-    CashFlowEngine clone = new CashFlowEngine(copyTaxModel(taxModel));
-    clone.setOilPrice(oilPriceUsdPerBbl);
-    clone.setGasPrice(gasPriceUsdPerSm3);
-    clone.setNglPrice(nglPriceUsdPerBbl);
-    clone.setGasTariff(gasTariffUsdPerSm3);
-    clone.setOilTariff(oilTariffUsdPerBbl);
-    clone.setOpexPercentOfCapex(opexPercentOfCapex);
-    clone.setFixedOpexPerYear(fixedOpexPerYear);
-    clone.setVariableOpexPerBoe(variableOpexPerBoe);
-    clone.setCapexSchedule(capexByYear);
-    clone.setProductionProfile(oilProductionByYear, gasProductionByYear, nglProductionByYear);
-    return clone;
-  }
-
-  /**
-   * Copies a tax model configuration while resetting accumulated calculation state.
-   *
-   * @param source tax model to copy
-   * @return copied tax model
-   */
-  private TaxModel copyTaxModel(TaxModel source) {
-    if (source instanceof NorwegianTaxModel) {
-      NorwegianTaxModel norwegian = (NorwegianTaxModel) source;
-      NorwegianTaxModel copy = new NorwegianTaxModel(norwegian.getCorporateTaxRate(), norwegian.getPetroleumTaxRate());
-      copy.setUpliftRate(norwegian.getUpliftRate());
-      copy.setUpliftYears(norwegian.getUpliftYears());
-      copy.setDepreciationYears(norwegian.getDepreciationYears());
-      return copy;
-    }
-    return TaxModelRegistry.createModel(source.getCountryCode());
-  }
-
-  // ============================================================================
-  // INNER CLASS - ANNUAL CASH FLOW
-  // ============================================================================
-
-  /**
-   * Represents cash flow for a single year.
-   */
-  public static final class AnnualCashFlow implements Serializable {
-    private static final long serialVersionUID = 1000L;
-
-    private final int year;
-    private final double grossRevenue;
-    private final double tariff;
-    private final double netRevenue;
-    private final double capex;
-    private final double opex;
-    private final double depreciation;
-    private final double uplift;
-    private final double corporateTax;
-    private final double petroleumTax;
-    private final double totalTax;
-    private final double preTaxCashFlow;
-    private final double afterTaxCashFlow;
-    private final double cumulativeCashFlow;
-    private final double discountedCashFlow;
+    private static final long serialVersionUID = 1001L;
+
+    // ============================================================================
+    // DEFAULT CONSTANTS
+    // ============================================================================
+    /**
+     * Default discount rate (8%).
+     */
+    public static final double DEFAULT_DISCOUNT_RATE = 0.08;
 
     /**
-     * Creates a new annual cash flow record.
-     *
-     * @param year the year
-     * @param grossRevenue gross revenue (MUSD)
-     * @param tariff tariff costs (MUSD)
-     * @param netRevenue net revenue after tariff (MUSD)
-     * @param capex capital expenditure (MUSD)
-     * @param opex operating expenditure (MUSD)
-     * @param depreciation depreciation deduction (MUSD)
-     * @param uplift uplift deduction (MUSD)
-     * @param corporateTax corporate tax (MUSD)
-     * @param petroleumTax petroleum tax (MUSD)
-     * @param totalTax total tax (MUSD)
-     * @param preTaxCashFlow pre-tax cash flow (MUSD)
-     * @param afterTaxCashFlow after-tax cash flow (MUSD)
-     * @param cumulativeCashFlow cumulative cash flow (MUSD)
-     * @param discountedCashFlow discounted cash flow (MUSD)
+     * Default OPEX as percentage of CAPEX (4%).
      */
-    public AnnualCashFlow(int year, double grossRevenue, double tariff, double netRevenue, double capex, double opex,
-        double depreciation, double uplift, double corporateTax, double petroleumTax, double totalTax,
-        double preTaxCashFlow, double afterTaxCashFlow, double cumulativeCashFlow, double discountedCashFlow) {
-      this.year = year;
-      this.grossRevenue = grossRevenue;
-      this.tariff = tariff;
-      this.netRevenue = netRevenue;
-      this.capex = capex;
-      this.opex = opex;
-      this.depreciation = depreciation;
-      this.uplift = uplift;
-      this.corporateTax = corporateTax;
-      this.petroleumTax = petroleumTax;
-      this.totalTax = totalTax;
-      this.preTaxCashFlow = preTaxCashFlow;
-      this.afterTaxCashFlow = afterTaxCashFlow;
-      this.cumulativeCashFlow = cumulativeCashFlow;
-      this.discountedCashFlow = discountedCashFlow;
-    }
-
-    public int getYear() {
-      return year;
-    }
-
-    public double getGrossRevenue() {
-      return grossRevenue;
-    }
-
-    public double getTariff() {
-      return tariff;
-    }
-
-    public double getNetRevenue() {
-      return netRevenue;
-    }
-
-    public double getCapex() {
-      return capex;
-    }
-
-    public double getOpex() {
-      return opex;
-    }
-
-    public double getDepreciation() {
-      return depreciation;
-    }
-
-    public double getUplift() {
-      return uplift;
-    }
-
-    public double getCorporateTax() {
-      return corporateTax;
-    }
-
-    public double getPetroleumTax() {
-      return petroleumTax;
-    }
-
-    public double getTotalTax() {
-      return totalTax;
-    }
-
-    public double getPreTaxCashFlow() {
-      return preTaxCashFlow;
-    }
-
-    public double getAfterTaxCashFlow() {
-      return afterTaxCashFlow;
-    }
-
-    public double getCumulativeCashFlow() {
-      return cumulativeCashFlow;
-    }
-
-    public double getDiscountedCashFlow() {
-      return discountedCashFlow;
-    }
-  }
-
-  // ============================================================================
-  // INNER CLASS - CASH FLOW RESULT
-  // ============================================================================
-
-  /**
-   * Complete result of cash flow calculation.
-   */
-  public static final class CashFlowResult implements Serializable {
-    private static final long serialVersionUID = 1000L;
-
-    private final List<AnnualCashFlow> annualCashFlows;
-    private final double npv;
-    private final double irr;
-    private final double paybackYears;
-    private final double discountRate;
-    private final double totalCapex;
-    private final int firstYear;
-    private final int lastYear;
+    public static final double DEFAULT_OPEX_PERCENT = 0.04;
 
     /**
-     * Creates a new cash flow result.
-     *
-     * @param annualCashFlows list of annual cash flows
-     * @param npv net present value (MUSD)
-     * @param irr internal rate of return
-     * @param paybackYears payback period in years
-     * @param discountRate discount rate used
-     * @param totalCapex total capital expenditure (MUSD)
-     * @param firstYear first year of project
-     * @param lastYear last year of project
+     * Days per year for conversions.
      */
-    public CashFlowResult(List<AnnualCashFlow> annualCashFlows, double npv, double irr, double paybackYears,
-        double discountRate, double totalCapex, int firstYear, int lastYear) {
-      this.annualCashFlows = Collections.unmodifiableList(new ArrayList<AnnualCashFlow>(annualCashFlows));
-      this.npv = npv;
-      this.irr = irr;
-      this.paybackYears = paybackYears;
-      this.discountRate = discountRate;
-      this.totalCapex = totalCapex;
-      this.firstYear = firstYear;
-      this.lastYear = lastYear;
+    private static final double DAYS_PER_YEAR = 365.25;
+
+    // ============================================================================
+    // INSTANCE VARIABLES - TAX MODEL
+    // ============================================================================
+    /**
+     * Tax model for calculating country-specific taxes.
+     */
+    private TaxModel taxModel;
+
+    // ============================================================================
+    // INSTANCE VARIABLES - PRICES
+    // ============================================================================
+    /**
+     * Oil price in USD per barrel.
+     */
+    private double oilPriceUsdPerBbl = 75.0;
+
+    /**
+     * Gas price in USD per Sm3.
+     */
+    private double gasPriceUsdPerSm3 = 0.25;
+
+    /**
+     * NGL price in USD per barrel.
+     */
+    private double nglPriceUsdPerBbl = 40.0;
+
+    /**
+     * Gas transport tariff in USD per Sm3.
+     */
+    private double gasTariffUsdPerSm3 = 0.02;
+
+    /**
+     * Oil transport tariff in USD per barrel.
+     */
+    private double oilTariffUsdPerBbl = 2.0;
+
+    // ============================================================================
+    // INSTANCE VARIABLES - CAPEX
+    // ============================================================================
+    /**
+     * CAPEX by year (year to amount in MUSD).
+     */
+    private Map<Integer, Double> capexByYear = new LinkedHashMap<Integer, Double>();
+
+    /**
+     * Total CAPEX for depreciation calculation.
+     */
+    private double totalCapex = 0.0;
+
+    // ============================================================================
+    // INSTANCE VARIABLES - OPEX
+    // ============================================================================
+    /**
+     * OPEX as percentage of total CAPEX per year.
+     */
+    private double opexPercentOfCapex = DEFAULT_OPEX_PERCENT;
+
+    /**
+     * Fixed OPEX per year (MUSD).
+     */
+    private double fixedOpexPerYear = 0.0;
+
+    /**
+     * Variable OPEX per barrel of oil equivalent (USD/boe).
+     */
+    private double variableOpexPerBoe = 0.0;
+
+    // ============================================================================
+    // INSTANCE VARIABLES - PRODUCTION
+    // ============================================================================
+    /**
+     * Annual oil production by year (year to barrels).
+     */
+    private Map<Integer, Double> oilProductionByYear = new LinkedHashMap<Integer, Double>();
+
+    /**
+     * Annual gas production by year (year to Sm3).
+     */
+    private Map<Integer, Double> gasProductionByYear = new LinkedHashMap<Integer, Double>();
+
+    /**
+     * Annual NGL production by year (year to barrels).
+     */
+    private Map<Integer, Double> nglProductionByYear = new LinkedHashMap<Integer, Double>();
+
+    // ============================================================================
+    // INSTANCE VARIABLES - PROJECT TIMING
+    // ============================================================================
+    /**
+     * First year of project (for analysis purposes).
+     */
+    private int firstYear = 0;
+
+    /**
+     * Last year of project.
+     */
+    private int lastYear = 0;
+
+    // ============================================================================
+    // CONSTRUCTORS
+    // ============================================================================
+    /**
+     * Creates a new cash flow engine with default Norwegian tax model.
+     */
+    public CashFlowEngine() {
+        this.taxModel = TaxModelRegistry.createModel("NO");
     }
 
     /**
-     * Gets all annual cash flows.
+     * Creates a new cash flow engine with specified country code.
      *
-     * @return unmodifiable list of annual cash flows
+     * @param countryCode country code (e.g., "NO", "UK", "BR", "US-GOM")
+     * @throws IllegalArgumentException if country code is not registered
      */
-    public List<AnnualCashFlow> getAnnualCashFlows() {
-      return annualCashFlows;
+    public CashFlowEngine(String countryCode) {
+        this.taxModel = TaxModelRegistry.createModel(countryCode);
     }
 
     /**
-     * Gets the NPV.
+     * Creates a new cash flow engine with specified tax model.
      *
-     * @return NPV in MUSD
+     * @param taxModel tax model to use for calculations
      */
-    public double getNpv() {
-      return npv;
+    public CashFlowEngine(TaxModel taxModel) {
+        this.taxModel = taxModel != null ? taxModel : TaxModelRegistry.createModel("NO");
     }
 
     /**
-     * Gets the IRR.
+     * Creates a new cash flow engine with legacy Norwegian tax model.
      *
-     * @return internal rate of return (e.g., 0.15 for 15%)
+     * @param taxModel Norwegian tax model to use for calculations
+     * @deprecated Use {@link #CashFlowEngine(TaxModel)} or {@link #CashFlowEngine(String)} instead
      */
-    public double getIrr() {
-      return irr;
+    @Deprecated
+    public CashFlowEngine(NorwegianTaxModel taxModel) {
+        this.taxModel = taxModel != null ? taxModel : TaxModelRegistry.createModel("NO");
     }
 
-    /**
-     * Gets the payback period.
-     *
-     * @return payback period in years
-     */
-    public double getPaybackYears() {
-      return paybackYears;
+    // ============================================================================
+    // CAPEX METHODS
+    // ============================================================================
+    public void setCapex(double capexMusd, int year) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the discount rate used.
-     *
-     * @return discount rate
-     */
-    public double getDiscountRate() {
-      return discountRate;
+    public void addCapex(double capexMusd, int year) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets total CAPEX.
-     *
-     * @return total CAPEX in MUSD
-     */
+    public void setCapexSchedule(Map<Integer, Double> capexSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // OPEX METHODS
+    // ============================================================================
+    public void setOpexPercentOfCapex(double percentage) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFixedOpexPerYear(double fixedOpexMusd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setVariableOpexPerBoe(double opexPerBoe) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // PRICE METHODS
+    // ============================================================================
+    public void setOilPrice(double priceUsdPerBbl) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasPrice(double priceUsdPerSm3) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNglPrice(double priceUsdPerBbl) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasTariff(double tariffUsdPerSm3) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilTariff(double tariffUsdPerBbl) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // PRODUCTION METHODS
+    // ============================================================================
+    public void addAnnualProduction(int year, double oilBbl, double gasSm3, double nglBbl) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setProductionProfile(Map<Integer, Double> oilByYear, Map<Integer, Double> gasByYear, Map<Integer, Double> nglByYear) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // CALCULATION METHODS
+    // ============================================================================
+    public CashFlowResult calculate(double discountRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double calculateNPV(double discountRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double calculateBreakevenOilPrice(double discountRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double calculateBreakevenGasPrice(double discountRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // PRIVATE HELPER METHODS
+    // ============================================================================
+    private void updateProjectYears() {
+        int minYear = Integer.MAX_VALUE;
+        int maxYear = Integer.MIN_VALUE;
+        for (Integer year : capexByYear.keySet()) {
+            minYear = Math.min(minYear, year);
+            maxYear = Math.max(maxYear, year);
+        }
+        for (Integer year : oilProductionByYear.keySet()) {
+            minYear = Math.min(minYear, year);
+            maxYear = Math.max(maxYear, year);
+        }
+        for (Integer year : gasProductionByYear.keySet()) {
+            minYear = Math.min(minYear, year);
+            maxYear = Math.max(maxYear, year);
+        }
+        for (Integer year : nglProductionByYear.keySet()) {
+            minYear = Math.min(minYear, year);
+            maxYear = Math.max(maxYear, year);
+        }
+        if (minYear != Integer.MAX_VALUE) {
+            firstYear = minYear;
+        }
+        if (maxYear != Integer.MIN_VALUE) {
+            lastYear = maxYear;
+        }
+    }
+
+    private double getOrDefault(Map<Integer, Double> map, Integer key, double defaultValue) {
+        Double value = map.get(key);
+        return value != null ? value : defaultValue;
+    }
+
+    private double calculateDepreciation(int year) {
+        double totalDepreciation = 0.0;
+        int depreciationYears = taxModel.getParameters().getDepreciationYears();
+        for (Map.Entry<Integer, Double> entry : capexByYear.entrySet()) {
+            int capexYear = entry.getKey();
+            double capex = entry.getValue();
+            int depYear = year - capexYear + 1;
+            if (depYear >= 1 && depYear <= depreciationYears) {
+                totalDepreciation += taxModel.calculateDepreciation(capex, depYear);
+            }
+        }
+        return totalDepreciation;
+    }
+
+    private double calculateUplift(int year) {
+        double totalUplift = 0.0;
+        int upliftYears = taxModel.getParameters().getUpliftYears();
+        for (Map.Entry<Integer, Double> entry : capexByYear.entrySet()) {
+            int capexYear = entry.getKey();
+            double capex = entry.getValue();
+            int upliftYear = year - capexYear + 1;
+            if (upliftYear >= 1 && upliftYear <= upliftYears) {
+                totalUplift += taxModel.calculateUplift(capex, upliftYear);
+            }
+        }
+        return totalUplift;
+    }
+
+    private double calculateIRR(List<AnnualCashFlow> cashFlows) {
+        // Newton-Raphson method for IRR
+        // Initial guess
+        double irr = 0.1;
+        double tolerance = 0.0001;
+        int maxIterations = 100;
+        for (int i = 0; i < maxIterations; i++) {
+            double npv = 0.0;
+            double npvDerivative = 0.0;
+            for (int j = 0; j < cashFlows.size(); j++) {
+                double cf = cashFlows.get(j).getAfterTaxCashFlow();
+                int year = j + 1;
+                double factor = Math.pow(1.0 + irr, year);
+                npv += cf / factor;
+                npvDerivative -= year * cf / (factor * (1.0 + irr));
+            }
+            if (Math.abs(npvDerivative) < 1e-10) {
+                break;
+            }
+            double newIrr = irr - npv / npvDerivative;
+            if (Math.abs(newIrr - irr) < tolerance) {
+                return newIrr;
+            }
+            irr = newIrr;
+            // Bound the IRR
+            if (irr < -0.99) {
+                irr = -0.99;
+            }
+            if (irr > 10.0) {
+                irr = 10.0;
+            }
+        }
+        return irr;
+    }
+
+    // ============================================================================
+    // GETTERS AND SETTERS
+    // ============================================================================
+    public TaxModel getTaxModel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTaxModel(TaxModel taxModel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTaxModel(String countryCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getCountryCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getCountryName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     public double getTotalCapex() {
-      return totalCapex;
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilPrice() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasPrice() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getNglPrice() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasTariff() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilTariff() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOpexPercentOfCapex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getFixedOpexPerYear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getVariableOpexPerBoe() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<Integer, Double> getCapexSchedule() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<Integer, Double> getOilProductionProfile() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<Integer, Double> getGasProductionProfile() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<Integer, Double> getNglProductionProfile() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getFirstYear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getLastYear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public CashFlowEngine copy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets total revenue over project life.
+     * Copies a tax model configuration while resetting accumulated calculation state.
      *
-     * @return total revenue in MUSD
+     * @param source tax model to copy
+     * @return copied tax model
      */
-    public double getTotalRevenue() {
-      double total = 0.0;
-      for (AnnualCashFlow cf : annualCashFlows) {
-        total += cf.getGrossRevenue();
-      }
-      return total;
+    private TaxModel copyTaxModel(TaxModel source) {
+        if (source instanceof NorwegianTaxModel) {
+            NorwegianTaxModel norwegian = (NorwegianTaxModel) source;
+            NorwegianTaxModel copy = new NorwegianTaxModel(norwegian.getCorporateTaxRate(), norwegian.getPetroleumTaxRate());
+            copy.setUpliftRate(norwegian.getUpliftRate());
+            copy.setUpliftYears(norwegian.getUpliftYears());
+            copy.setDepreciationYears(norwegian.getDepreciationYears());
+            return copy;
+        }
+        return TaxModelRegistry.createModel(source.getCountryCode());
     }
 
+    // ============================================================================
+    // INNER CLASS - ANNUAL CASH FLOW
+    // ============================================================================
     /**
-     * Gets total tax paid over project life.
-     *
-     * @return total tax in MUSD
+     * Represents cash flow for a single year.
      */
-    public double getTotalTax() {
-      double total = 0.0;
-      for (AnnualCashFlow cf : annualCashFlows) {
-        total += cf.getTotalTax();
-      }
-      return total;
+    public static final class AnnualCashFlow implements Serializable {
+
+        private static final long serialVersionUID = 1000L;
+
+        private final int year;
+
+        private final double grossRevenue;
+
+        private final double tariff;
+
+        private final double netRevenue;
+
+        private final double capex;
+
+        private final double opex;
+
+        private final double depreciation;
+
+        private final double uplift;
+
+        private final double corporateTax;
+
+        private final double petroleumTax;
+
+        private final double totalTax;
+
+        private final double preTaxCashFlow;
+
+        private final double afterTaxCashFlow;
+
+        private final double cumulativeCashFlow;
+
+        private final double discountedCashFlow;
+
+        /**
+         * Creates a new annual cash flow record.
+         *
+         * @param year the year
+         * @param grossRevenue gross revenue (MUSD)
+         * @param tariff tariff costs (MUSD)
+         * @param netRevenue net revenue after tariff (MUSD)
+         * @param capex capital expenditure (MUSD)
+         * @param opex operating expenditure (MUSD)
+         * @param depreciation depreciation deduction (MUSD)
+         * @param uplift uplift deduction (MUSD)
+         * @param corporateTax corporate tax (MUSD)
+         * @param petroleumTax petroleum tax (MUSD)
+         * @param totalTax total tax (MUSD)
+         * @param preTaxCashFlow pre-tax cash flow (MUSD)
+         * @param afterTaxCashFlow after-tax cash flow (MUSD)
+         * @param cumulativeCashFlow cumulative cash flow (MUSD)
+         * @param discountedCashFlow discounted cash flow (MUSD)
+         */
+        public AnnualCashFlow(int year, double grossRevenue, double tariff, double netRevenue, double capex, double opex, double depreciation, double uplift, double corporateTax, double petroleumTax, double totalTax, double preTaxCashFlow, double afterTaxCashFlow, double cumulativeCashFlow, double discountedCashFlow) {
+            this.year = year;
+            this.grossRevenue = grossRevenue;
+            this.tariff = tariff;
+            this.netRevenue = netRevenue;
+            this.capex = capex;
+            this.opex = opex;
+            this.depreciation = depreciation;
+            this.uplift = uplift;
+            this.corporateTax = corporateTax;
+            this.petroleumTax = petroleumTax;
+            this.totalTax = totalTax;
+            this.preTaxCashFlow = preTaxCashFlow;
+            this.afterTaxCashFlow = afterTaxCashFlow;
+            this.cumulativeCashFlow = cumulativeCashFlow;
+            this.discountedCashFlow = discountedCashFlow;
+        }
+
+        public int getYear() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getGrossRevenue() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTariff() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getNetRevenue() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getCapex() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getOpex() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDepreciation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getUplift() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getCorporateTax() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getPetroleumTax() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTotalTax() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getPreTaxCashFlow() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getAfterTaxCashFlow() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getCumulativeCashFlow() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDiscountedCashFlow() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
+    // ============================================================================
+    // INNER CLASS - CASH FLOW RESULT
+    // ============================================================================
     /**
-     * Gets project duration.
-     *
-     * @return project duration in years
+     * Complete result of cash flow calculation.
      */
-    public int getProjectDuration() {
-      return lastYear - firstYear + 1;
+    public static final class CashFlowResult implements Serializable {
+
+        private static final long serialVersionUID = 1000L;
+
+        private final List<AnnualCashFlow> annualCashFlows;
+
+        private final double npv;
+
+        private final double irr;
+
+        private final double paybackYears;
+
+        private final double discountRate;
+
+        private final double totalCapex;
+
+        private final int firstYear;
+
+        private final int lastYear;
+
+        /**
+         * Creates a new cash flow result.
+         *
+         * @param annualCashFlows list of annual cash flows
+         * @param npv net present value (MUSD)
+         * @param irr internal rate of return
+         * @param paybackYears payback period in years
+         * @param discountRate discount rate used
+         * @param totalCapex total capital expenditure (MUSD)
+         * @param firstYear first year of project
+         * @param lastYear last year of project
+         */
+        public CashFlowResult(List<AnnualCashFlow> annualCashFlows, double npv, double irr, double paybackYears, double discountRate, double totalCapex, int firstYear, int lastYear) {
+            this.annualCashFlows = Collections.unmodifiableList(new ArrayList<AnnualCashFlow>(annualCashFlows));
+            this.npv = npv;
+            this.irr = irr;
+            this.paybackYears = paybackYears;
+            this.discountRate = discountRate;
+            this.totalCapex = totalCapex;
+            this.firstYear = firstYear;
+            this.lastYear = lastYear;
+        }
+
+        public List<AnnualCashFlow> getAnnualCashFlows() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getNpv() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getIrr() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getPaybackYears() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDiscountRate() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTotalCapex() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTotalRevenue() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTotalTax() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public int getProjectDuration() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getSummary() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String toMarkdownTable() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    /**
-     * Generates a summary string.
-     *
-     * @return formatted summary
-     */
-    public String getSummary() {
-      StringBuilder sb = new StringBuilder();
-      sb.append("=== Cash Flow Summary ===\n");
-      sb.append(String.format("Project period: %d - %d (%d years)\n", firstYear, lastYear, getProjectDuration()));
-      sb.append(String.format("Total CAPEX: %.1f MUSD\n", totalCapex));
-      sb.append(String.format("Total Revenue: %.1f MUSD\n", getTotalRevenue()));
-      sb.append(String.format("Total Tax: %.1f MUSD\n", getTotalTax()));
-      sb.append(String.format("NPV @ %.1f%%: %.1f MUSD\n", discountRate * 100, npv));
-      sb.append(String.format("IRR: %.1f%%\n", irr * 100));
-      if (!Double.isNaN(paybackYears)) {
-        sb.append(String.format("Payback: %.1f years\n", paybackYears));
-      }
-      return sb.toString();
-    }
-
-    /**
-     * Generates markdown table of annual cash flows.
-     *
-     * @return markdown formatted table
-     */
-    public String toMarkdownTable() {
-      StringBuilder sb = new StringBuilder();
-      sb.append("| Year | Revenue | CAPEX | OPEX | Tax | Cash Flow | Cumulative | DCF |\n");
-      sb.append("|------|---------|-------|------|-----|-----------|------------|-----|\n");
-
-      for (AnnualCashFlow cf : annualCashFlows) {
-        sb.append(String.format("| %d | %.1f | %.1f | %.1f | %.1f | %.1f | %.1f | %.1f |\n", cf.getYear(),
-            cf.getGrossRevenue(), cf.getCapex(), cf.getOpex(), cf.getTotalTax(), cf.getAfterTaxCashFlow(),
-            cf.getCumulativeCashFlow(), cf.getDiscountedCashFlow()));
-      }
-
-      return sb.toString();
-    }
-
-    @Override
-    public String toString() {
-      return getSummary();
-    }
-  }
 }

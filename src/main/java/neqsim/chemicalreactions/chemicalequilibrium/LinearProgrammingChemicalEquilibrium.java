@@ -3,7 +3,6 @@
  *
  * Created on 11. april 2001, 10:04
  */
-
 package neqsim.chemicalreactions.chemicalequilibrium;
 
 import java.util.ArrayList;
@@ -33,156 +32,112 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class LinearProgrammingChemicalEquilibrium implements neqsim.thermo.ThermodynamicConstantsInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(LinearProgrammingChemicalEquilibrium.class);
 
-  /** Minimum moles to prevent log(0) and division by zero. */
-  private static final double MIN_MOLES = 1e-60;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  double[] xEts = null;
-  double[][] Amatrix;
-  double[] chemRefPot;
-  ComponentInterface[] components;
-  double[] numbering;
-  String[] elements;
-  int changes = 0;
-  int minChanges = 0;
-  int maxChanges = 0;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(LinearProgrammingChemicalEquilibrium.class);
 
-  ChemicalReactionOperations operations;
+    /**
+     * Minimum moles to prevent log(0) and division by zero.
+     */
+    private static final double MIN_MOLES = 1e-60;
 
-  /**
-   * Constructor for LinearProgrammingChemicalEquilibrium.
-   *
-   * @param chemRefPot an array of type double
-   * @param components an array of {@link neqsim.thermo.component.ComponentInterface} objects
-   * @param elements an array of {@link java.lang.String} objects
-   * @param operations a {@link neqsim.chemicalreactions.ChemicalReactionOperations} object
-   * @param phaseNum a int
-   */
-  public LinearProgrammingChemicalEquilibrium(double[] chemRefPot, ComponentInterface[] components, String[] elements,
-      ChemicalReactionOperations operations, int phaseNum) {
-    this.operations = operations;
-    this.chemRefPot = chemRefPot;
-    this.components = components;
-    this.elements = elements;
-    changes = elements.length;
-    minChanges = elements.length;
-    maxChanges = components.length;
-    // System.out.println("max: " + maxChanges + " MIN: " +minChanges);
-    for (int i = 0; i < components.length; i++) {
-      components[i].setReferencePotential(chemRefPot[i]);
-    }
+    double[] xEts = null;
 
-    // Commented out by Neeraj
-    // Arrays.sort(components,new ReferencePotComparator());
-    // this.changePrimaryComponents();
-    if (operations.calcChemRefPot(phaseNum) != null) {
-      System.arraycopy(operations.calcChemRefPot(phaseNum), 0, this.chemRefPot, 0, this.chemRefPot.length);
-      for (int i = 0; i < components.length; i++) {
-        components[i].setReferencePotential(chemRefPot[i]);
-        // System.out.println("sorting....." + components[i].getComponentNumber());
-      }
-    } else {
-      int refPotIter = 0;
-      int maxRefPotIter = 100;
-      do {
-        System.out.println("shifting primary components.....");
-        this.changePrimaryComponents();
-        refPotIter++;
-      } while (operations.calcChemRefPot(phaseNum) == null && refPotIter < maxRefPotIter);
-      // System.out.println("shifting components....." );
-      System.arraycopy(operations.calcChemRefPot(phaseNum), 0, this.chemRefPot, 0, this.chemRefPot.length);
-      for (int i = 0; i < components.length; i++) {
-        components[i].setReferencePotential(chemRefPot[i]);
-      }
-      Arrays.sort(components, new ReferencePotComparator());
-      for (int i = 0; i < components.length; i++) {
-        chemRefPot[i] = components[i].getReferencePotential();
-      }
-    }
+    double[][] Amatrix;
 
-    this.Amatrix = calcA();
-  }
+    double[] chemRefPot;
 
-  // Modified method by Procede
-  /**
-   * calcA.
-   *
-   * @return an array of type double
-   */
-  public double[][] calcA() {
-    int A_size = components.length - operations.getReactionList().getChemicalReactionList().size();
-    if (elements.length < (components.length - operations.getReactionList().getChemicalReactionList().size())) {
-      A_size = elements.length;
-    }
-    A_size = elements.length;
-    double[][] A = new double[A_size + 1][components.length];
-    double[][] Am = new double[A_size][components.length];
+    ComponentInterface[] components;
 
-    for (int k = 0; k < A_size; k++) {
-      for (int i = 0; i < components.length; i++) {
-        for (int j = 0; j < components[i].getElements().getElementNames().length; j++) {
-          if (components[i].getElements().getElementNames()[j].equals(elements[k])) {
-            A[k][i] = components[i].getElements().getElementCoefs()[j];
-            Am[k][i] = components[i].getElements().getElementCoefs()[j];
-          }
+    double[] numbering;
+
+    String[] elements;
+
+    int changes = 0;
+
+    int minChanges = 0;
+
+    int maxChanges = 0;
+
+    ChemicalReactionOperations operations;
+
+    /**
+     * Constructor for LinearProgrammingChemicalEquilibrium.
+     *
+     * @param chemRefPot an array of type double
+     * @param components an array of {@link neqsim.thermo.component.ComponentInterface} objects
+     * @param elements an array of {@link java.lang.String} objects
+     * @param operations a {@link neqsim.chemicalreactions.ChemicalReactionOperations} object
+     * @param phaseNum a int
+     */
+    public LinearProgrammingChemicalEquilibrium(double[] chemRefPot, ComponentInterface[] components, String[] elements, ChemicalReactionOperations operations, int phaseNum) {
+        this.operations = operations;
+        this.chemRefPot = chemRefPot;
+        this.components = components;
+        this.elements = elements;
+        changes = elements.length;
+        minChanges = elements.length;
+        maxChanges = components.length;
+        // System.out.println("max: " + maxChanges + " MIN: " +minChanges);
+        for (int i = 0; i < components.length; i++) {
+            components[i].setReferencePotential(chemRefPot[i]);
         }
-      }
+        // Commented out by Neeraj
+        // Arrays.sort(components,new ReferencePotComparator());
+        // this.changePrimaryComponents();
+        if (operations.calcChemRefPot(phaseNum) != null) {
+            System.arraycopy(operations.calcChemRefPot(phaseNum), 0, this.chemRefPot, 0, this.chemRefPot.length);
+            for (int i = 0; i < components.length; i++) {
+                components[i].setReferencePotential(chemRefPot[i]);
+                // System.out.println("sorting....." + components[i].getComponentNumber());
+            }
+        } else {
+            int refPotIter = 0;
+            int maxRefPotIter = 100;
+            do {
+                System.out.println("shifting primary components.....");
+                this.changePrimaryComponents();
+                refPotIter++;
+            } while (operations.calcChemRefPot(phaseNum) == null && refPotIter < maxRefPotIter);
+            // System.out.println("shifting components....." );
+            System.arraycopy(operations.calcChemRefPot(phaseNum), 0, this.chemRefPot, 0, this.chemRefPot.length);
+            for (int i = 0; i < components.length; i++) {
+                components[i].setReferencePotential(chemRefPot[i]);
+            }
+            Arrays.sort(components, new ReferencePotComparator());
+            for (int i = 0; i < components.length; i++) {
+                chemRefPot[i] = components[i].getReferencePotential();
+            }
+        }
+        this.Amatrix = calcA();
     }
 
-    for (int i = 0; i < components.length; i++) {
-      A[A_size][i] = components[i].getIonicCharge();
+    // Modified method by Procede
+    public double[][] calcA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
+    public double[][] getA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getRefPot() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void changePrimaryComponents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // Method commented out by Neeraj
     /*
-     * //Added By Neeraj Matrix A_matrix = new Matrix(A); A_matrix.print(10, 10); if (A_matrix.rank() <
-     * (elements.length)) { Amatrix = Am; return Am; } else { Amatrix = A; return A; }
-     */
-    return A;
-  }
-
-  /**
-   * getA.
-   *
-   * @return an array of type double
-   */
-  public double[][] getA() {
-    return Amatrix;
-  }
-
-  /**
-   * getRefPot.
-   *
-   * @return an array of type double
-   */
-  public double[] getRefPot() {
-    return chemRefPot;
-  }
-
-  /**
-   * changePrimaryComponents.
-   */
-  public void changePrimaryComponents() {
-    if (changes == maxChanges && minChanges >= 0) {
-      changes = minChanges;
-      minChanges--;
-    }
-    ComponentInterface tempComp;
-    tempComp = components[minChanges - 1].clone();
-    components[minChanges - 1] = components[changes].clone();
-    components[changes] = tempComp;
-    changes++;
-    // chemRefPot = operations.calcChemRefPot();
-    /*
-     * this.Amatrix = calcA(); Matrix temp = ((Matrix) (new Matrix(Amatrix))).getMatrix(0, elements.length-1, 0,
-     * elements.length-1); System.out.println("rank....." +temp.rank());
-     */
-  }
-
-  // Method commented out by Neeraj
-  /*
    * public double[] generateInitialEstimates(SystemInterface system, double[] bVector, double inertMoles, int
    * phaseNum){ Matrix solved; Matrix atemp = new
    * Matrix(Amatrix).getMatrix(0,Amatrix.length-1,0,Amatrix[0].length-1).copy(); Matrix mutemp = new
@@ -263,24 +218,12 @@ public class LinearProgrammingChemicalEquilibrium implements neqsim.thermo.Therm
    *
    * return nEts; }
    */
+    public void calcx(Matrix atemp, Matrix lagrangeTemp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * calcx.
-   *
-   * @param atemp a {@link Jama.Matrix} object
-   * @param lagrangeTemp a {@link Jama.Matrix} object
-   */
-  public void calcx(Matrix atemp, Matrix lagrangeTemp) {
+    // Method added by Neeraj
     /*
-     * xEts = new double[atemp.getColumnDimension()]; for(int k=0;k<atemp.getColumnDimension();k++){ xEts[k] =
-     * Math.exp(-chemRefPot[k]/(R*system.getTemperature())); for(int i=0;i<Amatrix.length;i++) { xEts[k] =
-     * xEts[k]*Math.pow(Math.exp(lagrangeTemp.get(i,0)),atemp.get(i,k)); } System.out.println("x check: " + xEts[k]); /*
-     * if(xEts[k]>200) { this.changePrimaryComponents(); return this.generateInitialEstimates(system, bVector,
-     * inertMoles); } } xEts = new double[Amatrix[0].length]; for(int i=0;i<Amatrix.length;i++) { xEts[i] = 1.0; }
-     */
-  }
-  // Method added by Neeraj
-  /*
    * public double[] generateInitialEstimates(SystemInterface system, double[] bVector, double inertMoles, int
    * phaseNum){ int i,j; double[] n = new double[components.length]; Matrix atemp, btemp; Matrix mutemp = new
    * Matrix(chemRefPot,1).times(1.0/(R*system.getPhase(phaseNum).getTemperature())). copy(); Matrix ntemp; atemp = new
@@ -290,69 +233,8 @@ public class LinearProgrammingChemicalEquilibrium implements neqsim.thermo.Therm
    * atemp.solve(btemp.transpose()); ntemp.print(5,5); for (i=0;i<7;i++) n[i] = ntemp.get(i,0); int rank = atemp.rank();
    * return n; }
    */
-
-  // Method updated to use Apache Commons Math 3 by Marlene 07.12.18
-  /**
-   * generateInitialEstimates.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   * @param bVector an array of type double
-   * @param inertMoles a double
-   * @param phaseNum a int
-   * @return an array of type double
-   */
-  public double[] generateInitialEstimates(SystemInterface system, double[] bVector, double inertMoles, int phaseNum) {
-    int i;
-    int j;
-    double rhs = 0.0;
-    Matrix mutemp = new Matrix(chemRefPot, 1).times(1.0 / (R * system.getPhase(phaseNum).getTemperature())).copy();
-    double[] v = new double[components.length + 1];
-    for (i = 0; i < components.length; i++) {
-      v[i + 1] = mutemp.get(0, i);
+    // Method updated to use Apache Commons Math 3 by Marlene 07.12.18
+    public double[] generateInitialEstimates(SystemInterface system, double[] bVector, double inertMoles, int phaseNum) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    LinearObjectiveFunction f = new LinearObjectiveFunction(v, 0.0);
-    List<LinearConstraint> cons = new ArrayList<LinearConstraint>();
-    for (j = 0; j < bVector.length; j++) {
-      // BUG FIX: Create a fresh array for each constraint to avoid v[0] contamination
-      double[] constraintCoeffs = new double[components.length + 1];
-      constraintCoeffs[0] = 0.0; // Explicitly set to 0 - this variable is not used
-      for (i = 0; i < components.length; i++) {
-        constraintCoeffs[i + 1] = Amatrix[j][i];
-      }
-      rhs = bVector[j];
-      cons.add(new LinearConstraint(constraintCoeffs, Relationship.EQ, rhs));
-    }
-
-    NonNegativeConstraint nonneg = new NonNegativeConstraint(true);
-    LinearConstraintSet consSet = new LinearConstraintSet(cons);
-    SimplexSolver solver = new SimplexSolver();
-    PointValuePair optimal = null;
-    try {
-      optimal = solver.optimize(new MaxIter(1000), f, consSet, GoalType.MINIMIZE, nonneg);
-    } catch (NoFeasibleSolutionException ex) {
-      logger.error("no feasible solution", ex);
-      return null;
-    } catch (Exception ex) {
-      logger.error("linear optimization failed", ex);
-      return null;
-    }
-
-    // Extract solution - we only care about reactive component moles
-    // The LP solution array is [slack, n_1, n_2, ..., n_components]
-    double[] temp = optimal.getPoint();
-    double[] lp_solution = new double[components.length];
-
-    for (i = 0; i < components.length; i++) {
-      // temp[i+1] because temp[0] is the slack variable
-      double value = temp[i + 1];
-      // Validate result: check for NaN, Inf, or negative values
-      if (Double.isNaN(value) || Double.isInfinite(value) || value < 0) {
-        logger.warn("LP solution contains invalid value at index " + i + ": " + value + ", using MIN_MOLES");
-        value = MIN_MOLES;
-      }
-      lp_solution[i] = Math.max(MIN_MOLES, value);
-    }
-
-    return lp_solution;
-  }
 }

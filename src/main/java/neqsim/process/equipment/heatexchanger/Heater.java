@@ -3,7 +3,6 @@
  *
  * Created on 15. mars 2001, 14:17
  */
-
 package neqsim.process.equipment.heatexchanger;
 
 import java.util.LinkedHashMap;
@@ -34,1044 +33,471 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @author Even Solbraa
  * @version $Id: $Id
  */
-public class Heater extends TwoPortEquipment
-    implements HeaterInterface, neqsim.process.equipment.capacity.CapacityConstrainedEquipment, AutoSizeable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
+public class Heater extends TwoPortEquipment implements HeaterInterface, neqsim.process.equipment.capacity.CapacityConstrainedEquipment, AutoSizeable {
 
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(Heater.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  boolean setTemperature = false;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(Heater.class);
 
-  boolean setOutPressure = false;
+    boolean setTemperature = false;
 
-  SystemInterface system;
-  protected double temperatureOut = 0;
+    boolean setOutPressure = false;
 
-  protected double dT = 0.0;
+    SystemInterface system;
 
-  protected double pressureOut = 0;
+    protected double temperatureOut = 0;
 
-  private boolean setEnergyInput = false;
-  private double energyInput = 0.0;
-  private double pressureDrop = 0.0;
-  private String temperatureUnit = "K";
-  private String pressureUnit = "bara";
-  double coolingMediumTemperature = 278.15;
+    protected double dT = 0.0;
 
-  // Design temperature limits for capacity constraint checking
-  /**
-   * Maximum outlet temperature limit in Kelvin. Double.MAX_VALUE means no limit.
-   */
-  private double maxOutletTemperatureLimit = Double.MAX_VALUE;
-  /** Minimum outlet temperature limit in Kelvin. 0.0 means no limit. */
-  private double minOutletTemperatureLimit = 0.0;
-  /** Unit for temperature limits (for display/reporting purposes). */
-  private String temperatureLimitUnit = "K";
+    protected double pressureOut = 0;
 
-  // Results from previous calculation
-  protected double lastTemperature = 0.0;
-  protected double lastPressure = 0.0;
-  protected double lastFlowRate = 0.0;
-  protected double lastOutPressure = 0.0;
-  protected double lastOutTemperature = 0.0;
-  protected double lastDuty = 0.0;
-  protected double lastPressureDrop = 0.0;
-  protected double[] lastComposition = null;
+    private boolean setEnergyInput = false;
 
-  protected transient HeatExchangerMechanicalDesign mechanicalDesign;
-  HeatExchangerElectricalDesign electricalDesign;
-  HeatExchangerInstrumentDesign instrumentDesign;
-  private UtilityStreamSpecification utilitySpecification = new UtilityStreamSpecification();
+    private double energyInput = 0.0;
 
-  /**
-   * Constructor for Heater.
-   *
-   * @param name name of heater
-   */
-  public Heater(String name) {
-    super(name);
-  }
+    private double pressureDrop = 0.0;
 
-  /**
-   * Constructor for Heater.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public Heater(String name, StreamInterface inStream) {
-    super(name);
-    this.inStream = inStream;
-    system = inStream.getThermoSystem().clone();
-    outStream = new Stream("outStream", system);
-  }
+    private String temperatureUnit = "K";
 
-  /** {@inheritDoc} */
-  @Override
-  public HeatExchangerMechanicalDesign getMechanicalDesign() {
-    if (mechanicalDesign == null) {
-      initMechanicalDesign();
-    }
-    return mechanicalDesign;
-  }
+    private String pressureUnit = "bara";
 
-  /** {@inheritDoc} */
-  @Override
-  public void initMechanicalDesign() {
-    mechanicalDesign = new HeatExchangerMechanicalDesign(this);
-  }
+    double coolingMediumTemperature = 278.15;
 
-  /** {@inheritDoc} */
-  @Override
-  public HeatExchangerElectricalDesign getElectricalDesign() {
-    if (electricalDesign == null) {
-      initElectricalDesign();
-    }
-    return electricalDesign;
-  }
+    // Design temperature limits for capacity constraint checking
+    /**
+     * Maximum outlet temperature limit in Kelvin. Double.MAX_VALUE means no limit.
+     */
+    private double maxOutletTemperatureLimit = Double.MAX_VALUE;
 
-  /** {@inheritDoc} */
-  @Override
-  public void initElectricalDesign() {
-    electricalDesign = new HeatExchangerElectricalDesign(this);
-  }
+    /**
+     * Minimum outlet temperature limit in Kelvin. 0.0 means no limit.
+     */
+    private double minOutletTemperatureLimit = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public HeatExchangerInstrumentDesign getInstrumentDesign() {
-    if (instrumentDesign == null) {
-      initInstrumentDesign();
-    }
-    return instrumentDesign;
-  }
+    /**
+     * Unit for temperature limits (for display/reporting purposes).
+     */
+    private String temperatureLimitUnit = "K";
 
-  /** {@inheritDoc} */
-  @Override
-  public void initInstrumentDesign() {
-    instrumentDesign = new HeatExchangerInstrumentDesign(this);
-  }
+    // Results from previous calculation
+    protected double lastTemperature = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getCapacityDuty() {
-    return getDuty();
-  }
+    protected double lastPressure = 0.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getCapacityMax() {
-    return getMechanicalDesign().maxDesignDuty;
-  }
+    protected double lastFlowRate = 0.0;
 
-  /**
-   * Returns the utility-side specification used by the mechanical design calculation.
-   *
-   * @return the utility specification instance for this heater/cooler
-   */
-  public UtilityStreamSpecification getUtilitySpecification() {
-    return utilitySpecification;
-  }
+    protected double lastOutPressure = 0.0;
 
-  /**
-   * Replace the current utility-side specification.
-   *
-   * @param specification new utility specification instance
-   */
-  public void setUtilitySpecification(UtilityStreamSpecification specification) {
-    this.utilitySpecification = specification != null ? specification : new UtilityStreamSpecification();
-  }
+    protected double lastOutTemperature = 0.0;
 
-  /**
-   * Convenience method to set the utility supply temperature.
-   *
-   * @param temperature utility temperature value
-   * @param unit unit of the provided value (e.g. "K" or "C")
-   */
-  public void setUtilitySupplyTemperature(double temperature, String unit) {
-    utilitySpecification.setSupplyTemperature(temperature, unit);
-  }
+    protected double lastDuty = 0.0;
 
-  /**
-   * Convenience method to set the utility return temperature.
-   *
-   * @param temperature utility temperature value
-   * @param unit unit of the provided value (e.g. "K" or "C")
-   */
-  public void setUtilityReturnTemperature(double temperature, String unit) {
-    utilitySpecification.setReturnTemperature(temperature, unit);
-  }
+    protected double lastPressureDrop = 0.0;
 
-  /**
-   * Convenience method to set the minimum approach temperature between process and utility.
-   *
-   * @param approach minimum temperature difference
-   * @param unit unit of the provided value (e.g. "K" or "C")
-   */
-  public void setUtilityApproachTemperature(double approach, String unit) {
-    utilitySpecification.setApproachTemperature(approach, unit);
-  }
+    protected double[] lastComposition = null;
 
-  /**
-   * Convenience method to set the assumed utility-side heat capacity rate.
-   *
-   * @param heatCapacityRate utility heat capacity rate in W/K
-   */
-  public void setUtilityHeatCapacityRate(double heatCapacityRate) {
-    utilitySpecification.setHeatCapacityRate(heatCapacityRate);
-  }
+    protected transient HeatExchangerMechanicalDesign mechanicalDesign;
 
-  /**
-   * Convenience method to set the assumed overall heat-transfer coefficient for sizing.
-   *
-   * @param u overall heat-transfer coefficient in W/(m^2*K)
-   */
-  public void setUtilityOverallHeatTransferCoefficient(double u) {
-    utilitySpecification.setOverallHeatTransferCoefficient(u);
-  }
+    HeatExchangerElectricalDesign electricalDesign;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setdT(double dT) {
-    setTemperature = false;
-    setEnergyInput = false;
-    this.dT = dT;
-  }
+    HeatExchangerInstrumentDesign instrumentDesign;
 
-  /**
-   * Set the outlet pressure of the heater.
-   *
-   * @param pressure Pressure in bara
-   */
-  @Override
-  public void setOutletPressure(double pressure) {
-    setOutPressure = true;
-    this.pressureUnit = "bara";
-    this.pressureOut = pressure;
-  }
+    private UtilityStreamSpecification utilitySpecification = new UtilityStreamSpecification();
 
-  /** {@inheritDoc} */
-  @Override
-  public void setOutletPressure(double pressure, String unit) {
-    setOutPressure = true;
-    this.pressureOut = pressure;
-    this.pressureUnit = unit;
-  }
-
-  /**
-   * Checks whether an explicit outlet-pressure specification has been set.
-   *
-   * @return true if the heater applies a specified outlet pressure during {@link #run(UUID)}
-   */
-  public boolean hasOutletPressureSpecification() {
-    return setOutPressure;
-  }
-
-  /**
-   * Gets the specified outlet pressure value.
-   *
-   * @return specified outlet pressure in {@link #getSpecifiedOutletPressureUnit()}, or 0.0 if not specified
-   */
-  public double getSpecifiedOutletPressure() {
-    return pressureOut;
-  }
-
-  /**
-   * Gets the unit used for the specified outlet pressure.
-   *
-   * @return pressure unit string used by {@link #setOutletPressure(double, String)}
-   */
-  public String getSpecifiedOutletPressureUnit() {
-    return pressureUnit;
-  }
-
-  /**
-   * Set the outlet temperature of the heater.
-   *
-   * @param temperature Temperature in Kelvin
-   */
-  @Override
-  public void setOutletTemperature(double temperature) {
-    setTemperature = true;
-    setEnergyInput = false;
-    this.temperatureUnit = "K";
-    this.temperatureOut = temperature;
-  }
-
-  /**
-   * Set the outlet temperature of the heater.
-   *
-   * @param temperature Temperature in Kelvin
-   * @deprecated use {@link #setOutletTemperature(double)} instead
-   */
-  @Override
-  @Deprecated
-  public void setOutTemperature(double temperature) {
-    setOutletTemperature(temperature);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setOutletTemperature(double temperature, String unit) {
-    setTemperature = true;
-    setEnergyInput = false;
-    this.temperatureUnit = unit;
-    this.temperatureOut = temperature;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setOutTP(double temperature, double pressure) {
-    setTemperature = true;
-    setEnergyInput = false;
-    this.temperatureOut = temperature;
-    temperatureUnit = "K";
-    this.pressureUnit = "bara";
-    setOutPressure = true;
-    this.pressureOut = pressure;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean needRecalculation() {
-    if (inStream == null || inStream.getFluid() == null || lastComposition == null) {
-      return true;
-    }
-    SystemInterface inFluid = inStream.getFluid();
-    // Cheap scalar checks first - avoid the composition array walk if any fail.
-    if (inFluid.getTemperature() != lastTemperature || inFluid.getPressure() != lastPressure || lastDuty != getDuty()
-        || lastOutPressure != pressureOut || lastOutTemperature != temperatureOut
-        || getPressureDrop() != lastPressureDrop) {
-      return true;
-    }
-    double inFlow = inFluid.getFlowRate("kg/hr");
-    if (inFlow <= 0.0 || lastFlowRate <= 0.0 || Math.abs(inFlow - lastFlowRate) / inFlow >= 1e-6) {
-      return true;
-    }
-    // Allocation-free composition comparison.
-    neqsim.thermo.phase.PhaseInterface ph0 = inFluid.getPhase(0);
-    int n = ph0.getNumberOfComponents();
-    if (n != lastComposition.length) {
-      return true;
-    }
-    for (int i = 0; i < n; i++) {
-      if (ph0.getComponent(i).getz() != lastComposition[i]) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    system = inStream.getThermoSystem().clone();
-    isActive(true);
-
-    if (inStream.getFlowRate("kg/hr") < getMinimumFlow()) {
-      isActive(false);
-      getOutletStream().setThermoSystem(system);
-      lastTemperature = inStream.getFluid().getTemperature();
-      lastPressure = inStream.getFluid().getPressure();
-      lastFlowRate = inStream.getFluid().getFlowRate("kg/hr");
-      lastDuty = getDuty();
-      lastOutPressure = pressureOut;
-      lastOutTemperature = temperatureOut;
-      lastPressureDrop = pressureDrop;
-      lastComposition = inStream.getFluid().getMolarComposition().clone();
-      setCalculationIdentifier(id);
-      return;
-    }
-    // Use init(2) instead of init(3) - only need enthalpy (from init level 2), not composition
-    // derivatives (level 3). The clone from the inlet already has valid thermodynamic state.
-    system.init(2);
-    double oldH = system.getEnthalpy();
-    if (isSetEnergyStream()) {
-      energyInput = -energyStream.getDuty();
-    }
-    double newEnthalpy = energyInput + oldH;
-    system.setPressure(system.getPressure() - pressureDrop, pressureUnit);
-    if (setOutPressure) {
-      system.setPressure(pressureOut, pressureUnit);
-    }
-    ThermodynamicOperations testOps = new ThermodynamicOperations(system);
-    if (getSpecification().equals("out stream")) {
-      getOutletStream().setFlowRate(getInletStream().getFlowRate("kg/sec"), "kg/sec");
-      getOutletStream().run(id);
-      temperatureOut = getOutletStream().getTemperature();
-      system = getOutletStream().getThermoSystem().clone();
-    } else if (setTemperature) {
-      system.setTemperature(temperatureOut, temperatureUnit);
-      testOps.TPflash();
-    } else if (setEnergyInput || isSetEnergyStream()) {
-      testOps.PHflash(newEnthalpy, 0);
-    } else {
-      // System.out.println("temperaturee out " + inStream.getTemperature());
-      system.setTemperature(inStream.getTemperature() + dT, temperatureUnit);
-      testOps.TPflash();
+    /**
+     * Constructor for Heater.
+     *
+     * @param name name of heater
+     */
+    public Heater(String name) {
+        super(name);
     }
 
-    // system.setTemperature(temperatureOut);
-    system.init(3);
-    double newH = system.getEnthalpy();
-    energyInput = newH - oldH;
-    if (!isSetEnergyStream()) {
-      getEnergyStream().setDuty(energyInput);
-    }
-    // system.setTemperature(temperatureOut);
-    // testOps.TPflash();
-    // system.setTemperature(temperatureOut);
-    system.initProperties();
-    getOutletStream().setThermoSystem(system);
-    lastTemperature = inStream.getFluid().getTemperature();
-    lastPressure = inStream.getFluid().getPressure();
-    lastFlowRate = inStream.getFluid().getFlowRate("kg/hr");
-    lastDuty = getDuty();
-    lastOutPressure = pressureOut;
-    lastOutTemperature = temperatureOut;
-    lastPressureDrop = pressureDrop;
-    lastComposition = inStream.getFluid().getMolarComposition().clone();
-    setCalculationIdentifier(id);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void runTransient(double dt, UUID id) {
-    if (getCalculateSteadyState()) {
-      run(id);
-      increaseTime(dt);
-    } else {
-      inStream.setPressure(outStream.getPressure());
-      inStream.run();
-      run(id);
-      increaseTime(dt);
-    }
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    // System.out.println("heater dH: " + energyInput);
-    getOutletStream().displayResult();
-  }
-
-  /**
-   * Getter for the field <code>energyInput</code>.
-   *
-   * @return a double
-   */
-  public double getEnergyInput() {
-    return energyInput;
-  }
-
-  /**
-   * getDuty.
-   *
-   * @return a double
-   */
-  public double getDuty() {
-    return energyInput;
-  }
-
-  /**
-   * getDuty.
-   *
-   * @param unit a {@link java.lang.String} object
-   * @return a double
-   */
-  public double getDuty(String unit) {
-    // Use PowerUnit for conversion
-    neqsim.util.unit.PowerUnit powerUnit = new neqsim.util.unit.PowerUnit(energyInput, "W");
-    return powerUnit.getValue(unit);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, Map<String, Object>> getEquipmentState(String temperatureUnit, String pressureUnit,
-      String flowUnit) {
-    Map<String, Map<String, Object>> state = new LinkedHashMap<String, Map<String, Object>>();
-    StreamInterface out = getOutletStream();
-    if (out != null) {
-      state.put("temperature",
-          ProcessEquipmentInterface.createStateEntry(out.getTemperature(temperatureUnit), temperatureUnit));
-      state.put("pressure", ProcessEquipmentInterface.createStateEntry(out.getPressure(pressureUnit), pressureUnit));
-      state.put("flow", ProcessEquipmentInterface.createStateEntry(out.getFlowRate(flowUnit), flowUnit));
-    }
-    state.put("duty", ProcessEquipmentInterface.createStateEntry(getDuty("kW"), "kW"));
-    return state;
-  }
-
-  /**
-   * Setter for the field <code>energyInput</code>.
-   *
-   * @param energyInput a double
-   */
-  public void setEnergyInput(double energyInput) {
-    this.energyInput = energyInput;
-    setTemperature = false;
-    setEnergyInput = true;
-  }
-
-  /**
-   * setDuty.
-   *
-   * @param energyInput a double
-   */
-  public void setDuty(double energyInput) {
-    setEnergyInput(energyInput);
-  }
-
-  /**
-   * Sets the maximum design duty (heating or cooling capacity) for capacity constraint checking.
-   *
-   * <p>
-   * The duty is specified in Watts (W). Positive values indicate heating capacity, negative values indicate cooling
-   * capacity. For constraint checking, the absolute value is used.
-   * </p>
-   *
-   * @param maxDuty maximum design duty in Watts [W]
-   */
-  public void setMaxDesignDuty(double maxDuty) {
-    getMechanicalDesign().setMaxDesignDuty(maxDuty);
-    // Reinitialize capacity constraints with the new design value
-    capacityConstraints.clear();
-  }
-
-  /**
-   * Sets the maximum design duty with unit specification.
-   *
-   * @param maxDuty maximum design duty value
-   * @param unit unit of the duty value (e.g., "W", "kW", "MW")
-   */
-  public void setMaxDesignDuty(double maxDuty, String unit) {
-    neqsim.util.unit.PowerUnit powerUnit = new neqsim.util.unit.PowerUnit(maxDuty, unit);
-    setMaxDesignDuty(powerUnit.getValue("W"));
-  }
-
-  /**
-   * Gets the maximum design duty for this heater/cooler.
-   *
-   * @return maximum design duty in Watts [W]
-   */
-  public double getMaxDesignDuty() {
-    return getMechanicalDesign().maxDesignDuty;
-  }
-
-  /**
-   * Gets the maximum design duty in the specified unit.
-   *
-   * @param unit unit for the returned value (e.g., "W", "kW", "MW")
-   * @return maximum design duty in the specified unit
-   */
-  public double getMaxDesignDuty(String unit) {
-    neqsim.util.unit.PowerUnit powerUnit = new neqsim.util.unit.PowerUnit(getMechanicalDesign().maxDesignDuty, "W");
-    return powerUnit.getValue(unit);
-  }
-
-  // ============================================================================
-  // Temperature Limit Methods
-  // ============================================================================
-
-  /**
-   * Sets the maximum outlet temperature limit in Kelvin.
-   *
-   * <p>
-   * When set, this creates a capacity constraint that tracks whether the outlet temperature exceeds this limit. Useful
-   * for coolers where a maximum cooling temperature is desired.
-   * </p>
-   *
-   * @param maxTemp maximum outlet temperature in Kelvin [K]
-   */
-  public void setMaxOutletTemperature(double maxTemp) {
-    this.maxOutletTemperatureLimit = maxTemp;
-    this.temperatureLimitUnit = "K";
-    // Clear constraints to force re-initialization with new limits
-    capacityConstraints.clear();
-  }
-
-  /**
-   * Sets the maximum outlet temperature limit with unit specification.
-   *
-   * @param maxTemp maximum outlet temperature value
-   * @param unit unit of the temperature value (e.g., "K", "C")
-   */
-  public void setMaxOutletTemperature(double maxTemp, String unit) {
-    neqsim.util.unit.TemperatureUnit tempUnit = new neqsim.util.unit.TemperatureUnit(maxTemp, unit);
-    this.maxOutletTemperatureLimit = tempUnit.getValue("K");
-    this.temperatureLimitUnit = unit;
-    capacityConstraints.clear();
-  }
-
-  /**
-   * Gets the maximum outlet temperature limit.
-   *
-   * @return maximum outlet temperature in Kelvin [K], or Double.MAX_VALUE if not set
-   */
-  public double getMaxOutletTemperature() {
-    return maxOutletTemperatureLimit;
-  }
-
-  /**
-   * Gets the maximum outlet temperature limit in the specified unit.
-   *
-   * @param unit unit for the returned value (e.g., "K", "C")
-   * @return maximum outlet temperature in the specified unit
-   */
-  public double getMaxOutletTemperature(String unit) {
-    if (maxOutletTemperatureLimit == Double.MAX_VALUE) {
-      return Double.MAX_VALUE;
-    }
-    neqsim.util.unit.TemperatureUnit tempUnit = new neqsim.util.unit.TemperatureUnit(maxOutletTemperatureLimit, "K");
-    return tempUnit.getValue(unit);
-  }
-
-  /**
-   * Sets the minimum outlet temperature limit in Kelvin.
-   *
-   * <p>
-   * When set, this creates a capacity constraint that tracks whether the outlet temperature falls below this limit.
-   * Useful for heaters where a minimum heating temperature is desired.
-   * </p>
-   *
-   * @param minTemp minimum outlet temperature in Kelvin [K]
-   */
-  public void setMinOutletTemperature(double minTemp) {
-    this.minOutletTemperatureLimit = minTemp;
-    this.temperatureLimitUnit = "K";
-    capacityConstraints.clear();
-  }
-
-  /**
-   * Sets the minimum outlet temperature limit with unit specification.
-   *
-   * @param minTemp minimum outlet temperature value
-   * @param unit unit of the temperature value (e.g., "K", "C")
-   */
-  public void setMinOutletTemperature(double minTemp, String unit) {
-    neqsim.util.unit.TemperatureUnit tempUnit = new neqsim.util.unit.TemperatureUnit(minTemp, unit);
-    this.minOutletTemperatureLimit = tempUnit.getValue("K");
-    this.temperatureLimitUnit = unit;
-    capacityConstraints.clear();
-  }
-
-  /**
-   * Gets the minimum outlet temperature limit.
-   *
-   * @return minimum outlet temperature in Kelvin [K], or 0.0 if not set
-   */
-  public double getMinOutletTemperature() {
-    return minOutletTemperatureLimit;
-  }
-
-  /**
-   * Gets the minimum outlet temperature limit in the specified unit.
-   *
-   * @param unit unit for the returned value (e.g., "K", "C")
-   * @return minimum outlet temperature in the specified unit
-   */
-  public double getMinOutletTemperature(String unit) {
-    if (minOutletTemperatureLimit == 0.0) {
-      return 0.0;
-    }
-    neqsim.util.unit.TemperatureUnit tempUnit = new neqsim.util.unit.TemperatureUnit(minOutletTemperatureLimit, "K");
-    return tempUnit.getValue(unit);
-  }
-
-  /**
-   * Checks if a maximum outlet temperature limit has been set.
-   *
-   * @return true if a maximum outlet temperature limit is configured
-   */
-  public boolean hasMaxOutletTemperatureLimit() {
-    return maxOutletTemperatureLimit != Double.MAX_VALUE;
-  }
-
-  /**
-   * Checks if a minimum outlet temperature limit has been set.
-   *
-   * @return true if a minimum outlet temperature limit is configured
-   */
-  public boolean hasMinOutletTemperatureLimit() {
-    return minOutletTemperatureLimit > 0.0;
-  }
-
-  /**
-   * isSetEnergyInput.
-   *
-   * @return a boolean
-   */
-  public boolean isSetEnergyInput() {
-    return setEnergyInput;
-  }
-
-  /**
-   * Setter for the field <code>setEnergyInput</code>.
-   *
-   * @param setEnergyInput a boolean
-   */
-  public void setSetEnergyInput(boolean setEnergyInput) {
-    this.setEnergyInput = setEnergyInput;
-  }
-
-  /**
-   * Getter for the field <code>pressureDrop</code>.
-   *
-   * @return the pressureDrop
-   */
-  public double getPressureDrop() {
-    return pressureDrop;
-  }
-
-  /**
-   * Setter for the field <code>pressureDrop</code>.
-   *
-   * @param pressureDrop the pressureDrop to set
-   */
-  public void setPressureDrop(double pressureDrop) {
-    this.pressureDrop = pressureDrop;
-  }
-
-  /**
-   * Setter for the field <code>outStream</code>.
-   *
-   * @param outStream the outStream to set
-   */
-  @Deprecated
-  public void setOutStream(StreamInterface outStream) {
-    setOutletStream(outStream);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getEntropyProduction(String unit) {
-    UUID id = UUID.randomUUID();
-    inStream.run(id);
-    inStream.getFluid().init(3);
-    outStream.run(id);
-    outStream.getFluid().init(3);
-
-    double entrop = outStream.getThermoSystem().getEntropy(unit) - inStream.getThermoSystem().getEntropy(unit);
-
-    return entrop;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getExergyChange(String unit, double surroundingTemperature) {
-    UUID id = UUID.randomUUID();
-    inStream.run(id);
-    inStream.getFluid().init(3);
-    outStream.run(id);
-    outStream.getFluid().init(3);
-
-    return outStream.getThermoSystem().getExergy(surroundingTemperature, unit)
-        - inStream.getThermoSystem().getExergy(surroundingTemperature, unit);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson() {
-    return new GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(new HeaterResponse(this));
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson(ReportConfig cfg) {
-    if (cfg != null && cfg.getDetailLevel(getName()) == DetailLevel.HIDE) {
-      return null;
-    }
-    HeaterResponse res = new HeaterResponse(this);
-    res.applyConfig(cfg);
-    return new GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(res);
-  }
-
-  // ============================================================================
-  // AutoSizeable Implementation
-  // ============================================================================
-
-  /** Flag indicating if heater has been auto-sized. */
-  private boolean autoSized = false;
-
-  /** Minimum default design duty in Watts when current duty is zero. */
-  private static final double MIN_DEFAULT_DESIGN_DUTY = 100000.0; // 100 kW
-
-  /** {@inheritDoc} */
-  @Override
-  public void autoSize(double safetyFactor) {
-    if (inStream == null || inStream.getThermoSystem() == null) {
-      throw new IllegalStateException("Inlet stream must be connected before auto-sizing");
+    /**
+     * Constructor for Heater.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public Heater(String name, StreamInterface inStream) {
+        super(name);
+        this.inStream = inStream;
+        system = inStream.getThermoSystem().clone();
+        outStream = new Stream("outStream", system);
     }
 
-    // Run to establish operating conditions
-    run();
-
-    // Calculate duty required to achieve the specified temperature change
-    double calculatedDuty = Math.abs(getDuty());
-
-    // For zero or very low duty (e.g., bypass heater, startup heater),
-    // estimate a reasonable design duty based on the stream
-    double designDuty;
-    if (calculatedDuty <= 0 || Double.isNaN(calculatedDuty)) {
-      // Estimate design duty based on stream heat capacity
-      // Typical design: capacity to heat/cool stream by 50°C
-      double massFlow = inStream.getFlowRate("kg/hr");
-      double cp = 2000.0; // Approximate Cp in J/(kg·K) for hydrocarbons
-
-      if (inStream.getThermoSystem() != null) {
-        try {
-          // Try to get actual Cp
-          cp = inStream.getThermoSystem().getCp("J/kgK");
-          if (Double.isNaN(cp) || cp <= 0) {
-            cp = 2000.0;
-          }
-        } catch (Exception e) {
-          cp = 2000.0;
-        }
-      }
-
-      if (massFlow > 0) {
-        // Design duty for 50°C temperature change
-        double deltaT = 50.0;
-        designDuty = massFlow * cp * deltaT / 3600.0; // Convert to Watts
-        designDuty = Math.max(designDuty, MIN_DEFAULT_DESIGN_DUTY);
-      } else {
-        // No flow - use minimum default
-        designDuty = MIN_DEFAULT_DESIGN_DUTY;
-      }
-
-      logger.info("Heater '{}' has zero current duty, estimated design duty: {} kW", getName(), designDuty / 1000.0);
-    } else {
-      // Normal case - use calculated duty with safety factor
-      designDuty = calculatedDuty * safetyFactor;
+    @Override
+    public HeatExchangerMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Initialize and calculate mechanical design
-    if (mechanicalDesign == null) {
-      initMechanicalDesign();
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Set design parameters
-    mechanicalDesign.maxDesignDuty = designDuty;
-    mechanicalDesign.calcDesign();
-
-    // Clear and reinitialize capacity constraints with new design values
-    capacityConstraints.clear();
-    initializeCapacityConstraints();
-
-    autoSized = true;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void autoSize() {
-    autoSize(1.2);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void autoSize(String company, String trDocument) {
-    // Set company standard on mechanical design to load correct design parameters
-    if (mechanicalDesign == null) {
-      initMechanicalDesign();
+    @Override
+    public HeatExchangerElectricalDesign getElectricalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Set company-specific design standards which triggers database lookup
-    mechanicalDesign.setCompanySpecificDesignStandards(company);
-
-    // Read design specifications from database
-    mechanicalDesign.readDesignSpecifications();
-
-    // Use default safety factor
-    autoSize(1.2);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isAutoSized() {
-    return autoSized;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String getSizingReport() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("=== Heater/Cooler Auto-Sizing Report ===\n");
-    sb.append("Equipment: ").append(getName()).append("\n");
-    sb.append("Auto-sized: ").append(autoSized).append("\n");
-
-    if (inStream != null && outStream != null) {
-      double inletTemp = inStream.getTemperature("C");
-      double outletTemp = outStream.getTemperature("C");
-      double duty = getDuty();
-
-      sb.append("\n--- Operating Conditions ---\n");
-      sb.append("Inlet Temperature: ").append(String.format(Locale.US, "%.2f C", inletTemp)).append("\n");
-      sb.append("Outlet Temperature: ").append(String.format(Locale.US, "%.2f C", outletTemp)).append("\n");
-      sb.append("Temperature Change: ").append(String.format(Locale.US, "%.2f C", outletTemp - inletTemp)).append("\n");
-      sb.append("Duty: ").append(String.format(Locale.US, "%.2f kW", duty / 1000.0)).append("\n");
-
-      if (mechanicalDesign != null) {
-        sb.append("\n--- Design Parameters ---\n");
-        sb.append("Max Design Duty: ")
-            .append(String.format(Locale.US, "%.2f kW", mechanicalDesign.maxDesignDuty / 1000.0)).append("\n");
-        sb.append("Duty Utilization: ")
-            .append(String.format(Locale.US, "%.1f%%", Math.abs(duty) / mechanicalDesign.maxDesignDuty * 100))
-            .append("\n");
-      }
+    @Override
+    public void initElectricalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return sb.toString();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String getSizingReportJson() {
-    Map<String, Object> report = new LinkedHashMap<>();
-    report.put("equipmentName", getName());
-    report.put("autoSized", autoSized);
-
-    if (inStream != null && outStream != null) {
-      double inletTemp = inStream.getTemperature("C");
-      double outletTemp = outStream.getTemperature("C");
-      double duty = getDuty();
-
-      report.put("inletTemperature_C", inletTemp);
-      report.put("outletTemperature_C", outletTemp);
-      report.put("temperatureChange_C", outletTemp - inletTemp);
-      report.put("duty_kW", duty / 1000.0);
-
-      if (mechanicalDesign != null) {
-        report.put("maxDesignDuty_kW", mechanicalDesign.maxDesignDuty / 1000.0);
-        report.put("dutyUtilization", Math.abs(duty) / mechanicalDesign.maxDesignDuty);
-      }
+    @Override
+    public HeatExchangerInstrumentDesign getInstrumentDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new GsonBuilder().setPrettyPrinting().create().toJson(report);
-  }
-
-  // ============================================================================
-  // CapacityConstrainedEquipment Implementation
-  // ============================================================================
-
-  /** Storage for capacity constraints. */
-  private final java.util.Map<String, neqsim.process.equipment.capacity.CapacityConstraint> capacityConstraints = new java.util.LinkedHashMap<>();
-
-  /**
-   * Initializes default capacity constraints for the heater.
-   */
-  protected void initializeCapacityConstraints() {
-    // Duty constraint (HARD limit) - only add if maxDesignDuty is set
-    double maxDuty = getMechanicalDesign().maxDesignDuty;
-    if (maxDuty > 0.0) {
-      addCapacityConstraint(new neqsim.process.equipment.capacity.CapacityConstraint("duty", "W",
-          neqsim.process.equipment.capacity.CapacityConstraint.ConstraintType.HARD).setDesignValue(maxDuty)
-          .setWarningThreshold(0.9).setValueSupplier(() -> Math.abs(getDuty())));
+    @Override
+    public void initInstrumentDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Pressure drop constraint (DESIGN limit) - only add if maxDesignPressureDrop
-    // is set
-    double maxPressureDrop = getMechanicalDesign().maxDesignPressureDrop;
-    if (maxPressureDrop > 0.0) {
-      addCapacityConstraint(new neqsim.process.equipment.capacity.CapacityConstraint("pressureDrop", "bara",
-          neqsim.process.equipment.capacity.CapacityConstraint.ConstraintType.DESIGN).setDesignValue(maxPressureDrop)
-          .setWarningThreshold(0.9).setValueSupplier(() -> pressureDrop));
+    @Override
+    public double getCapacityDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Maximum outlet temperature constraint (for coolers)
-    if (hasMaxOutletTemperatureLimit()) {
-      addCapacityConstraint(new neqsim.process.equipment.capacity.CapacityConstraint("maxOutletTemperature", "K",
-          neqsim.process.equipment.capacity.CapacityConstraint.ConstraintType.HARD)
-          .setDesignValue(maxOutletTemperatureLimit).setWarningThreshold(0.9)
-          .setValueSupplier(() -> getOutletStream() != null ? getOutletStream().getTemperature() : 0.0));
+    @Override
+    public double getCapacityMax() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Minimum outlet temperature constraint (for heaters)
-    // Uses inverse logic: utilization = minLimit / currentValue
-    if (hasMinOutletTemperatureLimit()) {
-      addCapacityConstraint(new neqsim.process.equipment.capacity.CapacityConstraint("minOutletTemperature", "K",
-          neqsim.process.equipment.capacity.CapacityConstraint.ConstraintType.HARD)
-          .setMinValue(minOutletTemperatureLimit).setWarningThreshold(0.9)
-          .setValueSupplier(() -> getOutletStream() != null ? getOutletStream().getTemperature() : Double.MAX_VALUE));
+    public UtilityStreamSpecification getUtilitySpecification() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public java.util.Map<String, neqsim.process.equipment.capacity.CapacityConstraint> getCapacityConstraints() {
-    if (capacityConstraints.isEmpty()) {
-      initializeCapacityConstraints();
+    public void setUtilitySpecification(UtilityStreamSpecification specification) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return java.util.Collections.unmodifiableMap(capacityConstraints);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public neqsim.process.equipment.capacity.CapacityConstraint getBottleneckConstraint() {
-    neqsim.process.equipment.capacity.CapacityConstraint bottleneck = null;
-    double maxUtil = 0.0;
-    for (neqsim.process.equipment.capacity.CapacityConstraint c : getCapacityConstraints().values()) {
-      double util = c.getUtilization();
-      if (!Double.isNaN(util) && util > maxUtil) {
-        maxUtil = util;
-        bottleneck = c;
-      }
+    public void setUtilitySupplyTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return bottleneck;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isCapacityExceeded() {
-    for (neqsim.process.equipment.capacity.CapacityConstraint c : getCapacityConstraints().values()) {
-      if (c.isViolated()) {
-        return true;
-      }
+    public void setUtilityReturnTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isHardLimitExceeded() {
-    for (neqsim.process.equipment.capacity.CapacityConstraint c : getCapacityConstraints().values()) {
-      if (c.isHardLimitExceeded()) {
-        return true;
-      }
+    public void setUtilityApproachTemperature(double approach, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMaxUtilization() {
-    double maxUtil = 0.0;
-    for (neqsim.process.equipment.capacity.CapacityConstraint c : getCapacityConstraints().values()) {
-      double util = c.getUtilization();
-      if (!Double.isNaN(util)) {
-        maxUtil = Math.max(maxUtil, util);
-      }
+    public void setUtilityHeatCapacityRate(double heatCapacityRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return maxUtil;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addCapacityConstraint(neqsim.process.equipment.capacity.CapacityConstraint constraint) {
-    if (constraint != null) {
-      capacityConstraints.put(constraint.getName(), constraint);
+    public void setUtilityOverallHeatTransferCoefficient(double u) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean removeCapacityConstraint(String constraintName) {
-    return capacityConstraints.remove(constraintName) != null;
-  }
+    @Override
+    public void setdT(double dT) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void clearCapacityConstraints() {
-    capacityConstraints.clear();
-  }
+    @Override
+    public void setOutletPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setOutletPressure(double pressure, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasOutletPressureSpecification() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSpecifiedOutletPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getSpecifiedOutletPressureUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setOutletTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Set the outlet temperature of the heater.
+     *
+     * @param temperature Temperature in Kelvin
+     * @deprecated use {@link #setOutletTemperature(double)} instead
+     */
+    @Override
+    @Deprecated
+    public void setOutTemperature(double temperature) {
+        setOutletTemperature(temperature);
+    }
+
+    @Override
+    public void setOutletTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setOutTP(double temperature, double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean needRecalculation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void runTransient(double dt, UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEnergyInput() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDuty(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Map<String, Map<String, Object>> getEquipmentState(String temperatureUnit, String pressureUnit, String flowUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEnergyInput(double energyInput) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDuty(double energyInput) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxDesignDuty(double maxDuty) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxDesignDuty(double maxDuty, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxDesignDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxDesignDuty(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // Temperature Limit Methods
+    // ============================================================================
+    public void setMaxOutletTemperature(double maxTemp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxOutletTemperature(double maxTemp, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxOutletTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxOutletTemperature(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinOutletTemperature(double minTemp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinOutletTemperature(double minTemp, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMinOutletTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMinOutletTemperature(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasMaxOutletTemperatureLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasMinOutletTemperatureLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSetEnergyInput() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSetEnergyInput(boolean setEnergyInput) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPressureDrop() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPressureDrop(double pressureDrop) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Setter for the field <code>outStream</code>.
+     *
+     * @param outStream the outStream to set
+     */
+    @Deprecated
+    public void setOutStream(StreamInterface outStream) {
+        setOutletStream(outStream);
+    }
+
+    @Override
+    public double getEntropyProduction(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getExergyChange(String unit, double surroundingTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson(ReportConfig cfg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // AutoSizeable Implementation
+    // ============================================================================
+    /**
+     * Flag indicating if heater has been auto-sized.
+     */
+    private boolean autoSized = false;
+
+    /**
+     * Minimum default design duty in Watts when current duty is zero.
+     */
+    // 100 kW
+    private static final double MIN_DEFAULT_DESIGN_DUTY = 100000.0;
+
+    @Override
+    public void autoSize(double safetyFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void autoSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void autoSize(String company, String trDocument) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isAutoSized() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getSizingReport() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getSizingReportJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // CapacityConstrainedEquipment Implementation
+    // ============================================================================
+    /**
+     * Storage for capacity constraints.
+     */
+    private final java.util.Map<String, neqsim.process.equipment.capacity.CapacityConstraint> capacityConstraints = new java.util.LinkedHashMap<>();
+
+    protected void initializeCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public java.util.Map<String, neqsim.process.equipment.capacity.CapacityConstraint> getCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public neqsim.process.equipment.capacity.CapacityConstraint getBottleneckConstraint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isCapacityExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isHardLimitExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMaxUtilization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addCapacityConstraint(neqsim.process.equipment.capacity.CapacityConstraint constraint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean removeCapacityConstraint(String constraintName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void clearCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

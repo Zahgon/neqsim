@@ -15,560 +15,536 @@ import java.io.Serializable;
  */
 public class PipeSection implements Cloneable, Serializable {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  // Geometry
-  private double position; // m from inlet
-  private double length; // segment length, m
-  private double diameter; // m
-  private double area; // m²
-  private double inclination; // radians (positive = uphill)
-  private double elevation; // m (absolute)
-  private double roughness; // m
+    // Geometry
+    // m from inlet
+    private double position;
 
-  // Primary state variables
-  private double pressure; // Pa
-  private double temperature; // K
-  private double gasHoldup; // α_g (0-1)
-  private double liquidHoldup; // α_L (0-1)
-  private double gasVelocity; // m/s
-  private double liquidVelocity; // m/s
+    // segment length, m
+    private double length;
 
-  // Phase properties (from thermodynamics)
-  private double gasDensity; // kg/m³
-  private double liquidDensity; // kg/m³
-  private double gasViscosity; // Pa·s
-  private double liquidViscosity; // Pa·s
-  private double gasSoundSpeed; // m/s
-  private double liquidSoundSpeed; // m/s
-  private double surfaceTension; // N/m
-  private double gasEnthalpy; // J/kg
-  private double liquidEnthalpy; // J/kg
-  private double mixtureHeatCapacity; // J/(kg·K) - Cv
+    // m
+    private double diameter;
 
-  // Derived quantities
-  private FlowRegime flowRegime;
-  private double mixtureVelocity; // m/s
-  private double mixtureDensity; // kg/m³
-  private double superficialGasVelocity; // m/s
-  private double superficialLiquidVelocity; // m/s
-  private double liquidLevel; // m (for stratified flow)
-  private double frictionPressureGradient; // Pa/m
-  private double gravityPressureGradient; // Pa/m
+    // m²
+    private double area;
 
-  // Accumulation tracking
-  private double accumulatedLiquidVolume; // m³
-  private boolean isLowPoint;
-  private boolean isHighPoint;
+    // radians (positive = uphill)
+    private double inclination;
 
-  // Slug tracking
-  private boolean isInSlugBody;
-  private boolean isInSlugBubble;
-  private double slugHoldup;
+    // m (absolute)
+    private double elevation;
 
-  // Mass transfer
-  private double massTransferRate; // kg/s (positive = liquid to gas)
+    // m
+    private double roughness;
 
-  /**
-   * Flow regimes for two-phase pipe flow.
-   */
-  public enum FlowRegime {
-    /** Stratified smooth flow - calm interface. */
-    STRATIFIED_SMOOTH,
-    /** Stratified wavy flow - waves on interface. */
-    STRATIFIED_WAVY,
-    /** Intermittent/slug flow. */
-    SLUG,
-    /** Annular flow - liquid film on wall, gas core. */
-    ANNULAR,
-    /** Dispersed bubble flow - bubbles in liquid. */
-    DISPERSED_BUBBLE,
-    /** Bubble flow - larger bubbles. */
-    BUBBLE,
-    /** Churn flow - chaotic vertical flow. */
-    CHURN,
-    /** Mist flow - droplets in gas. */
-    MIST,
-    /** Single phase gas. */
-    SINGLE_PHASE_GAS,
-    /** Single phase liquid. */
-    SINGLE_PHASE_LIQUID
-  }
+    // Primary state variables
+    // Pa
+    private double pressure;
 
-  /**
-   * Default constructor.
-   */
-  public PipeSection() {
-    this.flowRegime = FlowRegime.STRATIFIED_SMOOTH;
-  }
+    // K
+    private double temperature;
 
-  /**
-   * Constructor with geometry.
-   *
-   * @param position Position from inlet (m)
-   * @param length Segment length (m)
-   * @param diameter Pipe diameter (m)
-   * @param inclination Pipe inclination (radians)
-   */
-  public PipeSection(double position, double length, double diameter, double inclination) {
-    this();
-    this.position = position;
-    this.length = length;
-    this.diameter = diameter;
-    this.area = Math.PI * diameter * diameter / 4.0;
-    this.inclination = inclination;
-  }
+    // α_g (0-1)
+    private double gasHoldup;
 
-  /**
-   * Calculate derived quantities from primary variables.
-   */
-  public void updateDerivedQuantities() {
-    // Ensure holdups sum to 1
-    if (gasHoldup + liquidHoldup > 1.0) {
-      double total = gasHoldup + liquidHoldup;
-      gasHoldup /= total;
-      liquidHoldup /= total;
+    // α_L (0-1)
+    private double liquidHoldup;
+
+    // m/s
+    private double gasVelocity;
+
+    // m/s
+    private double liquidVelocity;
+
+    // Phase properties (from thermodynamics)
+    // kg/m³
+    private double gasDensity;
+
+    // kg/m³
+    private double liquidDensity;
+
+    // Pa·s
+    private double gasViscosity;
+
+    // Pa·s
+    private double liquidViscosity;
+
+    // m/s
+    private double gasSoundSpeed;
+
+    // m/s
+    private double liquidSoundSpeed;
+
+    // N/m
+    private double surfaceTension;
+
+    // J/kg
+    private double gasEnthalpy;
+
+    // J/kg
+    private double liquidEnthalpy;
+
+    // J/(kg·K) - Cv
+    private double mixtureHeatCapacity;
+
+    // Derived quantities
+    private FlowRegime flowRegime;
+
+    // m/s
+    private double mixtureVelocity;
+
+    // kg/m³
+    private double mixtureDensity;
+
+    // m/s
+    private double superficialGasVelocity;
+
+    // m/s
+    private double superficialLiquidVelocity;
+
+    // m (for stratified flow)
+    private double liquidLevel;
+
+    // Pa/m
+    private double frictionPressureGradient;
+
+    // Pa/m
+    private double gravityPressureGradient;
+
+    // Accumulation tracking
+    // m³
+    private double accumulatedLiquidVolume;
+
+    private boolean isLowPoint;
+
+    private boolean isHighPoint;
+
+    // Slug tracking
+    private boolean isInSlugBody;
+
+    private boolean isInSlugBubble;
+
+    private double slugHoldup;
+
+    // Mass transfer
+    // kg/s (positive = liquid to gas)
+    private double massTransferRate;
+
+    /**
+     * Flow regimes for two-phase pipe flow.
+     */
+    public enum FlowRegime {
+
+        /**
+         * Stratified smooth flow - calm interface.
+         */
+        STRATIFIED_SMOOTH,
+        /**
+         * Stratified wavy flow - waves on interface.
+         */
+        STRATIFIED_WAVY,
+        /**
+         * Intermittent/slug flow.
+         */
+        SLUG,
+        /**
+         * Annular flow - liquid film on wall, gas core.
+         */
+        ANNULAR,
+        /**
+         * Dispersed bubble flow - bubbles in liquid.
+         */
+        DISPERSED_BUBBLE,
+        /**
+         * Bubble flow - larger bubbles.
+         */
+        BUBBLE,
+        /**
+         * Churn flow - chaotic vertical flow.
+         */
+        CHURN,
+        /**
+         * Mist flow - droplets in gas.
+         */
+        MIST,
+        /**
+         * Single phase gas.
+         */
+        SINGLE_PHASE_GAS,
+        /**
+         * Single phase liquid.
+         */
+        SINGLE_PHASE_LIQUID
     }
 
-    // Mixture properties
-    mixtureDensity = gasHoldup * gasDensity + liquidHoldup * liquidDensity;
-    mixtureVelocity = gasHoldup * gasVelocity + liquidHoldup * liquidVelocity;
-
-    // Superficial velocities
-    superficialGasVelocity = gasHoldup * gasVelocity;
-    superficialLiquidVelocity = liquidHoldup * liquidVelocity;
-
-    // Liquid level for stratified flow (simplified circular geometry)
-    if (flowRegime == FlowRegime.STRATIFIED_SMOOTH || flowRegime == FlowRegime.STRATIFIED_WAVY) {
-      liquidLevel = calcLiquidLevelFromHoldup(liquidHoldup, diameter);
-    }
-  }
-
-  /**
-   * Calculate liquid level from holdup for circular pipe.
-   *
-   * @param holdup Liquid holdup (0-1)
-   * @param D Diameter (m)
-   * @return Liquid level (m)
-   */
-  private double calcLiquidLevelFromHoldup(double holdup, double D) {
-    // Iterative solution: A_L / A = holdup
-    // A_L = (D²/8) * (theta - sin(theta)) where theta = 2*arccos(1 - 2*h/D)
-    // Approximate for speed
-    if (holdup < 0.01) {
-      return 0;
-    }
-    if (holdup > 0.99) {
-      return D;
+    /**
+     * Default constructor.
+     */
+    public PipeSection() {
+        this.flowRegime = FlowRegime.STRATIFIED_SMOOTH;
     }
 
-    // Newton-Raphson iteration
-    double h = holdup * D; // Initial guess
-    for (int iter = 0; iter < 10; iter++) {
-      double theta = 2.0 * Math.acos(1.0 - 2.0 * h / D);
-      double areaFrac = (theta - Math.sin(theta)) / (2.0 * Math.PI);
-      double error = areaFrac - holdup;
-      if (Math.abs(error) < 1e-6) {
-        break;
-      }
-      // Derivative
-      double dAdh = 4.0 / (D * Math.PI) * Math.sqrt(h * (D - h)) / D;
-      h -= error / dAdh;
-      h = Math.max(0, Math.min(D, h));
-    }
-    return h;
-  }
-
-  /**
-   * Get conservative variables for numerical integration.
-   *
-   * @return Array [ρ_g * α_g, ρ_L * α_L, ρ_m * v_m, ρ_m * e]
-   */
-  public double[] getConservativeVariables() {
-    double[] U = new double[4];
-    U[0] = gasDensity * gasHoldup; // Gas mass concentration
-    U[1] = liquidDensity * liquidHoldup; // Liquid mass concentration
-    U[2] = mixtureDensity * mixtureVelocity; // Mixture momentum
-    U[3] = mixtureDensity * (gasHoldup * gasEnthalpy + liquidHoldup * liquidEnthalpy); // Energy
-    return U;
-  }
-
-  /**
-   * Set state from conservative variables.
-   *
-   * @param U Conservative variables
-   * @param gasProps Gas density and enthalpy
-   * @param liqProps Liquid density and enthalpy
-   */
-  public void setFromConservativeVariables(double[] U, double[] gasProps, double[] liqProps) {
-    this.gasDensity = gasProps[0];
-    this.gasEnthalpy = gasProps[1];
-    this.liquidDensity = liqProps[0];
-    this.liquidEnthalpy = liqProps[1];
-
-    // Invert to get holdups
-    this.gasHoldup = U[0] / gasDensity;
-    this.liquidHoldup = U[1] / liquidDensity;
-
-    // Normalize
-    double total = gasHoldup + liquidHoldup;
-    if (total > 0) {
-      gasHoldup /= total;
-      liquidHoldup /= total;
+    /**
+     * Constructor with geometry.
+     *
+     * @param position Position from inlet (m)
+     * @param length Segment length (m)
+     * @param diameter Pipe diameter (m)
+     * @param inclination Pipe inclination (radians)
+     */
+    public PipeSection(double position, double length, double diameter, double inclination) {
+        this();
+        this.position = position;
+        this.length = length;
+        this.diameter = diameter;
+        this.area = Math.PI * diameter * diameter / 4.0;
+        this.inclination = inclination;
     }
 
-    // Mixture velocity
-    this.mixtureDensity = U[0] + U[1];
-    if (mixtureDensity > 0) {
-      this.mixtureVelocity = U[2] / mixtureDensity;
+    public void updateDerivedQuantities() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    updateDerivedQuantities();
-  }
-
-  @Override
-  public PipeSection clone() {
-    try {
-      return (PipeSection) super.clone();
-    } catch (CloneNotSupportedException e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  // ========== Getters and Setters ==========
-
-  public double getPosition() {
-    return position;
-  }
-
-  public void setPosition(double position) {
-    this.position = position;
-  }
-
-  public double getLength() {
-    return length;
-  }
-
-  public void setLength(double length) {
-    this.length = length;
-  }
-
-  public double getDiameter() {
-    return diameter;
-  }
-
-  public void setDiameter(double diameter) {
-    this.diameter = diameter;
-    this.area = Math.PI * diameter * diameter / 4.0;
-  }
-
-  public double getArea() {
-    return area;
-  }
-
-  public double getInclination() {
-    return inclination;
-  }
-
-  public void setInclination(double inclination) {
-    this.inclination = inclination;
-  }
-
-  public double getElevation() {
-    return elevation;
-  }
-
-  public void setElevation(double elevation) {
-    this.elevation = elevation;
-  }
-
-  public double getRoughness() {
-    return roughness;
-  }
-
-  public void setRoughness(double roughness) {
-    this.roughness = roughness;
-  }
-
-  public double getPressure() {
-    return pressure;
-  }
-
-  public void setPressure(double pressure) {
-    this.pressure = pressure;
-  }
-
-  public double getTemperature() {
-    return temperature;
-  }
-
-  public void setTemperature(double temperature) {
-    this.temperature = temperature;
-  }
-
-  public double getGasHoldup() {
-    return gasHoldup;
-  }
-
-  public void setGasHoldup(double gasHoldup) {
-    this.gasHoldup = gasHoldup;
-  }
-
-  public double getLiquidHoldup() {
-    return liquidHoldup;
-  }
-
-  /**
-   * Get effective liquid holdup, considering slug overlay when in a slug.
-   *
-   * @return Effective liquid holdup (dimensionless, 0-1)
-   */
-  public double getEffectiveLiquidHoldup() {
-    if (isInSlugBody || isInSlugBubble) {
-      // Guard against uninitialized or invalid slugHoldup
-      if (slugHoldup <= 0 || Double.isNaN(slugHoldup)) {
-        return liquidHoldup;
-      }
-      return slugHoldup;
-    }
-    return liquidHoldup;
-  }
-
-  /**
-   * Get effective mixture density, considering slug overlay when in a slug.
-   *
-   * @return Effective mixture density (kg/m³)
-   */
-  public double getEffectiveMixtureDensity() {
-    double effectiveHoldup = getEffectiveLiquidHoldup();
-    double density = (1.0 - effectiveHoldup) * gasDensity + effectiveHoldup * liquidDensity;
-    // Guard against NaN - return base mixture density as fallback
-    if (Double.isNaN(density) || density <= 0) {
-      return getMixtureDensity();
-    }
-    return density;
-  }
-
-  public void setLiquidHoldup(double liquidHoldup) {
-    this.liquidHoldup = liquidHoldup;
-  }
-
-  public double getGasVelocity() {
-    return gasVelocity;
-  }
-
-  public void setGasVelocity(double gasVelocity) {
-    this.gasVelocity = gasVelocity;
-  }
-
-  public double getLiquidVelocity() {
-    return liquidVelocity;
-  }
-
-  public void setLiquidVelocity(double liquidVelocity) {
-    this.liquidVelocity = liquidVelocity;
-  }
-
-  public double getGasDensity() {
-    return gasDensity;
-  }
-
-  public void setGasDensity(double gasDensity) {
-    this.gasDensity = gasDensity;
-  }
-
-  public double getLiquidDensity() {
-    return liquidDensity;
-  }
-
-  public void setLiquidDensity(double liquidDensity) {
-    this.liquidDensity = liquidDensity;
-  }
-
-  public double getGasViscosity() {
-    return gasViscosity;
-  }
-
-  public void setGasViscosity(double gasViscosity) {
-    this.gasViscosity = gasViscosity;
-  }
-
-  public double getLiquidViscosity() {
-    return liquidViscosity;
-  }
-
-  public void setLiquidViscosity(double liquidViscosity) {
-    this.liquidViscosity = liquidViscosity;
-  }
-
-  public double getGasSoundSpeed() {
-    return gasSoundSpeed;
-  }
-
-  public void setGasSoundSpeed(double gasSoundSpeed) {
-    this.gasSoundSpeed = gasSoundSpeed;
-  }
-
-  public double getLiquidSoundSpeed() {
-    return liquidSoundSpeed;
-  }
-
-  public void setLiquidSoundSpeed(double liquidSoundSpeed) {
-    this.liquidSoundSpeed = liquidSoundSpeed;
-  }
-
-  public double getSurfaceTension() {
-    return surfaceTension;
-  }
-
-  public void setSurfaceTension(double surfaceTension) {
-    this.surfaceTension = surfaceTension;
-  }
-
-  public double getGasEnthalpy() {
-    return gasEnthalpy;
-  }
-
-  public void setGasEnthalpy(double gasEnthalpy) {
-    this.gasEnthalpy = gasEnthalpy;
-  }
-
-  public double getLiquidEnthalpy() {
-    return liquidEnthalpy;
-  }
-
-  public void setLiquidEnthalpy(double liquidEnthalpy) {
-    this.liquidEnthalpy = liquidEnthalpy;
-  }
-
-  public double getMixtureHeatCapacity() {
-    return mixtureHeatCapacity;
-  }
-
-  public void setMixtureHeatCapacity(double mixtureHeatCapacity) {
-    this.mixtureHeatCapacity = mixtureHeatCapacity;
-  }
-
-  public FlowRegime getFlowRegime() {
-    return flowRegime;
-  }
-
-  public void setFlowRegime(FlowRegime flowRegime) {
-    this.flowRegime = flowRegime;
-  }
-
-  public double getMixtureVelocity() {
-    return mixtureVelocity;
-  }
-
-  public double getMixtureDensity() {
-    return mixtureDensity;
-  }
-
-  public double getSuperficialGasVelocity() {
-    return superficialGasVelocity;
-  }
-
-  public double getSuperficialLiquidVelocity() {
-    return superficialLiquidVelocity;
-  }
-
-  public double getLiquidLevel() {
-    return liquidLevel;
-  }
-
-  public double getFrictionPressureGradient() {
-    return frictionPressureGradient;
-  }
-
-  public void setFrictionPressureGradient(double frictionPressureGradient) {
-    this.frictionPressureGradient = frictionPressureGradient;
-  }
-
-  public double getGravityPressureGradient() {
-    return gravityPressureGradient;
-  }
-
-  public void setGravityPressureGradient(double gravityPressureGradient) {
-    this.gravityPressureGradient = gravityPressureGradient;
-  }
-
-  public double getAccumulatedLiquidVolume() {
-    return accumulatedLiquidVolume;
-  }
-
-  public void setAccumulatedLiquidVolume(double accumulatedLiquidVolume) {
-    this.accumulatedLiquidVolume = accumulatedLiquidVolume;
-  }
-
-  public boolean isLowPoint() {
-    return isLowPoint;
-  }
-
-  public void setLowPoint(boolean lowPoint) {
-    isLowPoint = lowPoint;
-  }
-
-  public boolean isHighPoint() {
-    return isHighPoint;
-  }
-
-  public void setHighPoint(boolean highPoint) {
-    isHighPoint = highPoint;
-  }
-
-  public boolean isInSlugBody() {
-    return isInSlugBody;
-  }
-
-  public void setInSlugBody(boolean inSlugBody) {
-    isInSlugBody = inSlugBody;
-  }
-
-  public boolean isInSlugBubble() {
-    return isInSlugBubble;
-  }
-
-  public void setInSlugBubble(boolean inSlugBubble) {
-    isInSlugBubble = inSlugBubble;
-  }
-
-  public double getSlugHoldup() {
-    return slugHoldup;
-  }
-
-  public void setSlugHoldup(double slugHoldup) {
-    // Guard against NaN/Inf to prevent numerical instability propagation
-    if (Double.isNaN(slugHoldup) || Double.isInfinite(slugHoldup)) {
-      this.slugHoldup = this.liquidHoldup; // Fallback to base holdup
-    } else {
-      this.slugHoldup = Math.max(0.0, Math.min(1.0, slugHoldup)); // Clamp to valid range
-    }
-  }
-
-  public double getMassTransferRate() {
-    return massTransferRate;
-  }
-
-  public void setMassTransferRate(double massTransferRate) {
-    this.massTransferRate = massTransferRate;
-  }
-
-  /**
-   * Calculate Wallis mixture sound speed.
-   *
-   * @return Mixture sound speed (m/s)
-   */
-  public double getWallisSoundSpeed() {
-    double rho_m = getMixtureDensity();
-    double termG = (gasHoldup > 1e-6) ? gasHoldup / (gasDensity * gasSoundSpeed * gasSoundSpeed) : 0;
-    double termL = (liquidHoldup > 1e-6) ? liquidHoldup / (liquidDensity * liquidSoundSpeed * liquidSoundSpeed) : 0;
-
-    double compressibility = termG + termL;
-    if (compressibility <= 0 || rho_m <= 0) {
-      return Math.max(gasSoundSpeed, liquidSoundSpeed);
+    /**
+     * Calculate liquid level from holdup for circular pipe.
+     *
+     * @param holdup Liquid holdup (0-1)
+     * @param D Diameter (m)
+     * @return Liquid level (m)
+     */
+    private double calcLiquidLevelFromHoldup(double holdup, double D) {
+        // Iterative solution: A_L / A = holdup
+        // A_L = (D²/8) * (theta - sin(theta)) where theta = 2*arccos(1 - 2*h/D)
+        // Approximate for speed
+        if (holdup < 0.01) {
+            return 0;
+        }
+        if (holdup > 0.99) {
+            return D;
+        }
+        // Newton-Raphson iteration
+        // Initial guess
+        double h = holdup * D;
+        for (int iter = 0; iter < 10; iter++) {
+            double theta = 2.0 * Math.acos(1.0 - 2.0 * h / D);
+            double areaFrac = (theta - Math.sin(theta)) / (2.0 * Math.PI);
+            double error = areaFrac - holdup;
+            if (Math.abs(error) < 1e-6) {
+                break;
+            }
+            // Derivative
+            double dAdh = 4.0 / (D * Math.PI) * Math.sqrt(h * (D - h)) / D;
+            h -= error / dAdh;
+            h = Math.max(0, Math.min(D, h));
+        }
+        return h;
     }
 
-    return Math.sqrt(1.0 / (rho_m * compressibility));
-  }
+    public double[] getConservativeVariables() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFromConservativeVariables(double[] U, double[] gasProps, double[] liqProps) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public PipeSection clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ========== Getters and Setters ==========
+    public double getPosition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPosition(double position) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLength(double length) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDiameter(double diameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInclination() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInclination(double inclination) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getElevation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setElevation(double elevation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRoughness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRoughness(double roughness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasHoldup(double gasHoldup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEffectiveLiquidHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEffectiveMixtureDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidHoldup(double liquidHoldup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasVelocity(double gasVelocity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidVelocity(double liquidVelocity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasDensity(double gasDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidDensity(double liquidDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasViscosity(double gasViscosity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidViscosity(double liquidViscosity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasSoundSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasSoundSpeed(double gasSoundSpeed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidSoundSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidSoundSpeed(double liquidSoundSpeed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSurfaceTension() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSurfaceTension(double surfaceTension) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasEnthalpy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasEnthalpy(double gasEnthalpy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidEnthalpy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidEnthalpy(double liquidEnthalpy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMixtureHeatCapacity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMixtureHeatCapacity(double mixtureHeatCapacity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FlowRegime getFlowRegime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFlowRegime(FlowRegime flowRegime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMixtureVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMixtureDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSuperficialGasVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSuperficialLiquidVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getFrictionPressureGradient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFrictionPressureGradient(double frictionPressureGradient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGravityPressureGradient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGravityPressureGradient(double gravityPressureGradient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getAccumulatedLiquidVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setAccumulatedLiquidVolume(double accumulatedLiquidVolume) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isLowPoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLowPoint(boolean lowPoint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isHighPoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHighPoint(boolean highPoint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isInSlugBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInSlugBody(boolean inSlugBody) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isInSlugBubble() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInSlugBubble(boolean inSlugBubble) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSlugHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSlugHoldup(double slugHoldup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMassTransferRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMassTransferRate(double massTransferRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWallisSoundSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

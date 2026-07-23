@@ -11,105 +11,87 @@ import neqsim.thermo.util.steam.Iapws_if97;
  * @author esol
  */
 public class WaterCooler extends Cooler {
-  private static final long serialVersionUID = 1000;
 
-  private double waterInletTemperature = 298.15; // K
-  private double waterOutletTemperature = 308.15; // K
-  private double waterPressure = 1.0; // bara
-  private double coolingWaterFlowRate = 0.0; // kg/s
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for WaterCooler.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public WaterCooler(String name) {
-    super(name);
-  }
+    // K
+    private double waterInletTemperature = 298.15;
 
-  /**
-   * Constructor for WaterCooler.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public WaterCooler(String name, StreamInterface inStream) {
-    super(name, inStream);
-    setWaterModel();
-  }
+    // K
+    private double waterOutletTemperature = 308.15;
 
-  /**
-   * Sets the water inlet temperature.
-   *
-   * @param temperature the water inlet temperature
-   * @param unit the unit of temperature
-   */
-  public void setWaterInletTemperature(double temperature, String unit) {
-    this.waterInletTemperature = new neqsim.util.unit.TemperatureUnit(temperature, unit).getValue("K");
-  }
+    // bara
+    private double waterPressure = 1.0;
 
-  /**
-   * Sets the water outlet temperature.
-   *
-   * @param temperature the water outlet temperature
-   * @param unit the unit of temperature
-   */
-  public void setWaterOutletTemperature(double temperature, String unit) {
-    this.waterOutletTemperature = new neqsim.util.unit.TemperatureUnit(temperature, unit).getValue("K");
-  }
+    // kg/s
+    private double coolingWaterFlowRate = 0.0;
 
-  /**
-   * Sets the water pressure.
-   *
-   * @param pressure the water pressure
-   * @param unit the unit of pressure
-   */
-  public void setWaterPressure(double pressure, String unit) {
-    this.waterPressure = new neqsim.util.unit.PressureUnit(pressure, unit).getValue("bara");
-  }
-
-  /**
-   * Getter for the field <code>coolingWaterFlowRate</code>.
-   *
-   * @param unit a {@link java.lang.String} object
-   * @return a double
-   */
-  public double getCoolingWaterFlowRate(String unit) {
-    return new neqsim.util.unit.RateUnit(coolingWaterFlowRate, "kg/sec", 1.0, 1.0, 0.0).getValue(unit);
-  }
-
-  private void setWaterModel() {
-    if (inStream != null) {
-      inStream.getThermoSystem().setPhysicalPropertyModel(PhysicalPropertyModel.WATER);
+    /**
+     * Constructor for WaterCooler.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public WaterCooler(String name) {
+        super(name);
     }
-    if (outStream != null) {
-      outStream.getThermoSystem().setPhysicalPropertyModel(PhysicalPropertyModel.WATER);
+
+    /**
+     * Constructor for WaterCooler.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public WaterCooler(String name, StreamInterface inStream) {
+        super(name, inStream);
+        setWaterModel();
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setInletStream(StreamInterface stream) {
-    super.setInletStream(stream);
-    setWaterModel();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    super.run(id);
-    calculateCoolingWaterFlowRate();
-  }
-
-  private void calculateCoolingWaterFlowRate() {
-    double pinMPa = waterPressure / 10.0; // convert from bara to MPa
-    double hin = Iapws_if97.h_pt(pinMPa, waterInletTemperature);
-    double hout = Iapws_if97.h_pt(pinMPa, waterOutletTemperature);
-    double deltaH = hout - hin; // kJ/kg
-    if (Math.abs(deltaH) < 1e-6) {
-      coolingWaterFlowRate = 0.0;
-      return;
+    public void setWaterInletTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    coolingWaterFlowRate = -getEnergyInput() / (deltaH * 1000.0);
-  }
+
+    public void setWaterOutletTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaterPressure(double pressure, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCoolingWaterFlowRate(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void setWaterModel() {
+        if (inStream != null) {
+            inStream.getThermoSystem().setPhysicalPropertyModel(PhysicalPropertyModel.WATER);
+        }
+        if (outStream != null) {
+            outStream.getThermoSystem().setPhysicalPropertyModel(PhysicalPropertyModel.WATER);
+        }
+    }
+
+    @Override
+    public void setInletStream(StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void calculateCoolingWaterFlowRate() {
+        // convert from bara to MPa
+        double pinMPa = waterPressure / 10.0;
+        double hin = Iapws_if97.h_pt(pinMPa, waterInletTemperature);
+        double hout = Iapws_if97.h_pt(pinMPa, waterOutletTemperature);
+        // kJ/kg
+        double deltaH = hout - hin;
+        if (Math.abs(deltaH) < 1e-6) {
+            coolingWaterFlowRate = 0.0;
+            return;
+        }
+        coolingWaterFlowRate = -getEnergyInput() / (deltaH * 1000.0);
+    }
 }

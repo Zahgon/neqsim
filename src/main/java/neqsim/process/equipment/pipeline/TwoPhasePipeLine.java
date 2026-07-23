@@ -3,7 +3,6 @@
  *
  * Created on 21. august 2001, 20:45
  */
-
 package neqsim.process.equipment.pipeline;
 
 import java.util.UUID;
@@ -17,43 +16,38 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version $Id: $Id
  */
 public class TwoPhasePipeLine extends Pipeline {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for TwoPhasePipeLine.
-   *
-   * @param name name of pipeline
-   */
-  public TwoPhasePipeLine(String name) {
-    super(name);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for TwoPhasePipeLine.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inStream a {@link neqsim.process.equipment.stream.Stream} object
-   */
-  public TwoPhasePipeLine(String name, StreamInterface inStream) {
-    super(name, inStream);
-    pipe = new TwoPhasePipeFlowSystem();
-  }
+    /**
+     * Constructor for TwoPhasePipeLine.
+     *
+     * @param name name of pipeline
+     */
+    public TwoPhasePipeLine(String name) {
+        super(name);
+    }
 
-  /**
-   * createSystem.
-   */
-  public void createSystem() {
-  }
+    /**
+     * Constructor for TwoPhasePipeLine.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inStream a {@link neqsim.process.equipment.stream.Stream} object
+     */
+    public TwoPhasePipeLine(String name, StreamInterface inStream) {
+        super(name, inStream);
+        pipe = new TwoPhasePipeFlowSystem();
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    UUID oldid = getCalculationIdentifier();
-    super.run(id);
-    setCalculationIdentifier(oldid);
-    pipe.solveSteadyState(2, id);
-    setCalculationIdentifier(id);
-    pipe.print();
-  }
+    public void createSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

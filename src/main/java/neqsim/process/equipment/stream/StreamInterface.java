@@ -3,7 +3,6 @@
  *
  * Created on 21. august 2001, 22:49
  */
-
 package neqsim.process.equipment.stream;
 
 import neqsim.process.equipment.ProcessEquipmentInterface;
@@ -17,249 +16,258 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public interface StreamInterface extends ProcessEquipmentInterface {
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getThermoSystem();
 
-  /**
-   * setThermoSystem.
-   *
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public void setThermoSystem(SystemInterface thermoSystem);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SystemInterface getThermoSystem();
 
-  /**
-   * setFlowRate.
-   *
-   * @param flowrate a double
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setFlowRate(double flowrate, String unit);
+    /**
+     * setThermoSystem.
+     *
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public void setThermoSystem(SystemInterface thermoSystem);
 
-  /** {@inheritDoc} */
-  @Override
-  public double getPressure();
+    /**
+     * setFlowRate.
+     *
+     * @param flowrate a double
+     * @param unit a {@link java.lang.String} object
+     */
+    public void setFlowRate(double flowrate, String unit);
 
-  /** {@inheritDoc} */
-  @Override
-  public double getPressure(String unit);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double getPressure();
 
-  /**
-   * runTPflash.
-   */
-  public void runTPflash();
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double getPressure(String unit);
 
-  /** {@inheritDoc} */
-  @Override
-  public double getTemperature(String unit);
+    /**
+     * runTPflash.
+     */
+    public void runTPflash();
 
-  /** {@inheritDoc} */
-  @Override
-  public double getTemperature();
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double getTemperature(String unit);
 
-  /** {@inheritDoc} */
-  @Override
-  public void setName(String name);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double getTemperature();
 
-  /**
-   * Calculate and return cricondentherm.
-   *
-   * @param unit a {@link java.lang.String} object
-   * @return Calculated cricondentherm in specified unit
-   */
-  public double CCT(String unit);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setName(String name);
 
-  /**
-   * Calculate and return cricondenbar.
-   *
-   * @param unit a {@link java.lang.String} object
-   * @return Calculated cricondenbar in specified unit
-   */
-  public double CCB(String unit);
+    /**
+     * Calculate and return cricondentherm.
+     *
+     * @param unit a {@link java.lang.String} object
+     * @return Calculated cricondentherm in specified unit
+     */
+    public double CCT(String unit);
 
-  /**
-   * getFlowRate. Wrapper for SystemInterface.getFlowRate().
-   *
-   * @param unit Supported units are kg/sec, kg/min, kg/hr, kg/day, m3/sec, m3/min, m3/hr, Sm3/sec, Sm3/hr, Sm3/day,
-   * MSm3/day, MSm3/hr, mole/sec, mol/sec, mole/min, mol/min, mole/hr, mol/hr, kmole/sec, kmol/sec, kmole/min, kmol/min,
-   * kmole/hr, kmol/hr, kmole/day, kmol/day, lbmole/hr, lb/hr, barrel/day, gallons/min
-   * @return flow rate in specified unit
-   */
-  public default double getFlowRate(String unit) {
-    return this.getFluid().getFlowRate(unit);
-  }
+    /**
+     * Calculate and return cricondenbar.
+     *
+     * @param unit a {@link java.lang.String} object
+     * @return Calculated cricondenbar in specified unit
+     */
+    public double CCB(String unit);
 
-  /**
-   * Calculates the True Vapor Pressure (TVP) of the stream.
-   *
-   * @param referenceTemperature a double
-   * @param unit a {@link java.lang.String} object
-   * @return a double
-   */
-  public double TVP(double referenceTemperature, String unit);
+    public default double getFlowRate(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculates the True Vapor Pressure (TVP) of the stream.
-   *
-   * @param referenceTemperature a double
-   * @param unit a {@link java.lang.String} object
-   * @param returnUnit a {@link java.lang.String} object
-   * @return a double
-   */
-  public double getTVP(double referenceTemperature, String unit, String returnUnit);
+    /**
+     * Calculates the True Vapor Pressure (TVP) of the stream.
+     *
+     * @param referenceTemperature a double
+     * @param unit a {@link java.lang.String} object
+     * @return a double
+     */
+    public double TVP(double referenceTemperature, String unit);
 
-  /**
-   * Calculates the Reid Vapor Pressure (RVP) of the stream.
-   *
-   * @param referenceTemperature a double
-   * @param unit a {@link java.lang.String} object
-   * @param returnUnit a {@link java.lang.String} object
-   * @return a double
-   */
-  public double getRVP(double referenceTemperature, String unit, String returnUnit);
+    /**
+     * Calculates the True Vapor Pressure (TVP) of the stream.
+     *
+     * @param referenceTemperature a double
+     * @param unit a {@link java.lang.String} object
+     * @param returnUnit a {@link java.lang.String} object
+     * @return a double
+     */
+    public double getTVP(double referenceTemperature, String unit, String returnUnit);
 
-  /**
-   * Calculates the Reid Vapor Pressure (RVP) of the stream.
-   *
-   * @param referenceTemperature the reference temperature at which RVP is calculated
-   * @param unit the unit of the reference temperature
-   * @param returnUnit the unit in which the RVP should be returned
-   * @param rvpMethod the method used to calculate RVP
-   * @return the calculated RVP in the specified return unit
-   */
-  public double getRVP(double referenceTemperature, String unit, String returnUnit, String rvpMethod);
+    /**
+     * Calculates the Reid Vapor Pressure (RVP) of the stream.
+     *
+     * @param referenceTemperature a double
+     * @param unit a {@link java.lang.String} object
+     * @param returnUnit a {@link java.lang.String} object
+     * @return a double
+     */
+    public double getRVP(double referenceTemperature, String unit, String returnUnit);
 
-  /**
-   * setFluid.
-   *
-   * @param fluid a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public void setFluid(SystemInterface fluid);
+    /**
+     * Calculates the Reid Vapor Pressure (RVP) of the stream.
+     *
+     * @param referenceTemperature the reference temperature at which RVP is calculated
+     * @param unit the unit of the reference temperature
+     * @param returnUnit the unit in which the RVP should be returned
+     * @param rvpMethod the method used to calculate RVP
+     * @return the calculated RVP in the specified return unit
+     */
+    public double getRVP(double referenceTemperature, String unit, String returnUnit, String rvpMethod);
 
-  /**
-   * getMolarRate.
-   *
-   * @return a double
-   */
-  public double getMolarRate();
+    /**
+     * setFluid.
+     *
+     * @param fluid a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public void setFluid(SystemInterface fluid);
 
-  /**
-   * Clone object.
-   *
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface clone();
+    /**
+     * getMolarRate.
+     *
+     * @return a double
+     */
+    public double getMolarRate();
 
-  /**
-   * Clone object and set a new name.
-   *
-   * @param name Name of cloned object
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface clone(String name);
+    /**
+     * Clone object.
+     *
+     * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public StreamInterface clone();
 
-  /**
-   * flashStream.
-   */
-  public void flashStream();
+    /**
+     * Clone object and set a new name.
+     *
+     * @param name Name of cloned object
+     * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public StreamInterface clone(String name);
 
-  /**
-   * getHydrateEquilibriumTemperature.
-   *
-   * @return a double
-   */
-  public double getHydrateEquilibriumTemperature();
+    /**
+     * flashStream.
+     */
+    public void flashStream();
 
-  /**
-   * setThermoSystemFromPhase.
-   *
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
-   * @param phaseTypeName a {@link java.lang.String} object
-   */
-  public void setThermoSystemFromPhase(SystemInterface thermoSystem, String phaseTypeName);
+    /**
+     * getHydrateEquilibriumTemperature.
+     *
+     * @return a double
+     */
+    public double getHydrateEquilibriumTemperature();
 
-  /**
-   * setEmptyThermoSystem.
-   *
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public void setEmptyThermoSystem(SystemInterface thermoSystem);
+    /**
+     * setThermoSystemFromPhase.
+     *
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
+     * @param phaseTypeName a {@link java.lang.String} object
+     */
+    public void setThermoSystemFromPhase(SystemInterface thermoSystem, String phaseTypeName);
 
-  /**
-   * setPressure.
-   *
-   * @param pressure a double
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setPressure(double pressure, String unit);
+    /**
+     * setEmptyThermoSystem.
+     *
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public void setEmptyThermoSystem(SystemInterface thermoSystem);
 
-  /**
-   * setTemperature.
-   *
-   * @param temperature a double
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setTemperature(double temperature, String unit);
+    /**
+     * setPressure.
+     *
+     * @param pressure a double
+     * @param unit a {@link java.lang.String} object
+     */
+    public void setPressure(double pressure, String unit);
 
-  /**
-   * GCV.
-   *
-   * @return a double
-   */
-  public double GCV();
+    /**
+     * setTemperature.
+     *
+     * @param temperature a double
+     * @param unit a {@link java.lang.String} object
+     */
+    public void setTemperature(double temperature, String unit);
 
-  /**
-   * getGCV.
-   *
-   * @param unit a String
-   * @param refTVolume a double in Celcius
-   * @param refTCombustion a double in Celcius
-   * @return a double
-   */
-  public double getGCV(String unit, double refTVolume, double refTCombustion);
+    /**
+     * GCV.
+     *
+     * @return a double
+     */
+    public double GCV();
 
-  /**
-   * getWI.
-   *
-   * @param unit a String
-   * @param refTVolume a double in Celcius
-   * @param refTCombustion a double in Celcius
-   * @return a double
-   */
-  public double getWI(String unit, double refTVolume, double refTCombustion);
+    /**
+     * getGCV.
+     *
+     * @param unit a String
+     * @param refTVolume a double in Celcius
+     * @param refTCombustion a double in Celcius
+     * @return a double
+     */
+    public double getGCV(String unit, double refTVolume, double refTCombustion);
 
-  /**
-   * getWI.
-   *
-   * @param unit a String
-   * @param refTVolume a double in Celcius
-   * @param refTCombustion a double in Celcius
-   * @return a Standard_ISO6976
-   */
-  public Standard_ISO6976 getISO6976(String unit, double refTVolume, double refTCombustion);
+    /**
+     * getWI.
+     *
+     * @param unit a String
+     * @param refTVolume a double in Celcius
+     * @param refTCombustion a double in Celcius
+     * @return a double
+     */
+    public double getWI(String unit, double refTVolume, double refTCombustion);
 
-  /**
-   * LCV.
-   *
-   * @return a double
-   */
-  public double LCV();
+    /**
+     * getWI.
+     *
+     * @param unit a String
+     * @param refTVolume a double in Celcius
+     * @param refTCombustion a double in Celcius
+     * @return a Standard_ISO6976
+     */
+    public Standard_ISO6976 getISO6976(String unit, double refTVolume, double refTCombustion);
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object o);
+    /**
+     * LCV.
+     *
+     * @return a double
+     */
+    public double LCV();
 
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode();
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean equals(Object o);
 
-  /**
-   * Calculates the hydrocarbon dew point of the stream.
-   *
-   * @param temperatureUnit the unit of the temperature to be used (e.g., "C" for Celsius, "K" for Kelvin)
-   * @param refpressure the reference pressure at which the dew point is to be calculated
-   * @param refPressureUnit the unit of the reference pressure (e.g., "bar", "Pa")
-   * @return the hydrocarbon dew point temperature in the specified temperature unit
-   */
-  public double getHydrocarbonDewPoint(String temperatureUnit, double refpressure, String refPressureUnit);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int hashCode();
+
+    /**
+     * Calculates the hydrocarbon dew point of the stream.
+     *
+     * @param temperatureUnit the unit of the temperature to be used (e.g., "C" for Celsius, "K" for Kelvin)
+     * @param refpressure the reference pressure at which the dew point is to be calculated
+     * @param refPressureUnit the unit of the reference pressure (e.g., "bar", "Pa")
+     * @return the hydrocarbon dew point temperature in the specified temperature unit
+     */
+    public double getHydrocarbonDewPoint(String temperatureUnit, double refpressure, String refPressureUnit);
 }

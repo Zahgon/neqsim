@@ -3,7 +3,6 @@
  *
  * Created on 3. august 2001, 08:45
  */
-
 package neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.nonequilibriumfluidboundary.filmmodelboundary.reactivefilmmodel.enhancementfactor;
 
 import neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.FluidBoundaryInterface;
@@ -16,120 +15,77 @@ import neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.finitev
  * @version $Id: $Id
  */
 public class EnhancementFactor implements EnhancementFactorInterface {
-  protected double[] enhancementVec = null;
-  protected double[] hattaNumber = null;
-  protected FluidBoundaryInterface fluidBoundary;
-  protected FluidBoundarySystemInterface nonReactiveInterface, reactiveInterface;
 
-  /**
-   * Constructor for EnhancementFactor.
-   */
-  public EnhancementFactor() {
-  }
+    protected double[] enhancementVec = null;
 
-  /**
-   * Constructor for EnhancementFactor.
-   *
-   * @param fluidBoundary a
-   * {@link neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.FluidBoundaryInterface} object
-   */
-  public EnhancementFactor(FluidBoundaryInterface fluidBoundary) {
-    this();
-    this.fluidBoundary = fluidBoundary;
-    enhancementVec = new double[fluidBoundary.getBulkSystem().getPhases()[0].getNumberOfComponents()];
-    hattaNumber = new double[fluidBoundary.getBulkSystem().getPhases()[0].getNumberOfComponents()];
-  }
+    protected double[] hattaNumber = null;
 
-  /**
-   * calcEnhancementVec.
-   *
-   * @param phase a int
-   * @param enhancementType a int
-   */
-  public void calcEnhancementVec(int phase, int enhancementType) {
-    if (phase == 1) {
-      this.calcEnhancementVec(phase);
+    protected FluidBoundaryInterface fluidBoundary;
+
+    protected FluidBoundarySystemInterface nonReactiveInterface, reactiveInterface;
+
+    /**
+     * Constructor for EnhancementFactor.
+     */
+    public EnhancementFactor() {
     }
-    if (phase == 0) {
-      this.setOnesVec(phase);
+
+    /**
+     * Constructor for EnhancementFactor.
+     *
+     * @param fluidBoundary a
+     * {@link neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.FluidBoundaryInterface} object
+     */
+    public EnhancementFactor(FluidBoundaryInterface fluidBoundary) {
+        this();
+        this.fluidBoundary = fluidBoundary;
+        enhancementVec = new double[fluidBoundary.getBulkSystem().getPhases()[0].getNumberOfComponents()];
+        hattaNumber = new double[fluidBoundary.getBulkSystem().getPhases()[0].getNumberOfComponents()];
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcEnhancementVec(int phase) {
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getEnhancementVec(int index) {
-    return enhancementVec[index];
-  }
-
-  /**
-   * Getter for property enhancementVec.
-   *
-   * @return Value of property enhancementVec.
-   */
-  public double[] getEnhancementVec() {
-    return enhancementVec;
-  }
-
-  /**
-   * Indexed setter for property enhancementVec.
-   *
-   * @param index Index of the property.
-   * @param enhancementVec New value of the property at <CODE>index</CODE>.
-   */
-  public void setEnhancementVec(int index, double enhancementVec) {
-    this.enhancementVec[index] = enhancementVec;
-  }
-
-  /**
-   * Setter for property enhancementVec.
-   *
-   * @param enhancementVec New value of property enhancementVec.
-   */
-  public void setEnhancementVec(double[] enhancementVec) {
-    this.enhancementVec = enhancementVec;
-  }
-
-  /**
-   * setOnesVec.
-   *
-   * @param phaseNum a int
-   */
-  public void setOnesVec(int phaseNum) {
-    for (int j = 0; j < fluidBoundary.getBulkSystem().getPhase(phaseNum).getNumberOfComponents(); j++) {
-      enhancementVec[j] = 1.0;
+    public void calcEnhancementVec(int phase, int enhancementType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Getter for property hattaNumber.
-   *
-   * @return Value of property hattaNumber.
-   */
-  public double[] getHattaNumber() {
-    return this.hattaNumber;
-  }
+    @Override
+    public void calcEnhancementVec(int phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getHattaNumber(int i) {
-    return this.hattaNumber[i];
-  }
+    @Override
+    public double getEnhancementVec(int index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for property hattaNumber.
-   *
-   * @param hattaNumber New value of property hattaNumber.
-   */
-  public void setHattaNumber(double[] hattaNumber) {
-    this.hattaNumber = hattaNumber;
-  }
+    public double[] getEnhancementVec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /*
+    public void setEnhancementVec(int index, double enhancementVec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEnhancementVec(double[] enhancementVec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOnesVec(int phaseNum) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getHattaNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getHattaNumber(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHattaNumber(double[] hattaNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+    /*
    * public FluidBoundarySystemInterface getNumericInterface(){ return numericInterface; }
    */
 }

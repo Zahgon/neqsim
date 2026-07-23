@@ -3,7 +3,6 @@
  *
  * Created on 24. januar 2001, 23:30
  */
-
 package neqsim.physicalproperties.util.parameterfitting.purecomponentparameterfitting.purecompviscosity.linearliquidmodel;
 
 import neqsim.statistics.parameterfitting.nonlinearparameterfitting.LevenbergMarquardtFunction;
@@ -15,25 +14,20 @@ import neqsim.statistics.parameterfitting.nonlinearparameterfitting.LevenbergMar
  * @version $Id: $Id
  */
 public class ViscosityFunction extends LevenbergMarquardtFunction {
-  /**
-   * Constructor for ViscosityFunction.
-   */
-  public ViscosityFunction() {
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcValue(double[] dependentValues) {
-    system.init(1);
-    system.initPhysicalProperties();
-    return system.getPhases()[1].getPhysicalProperties().getViscosity() * 1e3;
-  }
+    /**
+     * Constructor for ViscosityFunction.
+     */
+    public ViscosityFunction() {
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setFittingParams(int i, double value) {
-    params[i] = value;
-    system.getPhases()[0].getComponent(0).setLiquidViscosityParameter(value, i);
-    system.getPhases()[1].getComponent(0).setLiquidViscosityParameter(value, i);
-  }
+    @Override
+    public double calcValue(double[] dependentValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setFittingParams(int i, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

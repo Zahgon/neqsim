@@ -3,7 +3,6 @@
  *
  * Liquid thermal conductivity with Filippov mixing rule and optional pressure correction.
  */
-
 package neqsim.physicalproperties.methods.liquidphysicalproperties.conductivity;
 
 import org.apache.logging.log4j.LogManager;
@@ -46,176 +45,110 @@ import neqsim.physicalproperties.system.PhysicalProperties;
  * @version 1.0
  */
 public class FilippovConductivityMethod extends LiquidPhysicalPropertyMethod implements ConductivityInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(FilippovConductivityMethod.class);
 
-  double conductivity = 0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** Pure component conductivities at current temperature. */
-  public double[] pureComponentConductivity;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(FilippovConductivityMethod.class);
 
-  /** Filippov binary interaction parameter. Default 0.72 (original Filippov). */
-  private double filippovCoefficient = 0.72;
+    double conductivity = 0;
 
-  /** Whether to apply Missenard pressure correction. */
-  private boolean usePressureCorrection = true;
+    /**
+     * Pure component conductivities at current temperature.
+     */
+    public double[] pureComponentConductivity;
 
-  /**
-   * Constructor for FilippovConductivityMethod.
-   *
-   * @param liquidPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
-   */
-  public FilippovConductivityMethod(PhysicalProperties liquidPhase) {
-    super(liquidPhase);
-    pureComponentConductivity = new double[liquidPhase.getPhase().getNumberOfComponents()];
-  }
+    /**
+     * Filippov binary interaction parameter. Default 0.72 (original Filippov).
+     */
+    private double filippovCoefficient = 0.72;
 
-  /** {@inheritDoc} */
-  @Override
-  public FilippovConductivityMethod clone() {
-    FilippovConductivityMethod properties = null;
+    /**
+     * Whether to apply Missenard pressure correction.
+     */
+    private boolean usePressureCorrection = true;
 
-    try {
-      properties = (FilippovConductivityMethod) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for FilippovConductivityMethod.
+     *
+     * @param liquidPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
+     */
+    public FilippovConductivityMethod(PhysicalProperties liquidPhase) {
+        super(liquidPhase);
+        pureComponentConductivity = new double[liquidPhase.getPhase().getNumberOfComponents()];
     }
 
-    return properties;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double calcConductivity() {
-    calcPureComponentConductivity();
-
-    int ncomp = liquidPhase.getPhase().getNumberOfComponents();
-
-    // Linear mixing term: sum(w_i * lambda_i)
-    double linearSum = 0.0;
-    for (int i = 0; i < ncomp; i++) {
-      double wi = liquidPhase.getPhase().getWtFrac(i);
-      linearSum += wi * pureComponentConductivity[i];
+    @Override
+    public FilippovConductivityMethod clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Filippov correction: -0.72 * sum_i sum_{j>i} w_i * w_j * |lambda_i - lambda_j|
-    double correctionSum = 0.0;
-    for (int i = 0; i < ncomp; i++) {
-      double wi = liquidPhase.getPhase().getWtFrac(i);
-      for (int j = i + 1; j < ncomp; j++) {
-        double wj = liquidPhase.getPhase().getWtFrac(j);
-        correctionSum += wi * wj * Math.abs(pureComponentConductivity[i] - pureComponentConductivity[j]);
-      }
+    @Override
+    public double calcConductivity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    conductivity = linearSum - filippovCoefficient * correctionSum;
-
-    // Apply Missenard pressure correction if enabled
-    if (usePressureCorrection) {
-      conductivity *= getMissenardPressureCorrection();
+    public void calcPureComponentConductivity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (conductivity < 1e-10) {
-      conductivity = 1e-10;
+    /**
+     * Calculates the Missenard pressure correction factor for compressed liquids.
+     *
+     * <p>
+     * The correction is based on the reduced pressure and temperature of the mixture. At typical process conditions (P
+     * &lt; 50 bar), this is a small (1-3%) correction.
+     * </p>
+     *
+     * @return pressure correction factor (dimensionless, &gt;= 1.0)
+     */
+    private double getMissenardPressureCorrection() {
+        // bara
+        double pressure = liquidPhase.getPhase().getPressure();
+        double temp = liquidPhase.getPhase().getTemperature();
+        // Estimate mixture critical properties
+        double tcMix = 0.0;
+        double pcMix = 0.0;
+        for (int i = 0; i < liquidPhase.getPhase().getNumberOfComponents(); i++) {
+            double xi = liquidPhase.getPhase().getComponent(i).getx();
+            tcMix += xi * liquidPhase.getPhase().getComponent(i).getTC();
+            pcMix += xi * liquidPhase.getPhase().getComponent(i).getPC();
+        }
+        if (pcMix < 1e-10 || tcMix < 1e-10) {
+            return 1.0;
+        }
+        double tr = temp / tcMix;
+        double pr = pressure / pcMix;
+        // Missenard correlation: Q = 0.98 + 0.0079 * Pr * Tr^0.5
+        // Valid for Tr < 0.95
+        if (tr >= 0.95 || pr < 0.01) {
+            return 1.0;
+        }
+        double qFactor = 0.98 + 0.0079 * pr * Math.sqrt(tr);
+        if (qFactor < 1.0) {
+            qFactor = 1.0;
+        }
+        return qFactor;
     }
 
-    return conductivity;
-  }
-
-  /**
-   * Calculates pure component liquid thermal conductivities using polynomial correlation from database parameters.
-   */
-  public void calcPureComponentConductivity() {
-    double temp = liquidPhase.getPhase().getTemperature();
-    for (int i = 0; i < liquidPhase.getPhase().getNumberOfComponents(); i++) {
-      pureComponentConductivity[i] = liquidPhase.getPhase().getComponent(i).getLiquidConductivityParameter(0)
-          + liquidPhase.getPhase().getComponent(i).getLiquidConductivityParameter(1) * temp
-          + liquidPhase.getPhase().getComponent(i).getLiquidConductivityParameter(2) * temp * temp;
-      if (pureComponentConductivity[i] < 1e-10) {
-        pureComponentConductivity[i] = 1e-10;
-      }
-    }
-  }
-
-  /**
-   * Calculates the Missenard pressure correction factor for compressed liquids.
-   *
-   * <p>
-   * The correction is based on the reduced pressure and temperature of the mixture. At typical process conditions (P
-   * &lt; 50 bar), this is a small (1-3%) correction.
-   * </p>
-   *
-   * @return pressure correction factor (dimensionless, &gt;= 1.0)
-   */
-  private double getMissenardPressureCorrection() {
-    double pressure = liquidPhase.getPhase().getPressure(); // bara
-    double temp = liquidPhase.getPhase().getTemperature();
-
-    // Estimate mixture critical properties
-    double tcMix = 0.0;
-    double pcMix = 0.0;
-    for (int i = 0; i < liquidPhase.getPhase().getNumberOfComponents(); i++) {
-      double xi = liquidPhase.getPhase().getComponent(i).getx();
-      tcMix += xi * liquidPhase.getPhase().getComponent(i).getTC();
-      pcMix += xi * liquidPhase.getPhase().getComponent(i).getPC();
+    public void setFilippovCoefficient(double coefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (pcMix < 1e-10 || tcMix < 1e-10) {
-      return 1.0;
+    public double getFilippovCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double tr = temp / tcMix;
-    double pr = pressure / pcMix;
-
-    // Missenard correlation: Q = 0.98 + 0.0079 * Pr * Tr^0.5
-    // Valid for Tr < 0.95
-    if (tr >= 0.95 || pr < 0.01) {
-      return 1.0;
+    public void setUsePressureCorrection(boolean use) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double qFactor = 0.98 + 0.0079 * pr * Math.sqrt(tr);
-    if (qFactor < 1.0) {
-      qFactor = 1.0;
+    public boolean isUsePressureCorrection() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return qFactor;
-  }
-
-  /**
-   * Sets the Filippov binary interaction coefficient. Default is 0.72 per the original paper. A value of 0.0 gives a
-   * simple weight-fraction linear mixing rule.
-   *
-   * @param coefficient the Filippov coefficient (typically 0.5-1.0)
-   */
-  public void setFilippovCoefficient(double coefficient) {
-    this.filippovCoefficient = coefficient;
-  }
-
-  /**
-   * Gets the Filippov binary interaction coefficient.
-   *
-   * @return the Filippov coefficient
-   */
-  public double getFilippovCoefficient() {
-    return filippovCoefficient;
-  }
-
-  /**
-   * Enables or disables the Missenard pressure correction for compressed liquids.
-   *
-   * @param use true to enable pressure correction (default), false to disable
-   */
-  public void setUsePressureCorrection(boolean use) {
-    this.usePressureCorrection = use;
-  }
-
-  /**
-   * Gets whether pressure correction is enabled.
-   *
-   * @return true if pressure correction is enabled
-   */
-  public boolean isUsePressureCorrection() {
-    return usePressureCorrection;
-  }
 }

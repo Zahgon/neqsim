@@ -89,132 +89,48 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @see Fittings
  */
 public class IncompressiblePipeFlow extends AdiabaticPipe {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001;
 
-  /** Momentum term for pressure drop calculation (ρV²). */
-  double momentum = 0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001;
 
-  /**
-   * Constructor for IncompressiblePipeFlow.
-   *
-   * @param name name of pipeline
-   */
-  public IncompressiblePipeFlow(String name) {
-    super(name);
-  }
+    /**
+     * Momentum term for pressure drop calculation (ρV²).
+     */
+    double momentum = 0;
 
-  /**
-   * Constructor for IncompressiblePipeFlow with inlet stream.
-   *
-   * @param name name of pipe
-   * @param inStream input stream
-   */
-  public IncompressiblePipeFlow(String name, StreamInterface inStream) {
-    super(name, inStream);
-  }
-
-  /**
-   * Calculate the outlet pressure based on friction and elevation losses.
-   *
-   * <p>
-   * Uses the Darcy-Weisbach equation with effective length (physical + fittings):
-   * </p>
-   *
-   * <pre>
-   * ΔP_friction = f × (L_eff / D) × (ρV² / 2)
-   * </pre>
-   *
-   * @return the outlet pressure in bara
-   */
-  @Override
-  public double calcPressureOut() {
-    // Get effective length including fittings equivalent length
-    double effectiveLength = getEffectiveLength();
-
-    double area = Math.PI / 4.0 * Math.pow(insideDiameter, 2.0);
-    double density = system.getPhase(0).getPhysicalProperties().getDensity();
-    double volumetricFlowRate = system.getPhase(0).getFlowRate("m3/sec");
-    double velocity = volumetricFlowRate / area;
-
-    // Dynamic pressure (momentum term)
-    momentum = density * velocity * velocity;
-
-    // Calculate Reynolds number and friction factor
-    double reynoldsNumber = velocity * insideDiameter
-        / system.getPhase(0).getPhysicalProperties().getKinematicViscosity();
-    double frictionFactor = calcWallFrictionFactor(reynoldsNumber);
-
-    // Friction pressure drop using Darcy-Weisbach with effective length
-    // ΔP = f × (L/D) × (ρV²/2)
-    double dp = -momentum * frictionFactor * effectiveLength / (2.0 * insideDiameter);
-
-    // Elevation pressure change: ΔP = ρg(z_in - z_out)
-    dp += (getInletElevation() - getOutletElevation()) * density
-        * neqsim.thermo.ThermodynamicConstantsInterface.gravity;
-
-    return (system.getPressure() * 1e5 + dp) / 1.0e5;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    system = inStream.getThermoSystem().clone();
-    if (setTemperature) {
-      system.setTemperature(this.temperatureOut);
+    /**
+     * Constructor for IncompressiblePipeFlow.
+     *
+     * @param name name of pipeline
+     */
+    public IncompressiblePipeFlow(String name) {
+        super(name);
     }
-    system.init(3);
-    system.initPhysicalProperties();
-    calcPressureOut();
-    system.setPressure(calcPressureOut());
 
-    ThermodynamicOperations testOps = new ThermodynamicOperations(system);
-    testOps.TPflash();
-    system.initProperties();
-    outStream.setThermoSystem(system);
-    outStream.setCalculationIdentifier(id);
-    setCalculationIdentifier(id);
-  }
+    /**
+     * Constructor for IncompressiblePipeFlow with inlet stream.
+     *
+     * @param name name of pipe
+     * @param inStream input stream
+     */
+    public IncompressiblePipeFlow(String name, StreamInterface inStream) {
+        super(name, inStream);
+    }
 
-  /**
-   * Example usage demonstrating pipe flow with fittings.
-   *
-   * @param name command line arguments (not used)
-   */
-  @ExcludeFromJacocoGeneratedReport
-  public static void main(String[] name) {
-    neqsim.thermo.system.SystemInterface testSystem = new neqsim.thermo.system.SystemSrkEos((273.15 + 25.0), 10.00);
-    testSystem.addComponent("water", 100.0 * 1e3, "kg/hr");
-    testSystem.createDatabase(true);
-    testSystem.setMixingRule(2);
-    testSystem.initPhysicalProperties();
-    Stream stream_1 = new Stream("Stream1", testSystem);
+    @Override
+    public double calcPressureOut() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    IncompressiblePipeFlow pipe = new IncompressiblePipeFlow("pipe1", stream_1);
-    pipe.setLength(1000.0);
-    pipe.setDiameter(0.25);
-    pipe.setPipeWallRoughness(2e-5);
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Add fittings using inherited methods from Pipeline
-    pipe.addFittingFromDatabase("Standard elbow (R=1.5D), 90deg");
-    pipe.addFitting("gate valve", 8.0);
-
-    IncompressiblePipeFlow pipe2 = new IncompressiblePipeFlow("pipe2", pipe.getOutletStream());
-    pipe2.setLength(1000.0);
-    pipe2.setDiameter(0.25);
-    pipe2.setPipeWallRoughness(2e-5);
-    pipe2.setInletElevation(10);
-    pipe2.setOutletElevation(0);
-
-    neqsim.process.processmodel.ProcessSystem operations = new neqsim.process.processmodel.ProcessSystem();
-    operations.add(stream_1);
-    operations.add(pipe);
-    operations.add(pipe2);
-    operations.run();
-
-    // Print fittings summary
-    System.out.println("Pipe 1 Effective Length: " + pipe.getEffectiveLength() + " m");
-    pipe.printFittingsSummary();
-    pipe.displayResult();
-  }
+    @ExcludeFromJacocoGeneratedReport
+    public static void main(String[] name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

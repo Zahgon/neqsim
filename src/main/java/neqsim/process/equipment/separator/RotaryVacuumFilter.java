@@ -24,94 +24,73 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public class RotaryVacuumFilter extends SolidsSeparator {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Vacuum pressure in bar absolute. */
-  private double vacuumPressure = 0.5;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Filter area in m2. */
-  private double filterArea = 10.0;
+    /**
+     * Vacuum pressure in bar absolute.
+     */
+    private double vacuumPressure = 0.5;
 
-  /** Specific cake resistance in m/kg. */
-  private double specificCakeResistance = 1.0e10;
+    /**
+     * Filter area in m2.
+     */
+    private double filterArea = 10.0;
 
-  /**
-   * Constructor for RotaryVacuumFilter.
-   *
-   * @param name name of the filter
-   */
-  public RotaryVacuumFilter(String name) {
-    super(name);
-    this.equipmentType = "RotaryVacuumFilter";
-    setSpecificEnergy(2.0);
-    setMoistureContent(0.60);
-  }
+    /**
+     * Specific cake resistance in m/kg.
+     */
+    private double specificCakeResistance = 1.0e10;
 
-  /**
-   * Constructor for RotaryVacuumFilter with inlet stream.
-   *
-   * @param name name of the filter
-   * @param inletStream the feed stream
-   */
-  public RotaryVacuumFilter(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    this.equipmentType = "RotaryVacuumFilter";
-    setSpecificEnergy(2.0);
-    setMoistureContent(0.60);
-  }
+    /**
+     * Constructor for RotaryVacuumFilter.
+     *
+     * @param name name of the filter
+     */
+    public RotaryVacuumFilter(String name) {
+        super(name);
+        this.equipmentType = "RotaryVacuumFilter";
+        setSpecificEnergy(2.0);
+        setMoistureContent(0.60);
+    }
 
-  /**
-   * Set the vacuum pressure.
-   *
-   * @param pressureBara vacuum pressure in bar absolute
-   */
-  public void setVacuumPressure(double pressureBara) {
-    this.vacuumPressure = pressureBara;
-  }
+    /**
+     * Constructor for RotaryVacuumFilter with inlet stream.
+     *
+     * @param name name of the filter
+     * @param inletStream the feed stream
+     */
+    public RotaryVacuumFilter(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        this.equipmentType = "RotaryVacuumFilter";
+        setSpecificEnergy(2.0);
+        setMoistureContent(0.60);
+    }
 
-  /**
-   * Get the vacuum pressure.
-   *
-   * @return vacuum pressure in bar absolute
-   */
-  public double getVacuumPressure() {
-    return vacuumPressure;
-  }
+    public void setVacuumPressure(double pressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the filter area.
-   *
-   * @param area filter area in m2
-   */
-  public void setFilterArea(double area) {
-    this.filterArea = area;
-  }
+    public double getVacuumPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the filter area.
-   *
-   * @return filter area in m2
-   */
-  public double getFilterArea() {
-    return filterArea;
-  }
+    public void setFilterArea(double area) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the specific cake resistance.
-   *
-   * @param resistance specific resistance in m/kg
-   */
-  public void setSpecificCakeResistance(double resistance) {
-    this.specificCakeResistance = resistance;
-  }
+    public double getFilterArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the specific cake resistance.
-   *
-   * @return resistance in m/kg
-   */
-  public double getSpecificCakeResistance() {
-    return specificCakeResistance;
-  }
+    public void setSpecificCakeResistance(double resistance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSpecificCakeResistance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

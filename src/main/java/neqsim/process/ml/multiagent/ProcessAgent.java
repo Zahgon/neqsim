@@ -21,173 +21,105 @@ import neqsim.process.ml.StateVector;
  * @version 1.0
  */
 public abstract class ProcessAgent implements Agent {
-  private static final long serialVersionUID = 1000L;
 
-  protected final String agentId;
-  protected final ProcessEquipmentInterface equipment;
-  protected final ConstraintManager localConstraints;
+    private static final long serialVersionUID = 1000L;
 
-  // Observation/action configuration
-  protected String[] observationNames;
-  protected String[] actionNames;
-  protected double[] actionLow;
-  protected double[] actionHigh;
+    protected final String agentId;
 
-  // Setpoints
-  protected Map<String, Double> setpoints;
-  protected Map<String, Double> setpointWeights;
+    protected final ProcessEquipmentInterface equipment;
 
-  /**
-   * Create a process agent.
-   *
-   * @param agentId unique identifier
-   * @param equipment controlled equipment
-   */
-  public ProcessAgent(String agentId, ProcessEquipmentInterface equipment) {
-    this.agentId = agentId;
-    this.equipment = equipment;
-    this.localConstraints = new ConstraintManager();
-    this.setpoints = new java.util.HashMap<>();
-    this.setpointWeights = new java.util.HashMap<>();
-  }
+    protected final ConstraintManager localConstraints;
 
-  @Override
-  public String getAgentId() {
-    return agentId;
-  }
+    // Observation/action configuration
+    protected String[] observationNames;
 
-  @Override
-  public int getObservationDim() {
-    return observationNames != null ? observationNames.length : 0;
-  }
+    protected String[] actionNames;
 
-  @Override
-  public int getActionDim() {
-    return actionNames != null ? actionNames.length : 0;
-  }
+    protected double[] actionLow;
 
-  /**
-   * Set a control setpoint.
-   *
-   * @param variableName variable name
-   * @param value setpoint value
-   * @param weight reward weight for tracking error
-   * @return this agent for chaining
-   */
-  public ProcessAgent setSetpoint(String variableName, double value, double weight) {
-    setpoints.put(variableName, value);
-    setpointWeights.put(variableName, weight);
-    return this;
-  }
+    protected double[] actionHigh;
 
-  /**
-   * Get setpoint value.
-   *
-   * @param variableName variable name
-   * @return setpoint value or NaN if not set
-   */
-  public double getSetpoint(String variableName) {
-    return setpoints.getOrDefault(variableName, Double.NaN);
-  }
+    // Setpoints
+    protected Map<String, Double> setpoints;
 
-  /**
-   * Compute setpoint tracking reward.
-   *
-   * @param state current state
-   * @return negative reward based on setpoint errors
-   */
-  protected double computeSetpointReward(StateVector state) {
-    double reward = 0.0;
-    for (Map.Entry<String, Double> entry : setpoints.entrySet()) {
-      String varName = entry.getKey();
-      double setpoint = entry.getValue();
-      double weight = setpointWeights.getOrDefault(varName, 1.0);
+    protected Map<String, Double> setpointWeights;
 
-      double value = state.getValue(varName);
-      if (!Double.isNaN(value) && !Double.isNaN(setpoint)) {
-        double error = value - setpoint;
-        reward -= weight * error * error;
-      }
+    /**
+     * Create a process agent.
+     *
+     * @param agentId unique identifier
+     * @param equipment controlled equipment
+     */
+    public ProcessAgent(String agentId, ProcessEquipmentInterface equipment) {
+        this.agentId = agentId;
+        this.equipment = equipment;
+        this.localConstraints = new ConstraintManager();
+        this.setpoints = new java.util.HashMap<>();
+        this.setpointWeights = new java.util.HashMap<>();
     }
-    return reward;
-  }
 
-  /**
-   * Compute constraint penalty.
-   *
-   * @param state current state
-   * @return negative reward for constraint violations
-   */
-  protected double computeConstraintPenalty(StateVector state) {
-    localConstraints.evaluate(state);
-    return -localConstraints.getTotalViolationPenalty();
-  }
+    @Override
+    public String getAgentId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double computeReward(StateVector globalState, double[] action) {
-    double reward = 1.0; // Survival bonus
-    reward += computeSetpointReward(globalState);
-    reward += computeConstraintPenalty(globalState);
-    return reward;
-  }
+    @Override
+    public int getObservationDim() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean isTerminated(StateVector globalState) {
-    localConstraints.evaluate(globalState);
-    return localConstraints.hasHardViolation();
-  }
+    @Override
+    public int getActionDim() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the controlled equipment.
-   *
-   * @return equipment
-   */
-  public ProcessEquipmentInterface getEquipment() {
-    return equipment;
-  }
+    public ProcessAgent setSetpoint(String variableName, double value, double weight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get local constraint manager.
-   *
-   * @return constraints
-   */
-  public ConstraintManager getLocalConstraints() {
-    return localConstraints;
-  }
+    public double getSetpoint(String variableName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get observation names.
-   *
-   * @return observation variable names
-   */
-  public String[] getObservationNames() {
-    return observationNames;
-  }
+    protected double computeSetpointReward(StateVector state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get action names.
-   *
-   * @return action variable names
-   */
-  public String[] getActionNames() {
-    return actionNames;
-  }
+    protected double computeConstraintPenalty(StateVector state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get action lower bounds.
-   *
-   * @return lower bounds
-   */
-  public double[] getActionLow() {
-    return actionLow;
-  }
+    @Override
+    public double computeReward(StateVector globalState, double[] action) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get action upper bounds.
-   *
-   * @return upper bounds
-   */
-  public double[] getActionHigh() {
-    return actionHigh;
-  }
+    @Override
+    public boolean isTerminated(StateVector globalState) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessEquipmentInterface getEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ConstraintManager getLocalConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String[] getObservationNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String[] getActionNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getActionLow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getActionHigh() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -30,86 +30,62 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public final class SeparationDuty implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final StreamInterface feed;
-  private final Map<String, Double> topProductSpecs;
-  private final Map<String, Double> bottomProductSpecs;
-  private final double operatingPressureBara;
-  private final String name;
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Creates a separation duty.
-   *
-   * @param name short identifier used in the generated flowsheet
-   * @param feed the feed stream; must have been {@code run()} so that flow and composition are valid
-   * @param topProductSpecs map from component name to required mole fraction in the top product (gas/overhead); may be
-   * null or empty
-   * @param bottomProductSpecs map from component name to required mole fraction in the bottom product (liquid/bottoms);
-   * may be null or empty
-   * @param operatingPressureBara operating pressure for the separation stage in bara; pass {@code Double.NaN} to use
-   * the feed pressure
-   */
-  public SeparationDuty(String name, StreamInterface feed, Map<String, Double> topProductSpecs,
-      Map<String, Double> bottomProductSpecs, double operatingPressureBara) {
-    if (name == null || name.trim().isEmpty()) {
-      throw new IllegalArgumentException("name must not be null or blank");
+    private final StreamInterface feed;
+
+    private final Map<String, Double> topProductSpecs;
+
+    private final Map<String, Double> bottomProductSpecs;
+
+    private final double operatingPressureBara;
+
+    private final String name;
+
+    /**
+     * Creates a separation duty.
+     *
+     * @param name short identifier used in the generated flowsheet
+     * @param feed the feed stream; must have been {@code run()} so that flow and composition are valid
+     * @param topProductSpecs map from component name to required mole fraction in the top product (gas/overhead); may be
+     * null or empty
+     * @param bottomProductSpecs map from component name to required mole fraction in the bottom product (liquid/bottoms);
+     * may be null or empty
+     * @param operatingPressureBara operating pressure for the separation stage in bara; pass {@code Double.NaN} to use
+     * the feed pressure
+     */
+    public SeparationDuty(String name, StreamInterface feed, Map<String, Double> topProductSpecs, Map<String, Double> bottomProductSpecs, double operatingPressureBara) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("name must not be null or blank");
+        }
+        if (feed == null) {
+            throw new IllegalArgumentException("feed must not be null");
+        }
+        this.name = name;
+        this.feed = feed;
+        this.topProductSpecs = topProductSpecs == null ? Collections.<String, Double>emptyMap() : Collections.unmodifiableMap(new LinkedHashMap<String, Double>(topProductSpecs));
+        this.bottomProductSpecs = bottomProductSpecs == null ? Collections.<String, Double>emptyMap() : Collections.unmodifiableMap(new LinkedHashMap<String, Double>(bottomProductSpecs));
+        this.operatingPressureBara = operatingPressureBara;
     }
-    if (feed == null) {
-      throw new IllegalArgumentException("feed must not be null");
+
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.name = name;
-    this.feed = feed;
-    this.topProductSpecs = topProductSpecs == null ? Collections.<String, Double>emptyMap()
-        : Collections.unmodifiableMap(new LinkedHashMap<String, Double>(topProductSpecs));
-    this.bottomProductSpecs = bottomProductSpecs == null ? Collections.<String, Double>emptyMap()
-        : Collections.unmodifiableMap(new LinkedHashMap<String, Double>(bottomProductSpecs));
-    this.operatingPressureBara = operatingPressureBara;
-  }
 
-  /**
-   * Returns the duty identifier.
-   *
-   * @return non-null name
-   */
-  public String getName() {
-    return name;
-  }
+    public StreamInterface getFeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the feed stream.
-   *
-   * @return the feed
-   */
-  public StreamInterface getFeed() {
-    return feed;
-  }
+    public Map<String, Double> getTopProductSpecs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the top-product purity requirements.
-   *
-   * @return an unmodifiable map; never null
-   */
-  public Map<String, Double> getTopProductSpecs() {
-    return topProductSpecs;
-  }
+    public Map<String, Double> getBottomProductSpecs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the bottom-product purity requirements.
-   *
-   * @return an unmodifiable map; never null
-   */
-  public Map<String, Double> getBottomProductSpecs() {
-    return bottomProductSpecs;
-  }
-
-  /**
-   * Returns the operating pressure (bara), or {@link Double#NaN} when the synthesis engine should use the feed
-   * pressure.
-   *
-   * @return pressure in bara or NaN
-   */
-  public double getOperatingPressureBara() {
-    return operatingPressureBara;
-  }
+    public double getOperatingPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

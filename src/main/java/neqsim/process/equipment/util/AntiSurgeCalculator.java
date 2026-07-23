@@ -23,35 +23,37 @@ import neqsim.process.equipment.splitter.Splitter;
  * @version $Id: $Id
  */
 public class AntiSurgeCalculator extends Calculator {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for AntiSurgeCalculator.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public AntiSurgeCalculator(String name) {
-    super(name);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for AntiSurgeCalculator with explicit wiring.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param compressor the protected {@link neqsim.process.equipment.compressor.Compressor}
-   * @param antiSurgeSplitter the discharge {@link neqsim.process.equipment.splitter.Splitter} whose recycle branch
-   * (split index 1) is controlled
-   */
-  public AntiSurgeCalculator(String name, Compressor compressor, Splitter antiSurgeSplitter) {
-    super(name);
-    addInputVariable(compressor);
-    setOutputVariable(antiSurgeSplitter);
-  }
+    /**
+     * Constructor for AntiSurgeCalculator.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public AntiSurgeCalculator(String name) {
+        super(name);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    runAntiSurgeCalc(id);
-  }
+    /**
+     * Constructor for AntiSurgeCalculator with explicit wiring.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param compressor the protected {@link neqsim.process.equipment.compressor.Compressor}
+     * @param antiSurgeSplitter the discharge {@link neqsim.process.equipment.splitter.Splitter} whose recycle branch
+     * (split index 1) is controlled
+     */
+    public AntiSurgeCalculator(String name, Compressor compressor, Splitter antiSurgeSplitter) {
+        super(name);
+        addInputVariable(compressor);
+        setOutputVariable(antiSurgeSplitter);
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,259 +17,164 @@ import java.util.Map;
  * @version 1.0
  */
 public class ProcessEvent implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final String eventId;
-  private final EventType type;
-  private final String source;
-  private final Instant timestamp;
-  private final String description;
-  private final Map<String, Object> properties;
-  private final Severity severity;
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Event types.
-   */
-  public enum EventType {
-    /** Value crossed a threshold */
-    THRESHOLD_CROSSED,
-    /** Equipment state changed */
-    STATE_CHANGE,
-    /** Alarm triggered */
-    ALARM,
-    /** Calibration event */
-    CALIBRATION,
-    /** Simulation completed */
-    SIMULATION_COMPLETE,
-    /** Error occurred */
-    ERROR,
-    /** Warning condition */
-    WARNING,
-    /** Informational event */
-    INFO,
-    /** Measurement updated */
-    MEASUREMENT_UPDATE,
-    /** Model deviation detected */
-    MODEL_DEVIATION
-  }
+    private final String eventId;
 
-  /**
-   * Event severity levels.
-   */
-  public enum Severity {
-    DEBUG, INFO, WARNING, ERROR, CRITICAL
-  }
+    private final EventType type;
 
-  /**
-   * Creates a process event.
-   *
-   * @param eventId unique event identifier
-   * @param type event type
-   * @param source source equipment/component name
-   * @param description human-readable description
-   * @param severity event severity
-   */
-  public ProcessEvent(String eventId, EventType type, String source, String description, Severity severity) {
-    this.eventId = eventId;
-    this.type = type;
-    this.source = source;
-    this.timestamp = Instant.now();
-    this.description = description;
-    this.severity = severity;
-    this.properties = new HashMap<>();
-  }
+    private final String source;
 
-  /**
-   * Creates an info event.
-   *
-   * @param source source name
-   * @param description description
-   * @return info event
-   */
-  public static ProcessEvent info(String source, String description) {
-    return new ProcessEvent(generateId(), EventType.INFO, source, description, Severity.INFO);
-  }
+    private final Instant timestamp;
 
-  /**
-   * Creates a warning event.
-   *
-   * @param source source name
-   * @param description description
-   * @return warning event
-   */
-  public static ProcessEvent warning(String source, String description) {
-    return new ProcessEvent(generateId(), EventType.WARNING, source, description, Severity.WARNING);
-  }
+    private final String description;
 
-  /**
-   * Creates an alarm event.
-   *
-   * @param source source name
-   * @param description description
-   * @return alarm event
-   */
-  public static ProcessEvent alarm(String source, String description) {
-    return new ProcessEvent(generateId(), EventType.ALARM, source, description, Severity.ERROR);
-  }
+    private final Map<String, Object> properties;
 
-  /**
-   * Creates a threshold crossed event.
-   *
-   * @param source source name
-   * @param variable variable name
-   * @param value current value
-   * @param threshold threshold value
-   * @param above true if crossed above threshold
-   * @return threshold event
-   */
-  public static ProcessEvent thresholdCrossed(String source, String variable, double value, double threshold,
-      boolean above) {
-    ProcessEvent event = new ProcessEvent(
-        generateId(), EventType.THRESHOLD_CROSSED, source, String.format("%s %s threshold: %.4f %s %.4f", variable,
-            above ? "exceeded" : "fell below", value, above ? ">" : "<", threshold),
-        above ? Severity.WARNING : Severity.INFO);
-    event.setProperty("variable", variable);
-    event.setProperty("value", value);
-    event.setProperty("threshold", threshold);
-    event.setProperty("above", above);
-    return event;
-  }
+    private final Severity severity;
 
-  /**
-   * Creates a model deviation event.
-   *
-   * @param source source name
-   * @param variable variable name
-   * @param measured measured value
-   * @param predicted predicted value
-   * @return deviation event
-   */
-  public static ProcessEvent modelDeviation(String source, String variable, double measured, double predicted) {
-    double deviation = (Math.abs(measured) > 1e-10) ? Math.abs(measured - predicted) / Math.abs(measured) : 0;
-    ProcessEvent event = new ProcessEvent(generateId(), EventType.MODEL_DEVIATION, source,
-        String.format("Model deviation for %s: %.2f%% (measured=%.4f, predicted=%.4f)", variable, deviation * 100,
-            measured, predicted),
-        deviation > 0.1 ? Severity.WARNING : Severity.INFO);
-    event.setProperty("variable", variable);
-    event.setProperty("measured", measured);
-    event.setProperty("predicted", predicted);
-    event.setProperty("deviation", deviation);
-    return event;
-  }
+    /**
+     * Event types.
+     */
+    public enum EventType {
 
-  /**
-   * Generates a unique event ID.
-   *
-   * @return unique event identifier string
-   */
-  public static String generateId() {
-    return "EVT-" + System.currentTimeMillis() + "-" + (int) (Math.random() * 1000);
-  }
-
-  /**
-   * Sets a custom property on the event.
-   *
-   * @param key property key
-   * @param value property value
-   * @return this event for chaining
-   */
-  public ProcessEvent setProperty(String key, Object value) {
-    properties.put(key, value);
-    return this;
-  }
-
-  /**
-   * Gets a property value.
-   *
-   * @param key property key
-   * @return value or null
-   */
-  public Object getProperty(String key) {
-    return properties.get(key);
-  }
-
-  /**
-   * Gets a typed property value.
-   *
-   * @param <T> value type
-   * @param key property key
-   * @param type value class
-   * @return typed value or null
-   */
-  @SuppressWarnings("unchecked")
-  public <T> T getProperty(String key, Class<T> type) {
-    Object value = properties.get(key);
-    if (value != null && type.isInstance(value)) {
-      return (T) value;
+        /**
+         * Value crossed a threshold
+         */
+        THRESHOLD_CROSSED,
+        /**
+         * Equipment state changed
+         */
+        STATE_CHANGE,
+        /**
+         * Alarm triggered
+         */
+        ALARM,
+        /**
+         * Calibration event
+         */
+        CALIBRATION,
+        /**
+         * Simulation completed
+         */
+        SIMULATION_COMPLETE,
+        /**
+         * Error occurred
+         */
+        ERROR,
+        /**
+         * Warning condition
+         */
+        WARNING,
+        /**
+         * Informational event
+         */
+        INFO,
+        /**
+         * Measurement updated
+         */
+        MEASUREMENT_UPDATE,
+        /**
+         * Model deviation detected
+         */
+        MODEL_DEVIATION
     }
-    return null;
-  }
 
-  /**
-   * Gets the event ID.
-   *
-   * @return event ID
-   */
-  public String getEventId() {
-    return eventId;
-  }
+    /**
+     * Event severity levels.
+     */
+    public enum Severity {
 
-  /**
-   * Gets the event type.
-   *
-   * @return event type
-   */
-  public EventType getType() {
-    return type;
-  }
+        DEBUG, INFO, WARNING, ERROR, CRITICAL
+    }
 
-  /**
-   * Gets the source name.
-   *
-   * @return source
-   */
-  public String getSource() {
-    return source;
-  }
+    /**
+     * Creates a process event.
+     *
+     * @param eventId unique event identifier
+     * @param type event type
+     * @param source source equipment/component name
+     * @param description human-readable description
+     * @param severity event severity
+     */
+    public ProcessEvent(String eventId, EventType type, String source, String description, Severity severity) {
+        this.eventId = eventId;
+        this.type = type;
+        this.source = source;
+        this.timestamp = Instant.now();
+        this.description = description;
+        this.severity = severity;
+        this.properties = new HashMap<>();
+    }
 
-  /**
-   * Gets the event timestamp.
-   *
-   * @return timestamp
-   */
-  public Instant getTimestamp() {
-    return timestamp;
-  }
+    public static ProcessEvent info(String source, String description) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the description.
-   *
-   * @return description
-   */
-  public String getDescription() {
-    return description;
-  }
+    public static ProcessEvent warning(String source, String description) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the severity.
-   *
-   * @return severity level
-   */
-  public Severity getSeverity() {
-    return severity;
-  }
+    public static ProcessEvent alarm(String source, String description) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets all properties.
-   *
-   * @return properties map
-   */
-  public Map<String, Object> getProperties() {
-    return new HashMap<>(properties);
-  }
+    public static ProcessEvent thresholdCrossed(String source, String variable, double value, double threshold, boolean above) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return String.format("[%s] %s %s: %s (%s)", timestamp, severity, type, description, source);
-  }
+    public static ProcessEvent modelDeviation(String source, String variable, double measured, double predicted) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String generateId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessEvent setProperty(String key, Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Object getProperty(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> T getProperty(String key, Class<T> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getEventId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EventType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getSource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Instant getTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Severity getSeverity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> getProperties() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

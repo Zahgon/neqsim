@@ -36,78 +36,47 @@ import neqsim.process.equipment.filter.SulfurFilter;
  */
 public class SulfurFilterMechanicalDesign extends FilterMechanicalDesign {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001L;
 
-  /**
-   * Creates a new SulfurFilterMechanicalDesign.
-   *
-   * @param equipment the SulfurFilter equipment to design
-   */
-  public SulfurFilterMechanicalDesign(ProcessEquipmentInterface equipment) {
-    super(equipment);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  protected double getGasFlowRateKgHr() {
-    SulfurFilter filter = (SulfurFilter) getProcessEquipment();
-    double flow = filter.getGasFlowRate();
-    if (flow <= 0 && filter.getInletStream() != null) {
-      flow = filter.getInletStream().getFlowRate("kg/hr");
+    /**
+     * Creates a new SulfurFilterMechanicalDesign.
+     *
+     * @param equipment the SulfurFilter equipment to design
+     */
+    public SulfurFilterMechanicalDesign(ProcessEquipmentInterface equipment) {
+        super(equipment);
     }
-    return flow;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  protected int getInitialElementCount() {
-    return ((SulfurFilter) getProcessEquipment()).getNumberOfElements();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  protected void updateEquipmentElementCount(int count) {
-    ((SulfurFilter) getProcessEquipment()).setNumberOfElements(count);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  protected double getFilterChangeIntervalHours() {
-    return ((SulfurFilter) getProcessEquipment()).getChangeIntervalHours();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  protected String getEquipmentTypeName() {
-    return "Sulfur Filter Vessel";
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  protected void addEquipmentSpecificJson(Map<String, Object> result) {
-    SulfurFilter filter = (SulfurFilter) getProcessEquipment();
-
-    // Enrich filter elements section with sulfur-specific data
-    @SuppressWarnings("unchecked")
-    Map<String, Object> elemData = (Map<String, Object>) result.get("filterElements");
-    if (elemData == null) {
-      elemData = new LinkedHashMap<String, Object>();
-      result.put("filterElements", elemData);
+    @Override
+    protected double getGasFlowRateKgHr() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    elemData.put("filterType", filter.getFilterType());
-    elemData.put("filtrationRating_um", filter.getFiltrationRating());
-    elemData.put("elementCapacity_kg", filter.getFilterElementCapacity());
-    elemData.put("totalCapacity_kg", filter.getFilterElementCapacity() * getRequiredElements());
 
-    // Sulfur removal section
-    Map<String, Object> s8data = new LinkedHashMap<String, Object>();
-    s8data.put("solidS8Detected", filter.isSolidS8Detected());
-    s8data.put("removalEfficiency", filter.getRemovalEfficiency());
-    s8data.put("removalRate_kghr", filter.getSolidSulfurRemovalRate());
-    s8data.put("removalRate_kgday", filter.getSolidSulfurRemovalRate("kg/day"));
-    s8data.put("changeInterval_hours", filter.getChangeIntervalHours());
-    s8data.put("changeInterval_days", filter.getChangeIntervalDays());
-    result.put("sulfurRemoval", s8data);
-  }
+    @Override
+    protected int getInitialElementCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void updateEquipmentElementCount(int count) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected double getFilterChangeIntervalHours() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected String getEquipmentTypeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void addEquipmentSpecificJson(Map<String, Object> result) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

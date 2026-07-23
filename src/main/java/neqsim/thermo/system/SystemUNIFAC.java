@@ -11,68 +11,60 @@ import neqsim.thermo.phase.PhaseSrkEos;
  * @version $Id: $Id
  */
 public class SystemUNIFAC extends SystemEos {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemUNIFAC.
-   */
-  public SystemUNIFAC() {
-    this(273.15, 0);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemUNIFAC.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   */
-  public SystemUNIFAC(double T, double P) {
-    this(T, P, false);
-  }
-
-  /**
-   * Constructor for SystemUNIFAC.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   * @param checkForSolids Set true to do solid phase check and calculations
-   */
-  public SystemUNIFAC(double T, double P, boolean checkForSolids) {
-    super(T, P, checkForSolids);
-    modelName = "UNIFAC-GE-model";
-    attractiveTermNumber = 0;
-
-    solidPhaseCheck = checkForSolids;
-
-    phaseArray[0] = new PhaseSrkEos();
-    phaseArray[0].setTemperature(T);
-    phaseArray[0].setPressure(P);
-    for (int i = 1; i < numberOfPhases; i++) {
-      phaseArray[i] = new PhaseGEUnifac();
-      phaseArray[i].setTemperature(T);
-      phaseArray[i].setPressure(P);
+    /**
+     * Constructor for SystemUNIFAC.
+     */
+    public SystemUNIFAC() {
+        this(273.15, 0);
     }
 
-    if (solidPhaseCheck) {
-      setNumberOfPhases(4);
-      phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
-      phaseArray[numberOfPhases - 1].setTemperature(T);
-      phaseArray[numberOfPhases - 1].setPressure(P);
-      phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
-    }
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public SystemUNIFAC clone() {
-    SystemUNIFAC clonedSystem = null;
-    try {
-      clonedSystem = (SystemUNIFAC) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for SystemUNIFAC.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     */
+    public SystemUNIFAC(double T, double P) {
+        this(T, P, false);
     }
 
-    return clonedSystem;
-  }
+    /**
+     * Constructor for SystemUNIFAC.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     * @param checkForSolids Set true to do solid phase check and calculations
+     */
+    public SystemUNIFAC(double T, double P, boolean checkForSolids) {
+        super(T, P, checkForSolids);
+        modelName = "UNIFAC-GE-model";
+        attractiveTermNumber = 0;
+        solidPhaseCheck = checkForSolids;
+        phaseArray[0] = new PhaseSrkEos();
+        phaseArray[0].setTemperature(T);
+        phaseArray[0].setPressure(P);
+        for (int i = 1; i < numberOfPhases; i++) {
+            phaseArray[i] = new PhaseGEUnifac();
+            phaseArray[i].setTemperature(T);
+            phaseArray[i].setPressure(P);
+        }
+        if (solidPhaseCheck) {
+            setNumberOfPhases(4);
+            phaseArray[numberOfPhases - 1] = new PhasePureComponentSolid();
+            phaseArray[numberOfPhases - 1].setTemperature(T);
+            phaseArray[numberOfPhases - 1].setPressure(P);
+            phaseArray[numberOfPhases - 1].setRefPhase(phaseArray[1].getRefPhase());
+        }
+    }
+
+    @Override
+    public SystemUNIFAC clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

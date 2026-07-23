@@ -13,83 +13,58 @@ import neqsim.util.exception.InvalidInputException;
  * @version $Id: $Id
  */
 public class NeqStream extends Stream {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(NeqStream.class);
 
-  /**
-   * Constructor for NeqStream.
-   *
-   * @param name name of stream
-   */
-  public NeqStream(String name) {
-    super(name);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for NeqStream.
-   *
-   * @param name name of stream
-   * @param stream input stream
-   */
-  public NeqStream(String name, StreamInterface stream) {
-    super(name, stream);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(NeqStream.class);
 
-  /**
-   * Constructor for NeqStream.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public NeqStream(String name, SystemInterface thermoSystem) {
-    super(name, thermoSystem);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public NeqStream clone() {
-    NeqStream clonedStream = null;
-
-    try {
-      clonedStream = (NeqStream) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    /**
+     * Constructor for NeqStream.
+     *
+     * @param name name of stream
+     */
+    public NeqStream(String name) {
+        super(name);
     }
 
-    if (clonedStream != null && thermoSystem != null) {
-      clonedStream.thermoSystem = thermoSystem.clone();
+    /**
+     * Constructor for NeqStream.
+     *
+     * @param name name of stream
+     * @param stream input stream
+     */
+    public NeqStream(String name, StreamInterface stream) {
+        super(name, stream);
     }
 
-    return clonedStream;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public NeqStream clone(String name) {
-    if (this.getName().equals(name)) {
-      throw new RuntimeException(new InvalidInputException(this, "clone", "name", "- Same name as in original object"));
+    /**
+     * Constructor for NeqStream.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public NeqStream(String name, SystemInterface thermoSystem) {
+        super(name, thermoSystem);
     }
-    NeqStream s = this.clone();
-    s.setName(name);
-    return s;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    logger.info("start flashing stream... " + streamNumber);
-    if (stream != null) {
-      thermoSystem = this.stream.getThermoSystem().clone();
+    @Override
+    public NeqStream clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.thermoSystem.init_x_y();
-    this.thermoSystem.initBeta();
-    this.thermoSystem.initProperties();
-    // thermoOps = new ThermodynamicOperations(thermoSystem);
-    // thermoOps.TPflash();
-    logger.info("number of phases: " + thermoSystem.getNumberOfPhases());
-    logger.info("beta: " + thermoSystem.getBeta());
-    setCalculationIdentifier(id);
-  }
+
+    @Override
+    public NeqStream clone(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -31,289 +31,122 @@ import neqsim.pvtsimulation.flowassurance.ScalePredictionCalculator;
  */
 public class ScaleDepositionAccumulator implements Serializable {
 
-  private static final long serialVersionUID = 1000L;
+    private static final long serialVersionUID = 1000L;
 
-  private final transient PipeBeggsAndBrills pipe;
-  private double calciumMgL = 0.0;
-  private double bicarbonateMgL = 0.0;
-  private double sulphateMgL = 0.0;
-  private double bariumMgL = 0.0;
-  private double sodiumMgL = 0.0;
-  private double tdsMgL = 0.0;
-  private double pH = 6.0;
-  private double co2PartialPressureBar = 0.0;
-  private double scaleDensityKgM3 = 2700.0;
-  private double baseRateKgM2Yr = 0.5;
-  private double inhibitorEfficiency = 0.0;
-  private double serviceYears = 1.0;
+    private final transient PipeBeggsAndBrills pipe;
 
-  private final List<Double> segmentSI = new ArrayList<Double>();
-  private final List<Double> segmentDepositionMassKg = new ArrayList<Double>();
-  private final List<Double> segmentThicknessMm = new ArrayList<Double>();
-  private double totalDepositionMassKg = 0.0;
-  private double maxThicknessMm = 0.0;
-  private double timeToBlockageYears = Double.POSITIVE_INFINITY;
-  private boolean evaluated = false;
+    private double calciumMgL = 0.0;
 
-  /**
-   * Constructs the accumulator bound to a Beggs-and-Brills pipeline.
-   *
-   * @param pipe the segmented pipeline (must already have been run)
-   */
-  public ScaleDepositionAccumulator(PipeBeggsAndBrills pipe) {
-    this.pipe = pipe;
-  }
+    private double bicarbonateMgL = 0.0;
 
-  /**
-   * Sets aqueous-phase chemistry used to evaluate the saturation index per segment.
-   *
-   * @param caMgL calcium concentration [mg/L]
-   * @param hcoMgL bicarbonate concentration [mg/L]
-   * @param soMgL sulphate concentration [mg/L]
-   * @param baMgL barium concentration [mg/L]
-   * @param naMgL sodium concentration [mg/L]
-   * @param tdsMgL total dissolved solids [mg/L]
-   * @return this for chaining
-   */
-  public ScaleDepositionAccumulator setBrineChemistry(double caMgL, double hcoMgL, double soMgL, double baMgL,
-      double naMgL, double tdsMgL) {
-    this.calciumMgL = caMgL;
-    this.bicarbonateMgL = hcoMgL;
-    this.sulphateMgL = soMgL;
-    this.bariumMgL = baMgL;
-    this.sodiumMgL = naMgL;
-    this.tdsMgL = tdsMgL;
-    return this;
-  }
+    private double sulphateMgL = 0.0;
 
-  /**
-   * Sets pH and CO2 partial pressure used by the scale calculator.
-   *
-   * @param pH pH of the aqueous phase
-   * @param pco2Bar CO2 partial pressure [bar]
-   * @return this for chaining
-   */
-  public ScaleDepositionAccumulator setpHAndCo2(double pH, double pco2Bar) {
-    this.pH = pH;
-    this.co2PartialPressureBar = pco2Bar;
-    return this;
-  }
+    private double bariumMgL = 0.0;
 
-  /**
-   * Sets the inhibitor efficiency applied uniformly along the pipeline (0..1).
-   *
-   * @param efficiency fractional efficiency reducing deposition rate
-   * @return this for chaining
-   */
-  public ScaleDepositionAccumulator setInhibitorEfficiency(double efficiency) {
-    this.inhibitorEfficiency = Math.max(0.0, Math.min(1.0, efficiency));
-    return this;
-  }
+    private double sodiumMgL = 0.0;
 
-  /**
-   * Sets the service exposure time used to scale deposition mass and thickness.
-   *
-   * @param years service time in years
-   * @return this for chaining
-   */
-  public ScaleDepositionAccumulator setServiceYears(double years) {
-    this.serviceYears = Math.max(0.0, years);
-    return this;
-  }
+    private double tdsMgL = 0.0;
 
-  /**
-   * Sets the assumed scale density (default 2700 kg/m^3 for CaCO3).
-   *
-   * @param density kg/m^3
-   * @return this for chaining
-   */
-  public ScaleDepositionAccumulator setScaleDensity(double density) {
-    this.scaleDensityKgM3 = density;
-    return this;
-  }
+    private double pH = 6.0;
 
-  /**
-   * Sets the base deposition rate at SI = 1.0 (default 0.5 kg/m^2/yr).
-   *
-   * @param rate kg/(m^2.yr)
-   * @return this for chaining
-   */
-  public ScaleDepositionAccumulator setBaseRate(double rate) {
-    this.baseRateKgM2Yr = rate;
-    return this;
-  }
+    private double co2PartialPressureBar = 0.0;
 
-  /**
-   * Walks each Beggs-and-Brills segment, evaluates the CaCO3 saturation index, and integrates deposit mass and wall
-   * thickness. Sets timeToBlockage as the years until the maximum-thickness segment occludes 50% of the pipe
-   * cross-section.
-   *
-   * @return this for chaining
-   */
-  public ScaleDepositionAccumulator evaluate() {
-    segmentSI.clear();
-    segmentDepositionMassKg.clear();
-    segmentThicknessMm.clear();
-    totalDepositionMassKg = 0.0;
-    maxThicknessMm = 0.0;
-    int n = pipe.getNumberOfIncrements();
-    double diameter = pipe.getDiameter();
-    double length = pipe.getLength();
-    if (n <= 0 || diameter <= 0.0 || length <= 0.0) {
-      evaluated = true;
-      return this;
+    private double scaleDensityKgM3 = 2700.0;
+
+    private double baseRateKgM2Yr = 0.5;
+
+    private double inhibitorEfficiency = 0.0;
+
+    private double serviceYears = 1.0;
+
+    private final List<Double> segmentSI = new ArrayList<Double>();
+
+    private final List<Double> segmentDepositionMassKg = new ArrayList<Double>();
+
+    private final List<Double> segmentThicknessMm = new ArrayList<Double>();
+
+    private double totalDepositionMassKg = 0.0;
+
+    private double maxThicknessMm = 0.0;
+
+    private double timeToBlockageYears = Double.POSITIVE_INFINITY;
+
+    private boolean evaluated = false;
+
+    /**
+     * Constructs the accumulator bound to a Beggs-and-Brills pipeline.
+     *
+     * @param pipe the segmented pipeline (must already have been run)
+     */
+    public ScaleDepositionAccumulator(PipeBeggsAndBrills pipe) {
+        this.pipe = pipe;
     }
-    int profileSize = Math.min(pipe.getTemperatureProfileList().size(), pipe.getPressureProfileList().size());
-    if (profileSize <= 0) {
-      evaluated = true;
-      return this;
+
+    public ScaleDepositionAccumulator setBrineChemistry(double caMgL, double hcoMgL, double soMgL, double baMgL, double naMgL, double tdsMgL) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double segmentLength = length / profileSize;
-    double segmentArea = Math.PI * diameter * segmentLength;
-    for (int i = 0; i < profileSize; i++) {
-      Double tSeg = pipe.getSegmentTemperature(i);
-      Double pSeg = pipe.getSegmentPressure(i);
-      double tC = tSeg == null ? 25.0 : (tSeg.doubleValue() - 273.15);
-      double pBara = pSeg == null ? 1.0 : pSeg.doubleValue();
-      ScalePredictionCalculator sc = new ScalePredictionCalculator();
-      sc.setTemperatureCelsius(tC);
-      sc.setPressureBara(pBara);
-      sc.setCO2PartialPressure(co2PartialPressureBar);
-      sc.setCalciumConcentration(calciumMgL);
-      sc.setBicarbonateConcentration(bicarbonateMgL);
-      sc.setSulphateConcentration(sulphateMgL);
-      sc.setBariumConcentration(bariumMgL);
-      sc.setSodiumConcentration(sodiumMgL);
-      sc.setTotalDissolvedSolids(tdsMgL);
-      sc.setPH(pH);
-      sc.calculate();
-      double si = sc.getCaCO3SaturationIndex();
-      segmentSI.add(si);
-      double drivingForce = Math.max(0.0, Math.exp(si * Math.log(10.0)) - 1.0);
-      double rateKgM2Yr = baseRateKgM2Yr * drivingForce * (1.0 - inhibitorEfficiency);
-      double massKg = rateKgM2Yr * segmentArea * serviceYears;
-      segmentDepositionMassKg.add(massKg);
-      totalDepositionMassKg += massKg;
-      // Convert mass to thickness assuming uniform deposition on inner wall
-      double volumeM3 = massKg / scaleDensityKgM3;
-      double thicknessM = volumeM3 / (Math.PI * diameter * segmentLength);
-      double thicknessMm = thicknessM * 1000.0;
-      segmentThicknessMm.add(thicknessMm);
-      if (thicknessMm > maxThicknessMm) {
-        maxThicknessMm = thicknessMm;
-      }
+
+    public ScaleDepositionAccumulator setpHAndCo2(double pH, double pco2Bar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // Time to blockage: 50% of inner radius blocked at the worst segment (linear extrapolation)
-    double radiusMm = (diameter / 2.0) * 1000.0;
-    double thresholdMm = radiusMm * 0.5;
-    if (maxThicknessMm > 0.0 && serviceYears > 0.0) {
-      timeToBlockageYears = thresholdMm * serviceYears / maxThicknessMm;
-    } else {
-      timeToBlockageYears = Double.POSITIVE_INFINITY;
+
+    public ScaleDepositionAccumulator setInhibitorEfficiency(double efficiency) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    evaluated = true;
-    return this;
-  }
 
-  /**
-   * Returns the per-segment CaCO3 saturation index list.
-   *
-   * @return list of SI values, one per pipe segment
-   */
-  public List<Double> getSegmentSaturationIndex() {
-    return new ArrayList<Double>(segmentSI);
-  }
+    public ScaleDepositionAccumulator setServiceYears(double years) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the per-segment cumulative deposition mass [kg].
-   *
-   * @return list of mass values
-   */
-  public List<Double> getSegmentDepositionMassKg() {
-    return new ArrayList<Double>(segmentDepositionMassKg);
-  }
+    public ScaleDepositionAccumulator setScaleDensity(double density) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the per-segment scale thickness [mm].
-   *
-   * @return list of thicknesses
-   */
-  public List<Double> getSegmentThicknessMm() {
-    return new ArrayList<Double>(segmentThicknessMm);
-  }
+    public ScaleDepositionAccumulator setBaseRate(double rate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the integrated total deposition mass over all segments [kg].
-   *
-   * @return total mass
-   */
-  public double getTotalDepositionMassKg() {
-    return totalDepositionMassKg;
-  }
+    public ScaleDepositionAccumulator evaluate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the maximum segment thickness [mm].
-   *
-   * @return max thickness
-   */
-  public double getMaxThicknessMm() {
-    return maxThicknessMm;
-  }
+    public List<Double> getSegmentSaturationIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the projected time until the worst segment occludes half the pipe cross-section [years]. Positive infinity
-   * when no deposition is expected.
-   *
-   * @return years to 50% occlusion
-   */
-  public double getTimeToBlockageYears() {
-    return timeToBlockageYears;
-  }
+    public List<Double> getSegmentDepositionMassKg() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns true once {@link #evaluate()} has been invoked.
-   *
-   * @return true if evaluated
-   */
-  public boolean isEvaluated() {
-    return evaluated;
-  }
+    public List<Double> getSegmentThicknessMm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the standards used by this accumulator.
-   *
-   * @return list of standard reference maps
-   */
-  public List<Map<String, Object>> getStandardsApplied() {
-    return StandardsRegistry.toMapList(StandardsRegistry.NACE_TM0374, StandardsRegistry.NORSOK_M001);
-  }
+    public double getTotalDepositionMassKg() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a structured map representation suitable for JSON serialisation.
-   *
-   * @return ordered map
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("totalDepositionMassKg", totalDepositionMassKg);
-    map.put("maxThicknessMm", maxThicknessMm);
-    map.put("timeToBlockageYears", timeToBlockageYears);
-    map.put("serviceYears", serviceYears);
-    map.put("inhibitorEfficiency", inhibitorEfficiency);
-    map.put("segmentSaturationIndex", new ArrayList<Double>(segmentSI));
-    map.put("segmentDepositionMassKg", new ArrayList<Double>(segmentDepositionMassKg));
-    map.put("segmentThicknessMm", new ArrayList<Double>(segmentThicknessMm));
-    map.put("standardsApplied", getStandardsApplied());
-    return map;
-  }
+    public double getMaxThicknessMm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a JSON representation of the accumulator state.
-   *
-   * @return pretty-printed JSON string
-   */
-  public String toJson() {
-    Gson gson = new GsonBuilder().setPrettyPrinting().serializeNulls().serializeSpecialFloatingPointValues().create();
-    return gson.toJson(toMap());
-  }
+    public double getTimeToBlockageYears() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isEvaluated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Map<String, Object>> getStandardsApplied() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

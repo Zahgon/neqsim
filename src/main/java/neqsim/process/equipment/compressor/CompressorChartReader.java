@@ -14,223 +14,156 @@ import java.util.TreeMap;
  * @author esol
  */
 public class CompressorChartReader {
-  private double[] speeds;
-  private double[][] flowLines;
-  private double[][] headLines;
-  private double[][] polyEffLines;
-  private double[] stonewallCurve;
-  private double[] surgeCurve;
 
-  private double[] surgeFlow;
-  private double[] surgeHead;
-  private double[] chokeFlow;
-  private double[] chokeHead;
+    private double[] speeds;
 
-  private String headUnit = "kJ/kg";
+    private double[][] flowLines;
 
-  /**
-   * Constructor for CompressorChartReader.
-   *
-   * @param csvFilePath a {@link java.lang.String} object
-   * @throws java.lang.Exception if any.
-   */
-  public CompressorChartReader(String csvFilePath) throws Exception {
-    parseCSV(csvFilePath);
-  }
+    private double[][] headLines;
 
-  private void parseCSV(String csvFilePath) throws Exception {
-    try (BufferedReader reader = new BufferedReader(new FileReader(csvFilePath))) {
+    private double[][] polyEffLines;
 
-      String headerLine = reader.readLine();
-      String[] headers = headerLine.split(";");
+    private double[] stonewallCurve;
 
-      int speedIdx = Arrays.asList(headers).indexOf("speed");
-      int flowIdx = Arrays.asList(headers).indexOf("flow");
-      int headIdx = Arrays.asList(headers).indexOf("head");
-      int polyEffIdx = Arrays.asList(headers).indexOf("polyEff");
+    private double[] surgeCurve;
 
-      Map<Double, List<String[]>> groupedData = new TreeMap<>();
+    private double[] surgeFlow;
 
-      List<Double> stonewallList = new ArrayList<>();
-      List<Double> surgeList = new ArrayList<>();
+    private double[] surgeHead;
 
-      String line;
-      while ((line = reader.readLine()) != null) {
-        String[] parts = line.split(";");
-        Double speedVal = Double.parseDouble(parts[speedIdx]);
-        groupedData.computeIfAbsent(speedVal, k -> new ArrayList<>()).add(parts);
-      }
+    private double[] chokeFlow;
 
-      speeds = new double[groupedData.size()];
-      flowLines = new double[groupedData.size()][];
-      headLines = new double[groupedData.size()][];
-      polyEffLines = new double[groupedData.size()][];
-      surgeFlow = new double[groupedData.size()];
-      surgeHead = new double[groupedData.size()];
-      chokeFlow = new double[groupedData.size()];
-      chokeHead = new double[groupedData.size()];
+    private double[] chokeHead;
 
-      int i = 0;
-      for (Double speed : groupedData.keySet()) {
-        speeds[i] = speed;
-        List<String[]> group = groupedData.get(speed);
+    private String headUnit = "kJ/kg";
 
-        int groupSize = group.size();
-        flowLines[i] = new double[groupSize];
-        headLines[i] = new double[groupSize];
-        polyEffLines[i] = new double[groupSize];
+    /**
+     * Constructor for CompressorChartReader.
+     *
+     * @param csvFilePath a {@link java.lang.String} object
+     * @throws java.lang.Exception if any.
+     */
+    public CompressorChartReader(String csvFilePath) throws Exception {
+        parseCSV(csvFilePath);
+    }
 
-        for (int j = 0; j < groupSize; j++) {
-          flowLines[i][j] = Double.parseDouble(group.get(j)[flowIdx]);
-          headLines[i][j] = Double.parseDouble(group.get(j)[headIdx]);
-          polyEffLines[i][j] = Double.parseDouble(group.get(j)[polyEffIdx]);
+    private void parseCSV(String csvFilePath) throws Exception {
+        try (BufferedReader reader = new BufferedReader(new FileReader(csvFilePath))) {
+            String headerLine = reader.readLine();
+            String[] headers = headerLine.split(";");
+            int speedIdx = Arrays.asList(headers).indexOf("speed");
+            int flowIdx = Arrays.asList(headers).indexOf("flow");
+            int headIdx = Arrays.asList(headers).indexOf("head");
+            int polyEffIdx = Arrays.asList(headers).indexOf("polyEff");
+            Map<Double, List<String[]>> groupedData = new TreeMap<>();
+            List<Double> stonewallList = new ArrayList<>();
+            List<Double> surgeList = new ArrayList<>();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(";");
+                Double speedVal = Double.parseDouble(parts[speedIdx]);
+                groupedData.computeIfAbsent(speedVal, k -> new ArrayList<>()).add(parts);
+            }
+            speeds = new double[groupedData.size()];
+            flowLines = new double[groupedData.size()][];
+            headLines = new double[groupedData.size()][];
+            polyEffLines = new double[groupedData.size()][];
+            surgeFlow = new double[groupedData.size()];
+            surgeHead = new double[groupedData.size()];
+            chokeFlow = new double[groupedData.size()];
+            chokeHead = new double[groupedData.size()];
+            int i = 0;
+            for (Double speed : groupedData.keySet()) {
+                speeds[i] = speed;
+                List<String[]> group = groupedData.get(speed);
+                int groupSize = group.size();
+                flowLines[i] = new double[groupSize];
+                headLines[i] = new double[groupSize];
+                polyEffLines[i] = new double[groupSize];
+                for (int j = 0; j < groupSize; j++) {
+                    flowLines[i][j] = Double.parseDouble(group.get(j)[flowIdx]);
+                    headLines[i][j] = Double.parseDouble(group.get(j)[headIdx]);
+                    polyEffLines[i][j] = Double.parseDouble(group.get(j)[polyEffIdx]);
+                }
+                int idxMinFlow = minIndex(flowLines[i]);
+                int idxMaxFlow = maxIndex(flowLines[i]);
+                surgeFlow[i] = flowLines[i][idxMinFlow];
+                surgeHead[i] = headLines[i][idxMinFlow];
+                chokeFlow[i] = flowLines[i][idxMaxFlow];
+                chokeHead[i] = headLines[i][idxMaxFlow];
+                i++;
+            }
+            stonewallCurve = stonewallList.stream().mapToDouble(Double::doubleValue).toArray();
+            surgeCurve = surgeList.stream().mapToDouble(Double::doubleValue).toArray();
         }
-
-        int idxMinFlow = minIndex(flowLines[i]);
-        int idxMaxFlow = maxIndex(flowLines[i]);
-
-        surgeFlow[i] = flowLines[i][idxMinFlow];
-        surgeHead[i] = headLines[i][idxMinFlow];
-        chokeFlow[i] = flowLines[i][idxMaxFlow];
-        chokeHead[i] = headLines[i][idxMaxFlow];
-
-        i++;
-      }
-
-      stonewallCurve = stonewallList.stream().mapToDouble(Double::doubleValue).toArray();
-      surgeCurve = surgeList.stream().mapToDouble(Double::doubleValue).toArray();
-    } // end try-with-resources
-  }
-
-  private int minIndex(double[] array) {
-    int minIdx = 0;
-    for (int i = 1; i < array.length; i++) {
-      if (array[i] < array[minIdx]) {
-        minIdx = i;
-      }
+        // end try-with-resources
     }
-    return minIdx;
-  }
 
-  private int maxIndex(double[] array) {
-    int maxIdx = 0;
-    for (int i = 1; i < array.length; i++) {
-      if (array[i] > array[maxIdx]) {
-        maxIdx = i;
-      }
+    private int minIndex(double[] array) {
+        int minIdx = 0;
+        for (int i = 1; i < array.length; i++) {
+            if (array[i] < array[minIdx]) {
+                minIdx = i;
+            }
+        }
+        return minIdx;
     }
-    return maxIdx;
-  }
 
-  /**
-   * setCurvesToCompressor.
-   *
-   * @param compressor a {@link neqsim.process.equipment.compressor.Compressor} object
-   */
-  public void setCurvesToCompressor(Compressor compressor) {
-    compressor.getCompressorChart().setCurves(new double[0], speeds, flowLines, headLines, polyEffLines);
+    private int maxIndex(double[] array) {
+        int maxIdx = 0;
+        for (int i = 1; i < array.length; i++) {
+            if (array[i] > array[maxIdx]) {
+                maxIdx = i;
+            }
+        }
+        return maxIdx;
+    }
 
-    compressor.getCompressorChart().setStoneWallCurve(new SafeSplineStoneWallCurve(chokeFlow, chokeHead));
-    compressor.getCompressorChart().setSurgeCurve(new SafeSplineSurgeCurve(surgeFlow, surgeHead));
-    compressor.getCompressorChart().setHeadUnit(headUnit);
-  }
+    public void setCurvesToCompressor(Compressor compressor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>headUnit</code>.
-   *
-   * @param headUnit a {@link java.lang.String} object
-   */
-  public void setHeadUnit(String headUnit) {
-    this.headUnit = headUnit;
-  }
+    public void setHeadUnit(String headUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>surgeFlow</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[] getSurgeFlow() {
-    return surgeFlow;
-  }
+    public double[] getSurgeFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>surgeHead</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[] getSurgeHead() {
-    return surgeHead;
-  }
+    public double[] getSurgeHead() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>chokeFlow</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[] getChokeFlow() {
-    return chokeFlow;
-  }
+    public double[] getChokeFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>chokeHead</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[] getChokeHead() {
-    return chokeHead;
-  }
+    public double[] getChokeHead() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>speeds</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[] getSpeeds() {
-    return speeds;
-  }
+    public double[] getSpeeds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>flowLines</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[][] getFlowLines() {
-    return flowLines;
-  }
+    public double[][] getFlowLines() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>headLines</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[][] getHeadLines() {
-    return headLines;
-  }
+    public double[][] getHeadLines() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>polyEffLines</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[][] getPolyEffLines() {
-    return polyEffLines;
-  }
+    public double[][] getPolyEffLines() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>stonewallCurve</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[] getStonewallCurve() {
-    return stonewallCurve;
-  }
+    public double[] getStonewallCurve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>surgeCurve</code>.
-   *
-   * @return an array of double objects
-   */
-  public double[] getSurgeCurve() {
-    return surgeCurve;
-  }
+    public double[] getSurgeCurve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

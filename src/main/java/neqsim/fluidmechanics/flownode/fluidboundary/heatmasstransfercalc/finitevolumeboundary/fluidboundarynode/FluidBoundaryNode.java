@@ -3,7 +3,6 @@
  *
  * Created on 8. august 2001, 14:49
  */
-
 package neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.finitevolumeboundary.fluidboundarynode;
 
 import neqsim.thermo.system.SystemInterface;
@@ -15,26 +14,26 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class FluidBoundaryNode implements FluidBoundaryNodeInterface {
-  protected SystemInterface system;
 
-  /**
-   * Constructor for FluidBoundaryNode.
-   */
-  public FluidBoundaryNode() {
-  }
+    protected SystemInterface system;
 
-  /**
-   * Constructor for FluidBoundaryNode.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public FluidBoundaryNode(SystemInterface system) {
-    this.system = system.clone();
-  }
+    /**
+     * Constructor for FluidBoundaryNode.
+     */
+    public FluidBoundaryNode() {
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getBulkSystem() {
-    return system;
-  }
+    /**
+     * Constructor for FluidBoundaryNode.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public FluidBoundaryNode(SystemInterface system) {
+        this.system = system.clone();
+    }
+
+    @Override
+    public SystemInterface getBulkSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

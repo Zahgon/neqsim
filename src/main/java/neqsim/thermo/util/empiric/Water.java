@@ -9,39 +9,18 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class Water {
-  /**
-   * waterDensity. Correlation of Kell (1975) for density of air free water at 1 atmosphere.
-   *
-   * @param temperature a double
-   * @return a double
-   */
-  public static double waterDensity(double temperature) {
-    double tempCelsius = temperature - 273.15;
-    return (999.83952 + 16.945176 * tempCelsius - 7.9870401e-3 * tempCelsius * tempCelsius
-        - 46.170461e-6 * tempCelsius * tempCelsius * tempCelsius
-        + 105.56302e-9 * tempCelsius * tempCelsius * tempCelsius * tempCelsius
-        - 280.54253e-12 * tempCelsius * tempCelsius * tempCelsius * tempCelsius * tempCelsius)
-        / (1.0 + 16.897850e-3 * tempCelsius);
-  }
 
-  /**
-   * density.
-   *
-   * @return a double
-   */
-  public double density() {
-    return 1000.0;
-  }
+    public static double waterDensity(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * main.
-   *
-   * @param args an array of {@link java.lang.String} objects
-   */
-  @SuppressWarnings("unused")
-  @ExcludeFromJacocoGeneratedReport
-  public static void main(String[] args) {
-    Water testWater = new Water();
-    System.out.println("water density " + Water.waterDensity(273.15 + 4));
-  }
+    public double density() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unused")
+    @ExcludeFromJacocoGeneratedReport
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

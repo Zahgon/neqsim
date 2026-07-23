@@ -17,206 +17,146 @@ import neqsim.process.safety.rupture.PipeFireRuptureUncertaintyRunner.Uncertaint
  * @version 1.0
  */
 public final class PipeFireRuptureStudyRunner implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private static final double DEFAULT_MAX_TIME_SECONDS = 3600.0;
-  private static final double DEFAULT_TIME_STEP_SECONDS = 5.0;
+    private static final long serialVersionUID = 1L;
 
-  private final double timeStepSeconds;
-  private final double maxTimeSeconds;
-  private final boolean spreadsheetGasThermalMass;
-  private final boolean runUncertainty;
-  private final PipeFireRuptureStandardsValidator standardsValidator;
+    private static final double DEFAULT_MAX_TIME_SECONDS = 3600.0;
 
-  /**
-   * Creates a runner.
-   *
-   * @param builder populated builder
-   */
-  private PipeFireRuptureStudyRunner(Builder builder) {
-    builder.validate();
-    this.timeStepSeconds = builder.timeStepSeconds;
-    this.maxTimeSeconds = builder.maxTimeSeconds;
-    this.spreadsheetGasThermalMass = builder.spreadsheetGasThermalMass;
-    this.runUncertainty = builder.runUncertainty;
-    this.standardsValidator = builder.standardsValidator;
-  }
+    private static final double DEFAULT_TIME_STEP_SECONDS = 5.0;
 
-  /**
-   * Creates a runner builder.
-   *
-   * @return runner builder
-   */
-  public static Builder builder() {
-    return new Builder();
-  }
+    private final double timeStepSeconds;
 
-  /**
-   * Runs a study and returns a governed handoff package.
-   *
-   * @param dataSource study data source
-   * @return study handoff
-   */
-  public PipeFireRuptureStudyHandoff run(PipeFireRuptureDataSource dataSource) {
-    PipeFireRuptureDataSource source = dataSource == null
-        ? PipeFireRuptureDataSource.builder("missing-data-source").addGap("PipeFireRuptureDataSource was null.").build()
-        : dataSource;
-    SafetyStudyReadiness calculationReadiness = source.readiness();
-    PipeFireRuptureResult result = null;
-    UncertaintySummary uncertaintySummary = null;
-    Map<String, Object> sourceTerm = null;
-    if (calculationReadiness.isReadyForCalculation()) {
-      result = PipeFireRuptureStudy
-          .builder(source.getInput(), source.getMaterial(), source.getScenario(), source.getPressureProfile())
-          .timeStepSeconds(timeStepSeconds).maxTimeSeconds(maxTimeSeconds)
-          .spreadsheetGasThermalMass(spreadsheetGasThermalMass).build().run();
-      sourceTerm = sourceTermHandoff(source, result);
-      if (runUncertainty) {
-        uncertaintySummary = new PipeFireRuptureUncertaintyRunner(timeStepSeconds, maxTimeSeconds,
-            spreadsheetGasThermalMass).run(source);
-      }
+    private final double maxTimeSeconds;
+
+    private final boolean spreadsheetGasThermalMass;
+
+    private final boolean runUncertainty;
+
+    private final PipeFireRuptureStandardsValidator standardsValidator;
+
+    /**
+     * Creates a runner.
+     *
+     * @param builder populated builder
+     */
+    private PipeFireRuptureStudyRunner(Builder builder) {
+        builder.validate();
+        this.timeStepSeconds = builder.timeStepSeconds;
+        this.maxTimeSeconds = builder.maxTimeSeconds;
+        this.spreadsheetGasThermalMass = builder.spreadsheetGasThermalMass;
+        this.runUncertainty = builder.runUncertainty;
+        this.standardsValidator = builder.standardsValidator;
     }
-    SafetyStudyReadiness standardsReadiness = standardsValidator.validate(source, result);
-    return PipeFireRuptureStudyHandoff.builder(source).calculationReadiness(calculationReadiness)
-        .standardsReadiness(standardsReadiness).result(result).uncertaintySummary(uncertaintySummary)
-        .sourceTermHandoff(sourceTerm).build();
-  }
 
-  /**
-   * Builds a compact source-term handoff from a rupture result.
-   *
-   * @param dataSource study data source
-   * @param result pipe fire-rupture result
-   * @return source-term handoff map
-   */
-  private static Map<String, Object> sourceTermHandoff(PipeFireRuptureDataSource dataSource,
-      PipeFireRuptureResult result) {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("schemaVersion", "pipe_fire_rupture_source_term_handoff.v1");
-    map.put("studyId", dataSource.getStudyId());
-    map.put("segmentId", dataSource.getInput().getSegmentId());
-    map.put("rupturePredicted", Boolean.valueOf(result.isRupturePredicted()));
-    map.put("ruptureTimeSeconds", finiteOrNull(result.getRuptureTimeSeconds()));
-    map.put("rupturePressureBarg", finiteOrNull(result.getRupturePressureBarg()));
-    map.put("ruptureMeanWallTemperatureC", finiteOrNull(result.getRuptureMeanWallTemperatureC()));
-    map.put("releaseEstimate", result.getReleaseEstimate() == null ? null : result.getReleaseEstimate().toMap());
-    map.put("basis", "Screening source-term handoff from pipe fire-rupture strain-rate result.");
-    map.put("humanReviewRequired", Boolean.TRUE);
-    return map;
-  }
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Converts finite values to boxed values and non-finite values to null.
-   *
-   * @param value numeric value
-   * @return boxed value or null
-   */
-  private static Object finiteOrNull(double value) {
-    return Double.isFinite(value) ? Double.valueOf(value) : null;
-  }
-
-  /** Builder for {@link PipeFireRuptureStudyRunner}. */
-  public static final class Builder {
-    private double timeStepSeconds = DEFAULT_TIME_STEP_SECONDS;
-    private double maxTimeSeconds = DEFAULT_MAX_TIME_SECONDS;
-    private boolean spreadsheetGasThermalMass = true;
-    private boolean runUncertainty = true;
-    private PipeFireRuptureStandardsValidator standardsValidator = new PipeFireRuptureStandardsValidator();
-
-    /** Creates a builder. */
-    private Builder() {
+    public PipeFireRuptureStudyHandoff run(PipeFireRuptureDataSource dataSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Sets calculation time step.
+     * Builds a compact source-term handoff from a rupture result.
      *
-     * @param timeStepSeconds time step in seconds
-     * @return this builder
+     * @param dataSource study data source
+     * @param result pipe fire-rupture result
+     * @return source-term handoff map
      */
-    public Builder timeStepSeconds(double timeStepSeconds) {
-      this.timeStepSeconds = timeStepSeconds;
-      return this;
+    private static Map<String, Object> sourceTermHandoff(PipeFireRuptureDataSource dataSource, PipeFireRuptureResult result) {
+        Map<String, Object> map = new LinkedHashMap<String, Object>();
+        map.put("schemaVersion", "pipe_fire_rupture_source_term_handoff.v1");
+        map.put("studyId", dataSource.getStudyId());
+        map.put("segmentId", dataSource.getInput().getSegmentId());
+        map.put("rupturePredicted", Boolean.valueOf(result.isRupturePredicted()));
+        map.put("ruptureTimeSeconds", finiteOrNull(result.getRuptureTimeSeconds()));
+        map.put("rupturePressureBarg", finiteOrNull(result.getRupturePressureBarg()));
+        map.put("ruptureMeanWallTemperatureC", finiteOrNull(result.getRuptureMeanWallTemperatureC()));
+        map.put("releaseEstimate", result.getReleaseEstimate() == null ? null : result.getReleaseEstimate().toMap());
+        map.put("basis", "Screening source-term handoff from pipe fire-rupture strain-rate result.");
+        map.put("humanReviewRequired", Boolean.TRUE);
+        return map;
     }
 
     /**
-     * Sets maximum simulation time.
+     * Converts finite values to boxed values and non-finite values to null.
      *
-     * @param maxTimeSeconds maximum time in seconds
-     * @return this builder
+     * @param value numeric value
+     * @return boxed value or null
      */
-    public Builder maxTimeSeconds(double maxTimeSeconds) {
-      this.maxTimeSeconds = maxTimeSeconds;
-      return this;
+    private static Object finiteOrNull(double value) {
+        return Double.isFinite(value) ? Double.valueOf(value) : null;
     }
 
     /**
-     * Sets gas thermal-mass mode.
-     *
-     * @param spreadsheetGasThermalMass true to use spreadsheet gas thermal mass
-     * @return this builder
+     * Builder for {@link PipeFireRuptureStudyRunner}.
      */
-    public Builder spreadsheetGasThermalMass(boolean spreadsheetGasThermalMass) {
-      this.spreadsheetGasThermalMass = spreadsheetGasThermalMass;
-      return this;
-    }
+    public static final class Builder {
 
-    /**
-     * Enables or disables default uncertainty cases.
-     *
-     * @param runUncertainty true to run uncertainty cases
-     * @return this builder
-     */
-    public Builder runUncertainty(boolean runUncertainty) {
-      this.runUncertainty = runUncertainty;
-      return this;
-    }
+        private double timeStepSeconds = DEFAULT_TIME_STEP_SECONDS;
 
-    /**
-     * Sets standards validator.
-     *
-     * @param standardsValidator standards validator
-     * @return this builder
-     */
-    public Builder standardsValidator(PipeFireRuptureStandardsValidator standardsValidator) {
-      if (standardsValidator != null) {
-        this.standardsValidator = standardsValidator;
-      }
-      return this;
-    }
+        private double maxTimeSeconds = DEFAULT_MAX_TIME_SECONDS;
 
-    /**
-     * Builds a runner.
-     *
-     * @return study runner
-     */
-    public PipeFireRuptureStudyRunner build() {
-      return new PipeFireRuptureStudyRunner(this);
-    }
+        private boolean spreadsheetGasThermalMass = true;
 
-    /**
-     * Validates builder state.
-     *
-     * @throws IllegalArgumentException if time settings are invalid
-     */
-    private void validate() {
-      validatePositive(timeStepSeconds, "timeStepSeconds");
-      validatePositive(maxTimeSeconds, "maxTimeSeconds");
-      if (maxTimeSeconds < timeStepSeconds) {
-        throw new IllegalArgumentException("maxTimeSeconds must be at least timeStepSeconds");
-      }
-    }
+        private boolean runUncertainty = true;
 
-    /**
-     * Validates a positive value.
-     *
-     * @param value value to validate
-     * @param name parameter name
-     * @throws IllegalArgumentException if value is invalid
-     */
-    private static void validatePositive(double value, String name) {
-      if (value <= 0.0 || Double.isNaN(value) || Double.isInfinite(value)) {
-        throw new IllegalArgumentException(name + " must be positive and finite");
-      }
+        private PipeFireRuptureStandardsValidator standardsValidator = new PipeFireRuptureStandardsValidator();
+
+        /**
+         * Creates a builder.
+         */
+        private Builder() {
+        }
+
+        public Builder timeStepSeconds(double timeStepSeconds) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder maxTimeSeconds(double maxTimeSeconds) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder spreadsheetGasThermalMass(boolean spreadsheetGasThermalMass) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder runUncertainty(boolean runUncertainty) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder standardsValidator(PipeFireRuptureStandardsValidator standardsValidator) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public PipeFireRuptureStudyRunner build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Validates builder state.
+         *
+         * @throws IllegalArgumentException if time settings are invalid
+         */
+        private void validate() {
+            validatePositive(timeStepSeconds, "timeStepSeconds");
+            validatePositive(maxTimeSeconds, "maxTimeSeconds");
+            if (maxTimeSeconds < timeStepSeconds) {
+                throw new IllegalArgumentException("maxTimeSeconds must be at least timeStepSeconds");
+            }
+        }
+
+        /**
+         * Validates a positive value.
+         *
+         * @param value value to validate
+         * @param name parameter name
+         * @throws IllegalArgumentException if value is invalid
+         */
+        private static void validatePositive(double value, String name) {
+            if (value <= 0.0 || Double.isNaN(value) || Double.isInfinite(value)) {
+                throw new IllegalArgumentException(name + " must be positive and finite");
+            }
+        }
     }
-  }
 }

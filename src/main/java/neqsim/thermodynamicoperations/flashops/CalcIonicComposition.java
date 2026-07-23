@@ -3,7 +3,6 @@
  *
  * Created on 8. mars 2001, 10:56
  */
-
 package neqsim.thermodynamicoperations.flashops;
 
 import java.text.DecimalFormat;
@@ -19,72 +18,41 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class CalcIonicComposition extends Flash {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  Logger logger = LogManager.getLogger(CalcIonicComposition.class);
 
-  int phaseNumber;
-  String[][] resultTable = null;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for CalcIonicComposition.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   * @param phaseNum a int
-   */
-  public CalcIonicComposition(SystemInterface system, int phaseNum) {
-    this.system = system;
-    phaseNumber = phaseNum;
-  }
+    Logger logger = LogManager.getLogger(CalcIonicComposition.class);
 
-  /** {@inheritDoc} */
-  @Override
-  public void run() {
-    resultTable = new String[system.getPhase(0).getNumberOfComponents() + 2][4];
-    resultTable[0][0] = "Component";
-    resultTable[0][1] = "mmol/kgSolvent";
-    resultTable[0][2] = "mg/kgSolvent";
-    resultTable[0][3] = "Act.Coef";
-    DecimalFormatSymbols symbols = new DecimalFormatSymbols();
-    DecimalFormat nf = new DecimalFormat();
-    symbols.setDecimalSeparator('.');
-    nf.setDecimalFormatSymbols(symbols);
-    nf.setMaximumFractionDigits(5);
-    nf.applyPattern("#.#####E0");
-    int ionNumber = 0;
-    for (int i = 0; i < system.getPhase(phaseNumber).getNumberOfComponents(); i++) {
-      // if (system.getPhase(phaseNumber).getComponent(i).isIsIon()) {
-      resultTable[ionNumber + 1][0] = system.getPhase(phaseNumber).getComponent(i).getComponentName();
-      resultTable[ionNumber + 1][1] = Double
-          .valueOf(nf.format(system.getPhase(phaseNumber).getComponent(i).getNumberOfMolesInPhase()
-              / (system.getPhase(phaseNumber).getComponent("water").getNumberOfMolesInPhase()
-                  * system.getPhase(phaseNumber).getComponent("water").getMolarMass())
-              * 1000))
-          .toString();
-      resultTable[ionNumber + 1][2] = Double
-          .valueOf(nf.format(system.getPhase(phaseNumber).getComponent(i).getNumberOfMolesInPhase()
-              * system.getPhase(phaseNumber).getComponent(i).getMolarMass()
-              / (system.getPhase(phaseNumber).getComponent("water").getNumberOfMolesInPhase()
-                  * system.getPhase(phaseNumber).getComponent("water").getMolarMass())
-              * 1e6))
-          .toString();
-      resultTable[ionNumber + 1][3] = Double.valueOf(nf.format(system.getPhase(phaseNumber).getActivityCoefficient(i,
-          system.getPhase(phaseNumber).getComponent("water").getComponentNumber()))).toString();
+    int phaseNumber;
 
-      ionNumber++;
-      // }
+    String[][] resultTable = null;
+
+    /**
+     * Constructor for CalcIonicComposition.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     * @param phaseNum a int
+     */
+    public CalcIonicComposition(SystemInterface system, int phaseNum) {
+        this.system = system;
+        phaseNumber = phaseNum;
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public org.jfree.chart.JFreeChart getJFreeChart(String name) {
-    return null;
-  }
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String[][] getResultTable() {
-    return resultTable;
-  }
+    @Override
+    public org.jfree.chart.JFreeChart getJFreeChart(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String[][] getResultTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

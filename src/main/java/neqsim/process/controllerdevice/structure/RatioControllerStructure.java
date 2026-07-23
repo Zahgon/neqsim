@@ -10,62 +10,51 @@ import neqsim.process.measurementdevice.MeasurementDeviceInterface;
  * @author esol
  */
 public class RatioControllerStructure implements ControlStructureInterface {
-  private static final long serialVersionUID = 1000;
 
-  private final ControllerDeviceInterface controller;
-  private final MeasurementDeviceInterface ratioMeasurement;
-  private double ratio = 1.0;
-  private double output = 0.0;
-  private boolean isActive = true;
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Create a ratio controller structure.
-   *
-   * @param controller feedback controller acting on the manipulated variable
-   * @param ratioMeasurement measurement providing the base for the ratio
-   */
-  public RatioControllerStructure(ControllerDeviceInterface controller, MeasurementDeviceInterface ratioMeasurement) {
-    this.controller = controller;
-    this.ratioMeasurement = ratioMeasurement;
-  }
+    private final ControllerDeviceInterface controller;
 
-  /**
-   * Set desired ratio between controlled variable and reference measurement.
-   *
-   * @param ratio desired ratio
-   */
-  public void setRatio(double ratio) {
-    this.ratio = ratio;
-  }
+    private final MeasurementDeviceInterface ratioMeasurement;
 
-  /** {@inheritDoc} */
-  @Override
-  public void runTransient(double dt) {
-    if (!isActive) {
-      return;
+    private double ratio = 1.0;
+
+    private double output = 0.0;
+
+    private boolean isActive = true;
+
+    /**
+     * Create a ratio controller structure.
+     *
+     * @param controller feedback controller acting on the manipulated variable
+     * @param ratioMeasurement measurement providing the base for the ratio
+     */
+    public RatioControllerStructure(ControllerDeviceInterface controller, MeasurementDeviceInterface ratioMeasurement) {
+        this.controller = controller;
+        this.ratioMeasurement = ratioMeasurement;
     }
 
-    double setpoint = ratio * ratioMeasurement.getMeasuredValue();
-    controller.setControllerSetPoint(setpoint);
-    controller.runTransient(controller.getResponse(), dt);
-    output = controller.getResponse();
-  }
+    public void setRatio(double ratio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getOutput() {
-    return output;
-  }
+    @Override
+    public void runTransient(double dt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setActive(boolean isActive) {
-    this.isActive = isActive;
-  }
+    @Override
+    public double getOutput() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isActive() {
-    return isActive;
-  }
+    @Override
+    public void setActive(boolean isActive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

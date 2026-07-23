@@ -10,43 +10,37 @@ import neqsim.process.logic.LogicAction;
  * @version 1.0
  */
 public class CloseValveAction implements LogicAction {
-  private final ThrottlingValve valve;
-  private boolean executed = false;
 
-  /**
-   * Creates a close valve action.
-   *
-   * @param valve valve to close
-   */
-  public CloseValveAction(ThrottlingValve valve) {
-    this.valve = valve;
-  }
+    private final ThrottlingValve valve;
 
-  @Override
-  public void execute() {
-    if (!executed) {
-      valve.setPercentValveOpening(0.0);
-      executed = true;
-    }
-  }
+    private boolean executed = false;
 
-  @Override
-  public String getDescription() {
-    return "Close valve " + valve.getName();
-  }
-
-  @Override
-  public boolean isComplete() {
-    if (!executed) {
-      return false;
+    /**
+     * Creates a close valve action.
+     *
+     * @param valve valve to close
+     */
+    public CloseValveAction(ThrottlingValve valve) {
+        this.valve = valve;
     }
 
-    // Consider complete when valve is <5% open
-    return valve.getPercentValveOpening() < 5.0;
-  }
+    @Override
+    public void execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getTargetName() {
-    return valve.getName();
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getTargetName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -8,67 +8,55 @@ import neqsim.thermo.system.SystemInterface;
  * @author ESOL
  */
 public class Standard_ISO15403 extends neqsim.standards.Standard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  private double NM;
-  private double MON;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for Standard_ISO15403.
-   *
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public Standard_ISO15403(SystemInterface thermoSystem) {
-    super("Standard_ISO15403", "Natural gas — Natural gas for use as a compressed fuel for vehicles", thermoSystem);
-  }
+    private double NM;
 
-  private double getMolefraction(String name) {
-    if (thermoSystem.getPhase(0).hasComponent(name)) {
-      return thermoSystem.getComponent(name).getz();
-    } else {
-      return 0.0;
+    private double MON;
+
+    /**
+     * Constructor for Standard_ISO15403.
+     *
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public Standard_ISO15403(SystemInterface thermoSystem) {
+        super("Standard_ISO15403", "Natural gas — Natural gas for use as a compressed fuel for vehicles", thermoSystem);
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void calculate() {
-    MON = 137.78 * getMolefraction("methane") + 29.948 * getMolefraction("ethane") - 18.193 * getMolefraction("propane")
-        - 167.062 * (getMolefraction("n-butane") + getMolefraction("i-butane")) + 181.233 * getMolefraction("CO2")
-        + 26.944 * getMolefraction("nitrogen");
-
-    NM = 1.445 * MON - 103.42;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getValue(String returnParameter) {
-    if (returnParameter.equals("MON")) {
-      return MON;
-    } else if (returnParameter.equals("NM")) {
-      return NM;
-    } else {
-      throw new RuntimeException(new neqsim.util.exception.InvalidInputException(this, "getValue", "returnParameter",
-          "parameter not supported"));
+    private double getMolefraction(String name) {
+        if (thermoSystem.getPhase(0).hasComponent(name)) {
+            return thermoSystem.getComponent(name).getz();
+        } else {
+            return 0.0;
+        }
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getValue(String returnParameter, String returnUnit) {
-    return getValue(returnParameter);
-  }
+    @Override
+    public void calculate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getUnit(String returnParameter) {
-    return "";
-  }
+    @Override
+    public double getValue(String returnParameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isOnSpec() {
-    return true;
-  }
+    @Override
+    public double getValue(String returnParameter, String returnUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getUnit(String returnParameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isOnSpec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,113 +16,63 @@ import com.google.gson.JsonObject;
  */
 public class DiagnosticIssue {
 
-  private final String severity;
-  private final String code;
-  private final String message;
-  private final String remediation;
+    private final String severity;
 
-  /**
-   * Creates a diagnostic issue.
-   *
-   * @param severity "error" or "warning"
-   * @param code machine-readable issue code (e.g., "UNKNOWN_COMPONENT")
-   * @param message human-readable description
-   * @param remediation how to fix the issue, or null
-   */
-  public DiagnosticIssue(String severity, String code, String message, String remediation) {
-    this.severity = severity;
-    this.code = code;
-    this.message = message;
-    this.remediation = remediation;
-  }
+    private final String code;
 
-  /**
-   * Creates an error-level issue.
-   *
-   * @param code the issue code
-   * @param message the description
-   * @param remediation how to fix
-   * @return the issue
-   */
-  public static DiagnosticIssue error(String code, String message, String remediation) {
-    return new DiagnosticIssue("error", code, message, remediation);
-  }
+    private final String message;
 
-  /**
-   * Creates a warning-level issue.
-   *
-   * @param code the issue code
-   * @param message the description
-   * @param remediation how to fix
-   * @return the issue
-   */
-  public static DiagnosticIssue warning(String code, String message, String remediation) {
-    return new DiagnosticIssue("warning", code, message, remediation);
-  }
+    private final String remediation;
 
-  /**
-   * Gets the severity level.
-   *
-   * @return "error" or "warning"
-   */
-  public String getSeverity() {
-    return severity;
-  }
-
-  /**
-   * Gets the machine-readable issue code.
-   *
-   * @return the code
-   */
-  public String getCode() {
-    return code;
-  }
-
-  /**
-   * Gets the human-readable message.
-   *
-   * @return the message
-   */
-  public String getMessage() {
-    return message;
-  }
-
-  /**
-   * Gets the remediation hint.
-   *
-   * @return the remediation, or null
-   */
-  public String getRemediation() {
-    return remediation;
-  }
-
-  /**
-   * Returns true if this is an error-level issue.
-   *
-   * @return true if severity is "error"
-   */
-  public boolean isError() {
-    return "error".equals(severity);
-  }
-
-  /**
-   * Converts this issue to a JsonObject.
-   *
-   * @return JSON representation
-   */
-  public JsonObject toJson() {
-    JsonObject obj = new JsonObject();
-    obj.addProperty("severity", severity);
-    obj.addProperty("code", code);
-    obj.addProperty("message", message);
-    if (remediation != null) {
-      obj.addProperty("remediation", remediation);
+    /**
+     * Creates a diagnostic issue.
+     *
+     * @param severity "error" or "warning"
+     * @param code machine-readable issue code (e.g., "UNKNOWN_COMPONENT")
+     * @param message human-readable description
+     * @param remediation how to fix the issue, or null
+     */
+    public DiagnosticIssue(String severity, String code, String message, String remediation) {
+        this.severity = severity;
+        this.code = code;
+        this.message = message;
+        this.remediation = remediation;
     }
-    return obj;
-  }
 
-  @Override
-  public String toString() {
-    return "[" + severity + "] " + code + ": " + message + (remediation != null ? " | Fix: " + remediation : "");
-  }
+    public static DiagnosticIssue error(String code, String message, String remediation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static DiagnosticIssue warning(String code, String message, String remediation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getSeverity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRemediation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public JsonObject toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -8,18 +8,15 @@ package neqsim.process.mechanicaldesign.valve;
  */
 public class LinearCharacteristic implements ValveCharacteristic {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getActualKv(double Kv, double percentOpening) {
-    // For linear characteristics, the flow is directly proportional to the opening
-    return Kv * getOpeningFactor(percentOpening);
-  }
+    @Override
+    public double getActualKv(double Kv, double percentOpening) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getOpeningFactor(double percentOpening) {
-    return percentOpening / 100.0;
-  }
+    @Override
+    public double getOpeningFactor(double percentOpening) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

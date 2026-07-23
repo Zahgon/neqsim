@@ -17,160 +17,98 @@ import java.util.Map;
  * @version 1.0
  */
 public class ProcessSnapshot implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final String snapshotId;
-  private final Instant timestamp;
-  private final Map<String, Double> measurementValues;
-  private final Map<String, String> measurementUnits;
-  private final Map<String, Object> additionalState;
-  private String description;
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Creates a new process snapshot.
-   *
-   * @param snapshotId unique identifier for this snapshot
-   */
-  public ProcessSnapshot(String snapshotId) {
-    this.snapshotId = snapshotId;
-    this.timestamp = Instant.now();
-    this.measurementValues = new HashMap<>();
-    this.measurementUnits = new HashMap<>();
-    this.additionalState = new HashMap<>();
-  }
+    private final String snapshotId;
 
-  /**
-   * Creates a snapshot with a specific timestamp.
-   *
-   * @param snapshotId unique identifier
-   * @param timestamp the snapshot timestamp
-   */
-  public ProcessSnapshot(String snapshotId, Instant timestamp) {
-    this.snapshotId = snapshotId;
-    this.timestamp = timestamp;
-    this.measurementValues = new HashMap<>();
-    this.measurementUnits = new HashMap<>();
-    this.additionalState = new HashMap<>();
-  }
+    private final Instant timestamp;
 
-  /**
-   * Stores a measurement value.
-   *
-   * @param name measurement name
-   * @param value measurement value
-   * @param unit measurement unit
-   */
-  public void setMeasurement(String name, double value, String unit) {
-    measurementValues.put(name, value);
-    measurementUnits.put(name, unit);
-  }
+    private final Map<String, Double> measurementValues;
 
-  /**
-   * Gets a measurement value.
-   *
-   * @param name measurement name
-   * @return the value or NaN if not found
-   */
-  public double getMeasurement(String name) {
-    return measurementValues.getOrDefault(name, Double.NaN);
-  }
+    private final Map<String, String> measurementUnits;
 
-  /**
-   * Gets a measurement unit.
-   *
-   * @param name measurement name
-   * @return the unit or null if not found
-   */
-  public String getMeasurementUnit(String name) {
-    return measurementUnits.get(name);
-  }
+    private final Map<String, Object> additionalState;
 
-  /**
-   * Gets all measurement names.
-   *
-   * @return array of measurement names
-   */
-  public String[] getMeasurementNames() {
-    return measurementValues.keySet().toArray(new String[0]);
-  }
+    private String description;
 
-  /**
-   * Stores additional state information.
-   *
-   * @param key state key
-   * @param value state value
-   */
-  public void setState(String key, Object value) {
-    additionalState.put(key, value);
-  }
+    /**
+     * Creates a new process snapshot.
+     *
+     * @param snapshotId unique identifier for this snapshot
+     */
+    public ProcessSnapshot(String snapshotId) {
+        this.snapshotId = snapshotId;
+        this.timestamp = Instant.now();
+        this.measurementValues = new HashMap<>();
+        this.measurementUnits = new HashMap<>();
+        this.additionalState = new HashMap<>();
+    }
 
-  /**
-   * Gets additional state information.
-   *
-   * @param key state key
-   * @return the value or null
-   */
-  public Object getState(String key) {
-    return additionalState.get(key);
-  }
+    /**
+     * Creates a snapshot with a specific timestamp.
+     *
+     * @param snapshotId unique identifier
+     * @param timestamp the snapshot timestamp
+     */
+    public ProcessSnapshot(String snapshotId, Instant timestamp) {
+        this.snapshotId = snapshotId;
+        this.timestamp = timestamp;
+        this.measurementValues = new HashMap<>();
+        this.measurementUnits = new HashMap<>();
+        this.additionalState = new HashMap<>();
+    }
 
-  /**
-   * Gets the snapshot ID.
-   *
-   * @return snapshot ID
-   */
-  public String getSnapshotId() {
-    return snapshotId;
-  }
+    public void setMeasurement(String name, double value, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the snapshot timestamp.
-   *
-   * @return timestamp
-   */
-  public Instant getTimestamp() {
-    return timestamp;
-  }
+    public double getMeasurement(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the description.
-   *
-   * @return description or null
-   */
-  public String getDescription() {
-    return description;
-  }
+    public String getMeasurementUnit(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the description.
-   *
-   * @param description snapshot description
-   */
-  public void setDescription(String description) {
-    this.description = description;
-  }
+    public String[] getMeasurementNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets all measurements as a map.
-   *
-   * @return map of measurement names to values
-   */
-  public Map<String, Double> getAllMeasurements() {
-    return new HashMap<>(measurementValues);
-  }
+    public void setState(String key, Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculates the difference from another snapshot.
-   *
-   * @param other the other snapshot
-   * @return ProcessDelta representing the changes
-   */
-  public ProcessDelta diff(ProcessSnapshot other) {
-    return new ProcessDelta(this, other);
-  }
+    public Object getState(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return String.format("ProcessSnapshot[%s @ %s, %d measurements]", snapshotId, timestamp, measurementValues.size());
-  }
+    public String getSnapshotId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Instant getTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDescription(String description) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> getAllMeasurements() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessDelta diff(ProcessSnapshot other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

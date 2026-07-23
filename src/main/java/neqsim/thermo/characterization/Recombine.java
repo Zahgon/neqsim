@@ -9,71 +9,45 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class Recombine {
-  SystemInterface gas, oil;
-  private SystemInterface recombinedSystem = null;
-  private double GOR = 1000.0;
-  private double oilDesnity = 0.8;
 
-  /**
-   * Constructor for Recombine.
-   *
-   * @param gas a {@link neqsim.thermo.system.SystemInterface} object
-   * @param oil a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public Recombine(SystemInterface gas, SystemInterface oil) {
-  }
+    SystemInterface gas, oil;
 
-  /**
-   * runRecombination.
-   *
-   * @return a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public SystemInterface runRecombination() {
-    return getRecombinedSystem();
-  }
+    private SystemInterface recombinedSystem = null;
 
-  /**
-   * getGOR.
-   *
-   * @return the GOR
-   */
-  public double getGOR() {
-    return GOR;
-  }
+    private double GOR = 1000.0;
 
-  /**
-   * setGOR.
-   *
-   * @param GOR the GOR to set
-   */
-  public void setGOR(double GOR) {
-    this.GOR = GOR;
-  }
+    private double oilDesnity = 0.8;
 
-  /**
-   * Getter for the field <code>oilDesnity</code>.
-   *
-   * @return the oilDesnity
-   */
-  public double getOilDesnity() {
-    return oilDesnity;
-  }
+    /**
+     * Constructor for Recombine.
+     *
+     * @param gas a {@link neqsim.thermo.system.SystemInterface} object
+     * @param oil a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public Recombine(SystemInterface gas, SystemInterface oil) {
+    }
 
-  /**
-   * Setter for the field <code>oilDesnity</code>.
-   *
-   * @param oilDesnity the oilDesnity to set
-   */
-  public void setOilDesnity(double oilDesnity) {
-    this.oilDesnity = oilDesnity;
-  }
+    public SystemInterface runRecombination() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>recombinedSystem</code>.
-   *
-   * @return the recombinedSystem
-   */
-  public SystemInterface getRecombinedSystem() {
-    return recombinedSystem;
-  }
+    public double getGOR() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGOR(double GOR) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilDesnity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilDesnity(double oilDesnity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SystemInterface getRecombinedSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

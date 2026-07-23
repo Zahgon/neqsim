@@ -18,442 +18,296 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public abstract class FlowSystem implements FlowSystemInterface, java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Unique identifier of which solve/run call was last called successfully.
-   */
-  protected UUID calcIdentifier;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  protected FlowNodeInterface[] flowNode;
-  protected FlowLegInterface[] flowLeg;
-  protected String initFlowPattern = "annular";
-  /** Display interface for visualization. Marked transient for serialization. */
-  protected transient FlowSystemVisualizationInterface display;
-  protected TimeSeries timeSeries = new TimeSeries();
-  protected GeometryDefinitionInterface[] equipmentGeometry;
-  protected SystemInterface thermoSystem;
-  protected ThermodynamicOperations thermoOperations;
-  protected double inletTemperature = 0;
+    /**
+     * Unique identifier of which solve/run call was last called successfully.
+     */
+    protected UUID calcIdentifier;
 
-  protected double inletPressure = 0;
+    protected FlowNodeInterface[] flowNode;
 
-  protected double endPressure = 0;
+    protected FlowLegInterface[] flowLeg;
 
-  protected double systemLength = 0;
+    protected String initFlowPattern = "annular";
 
-  protected int numberOfFlowLegs = 0;
+    /**
+     * Display interface for visualization. Marked transient for serialization.
+     */
+    protected transient FlowSystemVisualizationInterface display;
 
-  protected int totalNumberOfNodes = 25;
+    protected TimeSeries timeSeries = new TimeSeries();
 
-  int[] numberOfNodesInLeg;
-  double[] legHeights;
+    protected GeometryDefinitionInterface[] equipmentGeometry;
 
-  double[] legPositions;
+    protected SystemInterface thermoSystem;
 
-  double[] legOuterTemperatures;
+    protected ThermodynamicOperations thermoOperations;
 
-  double[] legOuterHeatTransferCoefficients;
+    protected double inletTemperature = 0;
 
-  double[] legWallHeatTransferCoefficients;
+    protected double inletPressure = 0;
 
-  protected FlowSolverInterface flowSolver;
-  double inletMolarLiquidFlowRate = 0;
+    protected double endPressure = 0;
 
-  double inletMolarGasFlowRate = 0;
+    protected double systemLength = 0;
 
-  boolean equilibriumHeatTransfer = true;
+    protected int numberOfFlowLegs = 0;
 
-  boolean equilibriumMassTransfer = false;
+    protected int totalNumberOfNodes = 25;
 
-  /** Advection scheme for compositional tracking. */
-  protected AdvectionScheme advectionScheme = AdvectionScheme.FIRST_ORDER_UPWIND;
+    int[] numberOfNodesInLeg;
 
-  /**
-   * Constructor for FlowSystem.
-   */
-  public FlowSystem() {
-  }
+    double[] legHeights;
 
-  /**
-   * Constructor for FlowSystem.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public FlowSystem(SystemInterface system) {
-    this.setInletThermoSystem(system);
-  }
+    double[] legPositions;
 
-  /** {@inheritDoc} */
-  @Override
-  public void init() {
-  }
+    double[] legOuterTemperatures;
 
-  /** {@inheritDoc} */
-  @Override
-  public void createSystem() {
-    thermoOperations = new ThermodynamicOperations(thermoSystem);
-    this.flowLegInit();
-  }
+    double[] legOuterHeatTransferCoefficients;
 
-  /** {@inheritDoc} */
-  @Override
-  public FlowSolverInterface getSolver() {
-    return flowSolver;
-  }
+    double[] legWallHeatTransferCoefficients;
 
-  /** {@inheritDoc} */
-  @Override
-  public TimeSeries getTimeSeries() {
-    return timeSeries;
-  }
+    protected FlowSolverInterface flowSolver;
 
-  /**
-   * flowLegInit.
-   */
-  public void flowLegInit() {
-    // TODO: add checks that input arguments have correct size to avoid generic
-    // IndexOutOfBoundsException
-    for (int i = 0; i < numberOfFlowLegs; i++) {
-      this.flowLeg[i].setThermoSystem(thermoSystem);
-      this.flowLeg[i].setEquipmentGeometry(equipmentGeometry[i]);
-      this.flowLeg[i].setNumberOfNodes(numberOfNodesInLeg[i]);
-      this.flowLeg[i].setHeightCoordinates(legHeights[i], legHeights[i + 1]);
-      this.flowLeg[i].setOuterTemperatures(legOuterTemperatures[i], legOuterTemperatures[i + 1]);
-      this.flowLeg[i].setLongitudionalCoordinates(legPositions[i], legPositions[i + 1]);
-      this.flowLeg[i].setOuterHeatTransferCoefficients(legOuterHeatTransferCoefficients[i],
-          legOuterHeatTransferCoefficients[i + 1]);
-      this.flowLeg[i].setWallHeatTransferCoefficients(legWallHeatTransferCoefficients[i],
-          legWallHeatTransferCoefficients[i + 1]);
-      this.flowLeg[i].createFlowNodes(flowNode[0]);
+    double inletMolarLiquidFlowRate = 0;
+
+    double inletMolarGasFlowRate = 0;
+
+    boolean equilibriumHeatTransfer = true;
+
+    boolean equilibriumMassTransfer = false;
+
+    /**
+     * Advection scheme for compositional tracking.
+     */
+    protected AdvectionScheme advectionScheme = AdvectionScheme.FIRST_ORDER_UPWIND;
+
+    /**
+     * Constructor for FlowSystem.
+     */
+    public FlowSystem() {
     }
 
-    totalNumberOfNodes = this.calcTotalNumberOfNodes();
-    // System.out.println("total number of nodes : " + totalNumberOfNodes);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setNodes() {
-    flowNode[0].setDistanceToCenterOfNode(0.0);
-    flowNode[0].setVerticalPositionOfNode(legHeights[0]);
-    flowNode[0].setLengthOfNode(systemLength / 1000.0);
-    flowNode[0].init();
-
-    int k = 1;
-    for (int i = 0; i < numberOfFlowLegs; i++) {
-      for (int j = 0; j < getNumberOfNodesInLeg(i); j++) {
-        this.flowNode[k++] = flowLeg[i].getNode(j);
-      }
+    /**
+     * Constructor for FlowSystem.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public FlowSystem(SystemInterface system) {
+        this.setInletThermoSystem(system);
     }
-    flowNode[totalNumberOfNodes - 1] = flowNode[totalNumberOfNodes - 2].getNextNode();
-    flowNode[totalNumberOfNodes - 1].setLengthOfNode(systemLength / 1000.0);
-    flowNode[totalNumberOfNodes - 1].setDistanceToCenterOfNode(
-        legPositions[numberOfFlowLegs] + flowNode[totalNumberOfNodes - 1].getLengthOfNode() / 2.0);
-    flowNode[totalNumberOfNodes - 1].setVerticalPositionOfNode(legHeights[numberOfFlowLegs]);
-    if (endPressure != 0) {
-      flowNode[totalNumberOfNodes - 1].getBulkSystem().setPressure(endPressure);
+
+    @Override
+    public void init() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    flowNode[totalNumberOfNodes - 1].init();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setInletThermoSystem(SystemInterface thermoSystem) {
-    this.thermoSystem = thermoSystem;
-    this.inletPressure = thermoSystem.getPressure();
-    this.inletTemperature = thermoSystem.getTemperature();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getSystemLength() {
-    return systemLength;
-  }
-
-  /**
-   * calcTotalNumberOfNodes.
-   *
-   * @return a int
-   */
-  public int calcTotalNumberOfNodes() {
-    int number = 0;
-    for (int i = 0; i < this.numberOfFlowLegs; i++) {
-      number += flowLeg[i].getNumberOfNodes();
+    @Override
+    public void createSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.totalNumberOfNodes = number + 2;
-    return this.totalNumberOfNodes;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public int getTotalNumberOfNodes() {
-    return this.totalNumberOfNodes;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getInletTemperature() {
-    return this.inletTemperature;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setEquipmentGeometry(GeometryDefinitionInterface[] equipmentGeometry) {
-    this.equipmentGeometry = equipmentGeometry;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setEndPressure(double endPressure) {
-    this.endPressure = endPressure;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getInletPressure() {
-    return this.inletPressure;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setNumberOfLegs(int numberOfFlowLegs) {
-    this.numberOfFlowLegs = numberOfFlowLegs;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public FlowNodeInterface getNode(int i) {
-    return this.flowNode[i];
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public FlowNodeInterface[] getFlowNodes() {
-    return this.flowNode;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public int getNumberOfLegs() {
-    return this.numberOfFlowLegs;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public FlowSystemVisualizationInterface getDisplay() {
-    return display;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setNumberOfNodesInLeg(int numberOfNodesInLeg) {
-    this.numberOfNodesInLeg = new int[this.getNumberOfLegs()];
-    for (int i = 0; i < this.getNumberOfLegs(); i++) {
-      this.numberOfNodesInLeg[i] = numberOfNodesInLeg;
+    @Override
+    public FlowSolverInterface getSolver() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    totalNumberOfNodes = numberOfNodesInLeg * this.getNumberOfLegs() + 2;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public int getNumberOfNodesInLeg(int i) {
-    return this.numberOfNodesInLeg[i];
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setLegHeights(double[] legHeights) {
-    this.legHeights = legHeights;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setLegPositions(double[] legPositions) {
-    this.legPositions = legPositions;
-    this.systemLength = legPositions[legPositions.length - 1];
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setLegOuterTemperatures(double[] temps) {
-    this.legOuterTemperatures = temps;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setLegOuterHeatTransferCoefficients(double[] coefs) {
-    this.legOuterHeatTransferCoefficients = coefs;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setLegWallHeatTransferCoefficients(double[] coefs) {
-    this.legWallHeatTransferCoefficients = coefs;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double[] getLegHeights() {
-    return this.legHeights;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void print() {
-    for (int i = 0; i < getTotalNumberOfNodes() - 1; i++) {
-      System.out.println("node " + flowNode[i].getDistanceToCenterOfNode() + " pressure: "
-          + flowNode[i].getBulkSystem().getPhases()[0].getPressure() + " temperature: "
-          + flowNode[i].getBulkSystem().getPhases()[1].getTemperature() + "  flow: " + flowNode[i].getMassFlowRate(0)
-          + " velocity: " + flowNode[i].getVelocity() + " reynolds number " + flowNode[i].getReynoldsNumber()
-          + " friction : " + flowNode[i].getWallFrictionFactor() + " x1 : "
-          + flowNode[i].getBulkSystem().getPhases()[0].getComponent(1).getx());
+    @Override
+    public TimeSeries getTimeSeries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcFluxes() {
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getTotalMolarMassTransferRate(int component) {
-    double tot = 0.0;
-    for (int i = 0; i < getTotalNumberOfNodes() - 1; i++) {
-      tot += flowNode[i].getFluidBoundary().getInterphaseMolarFlux(component) * flowNode[i].getInterphaseContactArea();
+    public void flowLegInit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return tot;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getTotalMolarMassTransferRate(int component, int lastNode) {
-    double tot = 0.0;
-    for (int i = 0; i < lastNode; i++) {
-      tot += flowNode[i].getFluidBoundary().getInterphaseMolarFlux(component) * flowNode[i].getInterphaseContactArea();
+    @Override
+    public void setNodes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return tot;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getTotalPressureDrop() {
-    return flowNode[0].getBulkSystem().getPressure()
-        - flowNode[getTotalNumberOfNodes() - 1].getBulkSystem().getPressure();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getTotalPressureDrop(int lastNode) {
-    return flowNode[0].getBulkSystem().getPressure() - flowNode[lastNode].getBulkSystem().getPressure();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setInitialFlowPattern(String flowPattern) {
-    this.initFlowPattern = flowPattern;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setFlowPattern(String flowPattern) {
-    this.initFlowPattern = flowPattern;
-    for (int i = 0; i < this.getNumberOfLegs(); i++) {
-      flowLeg[i].setFlowPattern(flowPattern);
+    @Override
+    public void setInletThermoSystem(SystemInterface thermoSystem) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * setEquilibriumMassTransferModel.
-   *
-   * @param startNode a int
-   * @param endNode a int
-   */
-  public void setEquilibriumMassTransferModel(int startNode, int endNode) {
-    for (int i = startNode; i < endNode; i++) {
-      if (flowNode[i].getBulkSystem().isChemicalSystem()) {
-        flowNode[i].setInterphaseModelType(0);
-      } else {
-        flowNode[i].setInterphaseModelType(0);
-      }
-      flowNode[i].getFluidBoundary().setMassTransferCalc(false);
+    @Override
+    public double getSystemLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * setNonEquilibriumMassTransferModel.
-   *
-   * @param startNode a int
-   * @param endNode a int
-   */
-  public void setNonEquilibriumMassTransferModel(int startNode, int endNode) {
-    for (int i = startNode; i < endNode; i++) {
-      if (flowNode[i].getBulkSystem().isChemicalSystem()) {
-        flowNode[i].setInterphaseModelType(10);
-      } else {
-        flowNode[i].setInterphaseModelType(1);
-      }
-      flowNode[i].getFluidBoundary().setMassTransferCalc(true);
+    public int calcTotalNumberOfNodes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * setNonEquilibriumHeatTransferModel.
-   *
-   * @param startNode a int
-   * @param endNode a int
-   */
-  public void setNonEquilibriumHeatTransferModel(int startNode, int endNode) {
-    for (int i = startNode; i < endNode; i++) {
-      flowNode[i].getFluidBoundary().setHeatTransferCalc(true);
+    @Override
+    public int getTotalNumberOfNodes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * setEquilibriumHeatTransferModel.
-   *
-   * @param startNode a int
-   * @param endNode a int
-   */
-  public void setEquilibriumHeatTransferModel(int startNode, int endNode) {
-    for (int i = startNode; i < endNode; i++) {
-      flowNode[i].getFluidBoundary().setHeatTransferCalc(false);
+    @Override
+    public double getInletTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setEquilibriumMassTransfer(boolean test) {
-    equilibriumMassTransfer = test;
-    if (equilibriumMassTransfer) {
-      setEquilibriumMassTransferModel(0, getTotalNumberOfNodes());
-    } else {
-      setNonEquilibriumMassTransferModel(0, getTotalNumberOfNodes());
+    @Override
+    public void setEquipmentGeometry(GeometryDefinitionInterface[] equipmentGeometry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setEquilibriumHeatTransfer(boolean test) {
-    equilibriumHeatTransfer = test;
-    if (equilibriumHeatTransfer) {
-      setEquilibriumHeatTransferModel(0, getTotalNumberOfNodes());
-    } else {
-      setNonEquilibriumHeatTransferModel(0, getTotalNumberOfNodes());
+    @Override
+    public void setEndPressure(double endPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setAdvectionScheme(AdvectionScheme scheme) {
-    this.advectionScheme = scheme;
-  }
+    @Override
+    public double getInletPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public AdvectionScheme getAdvectionScheme() {
-    return advectionScheme;
-  }
+    @Override
+    public void setNumberOfLegs(int numberOfFlowLegs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public FlowNodeInterface getNode(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public FlowNodeInterface[] getFlowNodes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int getNumberOfLegs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public FlowSystemVisualizationInterface getDisplay() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setNumberOfNodesInLeg(int numberOfNodesInLeg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int getNumberOfNodesInLeg(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setLegHeights(double[] legHeights) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setLegPositions(double[] legPositions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setLegOuterTemperatures(double[] temps) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setLegOuterHeatTransferCoefficients(double[] coefs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setLegWallHeatTransferCoefficients(double[] coefs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double[] getLegHeights() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void print() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void calcFluxes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getTotalMolarMassTransferRate(int component) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getTotalMolarMassTransferRate(int component, int lastNode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getTotalPressureDrop() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getTotalPressureDrop(int lastNode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setInitialFlowPattern(String flowPattern) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setFlowPattern(String flowPattern) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEquilibriumMassTransferModel(int startNode, int endNode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNonEquilibriumMassTransferModel(int startNode, int endNode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNonEquilibriumHeatTransferModel(int startNode, int endNode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEquilibriumHeatTransferModel(int startNode, int endNode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setEquilibriumMassTransfer(boolean test) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setEquilibriumHeatTransfer(boolean test) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setAdvectionScheme(AdvectionScheme scheme) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public AdvectionScheme getAdvectionScheme() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

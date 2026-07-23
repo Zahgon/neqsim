@@ -16,112 +16,64 @@ import java.io.Serializable;
  * @version 1.0
  */
 public final class ProtectedItem implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final String name;
-  private double maximumAllowableWorkingPressureBara;
-  private double reliefSetPressureBara;
-  private double designTemperatureC = Double.NaN;
-  private double backPressureBara = 1.01325;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Creates a protected item with a given name and MAWP. The relief device set pressure defaults to the MAWP.
-   *
-   * @param name the item name (vessel/equipment tag); not null
-   * @param maximumAllowableWorkingPressureBara the MAWP in bara; must be positive
-   */
-  public ProtectedItem(String name, double maximumAllowableWorkingPressureBara) {
-    this.name = name;
-    this.maximumAllowableWorkingPressureBara = maximumAllowableWorkingPressureBara;
-    this.reliefSetPressureBara = maximumAllowableWorkingPressureBara;
-  }
+    private final String name;
 
-  /**
-   * Gets the item name.
-   *
-   * @return the item name
-   */
-  public String getName() {
-    return name;
-  }
+    private double maximumAllowableWorkingPressureBara;
 
-  /**
-   * Gets the maximum allowable working pressure (MAWP).
-   *
-   * @return the MAWP in bara
-   */
-  public double getMaximumAllowableWorkingPressureBara() {
-    return maximumAllowableWorkingPressureBara;
-  }
+    private double reliefSetPressureBara;
 
-  /**
-   * Sets the maximum allowable working pressure (MAWP).
-   *
-   * @param maximumAllowableWorkingPressureBara the MAWP in bara; must be positive
-   * @return this item for chaining
-   */
-  public ProtectedItem setMaximumAllowableWorkingPressureBara(double maximumAllowableWorkingPressureBara) {
-    this.maximumAllowableWorkingPressureBara = maximumAllowableWorkingPressureBara;
-    return this;
-  }
+    private double designTemperatureC = Double.NaN;
 
-  /**
-   * Gets the pressure relief device set pressure.
-   *
-   * @return the set pressure in bara
-   */
-  public double getReliefSetPressureBara() {
-    return reliefSetPressureBara;
-  }
+    private double backPressureBara = 1.01325;
 
-  /**
-   * Sets the pressure relief device set pressure.
-   *
-   * @param reliefSetPressureBara the set pressure in bara; must be positive and not exceed the MAWP
-   * @return this item for chaining
-   */
-  public ProtectedItem setReliefSetPressureBara(double reliefSetPressureBara) {
-    this.reliefSetPressureBara = reliefSetPressureBara;
-    return this;
-  }
+    /**
+     * Creates a protected item with a given name and MAWP. The relief device set pressure defaults to the MAWP.
+     *
+     * @param name the item name (vessel/equipment tag); not null
+     * @param maximumAllowableWorkingPressureBara the MAWP in bara; must be positive
+     */
+    public ProtectedItem(String name, double maximumAllowableWorkingPressureBara) {
+        this.name = name;
+        this.maximumAllowableWorkingPressureBara = maximumAllowableWorkingPressureBara;
+        this.reliefSetPressureBara = maximumAllowableWorkingPressureBara;
+    }
 
-  /**
-   * Gets the design temperature.
-   *
-   * @return the design temperature in degrees Celsius, or NaN if not set
-   */
-  public double getDesignTemperatureC() {
-    return designTemperatureC;
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the design temperature.
-   *
-   * @param designTemperatureC the design temperature in degrees Celsius
-   * @return this item for chaining
-   */
-  public ProtectedItem setDesignTemperatureC(double designTemperatureC) {
-    this.designTemperatureC = designTemperatureC;
-    return this;
-  }
+    public double getMaximumAllowableWorkingPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the built-up/total back pressure at the relief device outlet.
-   *
-   * @return the back pressure in bara
-   */
-  public double getBackPressureBara() {
-    return backPressureBara;
-  }
+    public ProtectedItem setMaximumAllowableWorkingPressureBara(double maximumAllowableWorkingPressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the built-up/total back pressure at the relief device outlet.
-   *
-   * @param backPressureBara the back pressure in bara; must be non-negative
-   * @return this item for chaining
-   */
-  public ProtectedItem setBackPressureBara(double backPressureBara) {
-    this.backPressureBara = backPressureBara;
-    return this;
-  }
+    public double getReliefSetPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProtectedItem setReliefSetPressureBara(double reliefSetPressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDesignTemperatureC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProtectedItem setDesignTemperatureC(double designTemperatureC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBackPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProtectedItem setBackPressureBara(double backPressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

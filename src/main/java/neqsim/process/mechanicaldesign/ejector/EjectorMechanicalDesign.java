@@ -8,198 +8,154 @@ import neqsim.process.mechanicaldesign.MechanicalDesign;
  * Mechanical design container for ejector sizing results.
  */
 public class EjectorMechanicalDesign extends MechanicalDesign {
-  private static final long serialVersionUID = 1L;
 
-  private double mixingPressure;
-  private double motiveNozzleThroatArea;
-  private double motiveNozzleExitVelocity;
-  private double suctionInletArea;
-  private double suctionInletVelocity;
-  private double mixingChamberArea;
-  private double mixingChamberVelocity;
-  private double diffuserOutletArea;
-  private double diffuserOutletVelocity;
-  private double entrainmentRatio;
-  private double motiveNozzleEffectiveLength;
-  private double suctionInletLength;
-  private double mixingChamberLength;
-  private double diffuserOutletLength;
-  private double bodyVolume;
-  private double connectedPipingVolume;
-  private double suctionConnectionLength;
-  private double dischargeConnectionLength;
+    private static final long serialVersionUID = 1L;
 
-  public EjectorMechanicalDesign(ProcessEquipmentInterface equipment) {
-    super(equipment);
-    costEstimate = new EjectorCostEstimate(this);
-  }
+    private double mixingPressure;
 
-  /** Reset stored results. */
-  public void resetDesign() {
-    mixingPressure = 0.0;
-    motiveNozzleThroatArea = 0.0;
-    motiveNozzleExitVelocity = 0.0;
-    suctionInletArea = 0.0;
-    suctionInletVelocity = 0.0;
-    mixingChamberArea = 0.0;
-    mixingChamberVelocity = 0.0;
-    diffuserOutletArea = 0.0;
-    diffuserOutletVelocity = 0.0;
-    entrainmentRatio = 0.0;
-    motiveNozzleEffectiveLength = 0.0;
-    suctionInletLength = 0.0;
-    mixingChamberLength = 0.0;
-    diffuserOutletLength = 0.0;
-    bodyVolume = 0.0;
-    connectedPipingVolume = 0.0;
-    suctionConnectionLength = 0.0;
-    dischargeConnectionLength = 0.0;
-  }
+    private double motiveNozzleThroatArea;
 
-  /**
-   * Store the latest mechanical design results from an ejector calculation.
-   *
-   * @param mixingPressure mixing chamber pressure in Pa
-   * @param motiveNozzleThroatArea motive nozzle throat area in m2
-   * @param motiveNozzleExitVelocity motive nozzle exit velocity in m/s
-   * @param suctionInletArea suction inlet area in m2
-   * @param suctionInletVelocity suction inlet velocity in m/s
-   * @param mixingChamberArea mixing chamber area in m2
-   * @param mixingChamberVelocity mixing chamber velocity in m/s
-   * @param diffuserOutletArea diffuser outlet area in m2
-   * @param diffuserOutletVelocity diffuser outlet velocity in m/s
-   * @param entrainmentRatio ratio of suction to motive mass flow
-   * @param motiveNozzleEffectiveLength motive nozzle effective length in m
-   * @param suctionInletLength suction inlet length in m
-   * @param mixingChamberLength mixing chamber length in m
-   * @param diffuserOutletLength diffuser outlet length in m
-   * @param bodyVolume ejector body volume in m3
-   * @param connectedPipingVolume connected piping volume in m3
-   * @param suctionConnectionLength suction connection length in m
-   * @param dischargeConnectionLength discharge connection length in m
-   */
-  public void updateDesign(double mixingPressure, double motiveNozzleThroatArea, double motiveNozzleExitVelocity,
-      double suctionInletArea, double suctionInletVelocity, double mixingChamberArea, double mixingChamberVelocity,
-      double diffuserOutletArea, double diffuserOutletVelocity, double entrainmentRatio,
-      double motiveNozzleEffectiveLength, double suctionInletLength, double mixingChamberLength,
-      double diffuserOutletLength, double bodyVolume, double connectedPipingVolume, double suctionConnectionLength,
-      double dischargeConnectionLength) {
-    this.mixingPressure = mixingPressure;
-    this.motiveNozzleThroatArea = motiveNozzleThroatArea;
-    this.motiveNozzleExitVelocity = motiveNozzleExitVelocity;
-    this.suctionInletArea = suctionInletArea;
-    this.suctionInletVelocity = suctionInletVelocity;
-    this.mixingChamberArea = mixingChamberArea;
-    this.mixingChamberVelocity = mixingChamberVelocity;
-    this.diffuserOutletArea = diffuserOutletArea;
-    this.diffuserOutletVelocity = diffuserOutletVelocity;
-    this.entrainmentRatio = entrainmentRatio;
-    this.motiveNozzleEffectiveLength = motiveNozzleEffectiveLength;
-    this.suctionInletLength = suctionInletLength;
-    this.mixingChamberLength = mixingChamberLength;
-    this.diffuserOutletLength = diffuserOutletLength;
-    this.bodyVolume = bodyVolume;
-    this.connectedPipingVolume = connectedPipingVolume;
-    this.suctionConnectionLength = suctionConnectionLength;
-    this.dischargeConnectionLength = dischargeConnectionLength;
-  }
+    private double motiveNozzleExitVelocity;
 
-  public double getMixingPressure() {
-    return mixingPressure;
-  }
+    private double suctionInletArea;
 
-  public double getMotiveNozzleThroatArea() {
-    return motiveNozzleThroatArea;
-  }
+    private double suctionInletVelocity;
 
-  public double getMotiveNozzleExitVelocity() {
-    return motiveNozzleExitVelocity;
-  }
+    private double mixingChamberArea;
 
-  public double getMotiveNozzleDiameter() {
-    return areaToDiameter(motiveNozzleThroatArea);
-  }
+    private double mixingChamberVelocity;
 
-  public double getSuctionInletArea() {
-    return suctionInletArea;
-  }
+    private double diffuserOutletArea;
 
-  public double getSuctionInletVelocity() {
-    return suctionInletVelocity;
-  }
+    private double diffuserOutletVelocity;
 
-  public double getSuctionInletDiameter() {
-    return areaToDiameter(suctionInletArea);
-  }
+    private double entrainmentRatio;
 
-  public double getMixingChamberArea() {
-    return mixingChamberArea;
-  }
+    private double motiveNozzleEffectiveLength;
 
-  public double getMixingChamberVelocity() {
-    return mixingChamberVelocity;
-  }
+    private double suctionInletLength;
 
-  public double getMixingChamberDiameter() {
-    return areaToDiameter(mixingChamberArea);
-  }
+    private double mixingChamberLength;
 
-  public double getDiffuserOutletArea() {
-    return diffuserOutletArea;
-  }
+    private double diffuserOutletLength;
 
-  public double getDiffuserOutletVelocity() {
-    return diffuserOutletVelocity;
-  }
+    private double bodyVolume;
 
-  public double getDiffuserOutletDiameter() {
-    return areaToDiameter(diffuserOutletArea);
-  }
+    private double connectedPipingVolume;
 
-  public double getEntrainmentRatio() {
-    return entrainmentRatio;
-  }
+    private double suctionConnectionLength;
 
-  public double getMotiveNozzleEffectiveLength() {
-    return motiveNozzleEffectiveLength;
-  }
+    private double dischargeConnectionLength;
 
-  public double getSuctionInletLength() {
-    return suctionInletLength;
-  }
-
-  public double getMixingChamberLength() {
-    return mixingChamberLength;
-  }
-
-  public double getDiffuserOutletLength() {
-    return diffuserOutletLength;
-  }
-
-  public double getBodyVolume() {
-    return bodyVolume;
-  }
-
-  public double getConnectedPipingVolume() {
-    return connectedPipingVolume;
-  }
-
-  public double getTotalVolume() {
-    return bodyVolume + connectedPipingVolume;
-  }
-
-  public double getSuctionConnectionLength() {
-    return suctionConnectionLength;
-  }
-
-  public double getDischargeConnectionLength() {
-    return dischargeConnectionLength;
-  }
-
-  private static double areaToDiameter(double area) {
-    if (area <= 0.0) {
-      return 0.0;
+    public EjectorMechanicalDesign(ProcessEquipmentInterface equipment) {
+        super(equipment);
+        costEstimate = new EjectorCostEstimate(this);
     }
-    return Math.sqrt(4.0 * area / Math.PI);
-  }
+
+    public void resetDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void updateDesign(double mixingPressure, double motiveNozzleThroatArea, double motiveNozzleExitVelocity, double suctionInletArea, double suctionInletVelocity, double mixingChamberArea, double mixingChamberVelocity, double diffuserOutletArea, double diffuserOutletVelocity, double entrainmentRatio, double motiveNozzleEffectiveLength, double suctionInletLength, double mixingChamberLength, double diffuserOutletLength, double bodyVolume, double connectedPipingVolume, double suctionConnectionLength, double dischargeConnectionLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMixingPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMotiveNozzleThroatArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMotiveNozzleExitVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMotiveNozzleDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSuctionInletArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSuctionInletVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSuctionInletDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMixingChamberArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMixingChamberVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMixingChamberDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDiffuserOutletArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDiffuserOutletVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDiffuserOutletDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEntrainmentRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMotiveNozzleEffectiveLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSuctionInletLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMixingChamberLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDiffuserOutletLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBodyVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getConnectedPipingVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSuctionConnectionLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDischargeConnectionLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static double areaToDiameter(double area) {
+        if (area <= 0.0) {
+            return 0.0;
+        }
+        return Math.sqrt(4.0 * area / Math.PI);
+    }
 }

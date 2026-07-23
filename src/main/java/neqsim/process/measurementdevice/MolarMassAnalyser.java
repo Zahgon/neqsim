@@ -10,42 +10,39 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class MolarMassAnalyser extends StreamMeasurementDeviceBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for MolarMassAnalyser.
-   *
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public MolarMassAnalyser(StreamInterface stream) {
-    this("molar mass analyser", stream);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for MolarMassAnalyser.
-   *
-   * @param name Name of MolarMassAnalyser
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public MolarMassAnalyser(String name, StreamInterface stream) {
-    super(name, "gr/mol", stream);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    System.out.println("measured Molar mass " + getMeasuredValue());
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMeasuredValue(String unit) {
-    if (!unit.equalsIgnoreCase("gr/mol")) {
-      throw new RuntimeException(new neqsim.util.exception.InvalidInputException(this, "getMeasuredValue", "unit",
-          "currently only supports \"gr/mol\""));
+    /**
+     * Constructor for MolarMassAnalyser.
+     *
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public MolarMassAnalyser(StreamInterface stream) {
+        this("molar mass analyser", stream);
     }
-    return applySignalModifiers(stream.getThermoSystem().getMolarMass() * 1000.0);
-  }
+
+    /**
+     * Constructor for MolarMassAnalyser.
+     *
+     * @param name Name of MolarMassAnalyser
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public MolarMassAnalyser(String name, StreamInterface stream) {
+        super(name, "gr/mol", stream);
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMeasuredValue(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

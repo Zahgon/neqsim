@@ -41,1222 +41,918 @@ import neqsim.process.equipment.pipeline.twophasepipe.numerics.MUSCLReconstructo
  */
 public class TwoFluidConservationEquations implements Serializable {
 
-  private static final long serialVersionUID = 1L;
-  private static final double GRAVITY = 9.81;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Number of conservation equations (7 for three-phase with water-oil slip: gas mass, oil mass, water mass, gas
-   * momentum, oil momentum, water momentum, energy).
-   */
-  public static final int NUM_EQUATIONS = 7;
+    private static final double GRAVITY = 9.81;
 
-  /** Index for gas mass. */
-  public static final int IDX_GAS_MASS = 0;
+    /**
+     * Number of conservation equations (7 for three-phase with water-oil slip: gas mass, oil mass, water mass, gas
+     * momentum, oil momentum, water momentum, energy).
+     */
+    public static final int NUM_EQUATIONS = 7;
 
-  /** Index for oil mass (separate from water). */
-  public static final int IDX_OIL_MASS = 1;
+    /**
+     * Index for gas mass.
+     */
+    public static final int IDX_GAS_MASS = 0;
 
-  /** Index for water mass (separate conservation equation). */
-  public static final int IDX_WATER_MASS = 2;
+    /**
+     * Index for oil mass (separate from water).
+     */
+    public static final int IDX_OIL_MASS = 1;
 
-  /** Index for gas momentum. */
-  public static final int IDX_GAS_MOMENTUM = 3;
+    /**
+     * Index for water mass (separate conservation equation).
+     */
+    public static final int IDX_WATER_MASS = 2;
 
-  /** Index for oil momentum (separate from water for slip). */
-  public static final int IDX_OIL_MOMENTUM = 4;
+    /**
+     * Index for gas momentum.
+     */
+    public static final int IDX_GAS_MOMENTUM = 3;
 
-  /** Index for water momentum (separate for water-oil slip). */
-  public static final int IDX_WATER_MOMENTUM = 5;
+    /**
+     * Index for oil momentum (separate from water for slip).
+     */
+    public static final int IDX_OIL_MOMENTUM = 4;
 
-  /** Index for energy. */
-  public static final int IDX_ENERGY = 6;
+    /**
+     * Index for water momentum (separate for water-oil slip).
+     */
+    public static final int IDX_WATER_MOMENTUM = 5;
 
-  /** Legacy index for liquid momentum (for compatibility - uses oil momentum). */
-  public static final int IDX_LIQUID_MOMENTUM = 4;
+    /**
+     * Index for energy.
+     */
+    public static final int IDX_ENERGY = 6;
 
-  // Closure models
-  private WallFriction wallFriction;
-  private InterfacialFriction interfacialFriction;
-  private FlowRegimeDetector flowRegimeDetector;
-  private GeometryCalculator geometryCalc;
-  private EntrainmentDeposition entrainmentDeposition;
-  private ThermodynamicCoupling thermodynamicCoupling;
+    /**
+     * Legacy index for liquid momentum (for compatibility - uses oil momentum).
+     */
+    public static final int IDX_LIQUID_MOMENTUM = 4;
 
-  // Numerical methods
-  private AUSMPlusFluxCalculator fluxCalculator;
-  private MUSCLReconstructor reconstructor;
+    // Closure models
+    private WallFriction wallFriction;
 
-  // Settings
-  private boolean includeEnergyEquation = true;
-  private boolean includeMassTransfer = false;
-  private double massTransferRelaxationTime = 30.0;
-  private double massTransferCoefficient = 0.01; // kg/(m³·s·Pa)
+    private InterfacialFriction interfacialFriction;
 
-  /** Enable heat transfer to surroundings. */
-  private boolean enableHeatTransfer = false;
+    private FlowRegimeDetector flowRegimeDetector;
 
-  /** Surface temperature for heat transfer (K). */
-  private double surfaceTemperature = 288.15;
+    private GeometryCalculator geometryCalc;
 
-  /** Heat transfer coefficient (W/(m²·K)). */
-  private double heatTransferCoefficient = 0.0;
+    private EntrainmentDeposition entrainmentDeposition;
 
-  /**
-   * Enable water-oil velocity slip (7-equation model). When true, oil and water have separate momentum equations
-   * allowing different velocities.
-   */
-  private boolean enableWaterOilSlip = true;
+    private ThermodynamicCoupling thermodynamicCoupling;
 
-  /**
-   * Enable virtual mass force term in momentum equations. The virtual mass force accounts for the inertia of the
-   * displaced phase during rapid acceleration/deceleration. Reference: Drew, D.A. and Lahey, R.T. (1987), "The virtual
-   * mass and lift force on a sphere in rotating and straining inviscid flow", Int. J. Multiphase Flow.
-   */
-  private boolean enableVirtualMassForce = false;
+    // Numerical methods
+    private AUSMPlusFluxCalculator fluxCalculator;
 
-  /**
-   * Virtual mass coefficient. For spherical bubbles/droplets, C_vm = 0.5 (theoretical). Values 0.3-0.7 are common in
-   * practice.
-   */
-  private double virtualMassCoefficient = 0.5;
+    private MUSCLReconstructor reconstructor;
 
-  /** Previous velocities for virtual mass force calculation (stored between timesteps). */
-  private double[] prevGasVelocities;
+    // Settings
+    private boolean includeEnergyEquation = true;
 
-  /** Previous velocities for virtual mass force calculation (stored between timesteps). */
-  private double[] prevLiquidVelocities;
+    private boolean includeMassTransfer = false;
 
-  /** Timestep for virtual mass force calculation. */
-  private double dt = 0.01;
+    private double massTransferRelaxationTime = 30.0;
 
-  /**
-   * Constructor.
-   */
-  public TwoFluidConservationEquations() {
-    this.wallFriction = new WallFriction();
-    this.interfacialFriction = new InterfacialFriction();
-    this.flowRegimeDetector = new FlowRegimeDetector();
-    this.geometryCalc = new GeometryCalculator();
-    this.entrainmentDeposition = new EntrainmentDeposition();
-    this.fluxCalculator = new AUSMPlusFluxCalculator();
-    this.reconstructor = new MUSCLReconstructor();
-  }
+    // kg/(m³·s·Pa)
+    private double massTransferCoefficient = 0.01;
 
-  /**
-   * Calculate the right-hand side (dU/dt) for all cells.
-   *
-   * <p>
-   * This is the main entry point for the numerical integration. Returns the time derivative of conservative variables
-   * for each cell.
-   * </p>
-   *
-   * @param sections Array of pipe sections with current state
-   * @param dx Cell size (m) — used as uniform dx; for non-uniform mesh each section's own length is used via
-   * {@code sections[i].getLength()}
-   * @return Time derivatives [nCells][NUM_EQUATIONS]
-   */
-  public double[][] calcRHS(TwoFluidSection[] sections, double dx) {
-    int nCells = sections.length;
-    double[][] dUdt = new double[nCells][NUM_EQUATIONS];
+    /**
+     * Enable heat transfer to surroundings.
+     */
+    private boolean enableHeatTransfer = false;
 
-    // First pass: update flow regimes, geometry, and closure relations
-    updateClosureRelations(sections);
+    /**
+     * Surface temperature for heat transfer (K).
+     */
+    private double surfaceTemperature = 288.15;
 
-    // Calculate fluxes at each interface (nCells-1 interfaces between cells)
-    double[][] fluxes = calcInterfaceFluxes(sections, dx);
+    /**
+     * Heat transfer coefficient (W/(m²·K)).
+     */
+    private double heatTransferCoefficient = 0.0;
 
-    // Calculate source terms for each cell
-    double[][] sources = calcSourceTerms(sections);
+    /**
+     * Enable water-oil velocity slip (7-equation model). When true, oil and water have separate momentum equations
+     * allowing different velocities.
+     */
+    private boolean enableWaterOilSlip = true;
 
-    // Assemble RHS: dU/dt = -1/dx_i * (F_{i+1/2} - F_{i-1/2}) + S_i
-    //
-    // Boundary treatment:
-    // - For inlet cell (i=0): Use inlet flux from cell 0 state (inlet stream sets this state)
-    // The inlet boundary condition will maintain the proper state, so we use the cell's own flux
-    // - For outlet cell (i=nCells-1): Use transmissive outlet with extrapolated flux
-    for (int i = 0; i < nCells; i++) {
-      double[] fluxLeft, fluxRight;
+    /**
+     * Enable virtual mass force term in momentum equations. The virtual mass force accounts for the inertia of the
+     * displaced phase during rapid acceleration/deceleration. Reference: Drew, D.A. and Lahey, R.T. (1987), "The virtual
+     * mass and lift force on a sphere in rotating and straining inviscid flow", Int. J. Multiphase Flow.
+     */
+    private boolean enableVirtualMassForce = false;
 
-      if (i == 0) {
-        // Inlet cell: Inlet BC maintains the state, so inlet flux = outlet flux from cell 0
-        // This creates a "quasi-steady" inlet where what enters = what leaves for the cell
-        // The mass is replenished by the boundary condition after each step
-        fluxLeft = calcInletFlux(sections[0]);
-        fluxRight = fluxes[0];
-      } else if (i == nCells - 1) {
-        // Outlet cell: left flux from last interface, right flux uses extrapolation
-        // For transmissive outlet, we compute the outgoing flux from the outlet cell state
-        fluxLeft = fluxes[nCells - 2];
-        fluxRight = calcOutletFlux(sections[nCells - 1]);
-      } else {
-        // Interior cells: use interface fluxes normally
-        fluxLeft = fluxes[i - 1];
-        fluxRight = fluxes[i];
-      }
+    /**
+     * Virtual mass coefficient. For spherical bubbles/droplets, C_vm = 0.5 (theoretical). Values 0.3-0.7 are common in
+     * practice.
+     */
+    private double virtualMassCoefficient = 0.5;
 
-      // Use per-section length for non-uniform mesh
-      double secDx = sections[i].getLength();
+    /**
+     * Previous velocities for virtual mass force calculation (stored between timesteps).
+     */
+    private double[] prevGasVelocities;
 
-      for (int j = 0; j < NUM_EQUATIONS; j++) {
-        dUdt[i][j] = -1.0 / secDx * (fluxRight[j] - fluxLeft[j]) + sources[i][j];
-      }
+    /**
+     * Previous velocities for virtual mass force calculation (stored between timesteps).
+     */
+    private double[] prevLiquidVelocities;
+
+    /**
+     * Timestep for virtual mass force calculation.
+     */
+    private double dt = 0.01;
+
+    /**
+     * Constructor.
+     */
+    public TwoFluidConservationEquations() {
+        this.wallFriction = new WallFriction();
+        this.interfacialFriction = new InterfacialFriction();
+        this.flowRegimeDetector = new FlowRegimeDetector();
+        this.geometryCalc = new GeometryCalculator();
+        this.entrainmentDeposition = new EntrainmentDeposition();
+        this.fluxCalculator = new AUSMPlusFluxCalculator();
+        this.reconstructor = new MUSCLReconstructor();
     }
 
-    return dUdt;
-  }
-
-  /**
-   * Calculate inlet flux using the inlet cell state. This represents mass entering the domain from the inlet stream.
-   * Uses holdups directly (set by steady state or BC) rather than computing from mass per length to avoid feedback from
-   * cell depletion.
-   *
-   * @param sec the inlet pipe section
-   * @return array of flux values for each conserved variable
-   */
-  private double[] calcInletFlux(TwoFluidSection sec) {
-    double[] flux = new double[NUM_EQUATIONS];
-    double A = sec.getArea();
-
-    // Gas flux (positive velocity means flow INTO domain)
-    // Use the stored gas holdup directly, not derived from mass
-    double rhoG = sec.getGasDensity();
-    if (rhoG < 0.1)
-      rhoG = 1.0; // Default gas density
-    double vG = sec.getGasVelocity();
-    double alphaG = sec.getGasHoldup();
-    alphaG = Math.max(0.001, Math.min(0.999, alphaG));
-    flux[IDX_GAS_MASS] = alphaG * rhoG * vG * A;
-    flux[IDX_GAS_MOMENTUM] = alphaG * rhoG * vG * vG * A + alphaG * sec.getPressure() * A;
-
-    // Oil flux - use holdup directly for inlet BC stability
-    double rhoO = sec.getOilDensity();
-    if (rhoO < 100)
-      rhoO = 700.0; // Default oil density
-    double vO = sec.getOilVelocity();
-    double alphaO = sec.getOilHoldup();
-    // If oil holdup is zero but we have liquid, estimate from liquid holdup
-    if (alphaO < 1e-10 && sec.getLiquidHoldup() > 0.01) {
-      alphaO = sec.getLiquidHoldup() * sec.getOilFractionInLiquid();
-    }
-    alphaO = Math.max(0, Math.min(1 - alphaG, alphaO));
-    flux[IDX_OIL_MASS] = alphaO * rhoO * vO * A;
-    flux[IDX_OIL_MOMENTUM] = alphaO * rhoO * vO * vO * A + alphaO * sec.getPressure() * A;
-
-    // Water flux - use holdup directly for inlet BC stability
-    double rhoW = sec.getWaterDensity();
-    if (rhoW < 100)
-      rhoW = 1000.0; // Default water density
-    double vW = sec.getWaterVelocity();
-    double alphaW = sec.getWaterHoldup();
-    // If water holdup is zero but we have liquid, estimate from liquid holdup
-    if (alphaW < 1e-10 && sec.getLiquidHoldup() > 0.01) {
-      alphaW = sec.getLiquidHoldup() * sec.getWaterCut();
-    }
-    alphaW = Math.max(0, Math.min(1 - alphaG - alphaO, alphaW));
-    flux[IDX_WATER_MASS] = alphaW * rhoW * vW * A;
-    flux[IDX_WATER_MOMENTUM] = alphaW * rhoW * vW * vW * A + alphaW * sec.getPressure() * A;
-
-    // Energy flux
-    if (includeEnergyEquation) {
-      double HG = sec.getGasEnthalpy();
-      double HL = sec.getLiquidEnthalpy();
-      flux[IDX_ENERGY] = (alphaG * rhoG * vG * HG + (alphaO * rhoO * vO + alphaW * rhoW * vW) * HL) * A;
+    public double[][] calcRHS(TwoFluidSection[] sections, double dx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return flux;
-  }
-
-  /**
-   * Calculate outlet flux using upwind scheme (transmissive boundary).
-   *
-   * @param sec the outlet pipe section
-   * @return array of flux values for each conserved variable
-   */
-  private double[] calcOutletFlux(TwoFluidSection sec) {
-    double[] flux = new double[NUM_EQUATIONS];
-    double A = sec.getArea();
-
-    // Gas flux (positive velocity means outflow) - use default density if not set
-    double rhoG = sec.getGasDensity();
-    if (rhoG < 0.1)
-      rhoG = 1.0; // Default gas density
-    double vG = Math.max(0, sec.getGasVelocity()); // Only outflow
-    double alphaG = sec.getGasMassPerLength() / (rhoG * A);
-    alphaG = Math.max(0, Math.min(1, alphaG));
-    flux[IDX_GAS_MASS] = alphaG * rhoG * vG * A;
-    flux[IDX_GAS_MOMENTUM] = alphaG * rhoG * vG * vG * A + alphaG * sec.getPressure() * A;
-
-    // Oil flux - use default density if not set
-    double rhoO = sec.getOilDensity();
-    if (rhoO < 100)
-      rhoO = 700.0; // Default oil density
-    double vO = Math.max(0, sec.getOilVelocity());
-    double alphaO = sec.getOilMassPerLength() / (rhoO * A);
-    alphaO = Math.max(0, Math.min(alphaG > 0.99 ? 0 : 1, alphaO));
-    flux[IDX_OIL_MASS] = alphaO * rhoO * vO * A;
-    flux[IDX_OIL_MOMENTUM] = alphaO * rhoO * vO * vO * A + alphaO * sec.getPressure() * A;
-
-    // Water flux - use default density if not set
-    double rhoW = sec.getWaterDensity();
-    if (rhoW < 100)
-      rhoW = 1000.0; // Default water density
-    double vW = Math.max(0, sec.getWaterVelocity());
-    double alphaW = sec.getWaterMassPerLength() / (rhoW * A);
-    alphaW = Math.max(0, Math.min(1 - alphaG - alphaO, alphaW));
-    flux[IDX_WATER_MASS] = alphaW * rhoW * vW * A;
-    flux[IDX_WATER_MOMENTUM] = alphaW * rhoW * vW * vW * A + alphaW * sec.getPressure() * A;
-
-    // Energy flux
-    if (includeEnergyEquation) {
-      double HG = sec.getGasEnthalpy();
-      double HL = sec.getLiquidEnthalpy();
-      flux[IDX_ENERGY] = (alphaG * rhoG * vG * HG + (alphaO * rhoO * vO + alphaW * rhoW * vW) * HL) * A;
-    }
-
-    return flux;
-  }
-
-  /**
-   * Update closure relations for all sections.
-   *
-   * @param sections array of pipe sections to update
-   */
-  private void updateClosureRelations(TwoFluidSection[] sections) {
-    for (TwoFluidSection sec : sections) {
-      sec.updateThreePhaseProperties();
-
-      // Update flow regime
-      sec.setFlowRegime(flowRegimeDetector.detectFlowRegime(sec));
-
-      // Update stratified geometry if applicable
-      PipeSection.FlowRegime regime = sec.getFlowRegime();
-      if (regime == PipeSection.FlowRegime.STRATIFIED_SMOOTH || regime == PipeSection.FlowRegime.STRATIFIED_WAVY) {
-        sec.updateStratifiedGeometry();
-      }
-
-      // Calculate wall friction
-      WallFriction.WallFrictionResult wallResult = wallFriction.calculate(regime, sec.getGasVelocity(),
-          sec.getLiquidVelocity(), sec.getGasDensity(), sec.getLiquidDensity(), sec.getGasViscosity(),
-          sec.getLiquidViscosity(), sec.getLiquidHoldup(), sec.getDiameter(), sec.getRoughness());
-
-      sec.setGasWallShear(wallResult.gasWallShear);
-      sec.setLiquidWallShear(wallResult.liquidWallShear);
-
-      // Calculate interfacial friction
-      InterfacialFriction.InterfacialFrictionResult ifResult = interfacialFriction.calculate(regime,
-          sec.getGasVelocity(), sec.getLiquidVelocity(), sec.getGasDensity(), sec.getLiquidDensity(),
-          sec.getGasViscosity(), sec.getLiquidViscosity(), sec.getLiquidHoldup(), sec.getDiameter(),
-          sec.getSurfaceTension());
-
-      sec.setInterfacialShear(ifResult.interfacialShear);
-      sec.setInterfacialWidth(ifResult.interfacialAreaPerLength);
-
-      EntrainmentDeposition.EntrainmentResult entrainment = entrainmentDeposition.calculate(regime,
-          sec.getGasVelocity(), sec.getLiquidVelocity(), sec.getGasDensity(), sec.getLiquidDensity(),
-          sec.getGasViscosity(), sec.getLiquidViscosity(), sec.getSurfaceTension(), sec.getDiameter(),
-          sec.getLiquidHoldup());
-      sec.setEntrainmentFraction(entrainment.entrainmentFraction);
-      sec.setEntrainedDropletDiameter(entrainment.dropletDiameter);
-
-      double severeSluggingNumber = calcSevereSluggingNumber(sec);
-      sec.setSevereSluggingNumber(severeSluggingNumber);
-      sec.setSevereSlugPotential(severeSluggingNumber < 1.0);
-    }
-  }
-
-  private double calcSevereSluggingNumber(TwoFluidSection sec) {
-    if (sec.getInclination() <= Math.toRadians(5.0)) {
-      return Double.POSITIVE_INFINITY;
-    }
-
-    double alphaL = Math.max(sec.getLiquidHoldup(), 1e-6);
-    double rhoG = Math.max(sec.getGasDensity(), 0.1);
-    double rhoL = Math.max(sec.getLiquidDensity(), 100.0);
-    double densityContrast = Math.max(rhoL - rhoG, 1.0);
-    double gasFroude = Math.abs(sec.getSuperficialGasVelocity())
-        / Math.sqrt(GRAVITY * sec.getDiameter() * densityContrast / rhoL);
-    return gasFroude / alphaL;
-  }
-
-  /**
-   * Calculate fluxes at cell interfaces using AUSM+.
-   *
-   * <p>
-   * For three-phase flow with water-oil slip, we track oil and water mass and momentum fluxes separately. Water
-   * generally moves slower than oil in upward flow due to density differences.
-   * </p>
-   *
-   * @param sections Pipe sections
-   * @param dx Cell size
-   * @return Fluxes at interfaces [nInterfaces][NUM_EQUATIONS]
-   */
-  private double[][] calcInterfaceFluxes(TwoFluidSection[] sections, double dx) {
-    int nCells = sections.length;
-    int nInterfaces = nCells - 1;
-    double[][] fluxes = new double[nInterfaces][NUM_EQUATIONS];
-
-    for (int i = 0; i < nInterfaces; i++) {
-      TwoFluidSection left = sections[i];
-      TwoFluidSection right = sections[i + 1];
-      double A = 0.5 * (left.getArea() + right.getArea());
-
-      // Create phase states for AUSM+
-      PhaseState gasL = createGasState(left);
-      PhaseState gasR = createGasState(right);
-
-      // Calculate gas flux using AUSM+
-      PhaseFlux gasFlux = fluxCalculator.calcPhaseFlux(gasL, gasR, A);
-      fluxes[i][IDX_GAS_MASS] = gasFlux.massFlux;
-      fluxes[i][IDX_GAS_MOMENTUM] = gasFlux.momentumFlux;
-
-      // For oil and water, use coupled approach to prevent oscillations.
-      // Calculate combined liquid flux first, then split by upwind water cut.
-      // This ensures oil and water move together proportionally.
-      PhaseState liqL = createLiquidState(left);
-      PhaseState liqR = createLiquidState(right);
-      PhaseFlux liqFlux = fluxCalculator.calcPhaseFlux(liqL, liqR, A);
-
-      // Determine upwind direction for liquid
-      double cHalf = 0.5 * (liqL.soundSpeed + liqR.soundSpeed);
-      double Mhalf = liqL.velocity / cHalf + liqR.velocity / cHalf;
-      boolean upwindIsLeft = (Mhalf >= 0) || (liqL.velocity >= 0 && liqR.velocity >= 0);
-
-      // Get upwind water cut and densities for flux splitting
-      double upwindWaterCut, upwindOilFrac;
-      double rhoO, rhoW, vO, vW;
-      if (upwindIsLeft) {
-        upwindWaterCut = left.getWaterCut();
-        rhoO = left.getOilDensity() > 100 ? left.getOilDensity() : 700.0;
-        rhoW = left.getWaterDensity() > 100 ? left.getWaterDensity() : 1000.0;
-        vO = left.getOilVelocity();
-        vW = left.getWaterVelocity();
-      } else {
-        upwindWaterCut = right.getWaterCut();
-        rhoO = right.getOilDensity() > 100 ? right.getOilDensity() : 700.0;
-        rhoW = right.getWaterDensity() > 100 ? right.getWaterDensity() : 1000.0;
-        vO = right.getOilVelocity();
-        vW = right.getWaterVelocity();
-      }
-      upwindOilFrac = 1.0 - upwindWaterCut;
-
-      // Split liquid mass flux by water cut (volume-based)
-      // But account for density difference: m_oil/m_water = (1-wc)*rho_o / (wc*rho_w)
-      double totalLiqMassFlux = liqFlux.massFlux;
-      double oilMassFrac = upwindOilFrac * rhoO / (upwindOilFrac * rhoO + upwindWaterCut * rhoW);
-      double waterMassFrac = 1.0 - oilMassFrac;
-
-      fluxes[i][IDX_OIL_MASS] = totalLiqMassFlux * oilMassFrac;
-      fluxes[i][IDX_WATER_MASS] = totalLiqMassFlux * waterMassFrac;
-
-      // Split momentum flux similarly, but use individual velocities if available
-      double totalLiqMomFlux = liqFlux.momentumFlux;
-      // Approximate: momentum splits with mass but velocity may differ
-      fluxes[i][IDX_OIL_MOMENTUM] = fluxes[i][IDX_OIL_MASS] * vO
-          + upwindOilFrac * (totalLiqMomFlux - totalLiqMassFlux * liqL.velocity);
-      fluxes[i][IDX_WATER_MOMENTUM] = fluxes[i][IDX_WATER_MASS] * vW
-          + upwindWaterCut * (totalLiqMomFlux - totalLiqMassFlux * liqL.velocity);
-
-      if (includeEnergyEquation) {
-        fluxes[i][IDX_ENERGY] = gasFlux.energyFlux + liqFlux.energyFlux;
-      }
-    }
-
-    return fluxes;
-  }
-
-  /**
-   * Calculate source terms for all cells.
-   *
-   * <p>
-   * For three-phase flow, tracks water separately from oil. Water accumulates more in valleys due to higher density.
-   * </p>
-   *
-   * @param sections Pipe sections
-   * @return Source terms [nCells][NUM_EQUATIONS]
-   */
-  private double[][] calcSourceTerms(TwoFluidSection[] sections) {
-    int nCells = sections.length;
-    double[][] sources = new double[nCells][NUM_EQUATIONS];
-
-    for (int i = 0; i < nCells; i++) {
-      TwoFluidSection sec = sections[i];
-      double A = sec.getArea();
-      double alphaG = sec.getGasHoldup();
-      double alphaL = sec.getLiquidHoldup();
-      double rhoG = sec.getGasDensity();
-      double rhoL = sec.getLiquidDensity();
-      double sinTheta = Math.sin(sec.getInclination());
-
-      // Get water and oil holdups
-      double waterCut = sec.getWaterCut();
-      double alphaW = sec.getWaterHoldup();
-      double alphaO = sec.getOilHoldup();
-      double rhoW = sec.getWaterDensity();
-      double rhoO = sec.getOilDensity();
-
-      // Get geometry parameters
-      double S_G = sec.getGasWettedPerimeter();
-      double S_L = sec.getLiquidWettedPerimeter();
-      double S_i = sec.getInterfacialWidth();
-
-      // Default to simple estimates if geometry not set
-      if (S_G < 1e-10) {
-        S_G = Math.PI * sec.getDiameter() * (1 - alphaL);
-      }
-      if (S_L < 1e-10) {
-        S_L = Math.PI * sec.getDiameter() * alphaL;
-      }
-      if (S_i < 1e-10) {
-        S_i = sec.getDiameter(); // Approximate for non-stratified
-      }
-
-      // Wall friction forces (N/m)
-      double F_wG = -sec.getGasWallShear() * S_G;
-      double F_wL = -sec.getLiquidWallShear() * S_L;
-
-      // Interfacial friction force (N/m)
-      // Positive interfacial shear decelerates gas, accelerates liquid
-      double F_iG = -sec.getInterfacialShear() * S_i;
-      double F_iL = sec.getInterfacialShear() * S_i;
-
-      // Gravity forces (N/m) - calculated separately for oil and water
-      double F_gG = -alphaG * rhoG * GRAVITY * A * sinTheta;
-      double F_gL = -alphaL * rhoL * GRAVITY * A * sinTheta;
-
-      // Water-specific gravity source (water is heavier, accumulates more in downslopes)
-      double F_gW = 0;
-      double F_gO = 0;
-      if (rhoW > 0 && rhoO > 0) {
-        F_gW = -alphaW * rhoW * GRAVITY * A * sinTheta;
-        F_gO = -alphaO * rhoO * GRAVITY * A * sinTheta;
-      }
-
-      // Mass transfer source (if enabled)
-      double Gamma_G = 0;
-      double Gamma_L = 0;
-      if (includeMassTransfer) {
-        // Simplified equilibrium departure model
-        // Positive Gamma = evaporation (liquid to gas)
-        double[] massTransfer = calcMassTransfer(sec);
-        Gamma_G = massTransfer[0];
-        Gamma_L = massTransfer[1];
-      }
-
-      // Assemble source terms - now with separate oil and water mass equations
-      sources[i][IDX_GAS_MASS] = Gamma_G;
-
-      // Oil and water mass sources (no phase change between oil/water for now)
-      // Gravity-driven segregation source term for water accumulation in low points
-      //
-      // Physical basis: Water (denser) tends to accumulate in valleys while oil
-      // (lighter) accumulates at peaks. The settling rate depends on:
-      // - Density difference (buoyancy driving force)
-      // - Pipe inclination (gravity component)
-      // - Liquid holdup (more liquid = more stratification potential)
-      // - Residence time (slower flow = more settling)
-      //
-      // We use a relaxation approach rather than direct advection to maintain stability.
-      double waterSegregationSource = 0;
-      double oilSegregationSource = 0;
-
-      if (rhoW > rhoO && rhoO > 100 && alphaL > 0.05 && alphaW > 1e-6 && alphaO > 1e-6) {
-        // Settling velocity based on Stokes law for droplets
-        double deltaRho = rhoW - rhoO;
-        double muL_eff = sec.getLiquidViscosity();
-        if (muL_eff < 1e-6)
-          muL_eff = 1e-3; // Default viscosity
-        double dropletDiameter = 0.002; // 2 mm typical droplet
-        double stokesVelocity = deltaRho * GRAVITY * dropletDiameter * dropletDiameter / (18.0 * muL_eff);
-        stokesVelocity = Math.min(stokesVelocity, 0.1); // Cap at 10 cm/s
-
-        // Settling is enhanced in inclined sections
-        // In downhill (sinTheta < 0): water moves forward faster (settles ahead)
-        // In uphill (sinTheta > 0): water slips back (accumulates)
-        double inclinationEffect = Math.abs(sinTheta);
-
-        // Detect valleys (low points) by checking if we're at a local minimum
-        // Valley = previous section going down, next section going up
-        boolean isValley = false;
-        boolean isPeak = false;
-        if (i > 0 && i < nCells - 1) {
-          double elevPrev = sections[i - 1].getElevation();
-          double elevCurr = sec.getElevation();
-          double elevNext = sections[i + 1].getElevation();
-          isValley = (elevPrev > elevCurr) && (elevNext > elevCurr);
-          isPeak = (elevPrev < elevCurr) && (elevNext < elevCurr);
+    /**
+     * Calculate inlet flux using the inlet cell state. This represents mass entering the domain from the inlet stream.
+     * Uses holdups directly (set by steady state or BC) rather than computing from mass per length to avoid feedback from
+     * cell depletion.
+     *
+     * @param sec the inlet pipe section
+     * @return array of flux values for each conserved variable
+     */
+    private double[] calcInletFlux(TwoFluidSection sec) {
+        double[] flux = new double[NUM_EQUATIONS];
+        double A = sec.getArea();
+        // Gas flux (positive velocity means flow INTO domain)
+        // Use the stored gas holdup directly, not derived from mass
+        double rhoG = sec.getGasDensity();
+        if (rhoG < 0.1)
+            // Default gas density
+            rhoG = 1.0;
+        double vG = sec.getGasVelocity();
+        double alphaG = sec.getGasHoldup();
+        alphaG = Math.max(0.001, Math.min(0.999, alphaG));
+        flux[IDX_GAS_MASS] = alphaG * rhoG * vG * A;
+        flux[IDX_GAS_MOMENTUM] = alphaG * rhoG * vG * vG * A + alphaG * sec.getPressure() * A;
+        // Oil flux - use holdup directly for inlet BC stability
+        double rhoO = sec.getOilDensity();
+        if (rhoO < 100)
+            // Default oil density
+            rhoO = 700.0;
+        double vO = sec.getOilVelocity();
+        double alphaO = sec.getOilHoldup();
+        // If oil holdup is zero but we have liquid, estimate from liquid holdup
+        if (alphaO < 1e-10 && sec.getLiquidHoldup() > 0.01) {
+            alphaO = sec.getLiquidHoldup() * sec.getOilFractionInLiquid();
         }
-
-        // Base settling rate (kg/m/s) - proportional to density difference and gravity
-        double baseRate = 0.0001 * deltaRho * GRAVITY * A;
-
-        if (isValley) {
-          // In valleys: water accumulates, increase local water cut
-          // Rate limited by available oil and existing water content
-          double maxWaterIncrease = alphaO * rhoO * A * 0.001; // Max 0.1% per time unit
-          waterSegregationSource = Math.min(baseRate * (1.0 + 5.0 * inclinationEffect), maxWaterIncrease);
-          oilSegregationSource = -waterSegregationSource * rhoO / rhoW; // Mass balance
-        } else if (isPeak) {
-          // At peaks: water drains faster, decrease local water cut
-          double maxWaterDecrease = alphaW * rhoW * A * 0.001; // Max 0.1% per time unit
-          waterSegregationSource = -Math.min(baseRate * (1.0 + 3.0 * inclinationEffect), maxWaterDecrease);
-          oilSegregationSource = -waterSegregationSource * rhoO / rhoW;
-        } else if (sinTheta > 0.01) {
-          // Uphill sections: water slips back slightly
-          double slipRate = baseRate * 0.3 * sinTheta;
-          waterSegregationSource = Math.min(slipRate, alphaO * rhoO * A * 0.0005);
-          oilSegregationSource = -waterSegregationSource * rhoO / rhoW;
+        alphaO = Math.max(0, Math.min(1 - alphaG, alphaO));
+        flux[IDX_OIL_MASS] = alphaO * rhoO * vO * A;
+        flux[IDX_OIL_MOMENTUM] = alphaO * rhoO * vO * vO * A + alphaO * sec.getPressure() * A;
+        // Water flux - use holdup directly for inlet BC stability
+        double rhoW = sec.getWaterDensity();
+        if (rhoW < 100)
+            // Default water density
+            rhoW = 1000.0;
+        double vW = sec.getWaterVelocity();
+        double alphaW = sec.getWaterHoldup();
+        // If water holdup is zero but we have liquid, estimate from liquid holdup
+        if (alphaW < 1e-10 && sec.getLiquidHoldup() > 0.01) {
+            alphaW = sec.getLiquidHoldup() * sec.getWaterCut();
         }
-      }
-
-      sources[i][IDX_OIL_MASS] = Gamma_L * (1.0 - waterCut) + oilSegregationSource;
-      sources[i][IDX_WATER_MASS] = Gamma_L * waterCut + waterSegregationSource;
-
-      // Virtual mass force calculation (Drew & Lahey, 1987)
-      // F_vm = C_vm * alpha_dispersed * rho_continuous * (dv_dispersed/dt - dv_continuous/dt)
-      // For gas-liquid: gas is dispersed, liquid is continuous
-      double F_vmG = 0;
-      double F_vmL = 0;
-
-      if (enableVirtualMassForce) {
-        // Initialize previous velocity arrays if needed
-        if (prevGasVelocities == null || prevGasVelocities.length != sections.length) {
-          prevGasVelocities = new double[sections.length];
-          prevLiquidVelocities = new double[sections.length];
-          for (int j = 0; j < sections.length; j++) {
-            prevGasVelocities[j] = sections[j].getGasVelocity();
-            prevLiquidVelocities[j] = sections[j].getLiquidVelocity();
-          }
+        alphaW = Math.max(0, Math.min(1 - alphaG - alphaO, alphaW));
+        flux[IDX_WATER_MASS] = alphaW * rhoW * vW * A;
+        flux[IDX_WATER_MOMENTUM] = alphaW * rhoW * vW * vW * A + alphaW * sec.getPressure() * A;
+        // Energy flux
+        if (includeEnergyEquation) {
+            double HG = sec.getGasEnthalpy();
+            double HL = sec.getLiquidEnthalpy();
+            flux[IDX_ENERGY] = (alphaG * rhoG * vG * HG + (alphaO * rhoO * vO + alphaW * rhoW * vW) * HL) * A;
         }
+        return flux;
+    }
 
-        // Rate of change of velocities
-        double dvG_dt = 0;
-        double dvL_dt = 0;
-        if (dt > 1e-10) {
-          dvG_dt = (sec.getGasVelocity() - prevGasVelocities[i]) / dt;
-          dvL_dt = (sec.getLiquidVelocity() - prevLiquidVelocities[i]) / dt;
+    /**
+     * Calculate outlet flux using upwind scheme (transmissive boundary).
+     *
+     * @param sec the outlet pipe section
+     * @return array of flux values for each conserved variable
+     */
+    private double[] calcOutletFlux(TwoFluidSection sec) {
+        double[] flux = new double[NUM_EQUATIONS];
+        double A = sec.getArea();
+        // Gas flux (positive velocity means outflow) - use default density if not set
+        double rhoG = sec.getGasDensity();
+        if (rhoG < 0.1)
+            // Default gas density
+            rhoG = 1.0;
+        // Only outflow
+        double vG = Math.max(0, sec.getGasVelocity());
+        double alphaG = sec.getGasMassPerLength() / (rhoG * A);
+        alphaG = Math.max(0, Math.min(1, alphaG));
+        flux[IDX_GAS_MASS] = alphaG * rhoG * vG * A;
+        flux[IDX_GAS_MOMENTUM] = alphaG * rhoG * vG * vG * A + alphaG * sec.getPressure() * A;
+        // Oil flux - use default density if not set
+        double rhoO = sec.getOilDensity();
+        if (rhoO < 100)
+            // Default oil density
+            rhoO = 700.0;
+        double vO = Math.max(0, sec.getOilVelocity());
+        double alphaO = sec.getOilMassPerLength() / (rhoO * A);
+        alphaO = Math.max(0, Math.min(alphaG > 0.99 ? 0 : 1, alphaO));
+        flux[IDX_OIL_MASS] = alphaO * rhoO * vO * A;
+        flux[IDX_OIL_MOMENTUM] = alphaO * rhoO * vO * vO * A + alphaO * sec.getPressure() * A;
+        // Water flux - use default density if not set
+        double rhoW = sec.getWaterDensity();
+        if (rhoW < 100)
+            // Default water density
+            rhoW = 1000.0;
+        double vW = Math.max(0, sec.getWaterVelocity());
+        double alphaW = sec.getWaterMassPerLength() / (rhoW * A);
+        alphaW = Math.max(0, Math.min(1 - alphaG - alphaO, alphaW));
+        flux[IDX_WATER_MASS] = alphaW * rhoW * vW * A;
+        flux[IDX_WATER_MOMENTUM] = alphaW * rhoW * vW * vW * A + alphaW * sec.getPressure() * A;
+        // Energy flux
+        if (includeEnergyEquation) {
+            double HG = sec.getGasEnthalpy();
+            double HL = sec.getLiquidEnthalpy();
+            flux[IDX_ENERGY] = (alphaG * rhoG * vG * HG + (alphaO * rhoO * vO + alphaW * rhoW * vW) * HL) * A;
         }
+        return flux;
+    }
 
-        // Virtual mass force per unit length (N/m)
-        // Convention: positive F_vmG accelerates gas (added to gas momentum)
-        // The force on gas = -C_vm * alpha_G * rho_L * A * (dv_G/dt - dv_L/dt)
-        // (liquid adds inertia to gas motion)
-        double relAccel = dvG_dt - dvL_dt;
-        F_vmG = -virtualMassCoefficient * alphaG * rhoL * A * relAccel;
-        F_vmL = -F_vmG; // Newton's third law: equal and opposite on liquid
-      }
-
-      sources[i][IDX_GAS_MOMENTUM] = F_wG + F_iG + F_gG + F_vmG + Gamma_G * sec.getGasVelocity();
-
-      if (enableWaterOilSlip && NUM_EQUATIONS == 7) {
-        // Separate oil and water momentum equations
-        // Wall friction partitioned between oil and water based on holdup
-        double oilHoldupFrac = (alphaL > 0.01) ? alphaO / alphaL : 0.5;
-        double waterHoldupFrac = (alphaL > 0.01) ? alphaW / alphaL : 0.5;
-
-        double F_wO = F_wL * oilHoldupFrac;
-        double F_wW = F_wL * waterHoldupFrac;
-
-        // Gas-liquid interfacial force partitioned based on oil-water flow regime.
-        // In stratified oil-water: gas sits on top of oil, so oil gets most interface force.
-        // In dispersed W/O: oil (continuous) gets all gas-liquid interface force.
-        // In dispersed O/W: water (continuous) gets most gas-liquid interface force.
-        double oilInterfaceFrac = 0.8; // Default: oil gets most of gas-liquid interface
-        if (sec.getOilWaterResult() != null) {
-          switch (sec.getOilWaterResult().regime) {
-          case DISPERSED_OIL_IN_WATER:
-            // Water is continuous; gas interacts mainly with water
-            oilInterfaceFrac = 0.2;
-            break;
-          case DISPERSED_WATER_IN_OIL:
-            // Oil is continuous; gas interacts mainly with oil
-            oilInterfaceFrac = 0.9;
-            break;
-          case DUAL_DISPERSION:
-            // Both present; split by holdup fraction
-            oilInterfaceFrac = oilHoldupFrac;
-            break;
-          case STRATIFIED:
-          case STRATIFIED_WITH_MIXING:
-            // Stratified: gas on top of oil, oil gets most interface
-            oilInterfaceFrac = 0.85;
-            break;
-          default:
-            oilInterfaceFrac = 0.8;
-            break;
-          }
+    /**
+     * Update closure relations for all sections.
+     *
+     * @param sections array of pipe sections to update
+     */
+    private void updateClosureRelations(TwoFluidSection[] sections) {
+        for (TwoFluidSection sec : sections) {
+            sec.updateThreePhaseProperties();
+            // Update flow regime
+            sec.setFlowRegime(flowRegimeDetector.detectFlowRegime(sec));
+            // Update stratified geometry if applicable
+            PipeSection.FlowRegime regime = sec.getFlowRegime();
+            if (regime == PipeSection.FlowRegime.STRATIFIED_SMOOTH || regime == PipeSection.FlowRegime.STRATIFIED_WAVY) {
+                sec.updateStratifiedGeometry();
+            }
+            // Calculate wall friction
+            WallFriction.WallFrictionResult wallResult = wallFriction.calculate(regime, sec.getGasVelocity(), sec.getLiquidVelocity(), sec.getGasDensity(), sec.getLiquidDensity(), sec.getGasViscosity(), sec.getLiquidViscosity(), sec.getLiquidHoldup(), sec.getDiameter(), sec.getRoughness());
+            sec.setGasWallShear(wallResult.gasWallShear);
+            sec.setLiquidWallShear(wallResult.liquidWallShear);
+            // Calculate interfacial friction
+            InterfacialFriction.InterfacialFrictionResult ifResult = interfacialFriction.calculate(regime, sec.getGasVelocity(), sec.getLiquidVelocity(), sec.getGasDensity(), sec.getLiquidDensity(), sec.getGasViscosity(), sec.getLiquidViscosity(), sec.getLiquidHoldup(), sec.getDiameter(), sec.getSurfaceTension());
+            sec.setInterfacialShear(ifResult.interfacialShear);
+            sec.setInterfacialWidth(ifResult.interfacialAreaPerLength);
+            EntrainmentDeposition.EntrainmentResult entrainment = entrainmentDeposition.calculate(regime, sec.getGasVelocity(), sec.getLiquidVelocity(), sec.getGasDensity(), sec.getLiquidDensity(), sec.getGasViscosity(), sec.getLiquidViscosity(), sec.getSurfaceTension(), sec.getDiameter(), sec.getLiquidHoldup());
+            sec.setEntrainmentFraction(entrainment.entrainmentFraction);
+            sec.setEntrainedDropletDiameter(entrainment.dropletDiameter);
+            double severeSluggingNumber = calcSevereSluggingNumber(sec);
+            sec.setSevereSluggingNumber(severeSluggingNumber);
+            sec.setSevereSlugPotential(severeSluggingNumber < 1.0);
         }
-        double F_iO = F_iL * oilInterfaceFrac;
-        double F_iW = F_iL * (1.0 - oilInterfaceFrac);
-
-        // Oil-water interfacial shear (from TwoFluidSection calculation)
-        double tau_ow = sec.calcOilWaterInterfacialShear();
-
-        // Estimate oil-water interface length (simplified as fraction of diameter)
-        double S_ow = sec.getDiameter() * 0.5 * alphaL;
-
-        // Force on oil from oil-water interface (negative = retarded by water)
-        double F_ow_oil = -tau_ow * S_ow;
-        double F_ow_water = tau_ow * S_ow; // Opposite sign
-
-        // Virtual mass force partitioned to oil and water
-        double F_vmO = F_vmL * oilHoldupFrac;
-        double F_vmW = F_vmL * waterHoldupFrac;
-
-        // Assemble oil momentum source
-        sources[i][IDX_OIL_MOMENTUM] = F_wO + F_iO + F_gO + F_ow_oil + F_vmO
-            + Gamma_L * (1.0 - waterCut) * sec.getOilVelocity();
-
-        // Assemble water momentum source
-        sources[i][IDX_WATER_MOMENTUM] = F_wW + F_iW + F_gW + F_ow_water + F_vmW
-            + Gamma_L * waterCut * sec.getWaterVelocity();
-      } else {
-        // Combined liquid momentum (original 6-equation model)
-        sources[i][IDX_OIL_MOMENTUM] = F_wL + F_iL + F_gL + F_vmL + Gamma_L * sec.getLiquidVelocity();
-        sources[i][IDX_WATER_MOMENTUM] = 0; // Not used in 6-equation mode
-      }
-
-      if (includeEnergyEquation) {
-        // Energy source: heat transfer + friction work
-        double Q_wall = calcHeatTransfer(sec);
-        double W_fric = calcFrictionWork(sec);
-        sources[i][IDX_ENERGY] = Q_wall + W_fric;
-      }
-
-      // Store in section for diagnostics
-      sec.setGasMassSource(Gamma_G);
-      sec.setLiquidMassSource(Gamma_L);
-      sec.setGasMomentumSource(sources[i][IDX_GAS_MOMENTUM]);
-      // Combined liquid momentum for diagnostics
-      double liquidMomSource = sources[i][IDX_OIL_MOMENTUM] + sources[i][IDX_WATER_MOMENTUM];
-      sec.setLiquidMomentumSource(liquidMomSource);
-      sec.setEnergySource(sources[i][IDX_ENERGY]);
-
-      // Update previous velocities for next timestep virtual mass calculation
-      if (enableVirtualMassForce && prevGasVelocities != null) {
-        prevGasVelocities[i] = sec.getGasVelocity();
-        prevLiquidVelocities[i] = sec.getLiquidVelocity();
-      }
     }
 
-    return sources;
-  }
-
-  /**
-   * Create gas phase state for flux calculation. Uses true holdup from mass per length for mass-consistent flux.
-   *
-   * @param sec the pipe section
-   * @return gas phase state object
-   */
-  private PhaseState createGasState(TwoFluidSection sec) {
-    PhaseState state = new PhaseState();
-    state.density = sec.getGasDensity();
-    state.velocity = sec.getGasVelocity();
-    state.pressure = sec.getPressure();
-    state.soundSpeed = sec.getGasSoundSpeed();
-    state.enthalpy = sec.getGasEnthalpy();
-    // Use true holdup from conservative variables for mass-consistent flux
-    double A = sec.getArea();
-    double rhoG = state.density;
-    if (A > 0 && rhoG > 0.1) {
-      state.holdup = sec.getGasMassPerLength() / (rhoG * A);
-    } else {
-      state.holdup = sec.getGasHoldup();
-    }
-    return state;
-  }
-
-  /**
-   * Create liquid phase state for flux calculation. Uses true holdup from mass per length for mass-consistent flux.
-   *
-   * @param sec the pipe section
-   * @return liquid phase state object
-   */
-  private PhaseState createLiquidState(TwoFluidSection sec) {
-    PhaseState state = new PhaseState();
-    state.density = sec.getLiquidDensity();
-    state.velocity = sec.getLiquidVelocity();
-    state.pressure = sec.getPressure();
-    state.soundSpeed = sec.getLiquidSoundSpeed();
-    state.enthalpy = sec.getLiquidEnthalpy();
-    // Use true holdup from conservative variables for mass-consistent flux
-    double A = sec.getArea();
-    double rhoL = state.density;
-    if (A > 0 && rhoL > 100) {
-      state.holdup = sec.getLiquidMassPerLength() / (rhoL * A);
-    } else {
-      state.holdup = sec.getLiquidHoldup();
-    }
-    return state;
-  }
-
-  /**
-   * Create oil phase state for flux calculation in three-phase flow. Uses true holdup from mass per length for
-   * mass-consistent flux.
-   *
-   * @param sec the pipe section
-   * @return oil phase state object
-   */
-  private PhaseState createOilState(TwoFluidSection sec) {
-    PhaseState state = new PhaseState();
-    // Use default density if not properly set
-    double rhoO = sec.getOilDensity();
-    if (rhoO < 100) {
-      rhoO = 700.0; // Default oil density
-    }
-    state.density = rhoO;
-    state.velocity = sec.getOilVelocity();
-    state.pressure = sec.getPressure();
-    // Use liquid sound speed for oil (simplified)
-    state.soundSpeed = sec.getLiquidSoundSpeed();
-    state.enthalpy = sec.getLiquidEnthalpy() * sec.getOilFractionInLiquid();
-    // Use true holdup from conservative variables for mass-consistent flux
-    double A = sec.getArea();
-    if (A > 0) {
-      state.holdup = sec.getOilMassPerLength() / (rhoO * A);
-      state.holdup = Math.max(0, Math.min(1, state.holdup));
-    } else {
-      state.holdup = sec.getOilHoldup();
-    }
-    return state;
-  }
-
-  /**
-   * Create water phase state for flux calculation in three-phase flow. Uses true holdup from mass per length for
-   * mass-consistent flux.
-   *
-   * @param sec the pipe section
-   * @return water phase state object
-   */
-  private PhaseState createWaterState(TwoFluidSection sec) {
-    PhaseState state = new PhaseState();
-    // Use default density if not properly set
-    double rhoW = sec.getWaterDensity();
-    if (rhoW < 100) {
-      rhoW = 1000.0; // Default water density
-    }
-    state.density = rhoW;
-    state.velocity = sec.getWaterVelocity();
-    state.pressure = sec.getPressure();
-    // Use liquid sound speed for water (simplified)
-    state.soundSpeed = sec.getLiquidSoundSpeed();
-    state.enthalpy = sec.getLiquidEnthalpy() * sec.getWaterCut();
-    // Use true holdup from conservative variables for mass-consistent flux
-    double A = sec.getArea();
-    if (A > 0) {
-      state.holdup = sec.getWaterMassPerLength() / (rhoW * A);
-      state.holdup = Math.max(0, Math.min(1, state.holdup));
-    } else {
-      state.holdup = sec.getWaterHoldup();
-    }
-    return state;
-  }
-
-  /**
-   * Calculate conservative mass transfer between gas and liquid phases.
-   *
-   * @param sec Pipe section
-   * @return [gasSource, liquidSource] in kg/(m·s)
-   */
-  double[] calcMassTransfer(TwoFluidSection sec) {
-    if (thermodynamicCoupling != null) {
-      double gamma = thermodynamicCoupling.calcMassTransferRatePerLength(sec, massTransferRelaxationTime);
-      return conservedMassTransferPair(gamma);
+    private double calcSevereSluggingNumber(TwoFluidSection sec) {
+        if (sec.getInclination() <= Math.toRadians(5.0)) {
+            return Double.POSITIVE_INFINITY;
+        }
+        double alphaL = Math.max(sec.getLiquidHoldup(), 1e-6);
+        double rhoG = Math.max(sec.getGasDensity(), 0.1);
+        double rhoL = Math.max(sec.getLiquidDensity(), 100.0);
+        double densityContrast = Math.max(rhoL - rhoG, 1.0);
+        double gasFroude = Math.abs(sec.getSuperficialGasVelocity()) / Math.sqrt(GRAVITY * sec.getDiameter() * densityContrast / rhoL);
+        return gasFroude / alphaL;
     }
 
-    double prescribedRate = sec.getMassTransferRate();
-    if (!Double.isFinite(prescribedRate)) {
-      throw new IllegalStateException("Mass transfer rate must be finite");
+    /**
+     * Calculate fluxes at cell interfaces using AUSM+.
+     *
+     * <p>
+     * For three-phase flow with water-oil slip, we track oil and water mass and momentum fluxes separately. Water
+     * generally moves slower than oil in upward flow due to density differences.
+     * </p>
+     *
+     * @param sections Pipe sections
+     * @param dx Cell size
+     * @return Fluxes at interfaces [nInterfaces][NUM_EQUATIONS]
+     */
+    private double[][] calcInterfaceFluxes(TwoFluidSection[] sections, double dx) {
+        int nCells = sections.length;
+        int nInterfaces = nCells - 1;
+        double[][] fluxes = new double[nInterfaces][NUM_EQUATIONS];
+        for (int i = 0; i < nInterfaces; i++) {
+            TwoFluidSection left = sections[i];
+            TwoFluidSection right = sections[i + 1];
+            double A = 0.5 * (left.getArea() + right.getArea());
+            // Create phase states for AUSM+
+            PhaseState gasL = createGasState(left);
+            PhaseState gasR = createGasState(right);
+            // Calculate gas flux using AUSM+
+            PhaseFlux gasFlux = fluxCalculator.calcPhaseFlux(gasL, gasR, A);
+            fluxes[i][IDX_GAS_MASS] = gasFlux.massFlux;
+            fluxes[i][IDX_GAS_MOMENTUM] = gasFlux.momentumFlux;
+            // For oil and water, use coupled approach to prevent oscillations.
+            // Calculate combined liquid flux first, then split by upwind water cut.
+            // This ensures oil and water move together proportionally.
+            PhaseState liqL = createLiquidState(left);
+            PhaseState liqR = createLiquidState(right);
+            PhaseFlux liqFlux = fluxCalculator.calcPhaseFlux(liqL, liqR, A);
+            // Determine upwind direction for liquid
+            double cHalf = 0.5 * (liqL.soundSpeed + liqR.soundSpeed);
+            double Mhalf = liqL.velocity / cHalf + liqR.velocity / cHalf;
+            boolean upwindIsLeft = (Mhalf >= 0) || (liqL.velocity >= 0 && liqR.velocity >= 0);
+            // Get upwind water cut and densities for flux splitting
+            double upwindWaterCut, upwindOilFrac;
+            double rhoO, rhoW, vO, vW;
+            if (upwindIsLeft) {
+                upwindWaterCut = left.getWaterCut();
+                rhoO = left.getOilDensity() > 100 ? left.getOilDensity() : 700.0;
+                rhoW = left.getWaterDensity() > 100 ? left.getWaterDensity() : 1000.0;
+                vO = left.getOilVelocity();
+                vW = left.getWaterVelocity();
+            } else {
+                upwindWaterCut = right.getWaterCut();
+                rhoO = right.getOilDensity() > 100 ? right.getOilDensity() : 700.0;
+                rhoW = right.getWaterDensity() > 100 ? right.getWaterDensity() : 1000.0;
+                vO = right.getOilVelocity();
+                vW = right.getWaterVelocity();
+            }
+            upwindOilFrac = 1.0 - upwindWaterCut;
+            // Split liquid mass flux by water cut (volume-based)
+            // But account for density difference: m_oil/m_water = (1-wc)*rho_o / (wc*rho_w)
+            double totalLiqMassFlux = liqFlux.massFlux;
+            double oilMassFrac = upwindOilFrac * rhoO / (upwindOilFrac * rhoO + upwindWaterCut * rhoW);
+            double waterMassFrac = 1.0 - oilMassFrac;
+            fluxes[i][IDX_OIL_MASS] = totalLiqMassFlux * oilMassFrac;
+            fluxes[i][IDX_WATER_MASS] = totalLiqMassFlux * waterMassFrac;
+            // Split momentum flux similarly, but use individual velocities if available
+            double totalLiqMomFlux = liqFlux.momentumFlux;
+            // Approximate: momentum splits with mass but velocity may differ
+            fluxes[i][IDX_OIL_MOMENTUM] = fluxes[i][IDX_OIL_MASS] * vO + upwindOilFrac * (totalLiqMomFlux - totalLiqMassFlux * liqL.velocity);
+            fluxes[i][IDX_WATER_MOMENTUM] = fluxes[i][IDX_WATER_MASS] * vW + upwindWaterCut * (totalLiqMomFlux - totalLiqMassFlux * liqL.velocity);
+            if (includeEnergyEquation) {
+                fluxes[i][IDX_ENERGY] = gasFlux.energyFlux + liqFlux.energyFlux;
+            }
+        }
+        return fluxes;
     }
 
-    double gamma = 0.0;
-    if (Math.abs(prescribedRate) > 0.0) {
-      double sectionLength = sec.getLength();
-      if (!Double.isFinite(sectionLength) || sectionLength <= 0.0) {
-        throw new IllegalStateException("Section length must be positive for mass transfer");
-      }
-      gamma = prescribedRate / sectionLength;
+    /**
+     * Calculate source terms for all cells.
+     *
+     * <p>
+     * For three-phase flow, tracks water separately from oil. Water accumulates more in valleys due to higher density.
+     * </p>
+     *
+     * @param sections Pipe sections
+     * @return Source terms [nCells][NUM_EQUATIONS]
+     */
+    private double[][] calcSourceTerms(TwoFluidSection[] sections) {
+        int nCells = sections.length;
+        double[][] sources = new double[nCells][NUM_EQUATIONS];
+        for (int i = 0; i < nCells; i++) {
+            TwoFluidSection sec = sections[i];
+            double A = sec.getArea();
+            double alphaG = sec.getGasHoldup();
+            double alphaL = sec.getLiquidHoldup();
+            double rhoG = sec.getGasDensity();
+            double rhoL = sec.getLiquidDensity();
+            double sinTheta = Math.sin(sec.getInclination());
+            // Get water and oil holdups
+            double waterCut = sec.getWaterCut();
+            double alphaW = sec.getWaterHoldup();
+            double alphaO = sec.getOilHoldup();
+            double rhoW = sec.getWaterDensity();
+            double rhoO = sec.getOilDensity();
+            // Get geometry parameters
+            double S_G = sec.getGasWettedPerimeter();
+            double S_L = sec.getLiquidWettedPerimeter();
+            double S_i = sec.getInterfacialWidth();
+            // Default to simple estimates if geometry not set
+            if (S_G < 1e-10) {
+                S_G = Math.PI * sec.getDiameter() * (1 - alphaL);
+            }
+            if (S_L < 1e-10) {
+                S_L = Math.PI * sec.getDiameter() * alphaL;
+            }
+            if (S_i < 1e-10) {
+                // Approximate for non-stratified
+                S_i = sec.getDiameter();
+            }
+            // Wall friction forces (N/m)
+            double F_wG = -sec.getGasWallShear() * S_G;
+            double F_wL = -sec.getLiquidWallShear() * S_L;
+            // Interfacial friction force (N/m)
+            // Positive interfacial shear decelerates gas, accelerates liquid
+            double F_iG = -sec.getInterfacialShear() * S_i;
+            double F_iL = sec.getInterfacialShear() * S_i;
+            // Gravity forces (N/m) - calculated separately for oil and water
+            double F_gG = -alphaG * rhoG * GRAVITY * A * sinTheta;
+            double F_gL = -alphaL * rhoL * GRAVITY * A * sinTheta;
+            // Water-specific gravity source (water is heavier, accumulates more in downslopes)
+            double F_gW = 0;
+            double F_gO = 0;
+            if (rhoW > 0 && rhoO > 0) {
+                F_gW = -alphaW * rhoW * GRAVITY * A * sinTheta;
+                F_gO = -alphaO * rhoO * GRAVITY * A * sinTheta;
+            }
+            // Mass transfer source (if enabled)
+            double Gamma_G = 0;
+            double Gamma_L = 0;
+            if (includeMassTransfer) {
+                // Simplified equilibrium departure model
+                // Positive Gamma = evaporation (liquid to gas)
+                double[] massTransfer = calcMassTransfer(sec);
+                Gamma_G = massTransfer[0];
+                Gamma_L = massTransfer[1];
+            }
+            // Assemble source terms - now with separate oil and water mass equations
+            sources[i][IDX_GAS_MASS] = Gamma_G;
+            // Oil and water mass sources (no phase change between oil/water for now)
+            // Gravity-driven segregation source term for water accumulation in low points
+            //
+            // Physical basis: Water (denser) tends to accumulate in valleys while oil
+            // (lighter) accumulates at peaks. The settling rate depends on:
+            // - Density difference (buoyancy driving force)
+            // - Pipe inclination (gravity component)
+            // - Liquid holdup (more liquid = more stratification potential)
+            // - Residence time (slower flow = more settling)
+            //
+            // We use a relaxation approach rather than direct advection to maintain stability.
+            double waterSegregationSource = 0;
+            double oilSegregationSource = 0;
+            if (rhoW > rhoO && rhoO > 100 && alphaL > 0.05 && alphaW > 1e-6 && alphaO > 1e-6) {
+                // Settling velocity based on Stokes law for droplets
+                double deltaRho = rhoW - rhoO;
+                double muL_eff = sec.getLiquidViscosity();
+                if (muL_eff < 1e-6)
+                    // Default viscosity
+                    muL_eff = 1e-3;
+                // 2 mm typical droplet
+                double dropletDiameter = 0.002;
+                double stokesVelocity = deltaRho * GRAVITY * dropletDiameter * dropletDiameter / (18.0 * muL_eff);
+                // Cap at 10 cm/s
+                stokesVelocity = Math.min(stokesVelocity, 0.1);
+                // Settling is enhanced in inclined sections
+                // In downhill (sinTheta < 0): water moves forward faster (settles ahead)
+                // In uphill (sinTheta > 0): water slips back (accumulates)
+                double inclinationEffect = Math.abs(sinTheta);
+                // Detect valleys (low points) by checking if we're at a local minimum
+                // Valley = previous section going down, next section going up
+                boolean isValley = false;
+                boolean isPeak = false;
+                if (i > 0 && i < nCells - 1) {
+                    double elevPrev = sections[i - 1].getElevation();
+                    double elevCurr = sec.getElevation();
+                    double elevNext = sections[i + 1].getElevation();
+                    isValley = (elevPrev > elevCurr) && (elevNext > elevCurr);
+                    isPeak = (elevPrev < elevCurr) && (elevNext < elevCurr);
+                }
+                // Base settling rate (kg/m/s) - proportional to density difference and gravity
+                double baseRate = 0.0001 * deltaRho * GRAVITY * A;
+                if (isValley) {
+                    // In valleys: water accumulates, increase local water cut
+                    // Rate limited by available oil and existing water content
+                    // Max 0.1% per time unit
+                    double maxWaterIncrease = alphaO * rhoO * A * 0.001;
+                    waterSegregationSource = Math.min(baseRate * (1.0 + 5.0 * inclinationEffect), maxWaterIncrease);
+                    // Mass balance
+                    oilSegregationSource = -waterSegregationSource * rhoO / rhoW;
+                } else if (isPeak) {
+                    // At peaks: water drains faster, decrease local water cut
+                    // Max 0.1% per time unit
+                    double maxWaterDecrease = alphaW * rhoW * A * 0.001;
+                    waterSegregationSource = -Math.min(baseRate * (1.0 + 3.0 * inclinationEffect), maxWaterDecrease);
+                    oilSegregationSource = -waterSegregationSource * rhoO / rhoW;
+                } else if (sinTheta > 0.01) {
+                    // Uphill sections: water slips back slightly
+                    double slipRate = baseRate * 0.3 * sinTheta;
+                    waterSegregationSource = Math.min(slipRate, alphaO * rhoO * A * 0.0005);
+                    oilSegregationSource = -waterSegregationSource * rhoO / rhoW;
+                }
+            }
+            sources[i][IDX_OIL_MASS] = Gamma_L * (1.0 - waterCut) + oilSegregationSource;
+            sources[i][IDX_WATER_MASS] = Gamma_L * waterCut + waterSegregationSource;
+            // Virtual mass force calculation (Drew & Lahey, 1987)
+            // F_vm = C_vm * alpha_dispersed * rho_continuous * (dv_dispersed/dt - dv_continuous/dt)
+            // For gas-liquid: gas is dispersed, liquid is continuous
+            double F_vmG = 0;
+            double F_vmL = 0;
+            if (enableVirtualMassForce) {
+                // Initialize previous velocity arrays if needed
+                if (prevGasVelocities == null || prevGasVelocities.length != sections.length) {
+                    prevGasVelocities = new double[sections.length];
+                    prevLiquidVelocities = new double[sections.length];
+                    for (int j = 0; j < sections.length; j++) {
+                        prevGasVelocities[j] = sections[j].getGasVelocity();
+                        prevLiquidVelocities[j] = sections[j].getLiquidVelocity();
+                    }
+                }
+                // Rate of change of velocities
+                double dvG_dt = 0;
+                double dvL_dt = 0;
+                if (dt > 1e-10) {
+                    dvG_dt = (sec.getGasVelocity() - prevGasVelocities[i]) / dt;
+                    dvL_dt = (sec.getLiquidVelocity() - prevLiquidVelocities[i]) / dt;
+                }
+                // Virtual mass force per unit length (N/m)
+                // Convention: positive F_vmG accelerates gas (added to gas momentum)
+                // The force on gas = -C_vm * alpha_G * rho_L * A * (dv_G/dt - dv_L/dt)
+                // (liquid adds inertia to gas motion)
+                double relAccel = dvG_dt - dvL_dt;
+                F_vmG = -virtualMassCoefficient * alphaG * rhoL * A * relAccel;
+                // Newton's third law: equal and opposite on liquid
+                F_vmL = -F_vmG;
+            }
+            sources[i][IDX_GAS_MOMENTUM] = F_wG + F_iG + F_gG + F_vmG + Gamma_G * sec.getGasVelocity();
+            if (enableWaterOilSlip && NUM_EQUATIONS == 7) {
+                // Separate oil and water momentum equations
+                // Wall friction partitioned between oil and water based on holdup
+                double oilHoldupFrac = (alphaL > 0.01) ? alphaO / alphaL : 0.5;
+                double waterHoldupFrac = (alphaL > 0.01) ? alphaW / alphaL : 0.5;
+                double F_wO = F_wL * oilHoldupFrac;
+                double F_wW = F_wL * waterHoldupFrac;
+                // Gas-liquid interfacial force partitioned based on oil-water flow regime.
+                // In stratified oil-water: gas sits on top of oil, so oil gets most interface force.
+                // In dispersed W/O: oil (continuous) gets all gas-liquid interface force.
+                // In dispersed O/W: water (continuous) gets most gas-liquid interface force.
+                // Default: oil gets most of gas-liquid interface
+                double oilInterfaceFrac = 0.8;
+                if (sec.getOilWaterResult() != null) {
+                    switch(sec.getOilWaterResult().regime) {
+                        case DISPERSED_OIL_IN_WATER:
+                            // Water is continuous; gas interacts mainly with water
+                            oilInterfaceFrac = 0.2;
+                            break;
+                        case DISPERSED_WATER_IN_OIL:
+                            // Oil is continuous; gas interacts mainly with oil
+                            oilInterfaceFrac = 0.9;
+                            break;
+                        case DUAL_DISPERSION:
+                            // Both present; split by holdup fraction
+                            oilInterfaceFrac = oilHoldupFrac;
+                            break;
+                        case STRATIFIED:
+                        case STRATIFIED_WITH_MIXING:
+                            // Stratified: gas on top of oil, oil gets most interface
+                            oilInterfaceFrac = 0.85;
+                            break;
+                        default:
+                            oilInterfaceFrac = 0.8;
+                            break;
+                    }
+                }
+                double F_iO = F_iL * oilInterfaceFrac;
+                double F_iW = F_iL * (1.0 - oilInterfaceFrac);
+                // Oil-water interfacial shear (from TwoFluidSection calculation)
+                double tau_ow = sec.calcOilWaterInterfacialShear();
+                // Estimate oil-water interface length (simplified as fraction of diameter)
+                double S_ow = sec.getDiameter() * 0.5 * alphaL;
+                // Force on oil from oil-water interface (negative = retarded by water)
+                double F_ow_oil = -tau_ow * S_ow;
+                // Opposite sign
+                double F_ow_water = tau_ow * S_ow;
+                // Virtual mass force partitioned to oil and water
+                double F_vmO = F_vmL * oilHoldupFrac;
+                double F_vmW = F_vmL * waterHoldupFrac;
+                // Assemble oil momentum source
+                sources[i][IDX_OIL_MOMENTUM] = F_wO + F_iO + F_gO + F_ow_oil + F_vmO + Gamma_L * (1.0 - waterCut) * sec.getOilVelocity();
+                // Assemble water momentum source
+                sources[i][IDX_WATER_MOMENTUM] = F_wW + F_iW + F_gW + F_ow_water + F_vmW + Gamma_L * waterCut * sec.getWaterVelocity();
+            } else {
+                // Combined liquid momentum (original 6-equation model)
+                sources[i][IDX_OIL_MOMENTUM] = F_wL + F_iL + F_gL + F_vmL + Gamma_L * sec.getLiquidVelocity();
+                // Not used in 6-equation mode
+                sources[i][IDX_WATER_MOMENTUM] = 0;
+            }
+            if (includeEnergyEquation) {
+                // Energy source: heat transfer + friction work
+                double Q_wall = calcHeatTransfer(sec);
+                double W_fric = calcFrictionWork(sec);
+                sources[i][IDX_ENERGY] = Q_wall + W_fric;
+            }
+            // Store in section for diagnostics
+            sec.setGasMassSource(Gamma_G);
+            sec.setLiquidMassSource(Gamma_L);
+            sec.setGasMomentumSource(sources[i][IDX_GAS_MOMENTUM]);
+            // Combined liquid momentum for diagnostics
+            double liquidMomSource = sources[i][IDX_OIL_MOMENTUM] + sources[i][IDX_WATER_MOMENTUM];
+            sec.setLiquidMomentumSource(liquidMomSource);
+            sec.setEnergySource(sources[i][IDX_ENERGY]);
+            // Update previous velocities for next timestep virtual mass calculation
+            if (enableVirtualMassForce && prevGasVelocities != null) {
+                prevGasVelocities[i] = sec.getGasVelocity();
+                prevLiquidVelocities[i] = sec.getLiquidVelocity();
+            }
+        }
+        return sources;
     }
 
-    return conservedMassTransferPair(gamma);
-  }
-
-  private double[] conservedMassTransferPair(double gasSource) {
-    if (!Double.isFinite(gasSource)) {
-      throw new IllegalStateException("Mass transfer source must be finite");
+    /**
+     * Create gas phase state for flux calculation. Uses true holdup from mass per length for mass-consistent flux.
+     *
+     * @param sec the pipe section
+     * @return gas phase state object
+     */
+    private PhaseState createGasState(TwoFluidSection sec) {
+        PhaseState state = new PhaseState();
+        state.density = sec.getGasDensity();
+        state.velocity = sec.getGasVelocity();
+        state.pressure = sec.getPressure();
+        state.soundSpeed = sec.getGasSoundSpeed();
+        state.enthalpy = sec.getGasEnthalpy();
+        // Use true holdup from conservative variables for mass-consistent flux
+        double A = sec.getArea();
+        double rhoG = state.density;
+        if (A > 0 && rhoG > 0.1) {
+            state.holdup = sec.getGasMassPerLength() / (rhoG * A);
+        } else {
+            state.holdup = sec.getGasHoldup();
+        }
+        return state;
     }
 
-    double liquidSource = -gasSource;
-    if (Math.abs(gasSource + liquidSource) > 1e-12) {
-      throw new IllegalStateException("Mass transfer source terms must sum to zero");
+    /**
+     * Create liquid phase state for flux calculation. Uses true holdup from mass per length for mass-consistent flux.
+     *
+     * @param sec the pipe section
+     * @return liquid phase state object
+     */
+    private PhaseState createLiquidState(TwoFluidSection sec) {
+        PhaseState state = new PhaseState();
+        state.density = sec.getLiquidDensity();
+        state.velocity = sec.getLiquidVelocity();
+        state.pressure = sec.getPressure();
+        state.soundSpeed = sec.getLiquidSoundSpeed();
+        state.enthalpy = sec.getLiquidEnthalpy();
+        // Use true holdup from conservative variables for mass-consistent flux
+        double A = sec.getArea();
+        double rhoL = state.density;
+        if (A > 0 && rhoL > 100) {
+            state.holdup = sec.getLiquidMassPerLength() / (rhoL * A);
+        } else {
+            state.holdup = sec.getLiquidHoldup();
+        }
+        return state;
     }
 
-    return new double[] { gasSource, liquidSource };
-  }
-
-  /**
-   * Calculate heat transfer to/from pipe wall.
-   *
-   * @param sec Pipe section
-   * @return Heat source (W/m)
-   */
-  private double calcHeatTransfer(TwoFluidSection sec) {
-    if (!enableHeatTransfer || heatTransferCoefficient <= 0) {
-      return 0.0; // Adiabatic
+    /**
+     * Create oil phase state for flux calculation in three-phase flow. Uses true holdup from mass per length for
+     * mass-consistent flux.
+     *
+     * @param sec the pipe section
+     * @return oil phase state object
+     */
+    private PhaseState createOilState(TwoFluidSection sec) {
+        PhaseState state = new PhaseState();
+        // Use default density if not properly set
+        double rhoO = sec.getOilDensity();
+        if (rhoO < 100) {
+            // Default oil density
+            rhoO = 700.0;
+        }
+        state.density = rhoO;
+        state.velocity = sec.getOilVelocity();
+        state.pressure = sec.getPressure();
+        // Use liquid sound speed for oil (simplified)
+        state.soundSpeed = sec.getLiquidSoundSpeed();
+        state.enthalpy = sec.getLiquidEnthalpy() * sec.getOilFractionInLiquid();
+        // Use true holdup from conservative variables for mass-consistent flux
+        double A = sec.getArea();
+        if (A > 0) {
+            state.holdup = sec.getOilMassPerLength() / (rhoO * A);
+            state.holdup = Math.max(0, Math.min(1, state.holdup));
+        } else {
+            state.holdup = sec.getOilHoldup();
+        }
+        return state;
     }
 
-    // Heat transfer from external surface: Q = h * A * (T_fluid - T_surface)
-    // where:
-    // h = heat transfer coefficient [W/(m²·K)]
-    // A = pipe outer surface area per unit length = π * D [m²/m]
-    // T_fluid = bulk fluid temperature [K]
-    // T_surface = surrounding surface temperature [K]
-    // Q = heat flow per unit length [W/m]
-
-    double diameter = sec.getDiameter();
-    double fluidTemperature = sec.getTemperature();
-    double pipePerimeter = Math.PI * diameter; // Surface area per unit length
-
-    // Heat transfer rate (W/m)
-    // Positive when fluid is warmer than surroundings (cooling)
-    // Negative when fluid is cooler than surroundings (heating)
-    double Q = heatTransferCoefficient * pipePerimeter * (fluidTemperature - surfaceTemperature);
-
-    return Q;
-  }
-
-  /**
-   * Calculate friction work (viscous dissipation).
-   *
-   * @param sec Pipe section
-   * @return Friction work source (W/m)
-   */
-  private double calcFrictionWork(TwoFluidSection sec) {
-    // W = tau_w * v (friction heating)
-    double WG = Math.abs(sec.getGasWallShear() * sec.getGasVelocity() * sec.getGasWettedPerimeter());
-    double WL = Math.abs(sec.getLiquidWallShear() * sec.getLiquidVelocity() * sec.getLiquidWettedPerimeter());
-
-    return WG + WL;
-  }
-
-  /**
-   * Apply pressure gradient term (handled separately for numerical stability).
-   *
-   * @param sections Pipe sections
-   * @param dUdt Current RHS values to modify
-   * @param dx Cell size (used for uniform mesh; per-section length used when available)
-   */
-  public void applyPressureGradient(TwoFluidSection[] sections, double[][] dUdt, double dx) {
-    int nCells = sections.length;
-
-    for (int i = 0; i < nCells; i++) {
-      TwoFluidSection sec = sections[i];
-
-      // Central difference for pressure gradient using per-section lengths
-      double dPdx;
-      if (i == 0) {
-        double dxFwd = 0.5 * (sections[0].getLength() + sections[1].getLength());
-        dPdx = (sections[1].getPressure() - sections[0].getPressure()) / dxFwd;
-      } else if (i == nCells - 1) {
-        double dxBwd = 0.5 * (sections[nCells - 2].getLength() + sections[nCells - 1].getLength());
-        dPdx = (sections[nCells - 1].getPressure() - sections[nCells - 2].getPressure()) / dxBwd;
-      } else {
-        // Distance from center of cell i-1 to center of cell i+1
-        double dxCentral = 0.5 * sections[i - 1].getLength() + sections[i].getLength()
-            + 0.5 * sections[i + 1].getLength();
-        dPdx = (sections[i + 1].getPressure() - sections[i - 1].getPressure()) / dxCentral;
-      }
-
-      double A = sec.getArea();
-
-      // Pressure force on gas phase
-      dUdt[i][IDX_GAS_MOMENTUM] -= sec.getGasHoldup() * A * dPdx;
-
-      if (enableWaterOilSlip && NUM_EQUATIONS == 7) {
-        // Separate pressure forces for oil and water
-        dUdt[i][IDX_OIL_MOMENTUM] -= sec.getOilHoldup() * A * dPdx;
-        dUdt[i][IDX_WATER_MOMENTUM] -= sec.getWaterHoldup() * A * dPdx;
-      } else {
-        // Combined liquid pressure force
-        dUdt[i][IDX_OIL_MOMENTUM] -= sec.getLiquidHoldup() * A * dPdx;
-        // IDX_WATER_MOMENTUM not used in 6-equation mode
-      }
-    }
-  }
-
-  /**
-   * Extract state from sections into array format.
-   *
-   * <p>
-   * For three-phase flow, extracts gas mass, oil mass, water mass separately.
-   * </p>
-   *
-   * @param sections Pipe sections
-   * @return State array [nCells][NUM_EQUATIONS]
-   */
-  public double[][] extractState(TwoFluidSection[] sections) {
-    int nCells = sections.length;
-    double[][] U = new double[nCells][NUM_EQUATIONS];
-
-    for (int i = 0; i < nCells; i++) {
-      // DO NOT call updateConservativeVariables() here!
-      // The conservative variables should already be correct from:
-      // - Steady-state initialization (which calls updateConservativeVariables at the end)
-      // - Previous transient step (which applies state via applyState -> setStateVector)
-      // Calling updateConservativeVariables here would recalculate mass from current holdups,
-      // which can corrupt mass conservation if holdups were modified by normalization.
-      U[i] = sections[i].getStateVector();
+    /**
+     * Create water phase state for flux calculation in three-phase flow. Uses true holdup from mass per length for
+     * mass-consistent flux.
+     *
+     * @param sec the pipe section
+     * @return water phase state object
+     */
+    private PhaseState createWaterState(TwoFluidSection sec) {
+        PhaseState state = new PhaseState();
+        // Use default density if not properly set
+        double rhoW = sec.getWaterDensity();
+        if (rhoW < 100) {
+            // Default water density
+            rhoW = 1000.0;
+        }
+        state.density = rhoW;
+        state.velocity = sec.getWaterVelocity();
+        state.pressure = sec.getPressure();
+        // Use liquid sound speed for water (simplified)
+        state.soundSpeed = sec.getLiquidSoundSpeed();
+        state.enthalpy = sec.getLiquidEnthalpy() * sec.getWaterCut();
+        // Use true holdup from conservative variables for mass-consistent flux
+        double A = sec.getArea();
+        if (A > 0) {
+            state.holdup = sec.getWaterMassPerLength() / (rhoW * A);
+            state.holdup = Math.max(0, Math.min(1, state.holdup));
+        } else {
+            state.holdup = sec.getWaterHoldup();
+        }
+        return state;
     }
 
-    return U;
-  }
-
-  /**
-   * Apply state to sections from array format.
-   *
-   * <p>
-   * For three-phase flow, updates water and oil holdups after extracting primitives.
-   * </p>
-   *
-   * @param sections Pipe sections
-   * @param U State array [nCells][NUM_EQUATIONS]
-   */
-  public void applyState(TwoFluidSection[] sections, double[][] U) {
-    int nCells = sections.length;
-
-    for (int i = 0; i < nCells; i++) {
-      sections[i].setStateVector(U[i]);
-      sections[i].extractPrimitiveVariables();
-      sections[i].updateWaterOilHoldups();
-      sections[i].updateThreePhaseProperties();
+    double[] calcMassTransfer(TwoFluidSection sec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  // Getters and setters
-
-  public boolean isIncludeEnergyEquation() {
-    return includeEnergyEquation;
-  }
-
-  public void setIncludeEnergyEquation(boolean includeEnergyEquation) {
-    this.includeEnergyEquation = includeEnergyEquation;
-  }
-
-  public boolean isIncludeMassTransfer() {
-    return includeMassTransfer;
-  }
-
-  public void setIncludeMassTransfer(boolean includeMassTransfer) {
-    this.includeMassTransfer = includeMassTransfer;
-  }
-
-  public void setThermodynamicCoupling(ThermodynamicCoupling thermodynamicCoupling) {
-    this.thermodynamicCoupling = thermodynamicCoupling;
-  }
-
-  public void setMassTransferRelaxationTime(double massTransferRelaxationTime) {
-    if (!Double.isFinite(massTransferRelaxationTime) || massTransferRelaxationTime <= 0.0) {
-      throw new IllegalArgumentException("Mass transfer relaxation time must be finite and positive");
+    private double[] conservedMassTransferPair(double gasSource) {
+        if (!Double.isFinite(gasSource)) {
+            throw new IllegalStateException("Mass transfer source must be finite");
+        }
+        double liquidSource = -gasSource;
+        if (Math.abs(gasSource + liquidSource) > 1e-12) {
+            throw new IllegalStateException("Mass transfer source terms must sum to zero");
+        }
+        return new double[] { gasSource, liquidSource };
     }
-    this.massTransferRelaxationTime = massTransferRelaxationTime;
-  }
 
-  /**
-   * Check if water-oil velocity slip modeling is enabled.
-   *
-   * @return true if 7-equation model with separate oil/water momentum is enabled
-   */
-  public boolean isEnableWaterOilSlip() {
-    return enableWaterOilSlip;
-  }
-
-  /**
-   * Enable or disable water-oil velocity slip modeling.
-   *
-   * <p>
-   * When enabled, uses 7-equation model with separate oil and water momentum equations, allowing water to flow at
-   * different velocity than oil (e.g., water slipping back in uphill flow).
-   * </p>
-   *
-   * @param enableWaterOilSlip true to enable 7-equation slip model
-   */
-  public void setEnableWaterOilSlip(boolean enableWaterOilSlip) {
-    this.enableWaterOilSlip = enableWaterOilSlip;
-  }
-
-  public double getMassTransferCoefficient() {
-    return massTransferCoefficient;
-  }
-
-  public void setMassTransferCoefficient(double massTransferCoefficient) {
-    if (!Double.isFinite(massTransferCoefficient) || massTransferCoefficient < 0.0) {
-      throw new IllegalArgumentException("Mass transfer coefficient must be finite and non-negative");
+    /**
+     * Calculate heat transfer to/from pipe wall.
+     *
+     * @param sec Pipe section
+     * @return Heat source (W/m)
+     */
+    private double calcHeatTransfer(TwoFluidSection sec) {
+        if (!enableHeatTransfer || heatTransferCoefficient <= 0) {
+            // Adiabatic
+            return 0.0;
+        }
+        // Heat transfer from external surface: Q = h * A * (T_fluid - T_surface)
+        // where:
+        // h = heat transfer coefficient [W/(m²·K)]
+        // A = pipe outer surface area per unit length = π * D [m²/m]
+        // T_fluid = bulk fluid temperature [K]
+        // T_surface = surrounding surface temperature [K]
+        // Q = heat flow per unit length [W/m]
+        double diameter = sec.getDiameter();
+        double fluidTemperature = sec.getTemperature();
+        // Surface area per unit length
+        double pipePerimeter = Math.PI * diameter;
+        // Heat transfer rate (W/m)
+        // Positive when fluid is warmer than surroundings (cooling)
+        // Negative when fluid is cooler than surroundings (heating)
+        double Q = heatTransferCoefficient * pipePerimeter * (fluidTemperature - surfaceTemperature);
+        return Q;
     }
-    this.massTransferCoefficient = massTransferCoefficient;
-  }
 
-  public WallFriction getWallFriction() {
-    return wallFriction;
-  }
+    /**
+     * Calculate friction work (viscous dissipation).
+     *
+     * @param sec Pipe section
+     * @return Friction work source (W/m)
+     */
+    private double calcFrictionWork(TwoFluidSection sec) {
+        // W = tau_w * v (friction heating)
+        double WG = Math.abs(sec.getGasWallShear() * sec.getGasVelocity() * sec.getGasWettedPerimeter());
+        double WL = Math.abs(sec.getLiquidWallShear() * sec.getLiquidVelocity() * sec.getLiquidWettedPerimeter());
+        return WG + WL;
+    }
 
-  public InterfacialFriction getInterfacialFriction() {
-    return interfacialFriction;
-  }
+    public void applyPressureGradient(TwoFluidSection[] sections, double[][] dUdt, double dx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public FlowRegimeDetector getFlowRegimeDetector() {
-    return flowRegimeDetector;
-  }
+    public double[][] extractState(TwoFluidSection[] sections) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public AUSMPlusFluxCalculator getFluxCalculator() {
-    return fluxCalculator;
-  }
+    public void applyState(TwoFluidSection[] sections, double[][] U) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public MUSCLReconstructor getReconstructor() {
-    return reconstructor;
-  }
+    // Getters and setters
+    public boolean isIncludeEnergyEquation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set surface temperature for heat transfer calculations.
-   *
-   * @param temperature Surface temperature in Kelvin
-   */
-  public void setSurfaceTemperature(double temperature) {
-    this.surfaceTemperature = temperature;
-    this.enableHeatTransfer = true;
-  }
+    public void setIncludeEnergyEquation(boolean includeEnergyEquation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set heat transfer coefficient for convective heat transfer.
-   *
-   * @param heatTransferCoefficient Heat transfer coefficient in W/(m²·K)
-   */
-  public void setHeatTransferCoefficient(double heatTransferCoefficient) {
-    this.heatTransferCoefficient = Math.max(0, heatTransferCoefficient);
-    this.enableHeatTransfer = heatTransferCoefficient > 0;
-  }
+    public boolean isIncludeMassTransfer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Enable/disable heat transfer modeling.
-   *
-   * @param enable true to enable heat transfer
-   */
-  public void setEnableHeatTransfer(boolean enable) {
-    this.enableHeatTransfer = enable;
-  }
+    public void setIncludeMassTransfer(boolean includeMassTransfer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the surface temperature used in heat transfer calculations.
-   *
-   * @return Surface temperature in Kelvin
-   */
-  public double getSurfaceTemperature() {
-    return surfaceTemperature;
-  }
+    public void setThermodynamicCoupling(ThermodynamicCoupling thermodynamicCoupling) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the heat transfer coefficient.
-   *
-   * @return Heat transfer coefficient in W/(m²·K)
-   */
-  public double getHeatTransferCoefficient() {
-    return heatTransferCoefficient;
-  }
+    public void setMassTransferRelaxationTime(double massTransferRelaxationTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if heat transfer is enabled.
-   *
-   * @return true if heat transfer modeling is active
-   */
-  public boolean isHeatTransferEnabled() {
-    return enableHeatTransfer && heatTransferCoefficient > 0;
-  }
+    public boolean isEnableWaterOilSlip() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // ============ Virtual Mass Force Configuration ============
+    public void setEnableWaterOilSlip(boolean enableWaterOilSlip) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Enable or disable the virtual mass force term.
-   *
-   * <p>
-   * The virtual mass force accounts for the inertia of displaced fluid during phase acceleration. It is important for:
-   * </p>
-   * <ul>
-   * <li>Slug initiation and propagation</li>
-   * <li>Rapid transients (valve closures, ramp-ups)</li>
-   * <li>Wave growth and slug frequency prediction</li>
-   * </ul>
-   *
-   * <p>
-   * Reference: Drew, D.A. and Lahey, R.T. (1987), Int. J. Multiphase Flow.
-   * </p>
-   *
-   * @param enable true to enable virtual mass force
-   */
-  public void setEnableVirtualMassForce(boolean enable) {
-    this.enableVirtualMassForce = enable;
-  }
+    public double getMassTransferCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if virtual mass force is enabled.
-   *
-   * @return true if virtual mass force is active
-   */
-  public boolean isVirtualMassForceEnabled() {
-    return enableVirtualMassForce;
-  }
+    public void setMassTransferCoefficient(double massTransferCoefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the virtual mass coefficient.
-   *
-   * <p>
-   * For spherical particles, the theoretical value is C_vm = 0.5. Practical values range from 0.3 to 0.7 depending on
-   * void fraction and flow regime.
-   * </p>
-   *
-   * @param coefficient Virtual mass coefficient (typically 0.3-0.7)
-   */
-  public void setVirtualMassCoefficient(double coefficient) {
-    this.virtualMassCoefficient = Math.max(0, Math.min(coefficient, 1.0));
-  }
+    public WallFriction getWallFriction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the virtual mass coefficient.
-   *
-   * @return Virtual mass coefficient
-   */
-  public double getVirtualMassCoefficient() {
-    return virtualMassCoefficient;
-  }
+    public InterfacialFriction getInterfacialFriction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the timestep used for virtual mass force calculation.
-   *
-   * <p>
-   * This should match the simulation timestep for accurate acceleration calculation.
-   * </p>
-   *
-   * @param timestep Timestep in seconds
-   */
-  public void setTimestep(double timestep) {
-    this.dt = Math.max(1e-10, timestep);
-  }
+    public FlowRegimeDetector getFlowRegimeDetector() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the timestep used for virtual mass force calculation.
-   *
-   * @return Timestep in seconds
-   */
-  public double getTimestep() {
-    return dt;
-  }
+    public AUSMPlusFluxCalculator getFluxCalculator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Reset the stored previous velocities.
-   *
-   * <p>
-   * Call this when restarting a simulation or changing geometry to avoid spurious accelerations.
-   * </p>
-   */
-  public void resetVirtualMassState() {
-    prevGasVelocities = null;
-    prevLiquidVelocities = null;
-  }
+    public MUSCLReconstructor getReconstructor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSurfaceTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHeatTransferCoefficient(double heatTransferCoefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEnableHeatTransfer(boolean enable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSurfaceTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getHeatTransferCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isHeatTransferEnabled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============ Virtual Mass Force Configuration ============
+    public void setEnableVirtualMassForce(boolean enable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isVirtualMassForceEnabled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setVirtualMassCoefficient(double coefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getVirtualMassCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTimestep(double timestep) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTimestep() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void resetVirtualMassState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

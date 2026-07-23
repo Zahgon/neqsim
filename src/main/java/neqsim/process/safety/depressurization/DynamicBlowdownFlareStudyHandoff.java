@@ -18,176 +18,112 @@ import neqsim.process.safety.rupture.SafetyStudyReadiness;
  * @version 1.0
  */
 public final class DynamicBlowdownFlareStudyHandoff implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final DynamicBlowdownFlareStudyDataSource dataSource;
-  private final SafetyStudyReadiness calculationReadiness;
-  private final SafetyStudyReadiness standardsReadiness;
-  private final Map<String, Object> result;
-  private final Map<String, Object> flareLoadHandoff;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Creates a handoff package.
-   *
-   * @param builder populated builder
-   */
-  private DynamicBlowdownFlareStudyHandoff(Builder builder) {
-    this.dataSource = builder.dataSource;
-    this.calculationReadiness = builder.calculationReadiness;
-    this.standardsReadiness = builder.standardsReadiness;
-    this.result = copyOrNull(builder.result);
-    this.flareLoadHandoff = copyOrNull(builder.flareLoadHandoff);
-  }
-
-  /**
-   * Creates a builder.
-   *
-   * @param dataSource study data source
-   * @return builder
-   */
-  public static Builder builder(DynamicBlowdownFlareStudyDataSource dataSource) {
-    return new Builder(dataSource);
-  }
-
-  /**
-   * Gets calculation readiness.
-   *
-   * @return calculation readiness
-   */
-  public SafetyStudyReadiness getCalculationReadiness() {
-    return calculationReadiness;
-  }
-
-  /**
-   * Gets standards readiness.
-   *
-   * @return standards readiness
-   */
-  public SafetyStudyReadiness getStandardsReadiness() {
-    return standardsReadiness;
-  }
-
-  /**
-   * Gets transient result map.
-   *
-   * @return result map or null
-   */
-  public Map<String, Object> getResult() {
-    return copyOrNull(result);
-  }
-
-  /**
-   * Gets flare-load handoff map.
-   *
-   * @return flare-load handoff or null
-   */
-  public Map<String, Object> getFlareLoadHandoff() {
-    return copyOrNull(flareLoadHandoff);
-  }
-
-  /**
-   * Converts handoff to a JSON-friendly map.
-   *
-   * @return ordered map representation
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("schemaVersion", "dynamic_blowdown_flare_study_handoff.v1");
-    map.put("dataSource", dataSource == null ? null : dataSource.toMap());
-    map.put("calculationReadiness", calculationReadiness == null ? null : calculationReadiness.toMap());
-    map.put("standardsReadiness", standardsReadiness == null ? null : standardsReadiness.toMap());
-    map.put("result", result);
-    map.put("flareLoadHandoff", flareLoadHandoff);
-    return map;
-  }
-
-  /**
-   * Converts handoff to JSON.
-   *
-   * @return JSON representation
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().serializeNulls().create().toJson(toMap());
-  }
-
-  /**
-   * Copies map values.
-   *
-   * @param source source map
-   * @return copied map or null
-   */
-  private static Map<String, Object> copyOrNull(Map<String, Object> source) {
-    return source == null ? null : new LinkedHashMap<String, Object>(source);
-  }
-
-  /** Builder for {@link DynamicBlowdownFlareStudyHandoff}. */
-  public static final class Builder {
     private final DynamicBlowdownFlareStudyDataSource dataSource;
-    private SafetyStudyReadiness calculationReadiness;
-    private SafetyStudyReadiness standardsReadiness;
-    private Map<String, Object> result;
-    private Map<String, Object> flareLoadHandoff;
+
+    private final SafetyStudyReadiness calculationReadiness;
+
+    private final SafetyStudyReadiness standardsReadiness;
+
+    private final Map<String, Object> result;
+
+    private final Map<String, Object> flareLoadHandoff;
 
     /**
-     * Creates a builder.
+     * Creates a handoff package.
      *
-     * @param dataSource study data source
+     * @param builder populated builder
      */
-    private Builder(DynamicBlowdownFlareStudyDataSource dataSource) {
-      this.dataSource = dataSource;
+    private DynamicBlowdownFlareStudyHandoff(Builder builder) {
+        this.dataSource = builder.dataSource;
+        this.calculationReadiness = builder.calculationReadiness;
+        this.standardsReadiness = builder.standardsReadiness;
+        this.result = copyOrNull(builder.result);
+        this.flareLoadHandoff = copyOrNull(builder.flareLoadHandoff);
+    }
+
+    public static Builder builder(DynamicBlowdownFlareStudyDataSource dataSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SafetyStudyReadiness getCalculationReadiness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SafetyStudyReadiness getStandardsReadiness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> getResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> getFlareLoadHandoff() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Sets calculation readiness.
+     * Copies map values.
      *
-     * @param calculationReadiness readiness result
-     * @return this builder
+     * @param source source map
+     * @return copied map or null
      */
-    public Builder calculationReadiness(SafetyStudyReadiness calculationReadiness) {
-      this.calculationReadiness = calculationReadiness;
-      return this;
+    private static Map<String, Object> copyOrNull(Map<String, Object> source) {
+        return source == null ? null : new LinkedHashMap<String, Object>(source);
     }
 
     /**
-     * Sets standards readiness.
-     *
-     * @param standardsReadiness standards readiness
-     * @return this builder
+     * Builder for {@link DynamicBlowdownFlareStudyHandoff}.
      */
-    public Builder standardsReadiness(SafetyStudyReadiness standardsReadiness) {
-      this.standardsReadiness = standardsReadiness;
-      return this;
-    }
+    public static final class Builder {
 
-    /**
-     * Sets result map.
-     *
-     * @param result result map
-     * @return this builder
-     */
-    public Builder result(Map<String, Object> result) {
-      this.result = result;
-      return this;
-    }
+        private final DynamicBlowdownFlareStudyDataSource dataSource;
 
-    /**
-     * Sets flare-load handoff.
-     *
-     * @param flareLoadHandoff flare-load handoff map
-     * @return this builder
-     */
-    public Builder flareLoadHandoff(Map<String, Object> flareLoadHandoff) {
-      this.flareLoadHandoff = flareLoadHandoff;
-      return this;
-    }
+        private SafetyStudyReadiness calculationReadiness;
 
-    /**
-     * Builds the handoff.
-     *
-     * @return handoff package
-     */
-    public DynamicBlowdownFlareStudyHandoff build() {
-      return new DynamicBlowdownFlareStudyHandoff(this);
+        private SafetyStudyReadiness standardsReadiness;
+
+        private Map<String, Object> result;
+
+        private Map<String, Object> flareLoadHandoff;
+
+        /**
+         * Creates a builder.
+         *
+         * @param dataSource study data source
+         */
+        private Builder(DynamicBlowdownFlareStudyDataSource dataSource) {
+            this.dataSource = dataSource;
+        }
+
+        public Builder calculationReadiness(SafetyStudyReadiness calculationReadiness) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder standardsReadiness(SafetyStudyReadiness standardsReadiness) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder result(Map<String, Object> result) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder flareLoadHandoff(Map<String, Object> flareLoadHandoff) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public DynamicBlowdownFlareStudyHandoff build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

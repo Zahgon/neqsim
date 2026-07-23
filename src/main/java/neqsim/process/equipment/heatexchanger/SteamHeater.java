@@ -14,108 +14,89 @@ import neqsim.thermo.util.steam.Iapws_if97;
  */
 public class SteamHeater extends Heater {
 
-  private static final Logger logger = LogManager.getLogger(SteamHeater.class);
-  private static final long serialVersionUID = 1000L;
+    private static final Logger logger = LogManager.getLogger(SteamHeater.class);
 
-  private double steamInletTemperature = 453.15; // K
-  private double steamOutletTemperature = 373.15; // K
-  private double steamPressure = 1.0; // bara
-  private double steamFlowRate = 0.0; // kg/s
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Constructor for SteamHeater.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public SteamHeater(String name) {
-    super(name);
-  }
+    // K
+    private double steamInletTemperature = 453.15;
 
-  /**
-   * Constructor for SteamHeater.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public SteamHeater(String name, StreamInterface inStream) {
-    super(name, inStream);
-    setWaterModel();
-  }
+    // K
+    private double steamOutletTemperature = 373.15;
 
-  /**
-   * Set inlet steam temperature.
-   *
-   * @param temperature the steam inlet temperature
-   * @param unit the unit of temperature
-   */
-  public void setSteamInletTemperature(double temperature, String unit) {
-    steamInletTemperature = new neqsim.util.unit.TemperatureUnit(temperature, unit).getValue("K");
-  }
+    // bara
+    private double steamPressure = 1.0;
 
-  /**
-   * Set outlet condensate temperature.
-   *
-   * @param temperature the steam outlet temperature
-   * @param unit the unit of temperature
-   */
-  public void setSteamOutletTemperature(double temperature, String unit) {
-    steamOutletTemperature = new neqsim.util.unit.TemperatureUnit(temperature, unit).getValue("K");
-  }
+    // kg/s
+    private double steamFlowRate = 0.0;
 
-  /**
-   * Set steam pressure.
-   *
-   * @param pressure the steam pressure
-   * @param unit the unit of pressure
-   */
-  public void setSteamPressure(double pressure, String unit) {
-    steamPressure = new neqsim.util.unit.PressureUnit(pressure, unit).getValue("bara");
-  }
-
-  /**
-   * Get the steam flow rate.
-   *
-   * @param unit the unit of flow rate
-   * @return the steam flow rate in the specified unit
-   */
-  public double getSteamFlowRate(String unit) {
-    return new neqsim.util.unit.RateUnit(steamFlowRate, "kg/sec", 1.0, 1.0, 0.0).getValue(unit);
-  }
-
-  private void setWaterModel() {
-    if (inStream != null) {
-      inStream.getThermoSystem().setPhysicalPropertyModel(PhysicalPropertyModel.WATER);
+    /**
+     * Constructor for SteamHeater.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public SteamHeater(String name) {
+        super(name);
     }
-    if (outStream != null) {
-      outStream.getThermoSystem().setPhysicalPropertyModel(PhysicalPropertyModel.WATER);
+
+    /**
+     * Constructor for SteamHeater.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public SteamHeater(String name, StreamInterface inStream) {
+        super(name, inStream);
+        setWaterModel();
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setInletStream(StreamInterface stream) {
-    super.setInletStream(stream);
-    setWaterModel();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    super.run(id);
-    calculateSteamFlowRate();
-  }
-
-  private void calculateSteamFlowRate() {
-    double pinMPa = steamPressure / 10.0; // bara -> MPa
-    double hin = Iapws_if97.h_pt(pinMPa, steamInletTemperature);
-    double hout = Iapws_if97.h_pt(pinMPa, steamOutletTemperature);
-    double deltaH = hin - hout; // kJ/kg released per kg steam
-    logger.debug("DEBUG SteamHeater: getEnergyInput()=" + getEnergyInput() + ", hin=" + hin + ", hout=" + hout
-        + ", deltaH=" + deltaH);
-    if (Math.abs(deltaH) < 1e-6) {
-      steamFlowRate = 0.0;
-      return;
+    public void setSteamInletTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    steamFlowRate = getEnergyInput() / (deltaH * 1000.0);
-  }
+
+    public void setSteamOutletTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSteamPressure(double pressure, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSteamFlowRate(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void setWaterModel() {
+        if (inStream != null) {
+            inStream.getThermoSystem().setPhysicalPropertyModel(PhysicalPropertyModel.WATER);
+        }
+        if (outStream != null) {
+            outStream.getThermoSystem().setPhysicalPropertyModel(PhysicalPropertyModel.WATER);
+        }
+    }
+
+    @Override
+    public void setInletStream(StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void calculateSteamFlowRate() {
+        // bara -> MPa
+        double pinMPa = steamPressure / 10.0;
+        double hin = Iapws_if97.h_pt(pinMPa, steamInletTemperature);
+        double hout = Iapws_if97.h_pt(pinMPa, steamOutletTemperature);
+        // kJ/kg released per kg steam
+        double deltaH = hin - hout;
+        logger.debug("DEBUG SteamHeater: getEnergyInput()=" + getEnergyInput() + ", hin=" + hin + ", hout=" + hout + ", deltaH=" + deltaH);
+        if (Math.abs(deltaH) < 1e-6) {
+            steamFlowRate = 0.0;
+            return;
+        }
+        steamFlowRate = getEnergyInput() / (deltaH * 1000.0);
+    }
 }

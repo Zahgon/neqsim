@@ -14,364 +14,393 @@ import neqsim.process.mechanicaldesign.MechanicalDesignResponse;
  * @version 1.0
  */
 public class ValveMechanicalDesignResponse extends MechanicalDesignResponse {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
 
-  // ============================================================================
-  // Valve-Specific Parameters
-  // ============================================================================
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001L;
 
-  /** Valve type (globe, ball, butterfly, gate, plug). */
-  private String valveType;
+    // ============================================================================
+    // Valve-Specific Parameters
+    // ============================================================================
+    /**
+     * Valve type (globe, ball, butterfly, gate, plug).
+     */
+    private String valveType;
 
-  /** Valve characteristic (linear, equal percentage, quick opening). */
-  private String valveCharacteristic;
+    /**
+     * Valve characteristic (linear, equal percentage, quick opening).
+     */
+    private String valveCharacteristic;
 
-  /** ANSI pressure class (150, 300, 600, 900, 1500, 2500). */
-  private int ansiPressureClass;
+    /**
+     * ANSI pressure class (150, 300, 600, 900, 1500, 2500).
+     */
+    private int ansiPressureClass;
 
-  /** Nominal valve size [inches]. */
-  private double nominalSizeInches;
+    /**
+     * Nominal valve size [inches].
+     */
+    private double nominalSizeInches;
 
-  /** Required valve Cv. */
-  private double cvRequired;
+    /**
+     * Required valve Cv.
+     */
+    private double cvRequired;
 
-  /** Maximum valve Cv at full open. */
-  private double cvMax;
+    /**
+     * Maximum valve Cv at full open.
+     */
+    private double cvMax;
 
-  /** Valve opening percentage at design point. */
-  private double valveOpening;
+    /**
+     * Valve opening percentage at design point.
+     */
+    private double valveOpening;
 
-  /** Calculated Kv (metric flow coefficient). */
-  private double kv;
+    /**
+     * Calculated Kv (metric flow coefficient).
+     */
+    private double kv;
 
-  /** Face-to-face dimension [mm]. */
-  private double faceToFace;
+    /**
+     * Face-to-face dimension [mm].
+     */
+    private double faceToFace;
 
-  /** Body wall thickness [mm]. */
-  private double bodyWallThickness;
+    /**
+     * Body wall thickness [mm].
+     */
+    private double bodyWallThickness;
 
-  /** Body weight [kg]. */
-  private double bodyWeight;
+    /**
+     * Body weight [kg].
+     */
+    private double bodyWeight;
 
-  /** Actuator weight [kg]. */
-  private double actuatorWeight;
+    /**
+     * Actuator weight [kg].
+     */
+    private double actuatorWeight;
 
-  /** Actuator type (pneumatic, electric, hydraulic, manual). */
-  private String actuatorType;
+    /**
+     * Actuator type (pneumatic, electric, hydraulic, manual).
+     */
+    private String actuatorType;
 
-  /** Required actuator thrust [N]. */
-  private double requiredActuatorThrust;
+    /**
+     * Required actuator thrust [N].
+     */
+    private double requiredActuatorThrust;
 
-  /** Stem diameter [mm]. */
-  private double stemDiameter;
+    /**
+     * Stem diameter [mm].
+     */
+    private double stemDiameter;
 
-  /** Flange type (RF, RTJ, FF). */
-  private String flangeType;
+    /**
+     * Flange type (RF, RTJ, FF).
+     */
+    private String flangeType;
 
-  /** Inlet pressure [bara]. */
-  private double inletPressure;
+    /**
+     * Inlet pressure [bara].
+     */
+    private double inletPressure;
 
-  /** Outlet pressure [bara]. */
-  private double outletPressure;
+    /**
+     * Outlet pressure [bara].
+     */
+    private double outletPressure;
 
-  /** Pressure drop [bar]. */
-  private double pressureDrop;
+    /**
+     * Pressure drop [bar].
+     */
+    private double pressureDrop;
 
-  /** Pressure recovery factor (FL). */
-  private double flFactor;
+    /**
+     * Pressure recovery factor (FL).
+     */
+    private double flFactor;
 
-  /** Pressure ratio factor (xT). */
-  private double xtFactor;
+    /**
+     * Pressure ratio factor (xT).
+     */
+    private double xtFactor;
 
-  /** Flow regime (subcritical, critical, choked). */
-  private String flowRegime;
+    /**
+     * Flow regime (subcritical, critical, choked).
+     */
+    private String flowRegime;
 
-  /** Mass flow rate [kg/h]. */
-  private double massFlowRate;
+    /**
+     * Mass flow rate [kg/h].
+     */
+    private double massFlowRate;
 
-  /** Volumetric flow rate [m³/h]. */
-  private double volumetricFlowRate;
+    /**
+     * Volumetric flow rate [m³/h].
+     */
+    private double volumetricFlowRate;
 
-  /** Noise level [dBA]. */
-  private double noiseLevel;
+    /**
+     * Noise level [dBA].
+     */
+    private double noiseLevel;
 
-  /** Cavitation index. */
-  private double cavitationIndex;
+    /**
+     * Cavitation index.
+     */
+    private double cavitationIndex;
 
-  /** Is flow choked? */
-  private boolean isChoked;
+    /**
+     * Is flow choked?
+     */
+    private boolean isChoked;
 
-  // ============================================================================
-  // Constructors
-  // ============================================================================
-
-  /**
-   * Default constructor.
-   */
-  public ValveMechanicalDesignResponse() {
-    setEquipmentType("Valve");
-    setDesignStandard("IEC 60534 / ANSI/ISA-75");
-  }
-
-  /**
-   * Constructor from ValveMechanicalDesign.
-   *
-   * @param mecDesign the valve mechanical design
-   */
-  public ValveMechanicalDesignResponse(ValveMechanicalDesign mecDesign) {
-    super(mecDesign);
-    setEquipmentType("Valve");
-    setDesignStandard("IEC 60534 / ANSI/ISA-75");
-    populateFromValveDesign(mecDesign);
-  }
-
-  /**
-   * Populate valve-specific fields from ValveMechanicalDesign.
-   *
-   * @param mecDesign the valve mechanical design
-   */
-  public void populateFromValveDesign(ValveMechanicalDesign mecDesign) {
-    if (mecDesign == null) {
-      return;
+    // ============================================================================
+    // Constructors
+    // ============================================================================
+    /**
+     * Default constructor.
+     */
+    public ValveMechanicalDesignResponse() {
+        setEquipmentType("Valve");
+        setDesignStandard("IEC 60534 / ANSI/ISA-75");
     }
 
-    this.valveType = mecDesign.getValveType();
-    this.valveCharacteristic = mecDesign.getValveCharacterization();
-    this.ansiPressureClass = mecDesign.getAnsiPressureClass();
-    this.nominalSizeInches = mecDesign.getNominalSizeInches();
-    this.cvMax = mecDesign.getValveCvMax();
-    this.faceToFace = mecDesign.getFaceToFace();
-    this.bodyWallThickness = mecDesign.getBodyWallThickness();
-    this.bodyWeight = mecDesign.getBodyWeight();
-    this.actuatorWeight = mecDesign.getActuatorWeight();
-    this.requiredActuatorThrust = mecDesign.getRequiredActuatorThrust();
-    this.stemDiameter = mecDesign.getStemDiameter();
-    this.flangeType = mecDesign.getFlangeType();
-    this.inletPressure = mecDesign.getInletPressure();
-    this.outletPressure = mecDesign.getOutletPressure();
-    this.pressureDrop = mecDesign.getDp();
-    this.flFactor = mecDesign.getFL();
-    this.xtFactor = mecDesign.getxT();
-  }
+    /**
+     * Constructor from ValveMechanicalDesign.
+     *
+     * @param mecDesign the valve mechanical design
+     */
+    public ValveMechanicalDesignResponse(ValveMechanicalDesign mecDesign) {
+        super(mecDesign);
+        setEquipmentType("Valve");
+        setDesignStandard("IEC 60534 / ANSI/ISA-75");
+        populateFromValveDesign(mecDesign);
+    }
 
-  // ============================================================================
-  // Getters and Setters
-  // ============================================================================
+    public void populateFromValveDesign(ValveMechanicalDesign mecDesign) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getValveType() {
-    return valveType;
-  }
+    // ============================================================================
+    // Getters and Setters
+    // ============================================================================
+    public String getValveType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setValveType(String valveType) {
-    this.valveType = valveType;
-  }
+    public void setValveType(String valveType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getValveCharacteristic() {
-    return valveCharacteristic;
-  }
+    public String getValveCharacteristic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setValveCharacteristic(String valveCharacteristic) {
-    this.valveCharacteristic = valveCharacteristic;
-  }
+    public void setValveCharacteristic(String valveCharacteristic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public int getAnsiPressureClass() {
-    return ansiPressureClass;
-  }
+    public int getAnsiPressureClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setAnsiPressureClass(int ansiPressureClass) {
-    this.ansiPressureClass = ansiPressureClass;
-  }
+    public void setAnsiPressureClass(int ansiPressureClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getNominalSizeInches() {
-    return nominalSizeInches;
-  }
+    public double getNominalSizeInches() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setNominalSizeInches(double nominalSizeInches) {
-    this.nominalSizeInches = nominalSizeInches;
-  }
+    public void setNominalSizeInches(double nominalSizeInches) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getCvRequired() {
-    return cvRequired;
-  }
+    public double getCvRequired() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setCvRequired(double cvRequired) {
-    this.cvRequired = cvRequired;
-  }
+    public void setCvRequired(double cvRequired) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getCvMax() {
-    return cvMax;
-  }
+    public double getCvMax() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setCvMax(double cvMax) {
-    this.cvMax = cvMax;
-  }
+    public void setCvMax(double cvMax) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getValveOpening() {
-    return valveOpening;
-  }
+    public double getValveOpening() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setValveOpening(double valveOpening) {
-    this.valveOpening = valveOpening;
-  }
+    public void setValveOpening(double valveOpening) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getKv() {
-    return kv;
-  }
+    public double getKv() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setKv(double kv) {
-    this.kv = kv;
-  }
+    public void setKv(double kv) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getFaceToFace() {
-    return faceToFace;
-  }
+    public double getFaceToFace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setFaceToFace(double faceToFace) {
-    this.faceToFace = faceToFace;
-  }
+    public void setFaceToFace(double faceToFace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getBodyWallThickness() {
-    return bodyWallThickness;
-  }
+    public double getBodyWallThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setBodyWallThickness(double bodyWallThickness) {
-    this.bodyWallThickness = bodyWallThickness;
-  }
+    public void setBodyWallThickness(double bodyWallThickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getBodyWeight() {
-    return bodyWeight;
-  }
+    public double getBodyWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setBodyWeight(double bodyWeight) {
-    this.bodyWeight = bodyWeight;
-  }
+    public void setBodyWeight(double bodyWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getActuatorWeight() {
-    return actuatorWeight;
-  }
+    public double getActuatorWeight() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setActuatorWeight(double actuatorWeight) {
-    this.actuatorWeight = actuatorWeight;
-  }
+    public void setActuatorWeight(double actuatorWeight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getActuatorType() {
-    return actuatorType;
-  }
+    public String getActuatorType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setActuatorType(String actuatorType) {
-    this.actuatorType = actuatorType;
-  }
+    public void setActuatorType(String actuatorType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getRequiredActuatorThrust() {
-    return requiredActuatorThrust;
-  }
+    public double getRequiredActuatorThrust() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setRequiredActuatorThrust(double requiredActuatorThrust) {
-    this.requiredActuatorThrust = requiredActuatorThrust;
-  }
+    public void setRequiredActuatorThrust(double requiredActuatorThrust) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getStemDiameter() {
-    return stemDiameter;
-  }
+    public double getStemDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setStemDiameter(double stemDiameter) {
-    this.stemDiameter = stemDiameter;
-  }
+    public void setStemDiameter(double stemDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getFlangeType() {
-    return flangeType;
-  }
+    public String getFlangeType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setFlangeType(String flangeType) {
-    this.flangeType = flangeType;
-  }
+    public void setFlangeType(String flangeType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getInletPressure() {
-    return inletPressure;
-  }
+    public double getInletPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setInletPressure(double inletPressure) {
-    this.inletPressure = inletPressure;
-  }
+    public void setInletPressure(double inletPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getOutletPressure() {
-    return outletPressure;
-  }
+    public double getOutletPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setOutletPressure(double outletPressure) {
-    this.outletPressure = outletPressure;
-  }
+    public void setOutletPressure(double outletPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getPressureDrop() {
-    return pressureDrop;
-  }
+    public double getPressureDrop() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setPressureDrop(double pressureDrop) {
-    this.pressureDrop = pressureDrop;
-  }
+    public void setPressureDrop(double pressureDrop) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getFlFactor() {
-    return flFactor;
-  }
+    public double getFlFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setFlFactor(double flFactor) {
-    this.flFactor = flFactor;
-  }
+    public void setFlFactor(double flFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getXtFactor() {
-    return xtFactor;
-  }
+    public double getXtFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setXtFactor(double xtFactor) {
-    this.xtFactor = xtFactor;
-  }
+    public void setXtFactor(double xtFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getFlowRegime() {
-    return flowRegime;
-  }
+    public String getFlowRegime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setFlowRegime(String flowRegime) {
-    this.flowRegime = flowRegime;
-  }
+    public void setFlowRegime(String flowRegime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getMassFlowRate() {
-    return massFlowRate;
-  }
+    public double getMassFlowRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setMassFlowRate(double massFlowRate) {
-    this.massFlowRate = massFlowRate;
-  }
+    public void setMassFlowRate(double massFlowRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getVolumetricFlowRate() {
-    return volumetricFlowRate;
-  }
+    public double getVolumetricFlowRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setVolumetricFlowRate(double volumetricFlowRate) {
-    this.volumetricFlowRate = volumetricFlowRate;
-  }
+    public void setVolumetricFlowRate(double volumetricFlowRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getNoiseLevel() {
-    return noiseLevel;
-  }
+    public double getNoiseLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setNoiseLevel(double noiseLevel) {
-    this.noiseLevel = noiseLevel;
-  }
+    public void setNoiseLevel(double noiseLevel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getCavitationIndex() {
-    return cavitationIndex;
-  }
+    public double getCavitationIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setCavitationIndex(double cavitationIndex) {
-    this.cavitationIndex = cavitationIndex;
-  }
+    public void setCavitationIndex(double cavitationIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public boolean isChoked() {
-    return isChoked;
-  }
+    public boolean isChoked() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setChoked(boolean isChoked) {
-    this.isChoked = isChoked;
-  }
+    public void setChoked(boolean isChoked) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

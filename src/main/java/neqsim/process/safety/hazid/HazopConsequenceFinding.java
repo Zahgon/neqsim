@@ -27,225 +27,164 @@ import neqsim.process.safety.hazid.HAZOPTemplate.Parameter;
  * @version 1.0
  */
 public final class HazopConsequenceFinding implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /**
-   * Deterministic verdict for a quantified deviation.
-   */
-  public enum Verdict {
-    /** The computed consequence stays within the supplied design limit. */
-    PASS,
-    /** The computed consequence breaches the supplied design limit. */
-    EXCEEDS,
-    /** The consequence could not be quantified from the available flowsheet state. */
-    NOT_EVALUATED
-  }
+    private static final long serialVersionUID = 1L;
 
-  private final String nodeId;
-  private final String unitName;
-  private final GuideWord guideWord;
-  private final Parameter parameter;
-  private final double computedValue;
-  private final double designLimit;
-  private final String valueUnit;
-  private final Verdict verdict;
-  private final String calculator;
-  private final String standardReference;
-  private final String message;
-  private final String limitBasis;
+    /**
+     * Deterministic verdict for a quantified deviation.
+     */
+    public enum Verdict {
 
-  /**
-   * Construct a quantified HAZOP consequence finding without an explicit limit basis. The limit basis defaults to
-   * {@code "not specified"}; prefer the
-   * {@linkplain #HazopConsequenceFinding(String, String, GuideWord, Parameter, double, double, String, Verdict, String, String, String, String)
-   * twelve-argument constructor} so the verdict carries an auditable explanation of which policy threshold was applied.
-   *
-   * @param nodeId the HAZOP node identifier, in the same format as {@link HAZOPTemplate#fromProcessSystem}
-   * @param unitName the name of the unit operation the finding relates to
-   * @param guideWord the HAZOP guide-word of the deviation
-   * @param parameter the HAZOP parameter of the deviation
-   * @param computedValue the consequence value computed from the flowsheet state; NaN when not evaluated
-   * @param designLimit the design limit the consequence was compared against; NaN when not evaluated
-   * @param valueUnit the unit of both the computed value and the design limit, for example "C"
-   * @param verdict the deterministic verdict
-   * @param calculator a short description of the NeqSim calculation that produced the value
-   * @param standardReference the governing standard reference, for example "API 617 / API 521"
-   * @param message a human-readable explanation of the finding
-   */
-  public HazopConsequenceFinding(String nodeId, String unitName, GuideWord guideWord, Parameter parameter,
-      double computedValue, double designLimit, String valueUnit, Verdict verdict, String calculator,
-      String standardReference, String message) {
-    this(nodeId, unitName, guideWord, parameter, computedValue, designLimit, valueUnit, verdict, calculator,
-        standardReference, message, "not specified");
-  }
+        /**
+         * The computed consequence stays within the supplied design limit.
+         */
+        PASS,
+        /**
+         * The computed consequence breaches the supplied design limit.
+         */
+        EXCEEDS,
+        /**
+         * The consequence could not be quantified from the available flowsheet state.
+         */
+        NOT_EVALUATED
+    }
 
-  /**
-   * Construct a quantified HAZOP consequence finding with an explicit limit basis.
-   *
-   * @param nodeId the HAZOP node identifier, in the same format as {@link HAZOPTemplate#fromProcessSystem}
-   * @param unitName the name of the unit operation the finding relates to
-   * @param guideWord the HAZOP guide-word of the deviation
-   * @param parameter the HAZOP parameter of the deviation
-   * @param computedValue the consequence value computed from the flowsheet state; NaN when not evaluated
-   * @param designLimit the design limit the consequence was compared against; NaN when not evaluated
-   * @param valueUnit the unit of both the computed value and the design limit, for example "C"
-   * @param verdict the deterministic verdict
-   * @param calculator a short description of the NeqSim calculation that produced the value
-   * @param standardReference the governing standard reference, for example "API 617 / API 521"
-   * @param message a human-readable explanation of the finding
-   * @param limitBasis an auditable explanation of where the design limit came from (default value, per-unit override,
-   * equipment data sheet, governing standard), so the green/red verdict is traceable
-   */
-  public HazopConsequenceFinding(String nodeId, String unitName, GuideWord guideWord, Parameter parameter,
-      double computedValue, double designLimit, String valueUnit, Verdict verdict, String calculator,
-      String standardReference, String message, String limitBasis) {
-    this.nodeId = nodeId;
-    this.unitName = unitName;
-    this.guideWord = guideWord;
-    this.parameter = parameter;
-    this.computedValue = computedValue;
-    this.designLimit = designLimit;
-    this.valueUnit = valueUnit;
-    this.verdict = verdict;
-    this.calculator = calculator;
-    this.standardReference = standardReference;
-    this.message = message;
-    this.limitBasis = limitBasis;
-  }
+    private final String nodeId;
 
-  /**
-   * Gets the HAZOP node identifier.
-   *
-   * @return the node identifier
-   */
-  public String getNodeId() {
-    return nodeId;
-  }
+    private final String unitName;
 
-  /**
-   * Gets the name of the unit operation the finding relates to.
-   *
-   * @return the unit name
-   */
-  public String getUnitName() {
-    return unitName;
-  }
+    private final GuideWord guideWord;
 
-  /**
-   * Gets the HAZOP guide-word of the deviation.
-   *
-   * @return the guide-word
-   */
-  public GuideWord getGuideWord() {
-    return guideWord;
-  }
+    private final Parameter parameter;
 
-  /**
-   * Gets the HAZOP parameter of the deviation.
-   *
-   * @return the parameter
-   */
-  public Parameter getParameter() {
-    return parameter;
-  }
+    private final double computedValue;
 
-  /**
-   * Gets the consequence value computed from the flowsheet state.
-   *
-   * @return the computed value, or NaN when the finding was not evaluated
-   */
-  public double getComputedValue() {
-    return computedValue;
-  }
+    private final double designLimit;
 
-  /**
-   * Gets the design limit the consequence was compared against.
-   *
-   * @return the design limit, or NaN when the finding was not evaluated
-   */
-  public double getDesignLimit() {
-    return designLimit;
-  }
+    private final String valueUnit;
 
-  /**
-   * Gets the unit of the computed value and design limit.
-   *
-   * @return the value unit, for example "C"
-   */
-  public String getValueUnit() {
-    return valueUnit;
-  }
+    private final Verdict verdict;
 
-  /**
-   * Gets the deterministic verdict.
-   *
-   * @return the verdict
-   */
-  public Verdict getVerdict() {
-    return verdict;
-  }
+    private final String calculator;
 
-  /**
-   * Indicates whether the computed consequence breaches the design limit.
-   *
-   * @return true if the verdict is {@link Verdict#EXCEEDS}
-   */
-  public boolean exceedsLimit() {
-    return verdict == Verdict.EXCEEDS;
-  }
+    private final String standardReference;
 
-  /**
-   * Gets the short description of the NeqSim calculation that produced the value.
-   *
-   * @return the calculator description
-   */
-  public String getCalculator() {
-    return calculator;
-  }
+    private final String message;
 
-  /**
-   * Gets the governing standard reference.
-   *
-   * @return the standard reference
-   */
-  public String getStandardReference() {
-    return standardReference;
-  }
+    private final String limitBasis;
 
-  /**
-   * Gets the human-readable explanation of the finding.
-   *
-   * @return the message
-   */
-  public String getMessage() {
-    return message;
-  }
+    /**
+     * Construct a quantified HAZOP consequence finding without an explicit limit basis. The limit basis defaults to
+     * {@code "not specified"}; prefer the
+     * {@linkplain #HazopConsequenceFinding(String, String, GuideWord, Parameter, double, double, String, Verdict, String, String, String, String)
+     * twelve-argument constructor} so the verdict carries an auditable explanation of which policy threshold was applied.
+     *
+     * @param nodeId the HAZOP node identifier, in the same format as {@link HAZOPTemplate#fromProcessSystem}
+     * @param unitName the name of the unit operation the finding relates to
+     * @param guideWord the HAZOP guide-word of the deviation
+     * @param parameter the HAZOP parameter of the deviation
+     * @param computedValue the consequence value computed from the flowsheet state; NaN when not evaluated
+     * @param designLimit the design limit the consequence was compared against; NaN when not evaluated
+     * @param valueUnit the unit of both the computed value and the design limit, for example "C"
+     * @param verdict the deterministic verdict
+     * @param calculator a short description of the NeqSim calculation that produced the value
+     * @param standardReference the governing standard reference, for example "API 617 / API 521"
+     * @param message a human-readable explanation of the finding
+     */
+    public HazopConsequenceFinding(String nodeId, String unitName, GuideWord guideWord, Parameter parameter, double computedValue, double designLimit, String valueUnit, Verdict verdict, String calculator, String standardReference, String message) {
+        this(nodeId, unitName, guideWord, parameter, computedValue, designLimit, valueUnit, verdict, calculator, standardReference, message, "not specified");
+    }
 
-  /**
-   * Gets the auditable basis for the design limit used in this finding.
-   *
-   * @return an explanation of where the design limit came from (default, per-unit override, data sheet, standard)
-   */
-  public String getLimitBasis() {
-    return limitBasis;
-  }
+    /**
+     * Construct a quantified HAZOP consequence finding with an explicit limit basis.
+     *
+     * @param nodeId the HAZOP node identifier, in the same format as {@link HAZOPTemplate#fromProcessSystem}
+     * @param unitName the name of the unit operation the finding relates to
+     * @param guideWord the HAZOP guide-word of the deviation
+     * @param parameter the HAZOP parameter of the deviation
+     * @param computedValue the consequence value computed from the flowsheet state; NaN when not evaluated
+     * @param designLimit the design limit the consequence was compared against; NaN when not evaluated
+     * @param valueUnit the unit of both the computed value and the design limit, for example "C"
+     * @param verdict the deterministic verdict
+     * @param calculator a short description of the NeqSim calculation that produced the value
+     * @param standardReference the governing standard reference, for example "API 617 / API 521"
+     * @param message a human-readable explanation of the finding
+     * @param limitBasis an auditable explanation of where the design limit came from (default value, per-unit override,
+     * equipment data sheet, governing standard), so the green/red verdict is traceable
+     */
+    public HazopConsequenceFinding(String nodeId, String unitName, GuideWord guideWord, Parameter parameter, double computedValue, double designLimit, String valueUnit, Verdict verdict, String calculator, String standardReference, String message, String limitBasis) {
+        this.nodeId = nodeId;
+        this.unitName = unitName;
+        this.guideWord = guideWord;
+        this.parameter = parameter;
+        this.computedValue = computedValue;
+        this.designLimit = designLimit;
+        this.valueUnit = valueUnit;
+        this.verdict = verdict;
+        this.calculator = calculator;
+        this.standardReference = standardReference;
+        this.message = message;
+        this.limitBasis = limitBasis;
+    }
 
-  /**
-   * Serialise this finding to a pretty-printed JSON object.
-   *
-   * @return JSON representation of the finding
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public String getNodeId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Render the finding as a single human-readable line.
-   *
-   * @return a one-line summary string
-   */
-  @Override
-  public String toString() {
-    return verdict + " | " + nodeId + " | " + guideWord + " " + parameter + " | " + message;
-  }
+    public String getUnitName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public GuideWord getGuideWord() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Parameter getParameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getComputedValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDesignLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getValueUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Verdict getVerdict() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean exceedsLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getCalculator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getStandardReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getLimitBasis() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -37,1133 +37,664 @@ import neqsim.process.equipment.pipeline.twophasepipe.numerics.ConservativeState
  */
 public class TwoFluidSection extends PipeSection {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  // ============ Geometry for two-fluid model ============
+    // ============ Geometry for two-fluid model ============
+    /**
+     * Gas wetted perimeter (m).
+     */
+    private double gasWettedPerimeter;
 
-  /** Gas wetted perimeter (m). */
-  private double gasWettedPerimeter;
+    /**
+     * Liquid wetted perimeter (m).
+     */
+    private double liquidWettedPerimeter;
 
-  /** Liquid wetted perimeter (m). */
-  private double liquidWettedPerimeter;
+    /**
+     * Interfacial width/perimeter (m).
+     */
+    private double interfacialWidth;
 
-  /** Interfacial width/perimeter (m). */
-  private double interfacialWidth;
+    /**
+     * Liquid level for stratified flow (m).
+     */
+    private double stratifiedLiquidLevel;
 
-  /** Liquid level for stratified flow (m). */
-  private double stratifiedLiquidLevel;
+    /**
+     * Gas hydraulic diameter (m).
+     */
+    private double gasHydraulicDiameter;
 
-  /** Gas hydraulic diameter (m). */
-  private double gasHydraulicDiameter;
+    /**
+     * Liquid hydraulic diameter (m).
+     */
+    private double liquidHydraulicDiameter;
 
-  /** Liquid hydraulic diameter (m). */
-  private double liquidHydraulicDiameter;
+    // ============ Shear stresses ============
+    /**
+     * Gas wall shear stress (Pa).
+     */
+    private double gasWallShear;
 
-  // ============ Shear stresses ============
+    /**
+     * Liquid wall shear stress (Pa).
+     */
+    private double liquidWallShear;
 
-  /** Gas wall shear stress (Pa). */
-  private double gasWallShear;
+    /**
+     * Interfacial shear stress (Pa). Positive = gas pushes liquid.
+     */
+    private double interfacialShear;
 
-  /** Liquid wall shear stress (Pa). */
-  private double liquidWallShear;
+    // ============ Source terms (per unit length) ============
+    /**
+     * Gas mass source (kg/(m·s)). From liquid evaporation.
+     */
+    private double gasMassSource;
 
-  /** Interfacial shear stress (Pa). Positive = gas pushes liquid. */
-  private double interfacialShear;
+    /**
+     * Liquid mass source (kg/(m·s)). From gas condensation.
+     */
+    private double liquidMassSource;
 
-  // ============ Source terms (per unit length) ============
+    /**
+     * Gas momentum source (N/m). Wall + interfacial + gravity.
+     */
+    private double gasMomentumSource;
 
-  /** Gas mass source (kg/(m·s)). From liquid evaporation. */
-  private double gasMassSource;
+    /**
+     * Liquid momentum source (N/m). Wall + interfacial + gravity.
+     */
+    private double liquidMomentumSource;
 
-  /** Liquid mass source (kg/(m·s)). From gas condensation. */
-  private double liquidMassSource;
+    /**
+     * Energy source (W/m). Heat transfer + friction work.
+     */
+    private double energySource;
 
-  /** Gas momentum source (N/m). Wall + interfacial + gravity. */
-  private double gasMomentumSource;
+    // ============ Conservative variables ============
+    /**
+     * Gas mass per unit length: α_g * ρ_g * A (kg/m).
+     */
+    private double gasMassPerLength;
 
-  /** Liquid momentum source (N/m). Wall + interfacial + gravity. */
-  private double liquidMomentumSource;
+    /**
+     * Liquid mass per unit length: α_L * ρ_L * A (kg/m).
+     */
+    private double liquidMassPerLength;
 
-  /** Energy source (W/m). Heat transfer + friction work. */
-  private double energySource;
+    /**
+     * Gas momentum per unit length: α_g * ρ_g * v_g * A (kg/s).
+     */
+    private double gasMomentumPerLength;
 
-  // ============ Conservative variables ============
+    /**
+     * Liquid momentum per unit length: α_L * ρ_L * v_L * A (kg/s).
+     */
+    private double liquidMomentumPerLength;
 
-  /** Gas mass per unit length: α_g * ρ_g * A (kg/m). */
-  private double gasMassPerLength;
+    /**
+     * Mixture energy per unit length: (α_g*ρ_g*E_g + α_L*ρ_L*E_L) * A (J/m).
+     */
+    private double energyPerLength;
 
-  /** Liquid mass per unit length: α_L * ρ_L * A (kg/m). */
-  private double liquidMassPerLength;
+    // ============ Three-phase support ============
+    /**
+     * Oil holdup within liquid phase (oil/(oil+water)).
+     */
+    private double oilFractionInLiquid = 1.0;
 
-  /** Gas momentum per unit length: α_g * ρ_g * v_g * A (kg/s). */
-  private double gasMomentumPerLength;
+    /**
+     * Water cut (water fraction of total liquid).
+     */
+    private double waterCut = 0.0;
 
-  /** Liquid momentum per unit length: α_L * ρ_L * v_L * A (kg/s). */
-  private double liquidMomentumPerLength;
+    /**
+     * Water holdup (fraction of pipe area). α_w
+     */
+    private double waterHoldup = 0.0;
 
-  /** Mixture energy per unit length: (α_g*ρ_g*E_g + α_L*ρ_L*E_L) * A (J/m). */
-  private double energyPerLength;
+    /**
+     * Oil holdup (fraction of pipe area). α_o = α_L - α_w
+     */
+    private double oilHoldup = 0.0;
 
-  // ============ Three-phase support ============
+    /**
+     * Water mass per unit length: α_w * ρ_w * A (kg/m).
+     */
+    private double waterMassPerLength = 0.0;
 
-  /** Oil holdup within liquid phase (oil/(oil+water)). */
-  private double oilFractionInLiquid = 1.0;
+    /**
+     * Oil mass per unit length: α_o * ρ_o * A (kg/m).
+     */
+    private double oilMassPerLength = 0.0;
 
-  /** Water cut (water fraction of total liquid). */
-  private double waterCut = 0.0;
+    /**
+     * Water momentum per unit length: α_w * ρ_w * v_w * A (kg/s).
+     */
+    private double waterMomentumPerLength = 0.0;
 
-  /** Water holdup (fraction of pipe area). α_w */
-  private double waterHoldup = 0.0;
+    /**
+     * Oil momentum per unit length: α_o * ρ_o * v_o * A (kg/s).
+     */
+    private double oilMomentumPerLength = 0.0;
 
-  /** Oil holdup (fraction of pipe area). α_o = α_L - α_w */
-  private double oilHoldup = 0.0;
+    /**
+     * Water velocity (m/s).
+     */
+    private double waterVelocity = 0.0;
 
-  /** Water mass per unit length: α_w * ρ_w * A (kg/m). */
-  private double waterMassPerLength = 0.0;
+    /**
+     * Oil velocity (m/s).
+     */
+    private double oilVelocity = 0.0;
 
-  /** Oil mass per unit length: α_o * ρ_o * A (kg/m). */
-  private double oilMassPerLength = 0.0;
+    /**
+     * Oil density (kg/m³).
+     */
+    private double oilDensity;
 
-  /** Water momentum per unit length: α_w * ρ_w * v_w * A (kg/s). */
-  private double waterMomentumPerLength = 0.0;
+    /**
+     * Water density (kg/m³).
+     */
+    private double waterDensity;
 
-  /** Oil momentum per unit length: α_o * ρ_o * v_o * A (kg/s). */
-  private double oilMomentumPerLength = 0.0;
+    /**
+     * Oil viscosity (Pa·s).
+     */
+    private double oilViscosity;
 
-  /** Water velocity (m/s). */
-  private double waterVelocity = 0.0;
+    /**
+     * Water viscosity (Pa·s).
+     */
+    private double waterViscosity;
 
-  /** Oil velocity (m/s). */
-  private double oilVelocity = 0.0;
+    // ============ Terrain tracking fields ============
+    /**
+     * Flag indicating terrain-induced slug is pending at this section.
+     */
+    private boolean terrainSlugPending = false;
 
-  /** Oil density (kg/m³). */
-  private double oilDensity;
+    /**
+     * Flag indicating severe slugging potential at this section (riser base).
+     */
+    private boolean severeSlugPotential = false;
 
-  /** Water density (kg/m³). */
-  private double waterDensity;
+    /**
+     * Accumulated liquid volume in low point (m³).
+     */
+    private double accumulatedLiquidVolume = 0.0;
 
-  /** Oil viscosity (Pa·s). */
-  private double oilViscosity;
+    /**
+     * Time since last terrain slug event (s).
+     */
+    private double timeSinceTerrainSlug = 0.0;
 
-  /** Water viscosity (Pa·s). */
-  private double waterViscosity;
+    // ============ Geometry calculator ============
+    private transient GeometryCalculator geometryCalc;
 
-  // ============ Terrain tracking fields ============
+    // ============ Oil-water flow regime detection ============
+    /**
+     * Oil-water interfacial tension (N/m). Defaults to typical crude-water value.
+     */
+    private double oilWaterInterfacialTension = 0.025;
 
-  /** Flag indicating terrain-induced slug is pending at this section. */
-  private boolean terrainSlugPending = false;
+    /**
+     * Oil-water flow regime detector (shared, transient).
+     */
+    private transient OilWaterFlowRegimeDetector oilWaterDetector;
 
-  /** Flag indicating severe slugging potential at this section (riser base). */
-  private boolean severeSlugPotential = false;
+    /**
+     * Current oil-water flow regime result (null until first detection).
+     */
+    private transient OilWaterResult oilWaterResult;
 
-  /** Accumulated liquid volume in low point (m³). */
-  private double accumulatedLiquidVolume = 0.0;
+    /**
+     * Liquid entrainment fraction in annular/mist flow.
+     */
+    private double entrainmentFraction = 0.0;
 
-  /** Time since last terrain slug event (s). */
-  private double timeSinceTerrainSlug = 0.0;
+    /**
+     * Characteristic entrained droplet diameter (m).
+     */
+    private double entrainedDropletDiameter = 0.0;
 
-  // ============ Geometry calculator ============
-  private transient GeometryCalculator geometryCalc;
+    /**
+     * Severe slugging stability number. Values below 1 indicate elevated risk.
+     */
+    private double severeSluggingNumber = Double.POSITIVE_INFINITY;
 
-  // ============ Oil-water flow regime detection ============
-
-  /** Oil-water interfacial tension (N/m). Defaults to typical crude-water value. */
-  private double oilWaterInterfacialTension = 0.025;
-
-  /** Oil-water flow regime detector (shared, transient). */
-  private transient OilWaterFlowRegimeDetector oilWaterDetector;
-
-  /** Current oil-water flow regime result (null until first detection). */
-  private transient OilWaterResult oilWaterResult;
-
-  /** Liquid entrainment fraction in annular/mist flow. */
-  private double entrainmentFraction = 0.0;
-
-  /** Characteristic entrained droplet diameter (m). */
-  private double entrainedDropletDiameter = 0.0;
-
-  /** Severe slugging stability number. Values below 1 indicate elevated risk. */
-  private double severeSluggingNumber = Double.POSITIVE_INFINITY;
-
-  /**
-   * Default constructor.
-   */
-  public TwoFluidSection() {
-  }
-
-  /**
-   * Constructor with geometry.
-   *
-   * @param position Position from inlet (m)
-   * @param length Segment length (m)
-   * @param diameter Pipe diameter (m)
-   * @param inclination Pipe inclination (radians)
-   */
-  public TwoFluidSection(double position, double length, double diameter, double inclination) {
-    super(position, length, diameter, inclination);
-  }
-
-  /**
-   * Create from existing PipeSection.
-   *
-   * @param base Base pipe section to copy from
-   * @return New TwoFluidSection with copied state
-   */
-  public static TwoFluidSection fromPipeSection(PipeSection base) {
-    TwoFluidSection section = new TwoFluidSection(base.getPosition(), base.getLength(), base.getDiameter(),
-        base.getInclination());
-
-    // Copy state
-    section.setPressure(base.getPressure());
-    section.setTemperature(base.getTemperature());
-    section.setGasHoldup(base.getGasHoldup());
-    section.setLiquidHoldup(base.getLiquidHoldup());
-    section.setGasVelocity(base.getGasVelocity());
-    section.setLiquidVelocity(base.getLiquidVelocity());
-    section.setGasDensity(base.getGasDensity());
-    section.setLiquidDensity(base.getLiquidDensity());
-    section.setGasViscosity(base.getGasViscosity());
-    section.setLiquidViscosity(base.getLiquidViscosity());
-    section.setGasSoundSpeed(base.getGasSoundSpeed());
-    section.setLiquidSoundSpeed(base.getLiquidSoundSpeed());
-    section.setSurfaceTension(base.getSurfaceTension());
-    section.setFlowRegime(base.getFlowRegime());
-    section.setElevation(base.getElevation());
-    section.setRoughness(base.getRoughness());
-
-    return section;
-  }
-
-  /**
-   * Update stratified flow geometry based on current liquid holdup.
-   */
-  public void updateStratifiedGeometry() {
-    if (geometryCalc == null) {
-      geometryCalc = new GeometryCalculator();
+    /**
+     * Default constructor.
+     */
+    public TwoFluidSection() {
     }
 
-    StratifiedGeometry geom = geometryCalc.calculateFromHoldup(getLiquidHoldup(), getDiameter());
-
-    this.stratifiedLiquidLevel = geom.liquidLevel;
-    this.gasWettedPerimeter = geom.gasWettedPerimeter;
-    this.liquidWettedPerimeter = geom.liquidWettedPerimeter;
-    this.interfacialWidth = geom.interfacialWidth;
-    this.gasHydraulicDiameter = geom.gasHydraulicDiameter;
-    this.liquidHydraulicDiameter = geom.liquidHydraulicDiameter;
-  }
-
-  /**
-   * Calculate conservative variables from primitive variables.
-   */
-  public void updateConservativeVariables() {
-    double A = getArea();
-    double alphaG = getGasHoldup();
-    double alphaL = getLiquidHoldup();
-    double rhoG = getGasDensity();
-    double rhoL = getLiquidDensity();
-    double vG = getGasVelocity();
-    double vL = getLiquidVelocity();
-
-    gasMassPerLength = alphaG * rhoG * A;
-    liquidMassPerLength = alphaL * rhoL * A;
-    gasMomentumPerLength = alphaG * rhoG * vG * A;
-    liquidMomentumPerLength = alphaL * rhoL * vL * A;
-
-    // For the 7-equation model, split liquid into oil and water using proper densities
-    // waterCut is the volume fraction of water in the liquid phase
-    if (waterCut > 0 && waterCut < 1.0) {
-      // Three-phase: use individual phase densities for mass calculation
-      // Volume fractions within total cross-section
-      double alphaO = alphaL * (1.0 - waterCut); // Oil holdup = liquid holdup * oil fraction
-      double alphaW = alphaL * waterCut; // Water holdup = liquid holdup * water fraction
-
-      // Use phase-specific densities for mass
-      double rhoO = (oilDensity > 100) ? oilDensity : rhoL;
-      double rhoW = (waterDensity > 100) ? waterDensity : 1000.0;
-
-      oilMassPerLength = alphaO * rhoO * A;
-      waterMassPerLength = alphaW * rhoW * A;
-
-      // Recalculate total liquid mass for consistency
-      liquidMassPerLength = oilMassPerLength + waterMassPerLength;
-
-      // Split momentum using volume fractions (same velocity assumption)
-      oilMomentumPerLength = oilMassPerLength * vL;
-      waterMomentumPerLength = waterMassPerLength * vL;
-      liquidMomentumPerLength = oilMomentumPerLength + waterMomentumPerLength;
-    } else {
-      // Two-phase: all liquid is oil (no water)
-      double rhoO = (oilDensity > 100) ? oilDensity : rhoL;
-      oilMassPerLength = alphaL * rhoO * A;
-      waterMassPerLength = 0;
-      oilMomentumPerLength = oilMassPerLength * vL;
-      waterMomentumPerLength = 0;
-      liquidMassPerLength = oilMassPerLength;
-      liquidMomentumPerLength = oilMomentumPerLength;
+    /**
+     * Constructor with geometry.
+     *
+     * @param position Position from inlet (m)
+     * @param length Segment length (m)
+     * @param diameter Pipe diameter (m)
+     * @param inclination Pipe inclination (radians)
+     */
+    public TwoFluidSection(double position, double length, double diameter, double inclination) {
+        super(position, length, diameter, inclination);
     }
 
-    // Total energy (internal + kinetic)
-    double eG = getGasEnthalpy() - getPressure() / rhoG + 0.5 * vG * vG; // Internal + kinetic
-    double eL = getLiquidEnthalpy() - getPressure() / rhoL + 0.5 * vL * vL;
-    energyPerLength = (alphaG * rhoG * eG + alphaL * rhoL * eL) * A;
-  }
-
-  /**
-   * Extract primitive variables from conservative variables.
-   *
-   * <p>
-   * This is the inverse operation of updateConservativeVariables. Requires equation of state evaluation for complete
-   * solution. Conservative positivity limiting is applied before converting to primitive variables.
-   * </p>
-   */
-  public void extractPrimitiveVariables() {
-    double A = getArea();
-
-    double[] conservativeState = getStateVector();
-    ConservativeStateLimiter.enforceThreePhaseMassPositivity(conservativeState, null);
-    setStateVector(conservativeState);
-    liquidMassPerLength = oilMassPerLength + waterMassPerLength;
-    liquidMomentumPerLength = oilMomentumPerLength + waterMomentumPerLength;
-
-    if (!Double.isFinite(energyPerLength)) {
-      energyPerLength = 0;
+    public static TwoFluidSection fromPipeSection(PipeSection base) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Extract holdups from mass per length
-    double rhoG = getGasDensity();
-    if (rhoG < 0.1)
-      rhoG = 1.0; // Minimum gas density
-
-    // Use individual phase densities for oil and water
-    double rhoO = oilDensity > 100 ? oilDensity : 700.0;
-    double rhoW = waterDensity > 100 ? waterDensity : 1000.0;
-
-    double alphaG = 0;
-    double alphaO = 0;
-    double alphaW = 0;
-
-    // Calculate holdups from conservative variables using consistent densities
-    if (A > 0 && rhoG > 0) {
-      alphaG = gasMassPerLength / (rhoG * A);
-    }
-    if (A > 0) {
-      alphaO = oilMassPerLength / (rhoO * A);
-      alphaW = waterMassPerLength / (rhoW * A);
+    public void updateStratifiedGeometry() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Clamp holdups to valid range
-    alphaG = Math.max(0, Math.min(1, alphaG));
-    alphaO = Math.max(0, Math.min(1, alphaO));
-    alphaW = Math.max(0, Math.min(1, alphaW));
-
-    // Total liquid holdup is sum of oil and water holdups
-    double alphaL = alphaO + alphaW;
-
-    // Calculate water cut from mass values BEFORE normalization to preserve ratio
-    double calculatedWaterCut = waterCut; // Keep existing as default
-    if (alphaL > 1e-10) {
-      calculatedWaterCut = alphaW / alphaL;
-    } else if (oilMassPerLength + waterMassPerLength > 1e-12) {
-      // Calculate from mass if holdups are too small
-      calculatedWaterCut = waterMassPerLength / (oilMassPerLength + waterMassPerLength);
-    }
-    // Clamp water cut to valid range with some margin
-    calculatedWaterCut = Math.max(0.001, Math.min(0.999, calculatedWaterCut));
-
-    // Normalize holdups to sum to 1
-    double total = alphaG + alphaL;
-    if (total > 1e-10) {
-      double scale = 1.0 / total;
-      alphaG *= scale;
-      alphaL *= scale;
-      // Redistribute liquid holdup between oil and water using preserved water cut
-      alphaW = alphaL * calculatedWaterCut;
-      alphaO = alphaL * (1.0 - calculatedWaterCut);
-    } else {
-      // Default to previous values
-      alphaG = getGasHoldup();
-      alphaL = getLiquidHoldup();
-      if (Double.isNaN(alphaG) || Double.isNaN(alphaL) || alphaG < 0 || alphaL < 0) {
-        alphaG = 0.5;
-        alphaL = 0.5;
-      }
-      // Split liquid according to preserved water cut
-      alphaW = alphaL * calculatedWaterCut;
-      alphaO = alphaL * (1.0 - calculatedWaterCut);
+    public void updateConservativeVariables() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Final validation - ensure no NaN
-    if (Double.isNaN(alphaG))
-      alphaG = 0.5;
-    if (Double.isNaN(alphaL))
-      alphaL = 0.5;
-    if (Double.isNaN(alphaO))
-      alphaO = alphaL * (1.0 - calculatedWaterCut);
-    if (Double.isNaN(alphaW))
-      alphaW = alphaL * calculatedWaterCut;
-
-    setGasHoldup(alphaG);
-    setLiquidHoldup(alphaL);
-    oilHoldup = alphaO;
-    waterHoldup = alphaW;
-
-    // Update water cut for consistency - use the preserved value
-    waterCut = calculatedWaterCut;
-    oilFractionInLiquid = 1.0 - waterCut;
-
-    // Extract velocities with stability guards
-    if (gasMassPerLength > 1e-12) {
-      double vG = gasMomentumPerLength / gasMassPerLength;
-      // Limit velocity to physical range
-      vG = Math.max(-100, Math.min(100, vG));
-      if (!Double.isNaN(vG)) {
-        setGasVelocity(vG);
-      }
-    }
-    if (liquidMassPerLength > 1e-12) {
-      double vL = liquidMomentumPerLength / liquidMassPerLength;
-      // Limit velocity to physical range
-      vL = Math.max(-50, Math.min(50, vL));
-      if (!Double.isNaN(vL)) {
-        setLiquidVelocity(vL);
-      }
+    public void extractPrimitiveVariables() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Update derived quantities
-    updateDerivedQuantities();
-  }
-
-  /**
-   * Get state vector for numerical integration (7-equation model with water-oil slip).
-   *
-   * @return Conservative state [gasMass, oilMass, waterMass, gasMom, oilMom, waterMom, energy]
-   */
-  public double[] getStateVector() {
-    return new double[] { gasMassPerLength, oilMassPerLength, waterMassPerLength, gasMomentumPerLength,
-        oilMomentumPerLength, waterMomentumPerLength, energyPerLength };
-  }
-
-  /**
-   * Set state from vector (7-equation model with water-oil slip).
-   *
-   * @param state Conservative state [gasMass, oilMass, waterMass, gasMom, oilMom, waterMom, energy]
-   */
-  public void setStateVector(double[] state) {
-    if (state.length >= 7) {
-      // Full 7-equation model with water-oil slip
-      gasMassPerLength = state[0];
-      oilMassPerLength = state[1];
-      waterMassPerLength = state[2];
-      liquidMassPerLength = oilMassPerLength + waterMassPerLength;
-      gasMomentumPerLength = state[3];
-      oilMomentumPerLength = state[4];
-      waterMomentumPerLength = state[5];
-      // Combined liquid momentum for compatibility
-      liquidMomentumPerLength = oilMomentumPerLength + waterMomentumPerLength;
-      energyPerLength = state[6];
-    } else if (state.length >= 6) {
-      // Legacy 6-equation model (combined liquid momentum)
-      gasMassPerLength = state[0];
-      oilMassPerLength = state[1];
-      waterMassPerLength = state[2];
-      liquidMassPerLength = oilMassPerLength + waterMassPerLength;
-      gasMomentumPerLength = state[3];
-      liquidMomentumPerLength = state[4];
-      // Split momentum proportionally to mass
-      double totalLiqMass = oilMassPerLength + waterMassPerLength;
-      if (totalLiqMass > 1e-10) {
-        oilMomentumPerLength = liquidMomentumPerLength * oilMassPerLength / totalLiqMass;
-        waterMomentumPerLength = liquidMomentumPerLength * waterMassPerLength / totalLiqMass;
-      }
-      energyPerLength = state[5];
-    } else if (state.length >= 5) {
-      // Legacy 5-variable state (no water separation)
-      gasMassPerLength = state[0];
-      liquidMassPerLength = state[1];
-      gasMomentumPerLength = state[2];
-      liquidMomentumPerLength = state[3];
-      energyPerLength = state[4];
-    }
-  }
-
-  /**
-   * Update water and oil holdups from conservative variables. Should be called after extractPrimitiveVariables if
-   * separate tracking is needed. Note: extractPrimitiveVariables now also sets oil/water holdups, so this is mainly for
-   * velocity extraction.
-   */
-  public void updateWaterOilHoldups() {
-    // Extract velocities from momenta (with slip)
-    if (oilMassPerLength > 1e-12) {
-      double vO = oilMomentumPerLength / oilMassPerLength;
-      vO = Math.max(-50, Math.min(50, vO)); // Clamp to physical range
-      if (!Double.isNaN(vO)) {
-        oilVelocity = vO;
-      }
-    }
-    if (waterMassPerLength > 1e-12) {
-      double vW = waterMomentumPerLength / waterMassPerLength;
-      vW = Math.max(-50, Math.min(50, vW)); // Clamp to physical range
-      if (!Double.isNaN(vW)) {
-        waterVelocity = vW;
-      }
-    }
-  }
-
-  /**
-   * Update conservative variables for water and oil separately.
-   */
-  public void updateWaterOilConservativeVariables() {
-    double A = getArea();
-
-    // Calculate water and oil mass per length from holdups
-    waterMassPerLength = waterHoldup * waterDensity * A;
-    oilMassPerLength = oilHoldup * oilDensity * A;
-
-    // Calculate water and oil momentum per length from velocities
-    waterMomentumPerLength = waterMassPerLength * waterVelocity;
-    oilMomentumPerLength = oilMassPerLength * oilVelocity;
-
-    // Combined liquid values
-    liquidMassPerLength = waterMassPerLength + oilMassPerLength;
-    liquidMomentumPerLength = waterMomentumPerLength + oilMomentumPerLength;
-  }
-
-  /**
-   * Calculate effective liquid properties for three-phase flow.
-   *
-   * <p>
-   * Uses the OilWaterFlowRegimeDetector to determine the oil-water configuration (stratified, dispersed O/W, dispersed
-   * W/O, dual dispersion) and calculates effective viscosity accordingly. Falls back to volume-weighted averages if
-   * detector cannot be used.
-   * </p>
-   */
-  public void updateThreePhaseProperties() {
-    if (waterCut > 0 && waterCut < 1 && waterDensity > 0 && oilDensity > 0) {
-      // Volume-weighted density (always valid regardless of regime)
-      double rhoL = oilFractionInLiquid * oilDensity + waterCut * waterDensity;
-      setLiquidDensity(rhoL);
-
-      // Use flow regime detector for physics-based viscosity and continuous phase
-      if (oilViscosity > 0 && waterViscosity > 0) {
-        double muL;
-        double vMix = getLiquidVelocity();
-
-        if (oilWaterDetector == null) {
-          oilWaterDetector = new OilWaterFlowRegimeDetector();
-        }
-
-        oilWaterResult = oilWaterDetector.detect(waterCut, vMix, oilDensity, waterDensity, oilViscosity, waterViscosity,
-            oilWaterInterfacialTension, getDiameter(), getInclination());
-
-        muL = oilWaterResult.effectiveViscosity;
-        setLiquidViscosity(muL);
-      }
-    } else if (waterCut >= 1.0 && waterDensity > 0 && waterViscosity > 0) {
-      // Pure water
-      setLiquidDensity(waterDensity);
-      setLiquidViscosity(waterViscosity);
-      oilWaterResult = null;
-    } else if (waterCut <= 0 && oilDensity > 0 && oilViscosity > 0) {
-      // Pure oil
-      setLiquidDensity(oilDensity);
-      setLiquidViscosity(oilViscosity);
-      oilWaterResult = null;
-    }
-  }
-
-  /**
-   * Calculate gravity force per unit length for each phase.
-   *
-   * @return [gasGravityForce, liquidGravityForce] in N/m
-   */
-  public double[] calcGravityForces() {
-    double g = 9.81;
-    double sinTheta = Math.sin(getInclination());
-    double A = getArea();
-
-    double Fg = -getGasHoldup() * getGasDensity() * g * A * sinTheta;
-    double Fl = -getLiquidHoldup() * getLiquidDensity() * g * A * sinTheta;
-
-    return new double[] { Fg, Fl };
-  }
-
-  // ============ Getters and Setters ============
-
-  public double getGasWettedPerimeter() {
-    return gasWettedPerimeter;
-  }
-
-  public void setGasWettedPerimeter(double gasWettedPerimeter) {
-    this.gasWettedPerimeter = gasWettedPerimeter;
-  }
-
-  public double getLiquidWettedPerimeter() {
-    return liquidWettedPerimeter;
-  }
-
-  public void setLiquidWettedPerimeter(double liquidWettedPerimeter) {
-    this.liquidWettedPerimeter = liquidWettedPerimeter;
-  }
-
-  public double getInterfacialWidth() {
-    return interfacialWidth;
-  }
-
-  public void setInterfacialWidth(double interfacialWidth) {
-    this.interfacialWidth = interfacialWidth;
-  }
-
-  public double getStratifiedLiquidLevel() {
-    return stratifiedLiquidLevel;
-  }
-
-  public void setStratifiedLiquidLevel(double stratifiedLiquidLevel) {
-    this.stratifiedLiquidLevel = stratifiedLiquidLevel;
-  }
-
-  public double getGasHydraulicDiameter() {
-    return gasHydraulicDiameter;
-  }
-
-  public void setGasHydraulicDiameter(double gasHydraulicDiameter) {
-    this.gasHydraulicDiameter = gasHydraulicDiameter;
-  }
-
-  public double getLiquidHydraulicDiameter() {
-    return liquidHydraulicDiameter;
-  }
-
-  public void setLiquidHydraulicDiameter(double liquidHydraulicDiameter) {
-    this.liquidHydraulicDiameter = liquidHydraulicDiameter;
-  }
-
-  public double getGasWallShear() {
-    return gasWallShear;
-  }
-
-  public void setGasWallShear(double gasWallShear) {
-    this.gasWallShear = gasWallShear;
-  }
-
-  public double getLiquidWallShear() {
-    return liquidWallShear;
-  }
-
-  public void setLiquidWallShear(double liquidWallShear) {
-    this.liquidWallShear = liquidWallShear;
-  }
-
-  public double getInterfacialShear() {
-    return interfacialShear;
-  }
-
-  public void setInterfacialShear(double interfacialShear) {
-    this.interfacialShear = interfacialShear;
-  }
-
-  /**
-   * Calculate the oil-water interfacial shear stress.
-   *
-   * <p>
-   * Models the shear between oil and water phases when they flow at different velocities. The friction factor depends
-   * on the oil-water flow regime detected by the {@link OilWaterFlowRegimeDetector}:
-   * </p>
-   * <ul>
-   * <li>Stratified: higher friction due to wavy interface (f_ow = 0.02)</li>
-   * <li>Dispersed: lower friction, dominated by emulsion viscosity (f_ow = 0.005)</li>
-   * <li>Dual dispersion / transition: intermediate friction (f_ow = 0.015)</li>
-   * </ul>
-   *
-   * @return Oil-water interfacial shear stress (Pa), positive when oil flows faster than water
-   */
-  public double calcOilWaterInterfacialShear() {
-    // Only relevant for three-phase flow
-    if (waterHoldup < 0.001 || oilHoldup < 0.001) {
-      return 0.0;
+    public double[] getStateVector() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Relative velocity between oil and water
-    double deltaV = oilVelocity - waterVelocity;
-
-    // If no significant slip, no shear
-    if (Math.abs(deltaV) < 0.001) {
-      return 0.0;
+    public void setStateVector(double[] state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Regime-dependent friction factor
-    double f_ow;
-    if (oilWaterResult != null) {
-      switch (oilWaterResult.regime) {
-      case STRATIFIED:
-      case STRATIFIED_WITH_MIXING:
-        f_ow = 0.02;
-        break;
-      case DISPERSED_OIL_IN_WATER:
-      case DISPERSED_WATER_IN_OIL:
-        f_ow = 0.005;
-        break;
-      case DUAL_DISPERSION:
-        f_ow = 0.015;
-        break;
-      default:
-        f_ow = 0.01;
-        break;
-      }
-    } else {
-      // Fallback when no regime detection available
-      f_ow = 0.01;
-      if (waterHoldup > 0.1 && oilHoldup > 0.1) {
-        f_ow = 0.02;
-      }
+    public void updateWaterOilHoldups() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Average density at interface
-    double rhoAvg = 0.5 * (oilDensity + waterDensity);
-
-    // Interfacial shear stress (Pa)
-    double tau_ow = f_ow * rhoAvg * Math.abs(deltaV) * deltaV / 2.0;
-
-    return tau_ow;
-  }
-
-  public double getGasMassSource() {
-    return gasMassSource;
-  }
-
-  public void setGasMassSource(double gasMassSource) {
-    this.gasMassSource = gasMassSource;
-  }
-
-  public double getLiquidMassSource() {
-    return liquidMassSource;
-  }
-
-  public void setLiquidMassSource(double liquidMassSource) {
-    this.liquidMassSource = liquidMassSource;
-  }
-
-  public double getGasMomentumSource() {
-    return gasMomentumSource;
-  }
-
-  public void setGasMomentumSource(double gasMomentumSource) {
-    this.gasMomentumSource = gasMomentumSource;
-  }
-
-  public double getLiquidMomentumSource() {
-    return liquidMomentumSource;
-  }
-
-  public void setLiquidMomentumSource(double liquidMomentumSource) {
-    this.liquidMomentumSource = liquidMomentumSource;
-  }
-
-  public double getEnergySource() {
-    return energySource;
-  }
-
-  public void setEnergySource(double energySource) {
-    this.energySource = energySource;
-  }
-
-  public double getGasMassPerLength() {
-    return gasMassPerLength;
-  }
-
-  public void setGasMassPerLength(double gasMassPerLength) {
-    this.gasMassPerLength = gasMassPerLength;
-  }
-
-  public double getLiquidMassPerLength() {
-    return liquidMassPerLength;
-  }
-
-  public void setLiquidMassPerLength(double liquidMassPerLength) {
-    this.liquidMassPerLength = liquidMassPerLength;
-  }
-
-  public double getGasMomentumPerLength() {
-    return gasMomentumPerLength;
-  }
-
-  public void setGasMomentumPerLength(double gasMomentumPerLength) {
-    this.gasMomentumPerLength = gasMomentumPerLength;
-  }
-
-  public double getLiquidMomentumPerLength() {
-    return liquidMomentumPerLength;
-  }
-
-  public void setLiquidMomentumPerLength(double liquidMomentumPerLength) {
-    this.liquidMomentumPerLength = liquidMomentumPerLength;
-  }
-
-  public double getEnergyPerLength() {
-    return energyPerLength;
-  }
-
-  public void setEnergyPerLength(double energyPerLength) {
-    this.energyPerLength = energyPerLength;
-  }
-
-  public double getOilFractionInLiquid() {
-    return oilFractionInLiquid;
-  }
-
-  public void setOilFractionInLiquid(double oilFractionInLiquid) {
-    this.oilFractionInLiquid = oilFractionInLiquid;
-  }
-
-  public double getWaterCut() {
-    return waterCut;
-  }
-
-  public void setWaterCut(double waterCut) {
-    this.waterCut = waterCut;
-    this.oilFractionInLiquid = 1.0 - waterCut;
-  }
-
-  public double getOilDensity() {
-    return oilDensity;
-  }
-
-  public void setOilDensity(double oilDensity) {
-    this.oilDensity = oilDensity;
-  }
-
-  public double getWaterDensity() {
-    return waterDensity;
-  }
-
-  public void setWaterDensity(double waterDensity) {
-    this.waterDensity = waterDensity;
-  }
-
-  public double getOilViscosity() {
-    return oilViscosity;
-  }
-
-  public void setOilViscosity(double oilViscosity) {
-    this.oilViscosity = oilViscosity;
-  }
-
-  public double getWaterViscosity() {
-    return waterViscosity;
-  }
-
-  public void setWaterViscosity(double waterViscosity) {
-    this.waterViscosity = waterViscosity;
-  }
-
-  public double getWaterHoldup() {
-    return waterHoldup;
-  }
-
-  public void setWaterHoldup(double waterHoldup) {
-    this.waterHoldup = waterHoldup;
-  }
-
-  public double getOilHoldup() {
-    return oilHoldup;
-  }
-
-  public void setOilHoldup(double oilHoldup) {
-    this.oilHoldup = oilHoldup;
-  }
-
-  /**
-   * Override getLiquidHoldup to return the total liquid holdup (oil + water).
-   *
-   * <p>
-   * In TwoFluidSection, the oil and water holdups are tracked separately. This override ensures that getLiquidHoldup()
-   * returns their sum for consistent behavior with LiquidAccumulationTracker and other components that depend on total
-   * liquid holdup.
-   * </p>
-   *
-   * @return Total liquid holdup (oil + water)
-   */
-  @Override
-  public double getLiquidHoldup() {
-    // Return sum of oil and water if they're being used
-    double totalLiq = oilHoldup + waterHoldup;
-    if (totalLiq > 1e-6) {
-      return totalLiq;
+    public void updateWaterOilConservativeVariables() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // Fall back to parent's value
-    return super.getLiquidHoldup();
-  }
 
-  /**
-   * Override setLiquidHoldup to also update oil and water holdups proportionally.
-   *
-   * <p>
-   * When the liquid holdup is changed (e.g., by LiquidAccumulationTracker), the oil and water holdups must be updated
-   * to maintain their relative proportions within the liquid phase.
-   * </p>
-   *
-   * @param liquidHoldup the new total liquid holdup
-   */
-  @Override
-  public void setLiquidHoldup(double liquidHoldup) {
-    double oldLiquidHoldup = getLiquidHoldup();
-    super.setLiquidHoldup(liquidHoldup);
-
-    // Update oil and water holdups proportionally
-    if (oldLiquidHoldup > 1e-10 && liquidHoldup > 1e-10) {
-      double scaleFactor = liquidHoldup / oldLiquidHoldup;
-      oilHoldup = oilHoldup * scaleFactor;
-      waterHoldup = waterHoldup * scaleFactor;
-
-      // Ensure they don't exceed the new liquid holdup
-      double totalLiqHoldup = oilHoldup + waterHoldup;
-      if (totalLiqHoldup > liquidHoldup + 1e-10) {
-        double norm = liquidHoldup / totalLiqHoldup;
-        oilHoldup *= norm;
-        waterHoldup *= norm;
-      }
-    } else if (liquidHoldup > 1e-10) {
-      // Old holdup was near zero - use water cut to distribute
-      oilHoldup = liquidHoldup * (1.0 - waterCut);
-      waterHoldup = liquidHoldup * waterCut;
-    } else {
-      // New holdup is near zero
-      oilHoldup = 0;
-      waterHoldup = 0;
+    public void updateThreePhaseProperties() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public double getWaterMassPerLength() {
-    return waterMassPerLength;
-  }
-
-  public void setWaterMassPerLength(double waterMassPerLength) {
-    this.waterMassPerLength = waterMassPerLength;
-  }
-
-  public double getOilMassPerLength() {
-    return oilMassPerLength;
-  }
-
-  public void setOilMassPerLength(double oilMassPerLength) {
-    this.oilMassPerLength = oilMassPerLength;
-  }
-
-  public double getWaterMomentumPerLength() {
-    return waterMomentumPerLength;
-  }
-
-  public void setWaterMomentumPerLength(double waterMomentumPerLength) {
-    this.waterMomentumPerLength = waterMomentumPerLength;
-  }
-
-  public double getOilMomentumPerLength() {
-    return oilMomentumPerLength;
-  }
-
-  public void setOilMomentumPerLength(double oilMomentumPerLength) {
-    this.oilMomentumPerLength = oilMomentumPerLength;
-  }
-
-  public double getWaterVelocity() {
-    return waterVelocity;
-  }
-
-  public void setWaterVelocity(double waterVelocity) {
-    this.waterVelocity = waterVelocity;
-  }
-
-  public double getOilVelocity() {
-    return oilVelocity;
-  }
-
-  public void setOilVelocity(double oilVelocity) {
-    this.oilVelocity = oilVelocity;
-  }
-
-  // ============ Terrain tracking getters/setters ============
-
-  /**
-   * Check if a terrain-induced slug is pending at this section.
-   *
-   * @return true if terrain slug is pending
-   */
-  public boolean isTerrainSlugPending() {
-    return terrainSlugPending;
-  }
-
-  /**
-   * Set terrain-induced slug pending flag.
-   *
-   * @param pending true if terrain slug is pending
-   */
-  public void setTerrainSlugPending(boolean pending) {
-    this.terrainSlugPending = pending;
-  }
-
-  /**
-   * Check if this section has severe slugging potential (typically riser base).
-   *
-   * @return true if severe slugging potential exists
-   */
-  public boolean isSevereSlugPotential() {
-    return severeSlugPotential;
-  }
-
-  /**
-   * Set severe slugging potential flag.
-   *
-   * @param potential true if severe slugging potential exists
-   */
-  public void setSevereSlugPotential(boolean potential) {
-    this.severeSlugPotential = potential;
-  }
-
-  /**
-   * Get accumulated liquid volume at this section (for low points).
-   *
-   * @return Accumulated liquid volume (m³)
-   */
-  @Override
-  public double getAccumulatedLiquidVolume() {
-    return accumulatedLiquidVolume;
-  }
-
-  /**
-   * Set accumulated liquid volume.
-   *
-   * @param volume Accumulated liquid volume (m³)
-   */
-  @Override
-  public void setAccumulatedLiquidVolume(double volume) {
-    this.accumulatedLiquidVolume = Math.max(0, volume);
-  }
-
-  /**
-   * Get time since last terrain slug event at this section.
-   *
-   * @return Time since last terrain slug (s)
-   */
-  public double getTimeSinceTerrainSlug() {
-    return timeSinceTerrainSlug;
-  }
-
-  /**
-   * Set time since last terrain slug event.
-   *
-   * @param time Time since last terrain slug (s)
-   */
-  public void setTimeSinceTerrainSlug(double time) {
-    this.timeSinceTerrainSlug = Math.max(0, time);
-  }
-
-  @Override
-  public TwoFluidSection clone() {
-    TwoFluidSection copy = (TwoFluidSection) super.clone();
-    // Deep copy transient fields
-    copy.geometryCalc = null; // Will be recreated on demand
-    copy.oilWaterDetector = null; // Will be recreated on demand
-    copy.oilWaterResult = null; // Will be recomputed
-    return copy;
-  }
-
-  // ============ Oil-water flow regime getters/setters ============
-
-  /**
-   * Get the oil-water interfacial tension.
-   *
-   * @return oil-water interfacial tension (N/m)
-   */
-  public double getOilWaterInterfacialTension() {
-    return oilWaterInterfacialTension;
-  }
-
-  /**
-   * Set the oil-water interfacial tension.
-   *
-   * @param sigma oil-water interfacial tension (N/m)
-   */
-  public void setOilWaterInterfacialTension(double sigma) {
-    this.oilWaterInterfacialTension = sigma;
-  }
-
-  /**
-   * Get the current oil-water flow regime.
-   *
-   * @return the detected oil-water flow regime, or null if not yet computed
-   */
-  public OilWaterFlowRegime getOilWaterFlowRegime() {
-    return oilWaterResult != null ? oilWaterResult.regime : null;
-  }
-
-  /**
-   * Get the full oil-water detection result including effective viscosity, inversion point, etc.
-   *
-   * @return the oil-water detection result, or null if not yet computed
-   */
-  public OilWaterResult getOilWaterResult() {
-    return oilWaterResult;
-  }
-
-  /**
-   * Check if water wets the pipe wall at this section (corrosion concern).
-   *
-   * @return true if water is expected to wet the pipe wall
-   */
-  public boolean isWaterWetting() {
-    return oilWaterResult != null ? oilWaterResult.waterWetting : (waterCut > 0.5);
-  }
-
-  /**
-   * Check if there is risk of water dropout at this section.
-   *
-   * @return true if water dropout risk is detected
-   */
-  public boolean isWaterDropoutRisk() {
-    return oilWaterResult != null ? oilWaterResult.waterDropoutRisk : false;
-  }
-
-  public double getEntrainmentFraction() {
-    return entrainmentFraction;
-  }
-
-  public void setEntrainmentFraction(double entrainmentFraction) {
-    this.entrainmentFraction = Math.max(0.0, Math.min(1.0, entrainmentFraction));
-  }
-
-  public double getEntrainedDropletDiameter() {
-    return entrainedDropletDiameter;
-  }
-
-  public void setEntrainedDropletDiameter(double entrainedDropletDiameter) {
-    this.entrainedDropletDiameter = Math.max(0.0, entrainedDropletDiameter);
-  }
-
-  public double getSevereSluggingNumber() {
-    return severeSluggingNumber;
-  }
-
-  public void setSevereSluggingNumber(double severeSluggingNumber) {
-    this.severeSluggingNumber = Double.isFinite(severeSluggingNumber) ? severeSluggingNumber : Double.POSITIVE_INFINITY;
-  }
-
-  /**
-   * Get the OilWaterFlowRegimeDetector used by this section. Creates one lazily if needed.
-   *
-   * @return the oil-water flow regime detector
-   */
-  public OilWaterFlowRegimeDetector getOilWaterDetector() {
-    if (oilWaterDetector == null) {
-      oilWaterDetector = new OilWaterFlowRegimeDetector();
+    public double[] calcGravityForces() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return oilWaterDetector;
-  }
 
-  /**
-   * Set a custom OilWaterFlowRegimeDetector (e.g., with tuned Hinze/inversion parameters).
-   *
-   * @param detector the oil-water flow regime detector to use
-   */
-  public void setOilWaterDetector(OilWaterFlowRegimeDetector detector) {
-    this.oilWaterDetector = detector;
-  }
+    // ============ Getters and Setters ============
+    public double getGasWettedPerimeter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasWettedPerimeter(double gasWettedPerimeter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidWettedPerimeter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidWettedPerimeter(double liquidWettedPerimeter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInterfacialWidth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInterfacialWidth(double interfacialWidth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getStratifiedLiquidLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStratifiedLiquidLevel(double stratifiedLiquidLevel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasHydraulicDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasHydraulicDiameter(double gasHydraulicDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidHydraulicDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidHydraulicDiameter(double liquidHydraulicDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasWallShear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasWallShear(double gasWallShear) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidWallShear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidWallShear(double liquidWallShear) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInterfacialShear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInterfacialShear(double interfacialShear) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double calcOilWaterInterfacialShear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasMassSource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasMassSource(double gasMassSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidMassSource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidMassSource(double liquidMassSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasMomentumSource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasMomentumSource(double gasMomentumSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidMomentumSource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidMomentumSource(double liquidMomentumSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEnergySource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEnergySource(double energySource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasMassPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasMassPerLength(double gasMassPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidMassPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidMassPerLength(double liquidMassPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasMomentumPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasMomentumPerLength(double gasMomentumPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLiquidMomentumPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLiquidMomentumPerLength(double liquidMomentumPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEnergyPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEnergyPerLength(double energyPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilFractionInLiquid() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilFractionInLiquid(double oilFractionInLiquid) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterCut() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaterCut(double waterCut) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilDensity(double oilDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaterDensity(double waterDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilViscosity(double oilViscosity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaterViscosity(double waterViscosity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaterHoldup(double waterHoldup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilHoldup(double oilHoldup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getLiquidHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setLiquidHoldup(double liquidHoldup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterMassPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaterMassPerLength(double waterMassPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilMassPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilMassPerLength(double oilMassPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterMomentumPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaterMomentumPerLength(double waterMomentumPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilMomentumPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilMomentumPerLength(double oilMomentumPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWaterVelocity(double waterVelocity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilVelocity(double oilVelocity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============ Terrain tracking getters/setters ============
+    public boolean isTerrainSlugPending() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTerrainSlugPending(boolean pending) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSevereSlugPotential() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSevereSlugPotential(boolean potential) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getAccumulatedLiquidVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setAccumulatedLiquidVolume(double volume) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTimeSinceTerrainSlug() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTimeSinceTerrainSlug(double time) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public TwoFluidSection clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============ Oil-water flow regime getters/setters ============
+    public double getOilWaterInterfacialTension() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilWaterInterfacialTension(double sigma) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public OilWaterFlowRegime getOilWaterFlowRegime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public OilWaterResult getOilWaterResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isWaterWetting() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isWaterDropoutRisk() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEntrainmentFraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEntrainmentFraction(double entrainmentFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEntrainedDropletDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEntrainedDropletDiameter(double entrainedDropletDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSevereSluggingNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSevereSluggingNumber(double severeSluggingNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public OilWaterFlowRegimeDetector getOilWaterDetector() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilWaterDetector(OilWaterFlowRegimeDetector detector) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

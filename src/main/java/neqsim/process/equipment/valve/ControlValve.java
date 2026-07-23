@@ -33,38 +33,33 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public class ControlValve extends ThrottlingValve {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for ControlValve.
-   *
-   * @param name name of the control valve
-   */
-  public ControlValve(String name) {
-    super(name);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for ControlValve.
-   *
-   * @param name name of the control valve
-   * @param inStream inlet stream
-   */
-  public ControlValve(String name, StreamInterface inStream) {
-    super(name, inStream);
-  }
+    /**
+     * Constructor for ControlValve.
+     *
+     * @param name name of the control valve
+     */
+    public ControlValve(String name) {
+        super(name);
+    }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Returns a string representation specific to control valves.
-   * </p>
-   */
-  @Override
-  public String toString() {
-    return String.format("%s [Control Valve] - Opening: %.1f%%, Cv: %.1f", getName(), getPercentValveOpening(),
-        getCv());
-  }
+    /**
+     * Constructor for ControlValve.
+     *
+     * @param name name of the control valve
+     * @param inStream inlet stream
+     */
+    public ControlValve(String name, StreamInterface inStream) {
+        super(name, inStream);
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

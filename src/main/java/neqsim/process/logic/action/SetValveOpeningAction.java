@@ -10,56 +10,45 @@ import neqsim.process.logic.LogicAction;
  * @version 1.0
  */
 public class SetValveOpeningAction implements LogicAction {
-  private final ThrottlingValve valve;
-  private final double targetOpening;
-  private boolean executed = false;
 
-  /**
-   * Creates a set valve opening action.
-   *
-   * @param valve valve to control
-   * @param targetOpening target opening percentage (0-100)
-   */
-  public SetValveOpeningAction(ThrottlingValve valve, double targetOpening) {
-    this.valve = valve;
-    this.targetOpening = Math.max(0.0, Math.min(100.0, targetOpening));
-  }
+    private final ThrottlingValve valve;
 
-  @Override
-  public void execute() {
-    if (!executed) {
-      valve.setPercentValveOpening(targetOpening);
-      executed = true;
-    }
-  }
+    private final double targetOpening;
 
-  @Override
-  public String getDescription() {
-    return String.format("Set valve %s to %.1f%% opening", valve.getName(), targetOpening);
-  }
+    private boolean executed = false;
 
-  @Override
-  public boolean isComplete() {
-    if (!executed) {
-      return false;
+    /**
+     * Creates a set valve opening action.
+     *
+     * @param valve valve to control
+     * @param targetOpening target opening percentage (0-100)
+     */
+    public SetValveOpeningAction(ThrottlingValve valve, double targetOpening) {
+        this.valve = valve;
+        this.targetOpening = Math.max(0.0, Math.min(100.0, targetOpening));
     }
 
-    // Consider complete when within 1% of target
-    double currentOpening = valve.getPercentValveOpening();
-    return Math.abs(currentOpening - targetOpening) <= 1.0;
-  }
+    @Override
+    public void execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getTargetName() {
-    return valve.getName();
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the target opening percentage.
-   *
-   * @return target opening (0-100)
-   */
-  public double getTargetOpening() {
-    return targetOpening;
-  }
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getTargetName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTargetOpening() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

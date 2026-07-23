@@ -21,70 +21,49 @@ import neqsim.process.instrumentdesign.InstrumentSpecification;
  * @version 1.0
  */
 public class ValveInstrumentDesign extends InstrumentDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Whether this is a safety/ESD valve (adds solenoid and limit switches). */
-  private boolean safetyValve = false;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Constructor for ValveInstrumentDesign.
-   *
-   * @param processEquipment the valve equipment
-   */
-  public ValveInstrumentDesign(ProcessEquipmentInterface processEquipment) {
-    super(processEquipment);
-    autoDetectSafetyValve(processEquipment);
-  }
+    /**
+     * Whether this is a safety/ESD valve (adds solenoid and limit switches).
+     */
+    private boolean safetyValve = false;
 
-  /**
-   * Auto-detect if valve is an ESD/safety valve.
-   *
-   * @param equipment the equipment
-   */
-  private void autoDetectSafetyValve(ProcessEquipmentInterface equipment) {
-    String className = equipment.getClass().getSimpleName();
-    if ("ESDValve".equals(className) || "HIPPSValve".equals(className) || "BlowdownValve".equals(className)) {
-      this.safetyValve = true;
+    /**
+     * Constructor for ValveInstrumentDesign.
+     *
+     * @param processEquipment the valve equipment
+     */
+    public ValveInstrumentDesign(ProcessEquipmentInterface processEquipment) {
+        super(processEquipment);
+        autoDetectSafetyValve(processEquipment);
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    super.calcDesign();
-
-    // === Position feedback ===
-    getInstrumentList().add(new InstrumentSpecification("ZT", "Valve Position", 0.0, 100.0, "%", "AI"));
-
-    // === Positioner output (control signal to valve) ===
-    getInstrumentList().add(new InstrumentSpecification("ZC", "Valve Positioner Output", 0.0, 100.0, "%", "AO"));
-
-    if (safetyValve) {
-      // === Solenoid valve (trip) ===
-      getInstrumentList().add(new InstrumentSpecification("XV", "Trip Solenoid", "DO", getDefaultSilLevel()));
-
-      // === Limit switches ===
-      getInstrumentList().add(new InstrumentSpecification("ZSO", "Open Limit Switch", "DI", 0));
-      getInstrumentList().add(new InstrumentSpecification("ZSC", "Closed Limit Switch", "DI", 0));
+    /**
+     * Auto-detect if valve is an ESD/safety valve.
+     *
+     * @param equipment the equipment
+     */
+    private void autoDetectSafetyValve(ProcessEquipmentInterface equipment) {
+        String className = equipment.getClass().getSimpleName();
+        if ("ESDValve".equals(className) || "HIPPSValve".equals(className) || "BlowdownValve".equals(className)) {
+            this.safetyValve = true;
+        }
     }
-  }
 
-  /**
-   * Check if this is a safety valve.
-   *
-   * @return true if safety/ESD valve
-   */
-  public boolean isSafetyValve() {
-    return safetyValve;
-  }
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether this is a safety valve.
-   *
-   * @param safetyValve true for safety/ESD valve
-   */
-  public void setSafetyValve(boolean safetyValve) {
-    this.safetyValve = safetyValve;
-  }
+    public boolean isSafetyValve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSafetyValve(boolean safetyValve) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -11,96 +11,64 @@ import org.apache.logging.log4j.Logger;
  * @version $Id: $Id
  */
 public class EnergyStream implements java.io.Serializable, Cloneable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(EnergyStream.class);
-  private String name = "";
 
-  private double duty = 0.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for EnergyStream.
-   */
-  public EnergyStream() {
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(EnergyStream.class);
 
-  /**
-   * Constructor for EnergyStream.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public EnergyStream(String name) {
-    this.name = name;
-  }
+    private String name = "";
 
-  /** {@inheritDoc} */
-  @Override
-  public EnergyStream clone() {
-    EnergyStream clonedStream = null;
-    try {
-      clonedStream = (EnergyStream) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    private double duty = 0.0;
+
+    /**
+     * Constructor for EnergyStream.
+     */
+    public EnergyStream() {
     }
-    return clonedStream;
-  }
 
-  /**
-   * Getter for the field <code>duty</code>.
-   *
-   * @return a double
-   */
-  public double getDuty() {
-    return duty;
-  }
-
-  /**
-   * Setter for the field <code>duty</code>.
-   *
-   * @param duty a double
-   */
-  public void setDuty(double duty) {
-    this.duty = duty;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode() {
-    return Objects.hashCode(duty);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
+    /**
+     * Constructor for EnergyStream.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public EnergyStream(String name) {
+        this.name = name;
     }
-    if (obj == null) {
-      return false;
-    }
-    if (getClass() != obj.getClass()) {
-      return false;
-    }
-    EnergyStream other = (EnergyStream) obj;
-    return Double.doubleToLongBits(duty) == Double.doubleToLongBits(other.duty);
-  }
 
-  /**
-   * Getter for the field <code>name</code>.
-   *
-   * @return a {@link java.lang.String} object
-   */
-  public String getName() {
-    return name;
-  }
+    @Override
+    public EnergyStream clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>name</code>.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public void setName(String name) {
-    this.name = name;
-  }
+    public double getDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDuty(double duty) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

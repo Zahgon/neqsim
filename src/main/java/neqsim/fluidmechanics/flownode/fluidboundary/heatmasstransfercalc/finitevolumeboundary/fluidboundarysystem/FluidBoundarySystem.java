@@ -12,87 +12,83 @@ import neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.finitev
  * @version $Id: $Id
  */
 public class FluidBoundarySystem implements FluidBoundarySystemInterface {
-  protected FluidBoundaryInterface boundary;
-  protected int numberOfNodes = 10;
-  protected double filmThickness = 0.01;
-  protected FluidBoundaryNodeInterface[] nodes;
-  protected boolean reactive = false;
-  protected FluidBoundarySolverInterface solver;
 
-  /**
-   * Constructor for FluidBoundarySystem.
-   */
-  public FluidBoundarySystem() {
-  }
+    protected FluidBoundaryInterface boundary;
 
-  /**
-   * Constructor for FluidBoundarySystem.
-   *
-   * @param boundary a {@link neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.FluidBoundaryInterface}
-   * object
-   */
-  public FluidBoundarySystem(FluidBoundaryInterface boundary) {
-    this.boundary = boundary;
-    reactive = false;
-  }
+    protected int numberOfNodes = 10;
 
-  /** {@inheritDoc} */
-  @Override
-  public void addBoundary(FluidBoundaryInterface boundary) {
-    this.boundary = boundary;
-  }
+    protected double filmThickness = 0.01;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setNumberOfNodes(int nodes) {
-    this.numberOfNodes = nodes;
-  }
+    protected FluidBoundaryNodeInterface[] nodes;
 
-  /** {@inheritDoc} */
-  @Override
-  public int getNumberOfNodes() {
-    return numberOfNodes;
-  }
+    protected boolean reactive = false;
 
-  /** {@inheritDoc} */
-  @Override
-  public FluidBoundaryNodeInterface getNode(int i) {
-    return nodes[i];
-  }
+    protected FluidBoundarySolverInterface solver;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setFilmThickness(double filmThickness) {
-    this.filmThickness = filmThickness;
-  }
+    /**
+     * Constructor for FluidBoundarySystem.
+     */
+    public FluidBoundarySystem() {
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getNodeLength() {
-    return this.filmThickness / this.numberOfNodes;
-  }
+    /**
+     * Constructor for FluidBoundarySystem.
+     *
+     * @param boundary a {@link neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.FluidBoundaryInterface}
+     * object
+     */
+    public FluidBoundarySystem(FluidBoundaryInterface boundary) {
+        this.boundary = boundary;
+        reactive = false;
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getFilmThickness() {
-    return filmThickness;
-  }
+    @Override
+    public void addBoundary(FluidBoundaryInterface boundary) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public FluidBoundaryInterface getFluidBoundary() {
-    return boundary;
-  }
+    @Override
+    public void setNumberOfNodes(int nodes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void createSystem() {
-  }
+    @Override
+    public int getNumberOfNodes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void solve() {
-    solver = new FluidBoundarySolver(this, reactive);
-    solver.solve();
-  }
+    @Override
+    public FluidBoundaryNodeInterface getNode(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setFilmThickness(double filmThickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getNodeLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getFilmThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public FluidBoundaryInterface getFluidBoundary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void createSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void solve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

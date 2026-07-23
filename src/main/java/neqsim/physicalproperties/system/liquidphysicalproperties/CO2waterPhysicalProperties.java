@@ -16,37 +16,34 @@ import neqsim.thermo.phase.PhaseInterface;
  * @version $Id: $Id
  */
 public class CO2waterPhysicalProperties extends PhysicalProperties {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(CO2waterPhysicalProperties.class);
 
-  /**
-   * Constructor for CO2waterPhysicalProperties.
-   *
-   * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
-   * @param binaryDiffusionCoefficientMethod a int
-   * @param multicomponentDiffusionMethod a int
-   */
-  public CO2waterPhysicalProperties(PhaseInterface phase, int binaryDiffusionCoefficientMethod,
-      int multicomponentDiffusionMethod) {
-    super(phase, binaryDiffusionCoefficientMethod, multicomponentDiffusionMethod);
-    conductivityCalc = new FilippovConductivityMethod(this);
-    viscosityCalc = new Viscosity(this);
-    diffusivityCalc = new CO2water(this);
-    densityCalc = new Density(this);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public CO2waterPhysicalProperties clone() {
-    CO2waterPhysicalProperties properties = null;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(CO2waterPhysicalProperties.class);
 
-    try {
-      properties = (CO2waterPhysicalProperties) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for CO2waterPhysicalProperties.
+     *
+     * @param phase a {@link neqsim.thermo.phase.PhaseInterface} object
+     * @param binaryDiffusionCoefficientMethod a int
+     * @param multicomponentDiffusionMethod a int
+     */
+    public CO2waterPhysicalProperties(PhaseInterface phase, int binaryDiffusionCoefficientMethod, int multicomponentDiffusionMethod) {
+        super(phase, binaryDiffusionCoefficientMethod, multicomponentDiffusionMethod);
+        conductivityCalc = new FilippovConductivityMethod(this);
+        viscosityCalc = new Viscosity(this);
+        diffusivityCalc = new CO2water(this);
+        densityCalc = new Density(this);
     }
-    return properties;
-  }
+
+    @Override
+    public CO2waterPhysicalProperties clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

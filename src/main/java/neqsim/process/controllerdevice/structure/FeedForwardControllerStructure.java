@@ -10,61 +10,51 @@ import neqsim.process.measurementdevice.MeasurementDeviceInterface;
  * @author esol
  */
 public class FeedForwardControllerStructure implements ControlStructureInterface {
-  private static final long serialVersionUID = 1000;
 
-  private final ControllerDeviceInterface feedbackController;
-  private final MeasurementDeviceInterface disturbanceMeasurement;
-  private double feedForwardGain = 0.0;
-  private double output = 0.0;
-  private boolean isActive = true;
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Create a feed-forward control structure.
-   *
-   * @param feedbackController feedback controller
-   * @param disturbanceMeasurement measurement providing disturbance signal
-   */
-  public FeedForwardControllerStructure(ControllerDeviceInterface feedbackController,
-      MeasurementDeviceInterface disturbanceMeasurement) {
-    this.feedbackController = feedbackController;
-    this.disturbanceMeasurement = disturbanceMeasurement;
-  }
+    private final ControllerDeviceInterface feedbackController;
 
-  /**
-   * Set gain for feed-forward contribution.
-   *
-   * @param gain feed-forward gain
-   */
-  public void setFeedForwardGain(double gain) {
-    this.feedForwardGain = gain;
-  }
+    private final MeasurementDeviceInterface disturbanceMeasurement;
 
-  /** {@inheritDoc} */
-  @Override
-  public void runTransient(double dt) {
-    if (!isActive) {
-      return;
+    private double feedForwardGain = 0.0;
+
+    private double output = 0.0;
+
+    private boolean isActive = true;
+
+    /**
+     * Create a feed-forward control structure.
+     *
+     * @param feedbackController feedback controller
+     * @param disturbanceMeasurement measurement providing disturbance signal
+     */
+    public FeedForwardControllerStructure(ControllerDeviceInterface feedbackController, MeasurementDeviceInterface disturbanceMeasurement) {
+        this.feedbackController = feedbackController;
+        this.disturbanceMeasurement = disturbanceMeasurement;
     }
 
-    feedbackController.runTransient(feedbackController.getResponse(), dt);
-    output = feedbackController.getResponse() + feedForwardGain * disturbanceMeasurement.getMeasuredValue();
-  }
+    public void setFeedForwardGain(double gain) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getOutput() {
-    return output;
-  }
+    @Override
+    public void runTransient(double dt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setActive(boolean isActive) {
-    this.isActive = isActive;
-  }
+    @Override
+    public double getOutput() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isActive() {
-    return isActive;
-  }
+    @Override
+    public void setActive(boolean isActive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

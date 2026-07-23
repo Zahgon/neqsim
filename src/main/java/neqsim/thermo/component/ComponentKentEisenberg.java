@@ -9,38 +9,26 @@ import neqsim.thermo.phase.PhaseInterface;
  * @version $Id: $Id
  */
 public class ComponentKentEisenberg extends ComponentGeNRTL {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for ComponentKentEisenberg.
-   *
-   * @param name Name of component.
-   * @param moles Total number of moles of component.
-   * @param molesInPhase Number of moles in phase.
-   * @param compIndex Index number of component in phase object component array.
-   */
-  public ComponentKentEisenberg(String name, double moles, double molesInPhase, int compIndex) {
-    super(name, moles, molesInPhase, compIndex);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  @Override
-  public double fugcoef(PhaseInterface phase) {
-    double gamma = 1.0;
-    if (referenceStateType.equals("solvent")) {
-      fugacityCoefficient = gamma * getAntoineVaporPressure(phase.getTemperature()) / phase.getPressure();
-      gammaRefCor = gamma;
-    } else {
-      double activinf = 1.0;
-      if (ionicCharge == 0) {
-        fugacityCoefficient = activinf * getHenryCoef(phase.getTemperature()) / phase.getPressure();
-      } else {
-        fugacityCoefficient = 1e8;
-      }
-      gammaRefCor = activinf;
+    /**
+     * Constructor for ComponentKentEisenberg.
+     *
+     * @param name Name of component.
+     * @param moles Total number of moles of component.
+     * @param molesInPhase Number of moles in phase.
+     * @param compIndex Index number of component in phase object component array.
+     */
+    public ComponentKentEisenberg(String name, double moles, double molesInPhase, int compIndex) {
+        super(name, moles, molesInPhase, compIndex);
     }
 
-    return fugacityCoefficient;
-  }
+    @Override
+    public double fugcoef(PhaseInterface phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

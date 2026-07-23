@@ -37,955 +37,395 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  */
 public class Mixer extends ProcessEquipmentBaseClass implements MixerInterface, CapacityConstrainedEquipment {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(Mixer.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** Mechanical design for the mixer. */
-  private MixerMechanicalDesign mechanicalDesign;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(Mixer.class);
 
-  /** Mixer capacity constraints map. */
-  private java.util.Map<String, neqsim.process.equipment.capacity.CapacityConstraint> mixerCapacityConstraints = new java.util.LinkedHashMap<String, neqsim.process.equipment.capacity.CapacityConstraint>();
+    /**
+     * Mechanical design for the mixer.
+     */
+    private MixerMechanicalDesign mechanicalDesign;
 
-  /** Whether capacity analysis is enabled. */
-  private boolean mixerCapacityAnalysisEnabled = false;
+    /**
+     * Mixer capacity constraints map.
+     */
+    private java.util.Map<String, neqsim.process.equipment.capacity.CapacityConstraint> mixerCapacityConstraints = new java.util.LinkedHashMap<String, neqsim.process.equipment.capacity.CapacityConstraint>();
 
-  /** Design pressure drop [bar]. */
-  private double designPressureDrop = 0.1;
+    /**
+     * Whether capacity analysis is enabled.
+     */
+    private boolean mixerCapacityAnalysisEnabled = false;
 
-  /** Maximum design velocity [m/s]. */
-  private double maxDesignVelocity = 30.0;
+    /**
+     * Design pressure drop [bar].
+     */
+    private double designPressureDrop = 0.1;
 
-  protected ArrayList<StreamInterface> streams = new ArrayList<StreamInterface>(0);
-  private int numberOfInputStreams = 0;
-  protected StreamInterface mixedStream;
-  private boolean isSetOutTemperature = false;
-  private double outTemperature = Double.NaN;
-  double lowestPressure = Double.NEGATIVE_INFINITY;
+    /**
+     * Maximum design velocity [m/s].
+     */
+    private double maxDesignVelocity = 30.0;
 
-  private boolean doMultiPhaseCheck = true;
-  private double[] lastInletTemperatures = null;
-  private double[] lastInletPressures = null;
-  private double[] lastInletFlowRates = null;
-  private double[][] lastInletCompositions = null;
-  private String[] lastInletSpecifications = null;
-  private int lastNumberOfInputStreams = -1;
-  private boolean lastIsSetOutTemperature = false;
-  private boolean lastDoMultiPhaseCheck = true;
-  private double lastOutTemperature = Double.NaN;
+    protected ArrayList<StreamInterface> streams = new ArrayList<StreamInterface>(0);
 
-  /**
-   * Setter for the field <code>doMultiPhaseCheck</code>.
-   *
-   * @param doMultiPhaseCheck a boolean
-   */
-  public void setMultiPhaseCheck(boolean doMultiPhaseCheck) {
-    this.doMultiPhaseCheck = doMultiPhaseCheck;
-  }
+    private int numberOfInputStreams = 0;
 
-  /**
-   * Getter for the field <code>doMultiPhaseCheck</code>.
-   *
-   * @return a boolean
-   */
-  public boolean isDoMultiPhaseCheck() {
-    return doMultiPhaseCheck;
-  }
+    protected StreamInterface mixedStream;
 
-  /**
-   * Constructor for Mixer.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public Mixer(String name) {
-    super(name);
-    initMechanicalDesign();
-  }
+    private boolean isSetOutTemperature = false;
 
-  /** {@inheritDoc} */
-  @Override
-  public MechanicalDesign getMechanicalDesign() {
-    return mechanicalDesign;
-  }
+    private double outTemperature = Double.NaN;
 
-  /** {@inheritDoc} */
-  @Override
-  public void initMechanicalDesign() {
-    mechanicalDesign = new MixerMechanicalDesign(this);
-  }
+    double lowestPressure = Double.NEGATIVE_INFINITY;
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getThermoSystem() {
-    return mixedStream.getThermoSystem();
-  }
+    private boolean doMultiPhaseCheck = true;
 
-  /** {@inheritDoc} */
-  @Override
-  public void replaceStream(int i, StreamInterface newStream) {
-    streams.set(i, newStream);
-  }
+    private double[] lastInletTemperatures = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public void removeInputStream(int i) {
-    streams.remove(i);
-    numberOfInputStreams--;
-  }
+    private double[] lastInletPressures = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public void addStream(StreamInterface newStream) {
-    streams.add(newStream);
+    private double[] lastInletFlowRates = null;
 
-    try {
-      if (getNumberOfInputStreams() == 0) {
-        mixedStream = streams.get(0).clone(this.getName() + " mixed stream");
-        // mixedStream.getThermoSystem().setNumberOfPhases(2);
-        // mixedStream.getThermoSystem().init(0);
-        // mixedStream.getThermoSystem().init(3);
-      }
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    private double[][] lastInletCompositions = null;
+
+    private String[] lastInletSpecifications = null;
+
+    private int lastNumberOfInputStreams = -1;
+
+    private boolean lastIsSetOutTemperature = false;
+
+    private boolean lastDoMultiPhaseCheck = true;
+
+    private double lastOutTemperature = Double.NaN;
+
+    public void setMultiPhaseCheck(boolean doMultiPhaseCheck) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    numberOfInputStreams++;
-  }
-
-  /**
-   * getStream.
-   *
-   * @param i a int
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface getStream(int i) {
-    return streams.get(i);
-  }
-
-  /**
-   * mixStream.
-   */
-  public void mixStream() {
-    int index = 0;
-    // Determine outlet pressure from the lowest pressure across ACTIVE inlet streams only.
-    // Streams with negligible flow (bypassed / deactivated) must not influence the mixer
-    // pressure — their stale pressure would otherwise drive the outlet to a wrong value.
-    lowestPressure = Double.POSITIVE_INFINITY;
-    boolean hasAddedNewComponent = false;
-    for (int k = 0; k < streams.size(); k++) {
-      if (streams.get(k).getFlowRate("kg/hr") <= getMinimumFlow()) {
-        continue;
-      }
-      double p = streams.get(k).getThermoSystem().getPhase(0).getPressure();
-      if (p < lowestPressure) {
-        lowestPressure = p;
-      }
-    }
-    if (Double.isInfinite(lowestPressure)) {
-      // All inlets are inactive — fall back to the template stream's pressure.
-      lowestPressure = mixedStream.getThermoSystem().getPhase(0).getPressure();
+    public boolean isDoMultiPhaseCheck() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Process ALL streams starting from k=1 (k=0 is already cloned into mixedStream)
-    // but ensure first stream's components are also explicitly added if needed
-    for (int k = 1; k < streams.size(); k++) {
-      // Skip streams with negligible flow to avoid mixing in zero/negative moles
-      if (streams.get(k).getFlowRate("kg/hr") <= getMinimumFlow()) {
-        continue;
-      }
+    /**
+     * Constructor for Mixer.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public Mixer(String name) {
+        super(name);
+        initMechanicalDesign();
+    }
 
-      for (int i = 0; i < streams.get(k).getThermoSystem().getPhase(0).getNumberOfComponents(); i++) {
-        boolean gotComponent = false;
-        String componentName = streams.get(k).getThermoSystem().getPhase(0).getComponent(i).getName();
+    @Override
+    public MechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        double moles = streams.get(k).getThermoSystem().getPhase(0).getComponent(i).getNumberOfmoles();
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        double srcMolarMass = streams.get(k).getThermoSystem().getPhase(0).getComponent(i).getMolarMass();
-        double destMolarMass = srcMolarMass;
+    @Override
+    public SystemInterface getThermoSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        for (int p = 0; p < mixedStream.getThermoSystem().getPhase(0).getNumberOfComponents(); p++) {
-          if (mixedStream.getThermoSystem().getPhase(0).getComponent(p).getName().equals(componentName)) {
-            gotComponent = true;
-            index = mixedStream.getThermoSystem().getPhase(0).getComponent(p).getComponentNumber();
-            destMolarMass = mixedStream.getThermoSystem().getPhase(0).getComponent(p).getMolarMass();
-            break;
-          }
+    @Override
+    public void replaceStream(int i, StreamInterface newStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void removeInputStream(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addStream(StreamInterface newStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamInterface getStream(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void mixStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double guessTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double calcMixStreamEnthalpy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StreamInterface getOutletStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<StreamInterface> getInletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<StreamInterface> getOutletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean needRecalculation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void updateRecalculationState() {
+        int streamCount = streams.size();
+        lastNumberOfInputStreams = streamCount;
+        lastInletTemperatures = new double[streamCount];
+        lastInletPressures = new double[streamCount];
+        lastInletFlowRates = new double[streamCount];
+        lastInletCompositions = new double[streamCount][];
+        lastInletSpecifications = new String[streamCount];
+        for (int streamIndex = 0; streamIndex < streamCount; streamIndex++) {
+            StreamInterface stream = streams.get(streamIndex);
+            SystemInterface inletSystem = stream.getThermoSystem();
+            lastInletTemperatures[streamIndex] = inletSystem.getTemperature();
+            lastInletPressures[streamIndex] = inletSystem.getPressure();
+            lastInletFlowRates[streamIndex] = inletSystem.getFlowRate("kg/hr");
+            lastInletCompositions[streamIndex] = inletSystem.getMolarComposition();
+            lastInletSpecifications[streamIndex] = stream.getSpecification();
         }
+        lastIsSetOutTemperature = isSetOutTemperature;
+        lastDoMultiPhaseCheck = doMultiPhaseCheck;
+        lastOutTemperature = outTemperature;
+    }
 
-        if (gotComponent) {
-          // Two inlets may carry a component with the same name but a different molar
-          // mass
-          // (e.g. independently characterized pseudo/plus-fractions such as "C7" in
-          // separate
-          // trains). Adding source moles onto the destination component keeps the
-          // destination's
-          // molar mass, which conserves moles but NOT mass. Scale the added moles by the
-          // source/destination molar-mass ratio so that the added MASS (moles * MW) is
-          // preserved.
-          double molesToAdd = moles;
-          if (destMolarMass > 0.0 && Math.abs(srcMolarMass - destMolarMass) > 1.0e-9) {
-            molesToAdd = moles * srcMolarMass / destMolarMass;
-            logger.warn("Mixer '" + getName() + "': component '" + componentName
-                + "' has different molar mass in inlet stream (" + srcMolarMass + " kg/mol) than in the mixed stream ("
-                + destMolarMass + " kg/mol). Scaling moles to conserve mass.");
-          }
-          mixedStream.getThermoSystem().addComponent(index, molesToAdd);
-        } else {
-          hasAddedNewComponent = true;
-          // Component present in this inlet but absent from the mixed-stream template
-          // (stream 0). Adding it by name only routes through the component database,
-          // which
-          // (a) throws for pseudo/TBP fractions that are not in the database and (b)
-          // assigns
-          // the database default molar mass instead of the inlet's characterized value,
-          // breaking mass conservation. For TBP/plus fractions, re-create the fraction
-          // with
-          // its characterized molar mass and density so the added mass (moles * MW) is
-          // preserved; otherwise fall back to the database lookup for real components.
-          neqsim.thermo.component.ComponentInterface srcComponent = streams.get(k).getThermoSystem().getPhase(0)
-              .getComponent(i);
-          if (srcComponent.isIsTBPfraction() || srcComponent.isIsPlusFraction()) {
-            String rawName = componentName.replaceFirst("_PC$", "");
-            mixedStream.getThermoSystem().addTBPfraction(rawName, moles, srcComponent.getMolarMass(),
-                srcComponent.getNormalLiquidDensity());
-          } else {
-            mixedStream.getThermoSystem().addComponent(componentName, moles);
-          }
+    private void finishRun(UUID id) {
+        updateRecalculationState();
+        mixedStream.setCalculationIdentifier(id);
+        setCalculationIdentifier(id);
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setPressure(double pres) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setTemperature(double temp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOutletTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Getter for the field <code>outTemperature</code>.
+     *
+     * @return outlet temperature in Kelvin
+     * @deprecated use {@link #getOutletTemperature()} instead
+     */
+    @Deprecated
+    public double getOutTemperature() {
+        return getOutletTemperature();
+    }
+
+    public void setOutletTemperature(double outTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Setter for the field <code>outTemperature</code>.
+     *
+     * @param outTemperature outlet temperature in Kelvin
+     * @deprecated use {@link #setOutletTemperature(double)} instead
+     */
+    @Deprecated
+    public void setOutTemperature(double outTemperature) {
+        setOutletTemperature(outTemperature);
+    }
+
+    public boolean isSetOutTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void isSetOutTemperature(boolean isSetOutTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getNumberOfInputStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getEntropyProduction(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMassBalance(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMixedSalinity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson(ReportConfig cfg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public neqsim.util.validation.ValidationResult validateSetup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // CapacityConstrainedEquipment Implementation
+    // ============================================================================
+    /**
+     * Initialize mixer capacity constraints.
+     */
+    private void initializeMixerCapacityConstraints() {
+        mixerCapacityConstraints.clear();
+        // Pressure drop constraint
+        if (designPressureDrop > 0) {
+            neqsim.process.equipment.capacity.CapacityConstraint dpConstraint = new neqsim.process.equipment.capacity.CapacityConstraint("pressureDrop", "bar", neqsim.process.equipment.capacity.CapacityConstraint.ConstraintType.SOFT);
+            dpConstraint.setDesignValue(designPressureDrop);
+            dpConstraint.setDescription("Pressure drop across mixer");
+            dpConstraint.setValueSupplier(() -> {
+                // Calculate pressure drop as difference between lowest inlet and outlet
+                if (mixedStream != null && !streams.isEmpty()) {
+                    double minInletP = Double.MAX_VALUE;
+                    for (StreamInterface s : streams) {
+                        if (s != null && s.getPressure("bara") < minInletP) {
+                            minInletP = s.getPressure("bara");
+                        }
+                    }
+                    return minInletP - mixedStream.getPressure("bara");
+                }
+                return 0.0;
+            });
+            mixerCapacityConstraints.put("pressureDrop", dpConstraint);
         }
-      }
-    }
-    if (hasAddedNewComponent) {
-      mixedStream.getThermoSystem().setMixingRule(mixedStream.getThermoSystem().getMixingRule());
-    }
-  }
-
-  /**
-   * guessTemperature.
-   *
-   * @return a double
-   */
-  public double guessTemperature() {
-    double gtemp = 0;
-    for (int k = 0; k < streams.size(); k++) {
-      gtemp += streams.get(k).getThermoSystem().getTemperature() * streams.get(k).getThermoSystem().getNumberOfMoles()
-          / mixedStream.getThermoSystem().getNumberOfMoles();
-    }
-    return gtemp;
-  }
-
-  /**
-   * calcMixStreamEnthalpy.
-   *
-   * @return a double
-   */
-  public double calcMixStreamEnthalpy() {
-    double enthalpy = 0;
-    for (int k = 0; k < streams.size(); k++) {
-      if (streams.get(k).getFlowRate("kg/hr") > getMinimumFlow()) {
-        streams.get(k).getThermoSystem().init(3);
-        enthalpy += streams.get(k).getThermoSystem().getEnthalpy();
-      }
-    }
-    return enthalpy;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getOutletStream() {
-    return mixedStream;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public List<StreamInterface> getInletStreams() {
-    return Collections.unmodifiableList(streams);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public List<StreamInterface> getOutletStreams() {
-    if (mixedStream != null) {
-      return Collections.singletonList(mixedStream);
-    }
-    return Collections.emptyList();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean needRecalculation() {
-    if (streams.isEmpty() || mixedStream == null || lastInletCompositions == null
-        || streams.size() != lastNumberOfInputStreams || streams.size() != lastInletFlowRates.length
-        || isSetOutTemperature != lastIsSetOutTemperature || doMultiPhaseCheck != lastDoMultiPhaseCheck
-        || outTemperature != lastOutTemperature) {
-      return true;
-    }
-    for (int streamIndex = 0; streamIndex < streams.size(); streamIndex++) {
-      StreamInterface stream = streams.get(streamIndex);
-      if (stream == null || stream.getThermoSystem() == null) {
-        return true;
-      }
-      SystemInterface inletSystem = stream.getThermoSystem();
-      if (inletSystem.getTemperature() != lastInletTemperatures[streamIndex]
-          || inletSystem.getPressure() != lastInletPressures[streamIndex]
-          || !java.util.Objects.equals(stream.getSpecification(), lastInletSpecifications[streamIndex])) {
-        return true;
-      }
-      double flow = inletSystem.getFlowRate("kg/hr");
-      double lastFlow = lastInletFlowRates[streamIndex];
-      if ((flow <= getMinimumFlow()) != (lastFlow <= getMinimumFlow())) {
-        return true;
-      }
-      if (flow > getMinimumFlow() && Math.abs(flow - lastFlow) / flow >= 1e-6) {
-        return true;
-      }
-      neqsim.thermo.phase.PhaseInterface phase = inletSystem.getPhase(0);
-      double[] lastComposition = lastInletCompositions[streamIndex];
-      int numberOfComponents = phase.getNumberOfComponents();
-      if (lastComposition == null || numberOfComponents != lastComposition.length) {
-        return true;
-      }
-      for (int componentIndex = 0; componentIndex < numberOfComponents; componentIndex++) {
-        if (phase.getComponent(componentIndex).getz() != lastComposition[componentIndex]) {
-          return true;
+        // Velocity constraint (if mechanical design available)
+        if (mechanicalDesign != null && maxDesignVelocity > 0) {
+            neqsim.process.equipment.capacity.CapacityConstraint velConstraint = new neqsim.process.equipment.capacity.CapacityConstraint("velocity", "m/s", neqsim.process.equipment.capacity.CapacityConstraint.ConstraintType.SOFT);
+            velConstraint.setDesignValue(maxDesignVelocity);
+            velConstraint.setDescription("Velocity in mixing header");
+            velConstraint.setValueSupplier(() -> {
+                if (mixedStream != null && mechanicalDesign.getHeaderDiameter() > 0) {
+                    double volumeFlow = mixedStream.getFlowRate("m3/hr") / 3600.0;
+                    double area = Math.PI * Math.pow(mechanicalDesign.getHeaderDiameter() / 2.0, 2);
+                    return volumeFlow / area;
+                }
+                return 0.0;
+            });
+            mixerCapacityConstraints.put("velocity", velConstraint);
         }
-      }
-    }
-    return false;
-  }
-
-  private void updateRecalculationState() {
-    int streamCount = streams.size();
-    lastNumberOfInputStreams = streamCount;
-    lastInletTemperatures = new double[streamCount];
-    lastInletPressures = new double[streamCount];
-    lastInletFlowRates = new double[streamCount];
-    lastInletCompositions = new double[streamCount][];
-    lastInletSpecifications = new String[streamCount];
-    for (int streamIndex = 0; streamIndex < streamCount; streamIndex++) {
-      StreamInterface stream = streams.get(streamIndex);
-      SystemInterface inletSystem = stream.getThermoSystem();
-      lastInletTemperatures[streamIndex] = inletSystem.getTemperature();
-      lastInletPressures[streamIndex] = inletSystem.getPressure();
-      lastInletFlowRates[streamIndex] = inletSystem.getFlowRate("kg/hr");
-      lastInletCompositions[streamIndex] = inletSystem.getMolarComposition();
-      lastInletSpecifications[streamIndex] = stream.getSpecification();
-    }
-    lastIsSetOutTemperature = isSetOutTemperature;
-    lastDoMultiPhaseCheck = doMultiPhaseCheck;
-    lastOutTemperature = outTemperature;
-  }
-
-  private void finishRun(UUID id) {
-    updateRecalculationState();
-    mixedStream.setCalculationIdentifier(id);
-    setCalculationIdentifier(id);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    double enthalpy = 0.0;
-    // ((Stream) streams.get(0)).getThermoSystem().display();
-
-    // Check if all streams have zero/negligible flow
-    boolean hasFlow = false;
-    for (int k = 0; k < streams.size(); k++) {
-      if (streams.get(k).getFlowRate("kg/hr") > getMinimumFlow()) {
-        hasFlow = true;
-        break;
-      }
     }
 
-    if (!hasFlow) {
-      // All streams have zero flow - set mixer inactive and use first stream as template
-      SystemInterface thermoSystem2 = streams.get(0).getThermoSystem().clone();
-      // Set all component moles to zero to reflect no flow
-      for (int i = 0; i < thermoSystem2.getPhase(0).getNumberOfComponents(); i++) {
-        thermoSystem2.getPhase(0).getComponent(i).setNumberOfmoles(0.0);
-      }
-      mixedStream.setThermoSystem(thermoSystem2);
-      isActive(false);
-      finishRun(id);
-      return;
+    public void setDesignPressureDrop(double pressureDrop) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    boolean inletMultiPhaseCheck = streams.get(0).getThermoSystem().doMultiPhaseCheck();
-    SystemInterface thermoSystem2 = streams.get(0).getThermoSystem().clone();
-    if (!doMultiPhaseCheck) {
-      thermoSystem2.setMultiPhaseCheck(false);
-    }
-    isActive(true);
-    // System.out.println("total number of moles " +
-    // thermoSystem2.getTotalNumberOfMoles());
-    mixedStream.setThermoSystem(thermoSystem2);
-    // thermoSystem2.display();
-    ThermodynamicOperations testOps = new ThermodynamicOperations(thermoSystem2);
-    if (streams.size() >= 2) {
-      mixStream();
-      if (mixedStream.getFlowRate("kg/hr") > getMinimumFlow()) {
-        mixedStream.setPressure(lowestPressure);
-        enthalpy = calcMixStreamEnthalpy();
-        // System.out.println("temp guess " + guessTemperature());
-        if (isSetOutTemperature) {
-          mixedStream.setTemperature(outTemperature, "K");
-        } else {
-          mixedStream.getThermoSystem().setTemperature(guessTemperature());
-        }
-        // System.out.println("filan temp " + mixedStream.getTemperature());
-        if (mixedStream.getFluid().getClass().getName().equals("neqsim.thermo.system.SystemSoreideWhitson")) {
-          ((SystemSoreideWhitson) mixedStream.getFluid()).setSalinity(getMixedSalinity(), "mole/sec");
-        }
-        mixedStream.run();
-
-        if (isSetOutTemperature) {
-          if (!Double.isNaN(getOutTemperature())) {
-            mixedStream.getThermoSystem().setTemperature(getOutTemperature());
-          }
-          testOps.TPflash();
-          mixedStream.getThermoSystem().init(2);
-        } else {
-          try {
-            testOps.PHflash(enthalpy);
-          } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            if (!Double.isNaN(guessTemperature())) {
-              mixedStream.getThermoSystem().setTemperature(guessTemperature());
-              testOps.TPflash();
-            }
-          }
-        }
-      } else {
-        isActive(false);
-      }
-    } else
-
-    {
-      if (mixedStream.getFlowRate("kg/hr") > getMinimumFlow()) {
-        // testOps.TPflash();
-        mixedStream.getThermoSystem().init(2);
-      } else {
-        mixedStream.getThermoSystem().initProperties();
-        isActive(false);
-      }
+    public double getDesignPressureDrop() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (inletMultiPhaseCheck) {
-      mixedStream.getThermoSystem().setMultiPhaseCheck(true);
+    public void setMaxDesignVelocity(double velocity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    finishRun(id);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    DecimalFormat nf = new DecimalFormat();
-    nf.setMaximumFractionDigits(5);
-    nf.applyPattern("#.#####E0");
-
-    JDialog dialog = new JDialog(new JFrame(), "Results from TPflash");
-    Container dialogContentPane = dialog.getContentPane();
-    dialogContentPane.setLayout(new FlowLayout());
-
-    SystemInterface thermoSystem = mixedStream.getThermoSystem();
-    thermoSystem.initPhysicalProperties();
-    String[][] table = new String[50][5];
-    table[0][0] = "";
-    table[0][1] = "";
-    table[0][2] = "";
-    table[0][3] = "";
-    StringBuffer buf = new StringBuffer();
-    FieldPosition test = new FieldPosition(0);
-
-    for (int i = 0; i < thermoSystem.getNumberOfPhases(); i++) {
-      for (int j = 0; j < thermoSystem.getPhases()[0].getNumberOfComponents(); j++) {
-        table[j + 1][0] = thermoSystem.getPhases()[0].getComponent(j).getName();
-        buf = new StringBuffer();
-        table[j + 1][i + 1] = nf.format(thermoSystem.getPhases()[i].getComponent(j).getx(), buf, test).toString();
-        table[j + 1][4] = "[-]";
-      }
-      buf = new StringBuffer();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 2][0] = "Density";
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 2][i + 1] = nf
-          .format(thermoSystem.getPhases()[i].getPhysicalProperties().getDensity(), buf, test).toString();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 2][4] = "[kg/m^3]";
-
-      // Double.longValue(thermoSystem.getPhases()[i].getBeta());
-
-      buf = new StringBuffer();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 3][0] = "PhaseFraction";
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 3][i + 1] = nf
-          .format(thermoSystem.getPhases()[i].getBeta(), buf, test).toString();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 3][4] = "[-]";
-
-      buf = new StringBuffer();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 4][0] = "MolarMass";
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 4][i + 1] = nf
-          .format(thermoSystem.getPhases()[i].getMolarMass() * 1000, buf, test).toString();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 4][4] = "[kg/kmol]";
-
-      buf = new StringBuffer();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 5][0] = "Cp";
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 5][i + 1] = nf
-          .format((thermoSystem.getPhases()[i].getCp() / (thermoSystem.getPhases()[i].getNumberOfMolesInPhase()
-              * thermoSystem.getPhases()[i].getMolarMass() * 1000)), buf, test)
-          .toString();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 5][4] = "[kJ/kg*K]";
-
-      buf = new StringBuffer();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 7][0] = "Viscosity";
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 7][i + 1] = nf
-          .format((thermoSystem.getPhases()[i].getPhysicalProperties().getViscosity()), buf, test).toString();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 7][4] = "[kg/m*sec]";
-
-      buf = new StringBuffer();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 8][0] = "Conductivity";
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 8][i + 1] = nf
-          .format(thermoSystem.getPhases()[i].getPhysicalProperties().getConductivity(), buf, test).toString();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 8][4] = "[W/m*K]";
-
-      buf = new StringBuffer();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 10][0] = "Pressure";
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 10][i + 1] = Double
-          .toString(thermoSystem.getPhases()[i].getPressure());
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 10][4] = "[bar]";
-
-      buf = new StringBuffer();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 11][0] = "Temperature";
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 11][i + 1] = Double
-          .toString(thermoSystem.getPhases()[i].getTemperature());
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 11][4] = "[K]";
-      Double.toString(thermoSystem.getPhases()[i].getTemperature());
-
-      buf = new StringBuffer();
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 13][0] = "Stream";
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 13][i + 1] = name;
-      table[thermoSystem.getPhases()[0].getNumberOfComponents() + 13][4] = "-";
+    public double getMaxDesignVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String[] names = { "", "Phase 1", "Phase 2", "Phase 3", "Unit" };
-    JTable Jtab = new JTable(table, names);
-    JScrollPane scrollpane = new JScrollPane(Jtab);
-    dialogContentPane.add(scrollpane);
-    dialog.pack();
-    dialog.setVisible(true);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setPressure(double pres) {
-    for (int k = 0; k < streams.size(); k++) {
-      streams.get(k).getThermoSystem().setPressure(pres);
-    }
-    mixedStream.getThermoSystem().setPressure(pres);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setTemperature(double temp) {
-    for (int k = 0; k < streams.size(); k++) {
-      streams.get(k).getThermoSystem().setTemperature(temp);
-    }
-    mixedStream.getThermoSystem().setTemperature(temp);
-  }
-
-  /**
-   * Getter for the outlet temperature.
-   *
-   * @return outlet temperature in Kelvin
-   */
-  public double getOutletTemperature() {
-    return outTemperature;
-  }
-
-  /**
-   * Getter for the field <code>outTemperature</code>.
-   *
-   * @return outlet temperature in Kelvin
-   * @deprecated use {@link #getOutletTemperature()} instead
-   */
-  @Deprecated
-  public double getOutTemperature() {
-    return getOutletTemperature();
-  }
-
-  /**
-   * Set the outlet temperature of the mixer.
-   *
-   * @param outTemperature outlet temperature in Kelvin
-   */
-  public void setOutletTemperature(double outTemperature) {
-    isSetOutTemperature(true);
-    this.outTemperature = outTemperature;
-  }
-
-  /**
-   * Setter for the field <code>outTemperature</code>.
-   *
-   * @param outTemperature outlet temperature in Kelvin
-   * @deprecated use {@link #setOutletTemperature(double)} instead
-   */
-  @Deprecated
-  public void setOutTemperature(double outTemperature) {
-    setOutletTemperature(outTemperature);
-  }
-
-  /**
-   * isSetOutTemperature.
-   *
-   * @return a boolean
-   */
-  public boolean isSetOutTemperature() {
-    return isSetOutTemperature;
-  }
-
-  /**
-   * isSetOutTemperature.
-   *
-   * @param isSetOutTemperature a boolean
-   */
-  public void isSetOutTemperature(boolean isSetOutTemperature) {
-    this.isSetOutTemperature = isSetOutTemperature;
-  }
-
-  /**
-   * Getter for the field <code>numberOfInputStreams</code>.
-   *
-   * @return a int
-   */
-  public int getNumberOfInputStreams() {
-    return numberOfInputStreams;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getEntropyProduction(String unit) {
-    getOutletStream().run();
-    double entrop = 0.0;
-    for (int i = 0; i < numberOfInputStreams; i++) {
-      getStream(i).getFluid().init(3);
-      entrop += getStream(i).getFluid().getEntropy(unit);
-    }
-    getOutletStream().getThermoSystem().init(3);
-    return getOutletStream().getThermoSystem().getEntropy(unit) - entrop;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMassBalance(String unit) {
-    double inletFlow = 0.0;
-    // Only count streams that have significant flow (were actually mixed)
-    // to match the logic in mixStream() which skips negligible flows
-    for (int i = 0; i < numberOfInputStreams; i++) {
-      double streamFlow = getStream(i).getFlowRate(unit);
-      if (streamFlow > getMinimumFlow()) {
-        inletFlow += streamFlow;
-      }
-    }
-    return getOutletStream().getFlowRate(unit) - inletFlow;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode() {
-    final int prime = 31;
-    int result = super.hashCode();
-    result = prime * result
-        + Objects.hash(isSetOutTemperature, mixedStream, numberOfInputStreams, outTemperature, streams);
-    return result;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
-    }
-    if (!super.equals(obj)) {
-      return false;
-    }
-    if (getClass() != obj.getClass()) {
-      return false;
-    }
-    Mixer other = (Mixer) obj;
-    return isSetOutTemperature == other.isSetOutTemperature && Objects.equals(mixedStream, other.mixedStream)
-        && numberOfInputStreams == other.numberOfInputStreams
-        && Double.doubleToLongBits(outTemperature) == Double.doubleToLongBits(other.outTemperature)
-        && Objects.equals(streams, other.streams);
-  }
-
-  /**
-   * Calculates the flow-weighted average salinity of the mixed stream. Assumes each input stream provides getSalinity()
-   * and getFlowRate("kg/hr").
-   *
-   * @return mixed salinity (same unit as getSalinity() returns)
-   */
-  public double getMixedSalinity() {
-    double totalSalinity = 0.0;
-
-    for (StreamInterface stream : streams) {
-      // Assumes getSalinity() exists in StreamInterface
-      double salinity = 0.0;
-      try {
-        salinity = ((SystemSoreideWhitson) stream.getFluid()).getSalinity();
-      } catch (Exception e) {
-        logger.warn("Error mixing salinity for stream: " + stream.getName(), e);
-      }
-      totalSalinity += salinity;
-    }
-    return totalSalinity;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson() {
-    return new GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(new MixerResponse(this));
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson(ReportConfig cfg) {
-    if (cfg != null && cfg.getDetailLevel(getName()) == DetailLevel.HIDE) {
-      return null;
-    }
-    MixerResponse res = new MixerResponse(this);
-    res.applyConfig(cfg);
-    return new GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(res);
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Validates the mixer setup before execution. Checks that:
-   * <ul>
-   * <li>Equipment has a valid name</li>
-   * <li>At least one input stream is connected</li>
-   * <li>Mixed stream is initialized</li>
-   * </ul>
-   *
-   * @return validation result with errors and warnings
-   */
-  @Override
-  public neqsim.util.validation.ValidationResult validateSetup() {
-    neqsim.util.validation.ValidationResult result = new neqsim.util.validation.ValidationResult(getName());
-
-    // Check: Equipment has a valid name
-    if (getName() == null || getName().trim().isEmpty()) {
-      result.addError("equipment", "Mixer has no name", "Set mixer name in constructor: new Mixer(\"MyMixer\")");
+    @Override
+    public boolean isCapacityAnalysisEnabled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Check: At least one input stream is connected
-    if (numberOfInputStreams == 0 || streams.isEmpty()) {
-      result.addError("stream", "No input streams connected",
-          "Add input streams: mixer.addStream(stream1); mixer.addStream(stream2)");
+    @Override
+    public void setCapacityAnalysisEnabled(boolean enabled) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Check: Mixed stream is initialized
-    if (mixedStream == null) {
-      result.addError("stream", "Mixed output stream not initialized",
-          "Ensure at least one stream is added before running");
+    @Override
+    public java.util.Map<String, neqsim.process.equipment.capacity.CapacityConstraint> getCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Check: All input streams have valid fluid systems
-    for (int i = 0; i < streams.size(); i++) {
-      StreamInterface stream = streams.get(i);
-      if (stream == null) {
-        result.addError("stream", "Input stream at index " + i + " is null", "Ensure all added streams are valid");
-      } else if (stream.getThermoSystem() == null) {
-        result.addWarning("stream", "Input stream '" + stream.getName() + "' has no fluid system",
-            "Ensure stream has valid thermodynamic system before mixing");
-      }
+    @Override
+    public neqsim.process.equipment.capacity.CapacityConstraint getBottleneckConstraint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Warning: Single stream mixer (not typical usage)
-    if (numberOfInputStreams == 1) {
-      result.addWarning("usage", "Mixer has only one input stream",
-          "Mixers typically combine multiple streams; consider using Stream directly");
+    @Override
+    public boolean isCapacityExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return result;
-  }
-
-  // ============================================================================
-  // CapacityConstrainedEquipment Implementation
-  // ============================================================================
-
-  /**
-   * Initialize mixer capacity constraints.
-   */
-  private void initializeMixerCapacityConstraints() {
-    mixerCapacityConstraints.clear();
-
-    // Pressure drop constraint
-    if (designPressureDrop > 0) {
-      neqsim.process.equipment.capacity.CapacityConstraint dpConstraint = new neqsim.process.equipment.capacity.CapacityConstraint(
-          "pressureDrop", "bar", neqsim.process.equipment.capacity.CapacityConstraint.ConstraintType.SOFT);
-      dpConstraint.setDesignValue(designPressureDrop);
-      dpConstraint.setDescription("Pressure drop across mixer");
-      dpConstraint.setValueSupplier(() -> {
-        // Calculate pressure drop as difference between lowest inlet and outlet
-        if (mixedStream != null && !streams.isEmpty()) {
-          double minInletP = Double.MAX_VALUE;
-          for (StreamInterface s : streams) {
-            if (s != null && s.getPressure("bara") < minInletP) {
-              minInletP = s.getPressure("bara");
-            }
-          }
-          return minInletP - mixedStream.getPressure("bara");
-        }
-        return 0.0;
-      });
-      mixerCapacityConstraints.put("pressureDrop", dpConstraint);
+    @Override
+    public boolean isHardLimitExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Velocity constraint (if mechanical design available)
-    if (mechanicalDesign != null && maxDesignVelocity > 0) {
-      neqsim.process.equipment.capacity.CapacityConstraint velConstraint = new neqsim.process.equipment.capacity.CapacityConstraint(
-          "velocity", "m/s", neqsim.process.equipment.capacity.CapacityConstraint.ConstraintType.SOFT);
-      velConstraint.setDesignValue(maxDesignVelocity);
-      velConstraint.setDescription("Velocity in mixing header");
-      velConstraint.setValueSupplier(() -> {
-        if (mixedStream != null && mechanicalDesign.getHeaderDiameter() > 0) {
-          double volumeFlow = mixedStream.getFlowRate("m3/hr") / 3600.0;
-          double area = Math.PI * Math.pow(mechanicalDesign.getHeaderDiameter() / 2.0, 2);
-          return volumeFlow / area;
-        }
-        return 0.0;
-      });
-      mixerCapacityConstraints.put("velocity", velConstraint);
+    @Override
+    public double getMaxUtilization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Sets the design pressure drop.
-   *
-   * @param pressureDrop design pressure drop in bar
-   */
-  public void setDesignPressureDrop(double pressureDrop) {
-    this.designPressureDrop = pressureDrop;
-    initializeMixerCapacityConstraints();
-  }
-
-  /**
-   * Gets the design pressure drop.
-   *
-   * @return design pressure drop in bar
-   */
-  public double getDesignPressureDrop() {
-    return designPressureDrop;
-  }
-
-  /**
-   * Sets the maximum design velocity.
-   *
-   * @param velocity max design velocity in m/s
-   */
-  public void setMaxDesignVelocity(double velocity) {
-    this.maxDesignVelocity = velocity;
-    initializeMixerCapacityConstraints();
-  }
-
-  /**
-   * Gets the maximum design velocity.
-   *
-   * @return max design velocity in m/s
-   */
-  public double getMaxDesignVelocity() {
-    return maxDesignVelocity;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isCapacityAnalysisEnabled() {
-    return mixerCapacityAnalysisEnabled;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setCapacityAnalysisEnabled(boolean enabled) {
-    this.mixerCapacityAnalysisEnabled = enabled;
-    if (enabled && mixerCapacityConstraints.isEmpty()) {
-      initializeMixerCapacityConstraints();
+    @Override
+    public void addCapacityConstraint(neqsim.process.equipment.capacity.CapacityConstraint constraint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public java.util.Map<String, neqsim.process.equipment.capacity.CapacityConstraint> getCapacityConstraints() {
-    return java.util.Collections.unmodifiableMap(mixerCapacityConstraints);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public neqsim.process.equipment.capacity.CapacityConstraint getBottleneckConstraint() {
-    neqsim.process.equipment.capacity.CapacityConstraint bottleneck = null;
-    double maxUtil = 0.0;
-    for (neqsim.process.equipment.capacity.CapacityConstraint constraint : mixerCapacityConstraints.values()) {
-      if (constraint.isEnabled()) {
-        double util = constraint.getUtilization();
-        if (util > maxUtil) {
-          maxUtil = util;
-          bottleneck = constraint;
-        }
-      }
+    @Override
+    public boolean removeCapacityConstraint(String constraintName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return bottleneck;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isCapacityExceeded() {
-    for (neqsim.process.equipment.capacity.CapacityConstraint constraint : mixerCapacityConstraints.values()) {
-      if (constraint.isEnabled() && constraint.getUtilization() > 1.0) {
-        return true;
-      }
+    @Override
+    public void clearCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isHardLimitExceeded() {
-    for (neqsim.process.equipment.capacity.CapacityConstraint constraint : mixerCapacityConstraints.values()) {
-      if (constraint.isEnabled()
-          && constraint.getType() == neqsim.process.equipment.capacity.CapacityConstraint.ConstraintType.HARD
-          && constraint.getUtilization() > 1.0) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMaxUtilization() {
-    double maxUtil = 0.0;
-    for (neqsim.process.equipment.capacity.CapacityConstraint constraint : mixerCapacityConstraints.values()) {
-      if (constraint.isEnabled()) {
-        maxUtil = Math.max(maxUtil, constraint.getUtilization());
-      }
-    }
-    return maxUtil;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void addCapacityConstraint(neqsim.process.equipment.capacity.CapacityConstraint constraint) {
-    mixerCapacityConstraints.put(constraint.getName(), constraint);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean removeCapacityConstraint(String constraintName) {
-    return mixerCapacityConstraints.remove(constraintName) != null;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void clearCapacityConstraints() {
-    mixerCapacityConstraints.clear();
-  }
 }

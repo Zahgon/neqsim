@@ -44,276 +44,146 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @since 3.0
  */
 public class DisturbanceVariable extends MPCVariable {
-  private static final long serialVersionUID = 1000L;
 
-  /** Previous value for calculating rate of change. */
-  private double previousValue = Double.NaN;
+    private static final long serialVersionUID = 1000L;
 
-  /** Predicted future value (if available). */
-  private double predictedValue = Double.NaN;
+    /**
+     * Previous value for calculating rate of change.
+     */
+    private double previousValue = Double.NaN;
 
-  /** Time horizon for prediction (if available). */
-  private double predictionHorizon = 0.0;
+    /**
+     * Predicted future value (if available).
+     */
+    private double predictedValue = Double.NaN;
 
-  /** Whether this is a measured or estimated disturbance. */
-  private boolean measured = true;
+    /**
+     * Time horizon for prediction (if available).
+     */
+    private double predictionHorizon = 0.0;
 
-  /** Sensitivity of CVs to this disturbance (for feedforward). */
-  private double[] cvSensitivity = new double[0];
+    /**
+     * Whether this is a measured or estimated disturbance.
+     */
+    private boolean measured = true;
 
-  /**
-   * Construct a disturbance variable with a name.
-   *
-   * @param name unique identifier for this DV
-   */
-  public DisturbanceVariable(String name) {
-    super(name);
-  }
+    /**
+     * Sensitivity of CVs to this disturbance (for feedforward).
+     */
+    private double[] cvSensitivity = new double[0];
 
-  /**
-   * Construct a disturbance variable bound to equipment.
-   *
-   * @param name unique identifier for this DV
-   * @param equipment the process equipment to monitor
-   * @param propertyName the property to read
-   */
-  public DisturbanceVariable(String name, ProcessEquipmentInterface equipment, String propertyName) {
-    super(name, equipment, propertyName);
-  }
-
-  /**
-   * Construct a disturbance variable bound to equipment with unit.
-   *
-   * @param name unique identifier for this DV
-   * @param equipment the process equipment to monitor
-   * @param propertyName the property to read
-   * @param unit the unit for the property value
-   */
-  public DisturbanceVariable(String name, ProcessEquipmentInterface equipment, String propertyName, String unit) {
-    super(name, equipment, propertyName, unit);
-  }
-
-  @Override
-  public MPCVariableType getType() {
-    return MPCVariableType.DISTURBANCE;
-  }
-
-  /**
-   * Get the previous value.
-   *
-   * @return the previous measurement
-   */
-  public double getPreviousValue() {
-    return previousValue;
-  }
-
-  /**
-   * Get the rate of change.
-   *
-   * @return change from previous to current value
-   */
-  public double getRateOfChange() {
-    if (Double.isFinite(currentValue) && Double.isFinite(previousValue)) {
-      return currentValue - previousValue;
-    }
-    return 0.0;
-  }
-
-  /**
-   * Get the predicted future value.
-   *
-   * @return the predicted value (if available)
-   */
-  public double getPredictedValue() {
-    return predictedValue;
-  }
-
-  /**
-   * Set the predicted future value for feedforward control.
-   *
-   * @param value the predicted value
-   * @param horizon the time horizon for the prediction
-   * @return this variable for method chaining
-   */
-  public DisturbanceVariable setPrediction(double value, double horizon) {
-    this.predictedValue = value;
-    this.predictionHorizon = horizon;
-    return this;
-  }
-
-  /**
-   * Get the prediction time horizon.
-   *
-   * @return the horizon in time units
-   */
-  public double getPredictionHorizon() {
-    return predictionHorizon;
-  }
-
-  /**
-   * Check if this is a measured disturbance.
-   *
-   * @return true if measured, false if estimated
-   */
-  public boolean isMeasured() {
-    return measured;
-  }
-
-  /**
-   * Set whether this disturbance is measured or estimated.
-   *
-   * @param measured true for measured, false for estimated
-   * @return this variable for method chaining
-   */
-  public DisturbanceVariable setMeasured(boolean measured) {
-    this.measured = measured;
-    return this;
-  }
-
-  /**
-   * Get the sensitivity of CVs to this disturbance.
-   *
-   * @return array of sensitivities (∂CV/∂DV)
-   */
-  public double[] getCvSensitivity() {
-    return cvSensitivity.clone();
-  }
-
-  /**
-   * Set the sensitivity of CVs to this disturbance.
-   *
-   * <p>
-   * Used by the MPC for feedforward compensation. Entry i is ∂CV[i]/∂DV.
-   * </p>
-   *
-   * @param sensitivity array of sensitivities
-   * @return this variable for method chaining
-   */
-  public DisturbanceVariable setCvSensitivity(double... sensitivity) {
-    if (sensitivity == null) {
-      this.cvSensitivity = new double[0];
-    } else {
-      this.cvSensitivity = sensitivity.clone();
-    }
-    return this;
-  }
-
-  @Override
-  public DisturbanceVariable setBounds(double min, double max) {
-    super.setBounds(min, max);
-    return this;
-  }
-
-  @Override
-  public DisturbanceVariable setEquipment(ProcessEquipmentInterface equipment) {
-    super.setEquipment(equipment);
-    return this;
-  }
-
-  @Override
-  public DisturbanceVariable setPropertyName(String propertyName) {
-    super.setPropertyName(propertyName);
-    return this;
-  }
-
-  @Override
-  public DisturbanceVariable setUnit(String unit) {
-    super.setUnit(unit);
-    return this;
-  }
-
-  @Override
-  public void setCurrentValue(double value) {
-    this.previousValue = this.currentValue;
-    super.setCurrentValue(value);
-  }
-
-  @Override
-  public double readValue() {
-    if (equipment == null) {
-      return currentValue;
+    /**
+     * Construct a disturbance variable with a name.
+     *
+     * @param name unique identifier for this DV
+     */
+    public DisturbanceVariable(String name) {
+        super(name);
     }
 
-    // Store previous value
-    if (Double.isFinite(currentValue)) {
-      previousValue = currentValue;
+    /**
+     * Construct a disturbance variable bound to equipment.
+     *
+     * @param name unique identifier for this DV
+     * @param equipment the process equipment to monitor
+     * @param propertyName the property to read
+     */
+    public DisturbanceVariable(String name, ProcessEquipmentInterface equipment, String propertyName) {
+        super(name, equipment, propertyName);
     }
 
-    // Handle common equipment types
-    if (equipment instanceof StreamInterface) {
-      StreamInterface stream = (StreamInterface) equipment;
-      if ("flowRate".equalsIgnoreCase(propertyName)) {
-        if (unit != null) {
-          currentValue = stream.getFlowRate(unit);
-        } else {
-          currentValue = stream.getFlowRate("kg/hr");
-        }
-        return currentValue;
-      }
-      if ("temperature".equalsIgnoreCase(propertyName)) {
-        if ("C".equalsIgnoreCase(unit)) {
-          currentValue = stream.getTemperature("C");
-        } else if ("K".equalsIgnoreCase(unit)) {
-          currentValue = stream.getTemperature("K");
-        } else {
-          currentValue = stream.getTemperature("C");
-        }
-        return currentValue;
-      }
-      if ("pressure".equalsIgnoreCase(propertyName)) {
-        if (unit != null) {
-          currentValue = stream.getPressure(unit);
-        } else {
-          currentValue = stream.getPressure("bara");
-        }
-      }
+    /**
+     * Construct a disturbance variable bound to equipment with unit.
+     *
+     * @param name unique identifier for this DV
+     * @param equipment the process equipment to monitor
+     * @param propertyName the property to read
+     * @param unit the unit for the property value
+     */
+    public DisturbanceVariable(String name, ProcessEquipmentInterface equipment, String propertyName, String unit) {
+        super(name, equipment, propertyName, unit);
     }
 
-    return currentValue;
-  }
-
-  /**
-   * Update the disturbance value from an external source.
-   *
-   * <p>
-   * Used when the disturbance is not directly readable from NeqSim equipment (e.g., ambient conditions from external
-   * sensors).
-   * </p>
-   *
-   * @param value the new value
-   * @return this variable for method chaining
-   */
-  public DisturbanceVariable update(double value) {
-    setCurrentValue(value);
-    return this;
-  }
-
-  /**
-   * Calculate the expected change in a CV due to this disturbance change.
-   *
-   * @param cvIndex the index of the CV
-   * @return the expected CV change
-   */
-  public double getExpectedCvChange(int cvIndex) {
-    if (cvIndex < 0 || cvIndex >= cvSensitivity.length) {
-      return 0.0;
+    @Override
+    public MPCVariableType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return cvSensitivity[cvIndex] * getRateOfChange();
-  }
 
-  /**
-   * Calculate the expected change in a CV due to predicted disturbance.
-   *
-   * @param cvIndex the index of the CV
-   * @return the expected CV change from predicted disturbance
-   */
-  public double getExpectedCvChangeFromPrediction(int cvIndex) {
-    if (cvIndex < 0 || cvIndex >= cvSensitivity.length) {
-      return 0.0;
+    public double getPreviousValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (!Double.isFinite(predictedValue) || !Double.isFinite(currentValue)) {
-      return 0.0;
+
+    public double getRateOfChange() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return cvSensitivity[cvIndex] * (predictedValue - currentValue);
-  }
+
+    public double getPredictedValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DisturbanceVariable setPrediction(double value, double horizon) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPredictionHorizon() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isMeasured() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DisturbanceVariable setMeasured(boolean measured) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getCvSensitivity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DisturbanceVariable setCvSensitivity(double... sensitivity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DisturbanceVariable setBounds(double min, double max) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DisturbanceVariable setEquipment(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DisturbanceVariable setPropertyName(String propertyName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DisturbanceVariable setUnit(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setCurrentValue(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double readValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DisturbanceVariable update(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getExpectedCvChange(int cvIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getExpectedCvChangeFromPrediction(int cvIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

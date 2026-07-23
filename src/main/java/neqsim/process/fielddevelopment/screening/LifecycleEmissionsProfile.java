@@ -12,245 +12,151 @@ import java.util.List;
  * @version 1.0
  */
 public final class LifecycleEmissionsProfile implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final List<AnnualEmissions> annualEmissions;
-
-  /**
-   * Creates a lifecycle emissions profile.
-   *
-   * @param annualEmissions annual emissions records
-   */
-  public LifecycleEmissionsProfile(List<AnnualEmissions> annualEmissions) {
-    if (annualEmissions == null) {
-      this.annualEmissions = Collections.emptyList();
-    } else {
-      this.annualEmissions = Collections.unmodifiableList(new ArrayList<AnnualEmissions>(annualEmissions));
-    }
-  }
-
-  /**
-   * Creates an empty lifecycle emissions profile.
-   *
-   * @return empty profile
-   */
-  public static LifecycleEmissionsProfile empty() {
-    return new LifecycleEmissionsProfile(Collections.<AnnualEmissions>emptyList());
-  }
-
-  /**
-   * Gets the annual emissions records.
-   *
-   * @return immutable annual emissions records
-   */
-  public List<AnnualEmissions> getAnnualEmissions() {
-    return annualEmissions;
-  }
-
-  /**
-   * Gets total lifecycle emissions.
-   *
-   * @return total emissions in tonnes CO2e
-   */
-  public double getTotalLifecycleEmissionsTonnes() {
-    double total = 0.0;
-    for (AnnualEmissions annual : annualEmissions) {
-      total += annual.getTotalEmissionsTonnes();
-    }
-    return total;
-  }
-
-  /**
-   * Gets peak annual emissions.
-   *
-   * @return peak annual emissions in tonnes CO2e per year
-   */
-  public double getPeakAnnualEmissionsTonnes() {
-    double peak = 0.0;
-    for (AnnualEmissions annual : annualEmissions) {
-      peak = Math.max(peak, annual.getTotalEmissionsTonnes());
-    }
-    return peak;
-  }
-
-  /**
-   * Gets average emissions intensity.
-   *
-   * @return production-weighted intensity in kg CO2e per boe
-   */
-  public double getAverageIntensityKgCO2PerBoe() {
-    double totalEmissionsKg = getTotalLifecycleEmissionsTonnes() * 1000.0;
-    double totalBoe = 0.0;
-    for (AnnualEmissions annual : annualEmissions) {
-      totalBoe += annual.getProductionBoe();
-    }
-    return totalBoe > 0.0 ? totalEmissionsKg / totalBoe : 0.0;
-  }
-
-  /**
-   * Checks whether the profile has annual data.
-   *
-   * @return true if one or more annual records exist
-   */
-  public boolean hasData() {
-    return !annualEmissions.isEmpty();
-  }
-
-  /**
-   * One annual lifecycle-emissions record.
-   */
-  public static final class AnnualEmissions implements Serializable {
     private static final long serialVersionUID = 1000L;
 
-    private final int year;
-    private final double production;
-    private final double productionBoe;
-    private final double loadFactor;
-    private final double powerMw;
-    private final String powerSource;
-    private final double powerEmissionsTonnes;
-    private final double flaringEmissionsTonnes;
-    private final double fugitiveEmissionsTonnes;
-    private final double ventedCo2Tonnes;
-    private final double totalEmissionsTonnes;
+    private final List<AnnualEmissions> annualEmissions;
 
     /**
-     * Creates an annual emissions record.
+     * Creates a lifecycle emissions profile.
      *
-     * @param year calendar year
-     * @param production annual production in the source profile unit
-     * @param productionBoe annual production in boe
-     * @param loadFactor production load factor from zero to one
-     * @param powerMw average power demand in MW
-     * @param powerSource power source description
-     * @param powerEmissionsTonnes power emissions in tonnes CO2e
-     * @param flaringEmissionsTonnes flaring emissions in tonnes CO2e
-     * @param fugitiveEmissionsTonnes fugitive emissions in tonnes CO2e
-     * @param ventedCo2Tonnes vented CO2 in tonnes
+     * @param annualEmissions annual emissions records
      */
-    public AnnualEmissions(int year, double production, double productionBoe, double loadFactor, double powerMw,
-        String powerSource, double powerEmissionsTonnes, double flaringEmissionsTonnes, double fugitiveEmissionsTonnes,
-        double ventedCo2Tonnes) {
-      this.year = year;
-      this.production = production;
-      this.productionBoe = productionBoe;
-      this.loadFactor = loadFactor;
-      this.powerMw = powerMw;
-      this.powerSource = powerSource == null ? "UNKNOWN" : powerSource;
-      this.powerEmissionsTonnes = powerEmissionsTonnes;
-      this.flaringEmissionsTonnes = flaringEmissionsTonnes;
-      this.fugitiveEmissionsTonnes = fugitiveEmissionsTonnes;
-      this.ventedCo2Tonnes = ventedCo2Tonnes;
-      this.totalEmissionsTonnes = powerEmissionsTonnes + flaringEmissionsTonnes + fugitiveEmissionsTonnes
-          + ventedCo2Tonnes;
+    public LifecycleEmissionsProfile(List<AnnualEmissions> annualEmissions) {
+        if (annualEmissions == null) {
+            this.annualEmissions = Collections.emptyList();
+        } else {
+            this.annualEmissions = Collections.unmodifiableList(new ArrayList<AnnualEmissions>(annualEmissions));
+        }
+    }
+
+    public static LifecycleEmissionsProfile empty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<AnnualEmissions> getAnnualEmissions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalLifecycleEmissionsTonnes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPeakAnnualEmissionsTonnes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getAverageIntensityKgCO2PerBoe() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasData() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets the year.
-     *
-     * @return calendar year
+     * One annual lifecycle-emissions record.
      */
-    public int getYear() {
-      return year;
-    }
+    public static final class AnnualEmissions implements Serializable {
 
-    /**
-     * Gets source-unit production.
-     *
-     * @return annual production in the source profile unit
-     */
-    public double getProduction() {
-      return production;
-    }
+        private static final long serialVersionUID = 1000L;
 
-    /**
-     * Gets BOE production.
-     *
-     * @return annual production in boe
-     */
-    public double getProductionBoe() {
-      return productionBoe;
-    }
+        private final int year;
 
-    /**
-     * Gets load factor.
-     *
-     * @return load factor from zero to one
-     */
-    public double getLoadFactor() {
-      return loadFactor;
-    }
+        private final double production;
 
-    /**
-     * Gets power demand.
-     *
-     * @return average power demand in MW
-     */
-    public double getPowerMw() {
-      return powerMw;
-    }
+        private final double productionBoe;
 
-    /**
-     * Gets power source.
-     *
-     * @return power source description
-     */
-    public String getPowerSource() {
-      return powerSource;
-    }
+        private final double loadFactor;
 
-    /**
-     * Gets power emissions.
-     *
-     * @return power emissions in tonnes CO2e
-     */
-    public double getPowerEmissionsTonnes() {
-      return powerEmissionsTonnes;
-    }
+        private final double powerMw;
 
-    /**
-     * Gets flaring emissions.
-     *
-     * @return flaring emissions in tonnes CO2e
-     */
-    public double getFlaringEmissionsTonnes() {
-      return flaringEmissionsTonnes;
-    }
+        private final String powerSource;
 
-    /**
-     * Gets fugitive emissions.
-     *
-     * @return fugitive emissions in tonnes CO2e
-     */
-    public double getFugitiveEmissionsTonnes() {
-      return fugitiveEmissionsTonnes;
-    }
+        private final double powerEmissionsTonnes;
 
-    /**
-     * Gets vented CO2.
-     *
-     * @return vented CO2 in tonnes
-     */
-    public double getVentedCo2Tonnes() {
-      return ventedCo2Tonnes;
-    }
+        private final double flaringEmissionsTonnes;
 
-    /**
-     * Gets total emissions.
-     *
-     * @return total emissions in tonnes CO2e
-     */
-    public double getTotalEmissionsTonnes() {
-      return totalEmissionsTonnes;
-    }
+        private final double fugitiveEmissionsTonnes;
 
-    /**
-     * Gets emissions intensity.
-     *
-     * @return intensity in kg CO2e per boe
-     */
-    public double getIntensityKgCO2PerBoe() {
-      return productionBoe > 0.0 ? totalEmissionsTonnes * 1000.0 / productionBoe : 0.0;
+        private final double ventedCo2Tonnes;
+
+        private final double totalEmissionsTonnes;
+
+        /**
+         * Creates an annual emissions record.
+         *
+         * @param year calendar year
+         * @param production annual production in the source profile unit
+         * @param productionBoe annual production in boe
+         * @param loadFactor production load factor from zero to one
+         * @param powerMw average power demand in MW
+         * @param powerSource power source description
+         * @param powerEmissionsTonnes power emissions in tonnes CO2e
+         * @param flaringEmissionsTonnes flaring emissions in tonnes CO2e
+         * @param fugitiveEmissionsTonnes fugitive emissions in tonnes CO2e
+         * @param ventedCo2Tonnes vented CO2 in tonnes
+         */
+        public AnnualEmissions(int year, double production, double productionBoe, double loadFactor, double powerMw, String powerSource, double powerEmissionsTonnes, double flaringEmissionsTonnes, double fugitiveEmissionsTonnes, double ventedCo2Tonnes) {
+            this.year = year;
+            this.production = production;
+            this.productionBoe = productionBoe;
+            this.loadFactor = loadFactor;
+            this.powerMw = powerMw;
+            this.powerSource = powerSource == null ? "UNKNOWN" : powerSource;
+            this.powerEmissionsTonnes = powerEmissionsTonnes;
+            this.flaringEmissionsTonnes = flaringEmissionsTonnes;
+            this.fugitiveEmissionsTonnes = fugitiveEmissionsTonnes;
+            this.ventedCo2Tonnes = ventedCo2Tonnes;
+            this.totalEmissionsTonnes = powerEmissionsTonnes + flaringEmissionsTonnes + fugitiveEmissionsTonnes + ventedCo2Tonnes;
+        }
+
+        public int getYear() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getProduction() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getProductionBoe() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getLoadFactor() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getPowerMw() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getPowerSource() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getPowerEmissionsTonnes() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getFlaringEmissionsTonnes() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getFugitiveEmissionsTonnes() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getVentedCo2Tonnes() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTotalEmissionsTonnes() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getIntensityKgCO2PerBoe() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

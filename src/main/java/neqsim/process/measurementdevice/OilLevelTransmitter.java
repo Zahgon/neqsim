@@ -20,56 +20,48 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class OilLevelTransmitter extends MeasurementDeviceBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  protected ThreePhaseSeparator separator = null;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for OilLevelTransmitter.
-   *
-   * @param separator a {@link neqsim.process.equipment.separator.ThreePhaseSeparator} object
-   */
-  public OilLevelTransmitter(ThreePhaseSeparator separator) {
-    this("OilLevelTransmitter", separator);
-  }
+    protected ThreePhaseSeparator separator = null;
 
-  /**
-   * Constructor for OilLevelTransmitter.
-   *
-   * @param name Name of OilLevelTransmitter
-   * @param separator a {@link neqsim.process.equipment.separator.ThreePhaseSeparator} object
-   */
-  public OilLevelTransmitter(String name, ThreePhaseSeparator separator) {
-    super(name, "m");
-    this.separator = separator;
-    this.setMaximumValue(separator.getMaxLiquidHeight());
-    this.setMinimumValue(0.0);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    System.out.println("measured oil level: " + separator.getOilLevel() + " m");
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMeasuredValue(String unit) {
-    if (!unit.equalsIgnoreCase("m") && !unit.equalsIgnoreCase("")) {
-      throw new RuntimeException(new neqsim.util.exception.InvalidInputException(this, "getMeasuredValue", "unit",
-          "currently only supports \"m\" or \"\""));
+    /**
+     * Constructor for OilLevelTransmitter.
+     *
+     * @param separator a {@link neqsim.process.equipment.separator.ThreePhaseSeparator} object
+     */
+    public OilLevelTransmitter(ThreePhaseSeparator separator) {
+        this("OilLevelTransmitter", separator);
     }
-    return separator.getOilLevel();
-  }
 
-  /**
-   * Get the thickness of the oil layer.
-   *
-   * @return oil layer thickness in meters (oilLevel - waterLevel)
-   */
-  public double getOilThickness() {
-    return separator.getOilLevel() - separator.getWaterLevel();
-  }
+    /**
+     * Constructor for OilLevelTransmitter.
+     *
+     * @param name Name of OilLevelTransmitter
+     * @param separator a {@link neqsim.process.equipment.separator.ThreePhaseSeparator} object
+     */
+    public OilLevelTransmitter(String name, ThreePhaseSeparator separator) {
+        super(name, "m");
+        this.separator = separator;
+        this.setMaximumValue(separator.getMaxLiquidHeight());
+        this.setMinimumValue(0.0);
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMeasuredValue(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

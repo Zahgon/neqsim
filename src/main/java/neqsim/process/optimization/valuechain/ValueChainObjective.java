@@ -33,201 +33,133 @@ import java.util.Locale;
  */
 public class ValueChainObjective implements Serializable {
 
-  /** Serialization version identifier. */
-  private static final long serialVersionUID = 1000L;
-
-  /** Days of production assumed per calendar year for annualisation. */
-  public static final double PRODUCTION_DAYS_PER_YEAR = 365.0;
-
-  /** The economic parameters backing this objective. */
-  private final EconomicParameters econ;
-
-  /**
-   * Immutable breakdown of the economic value of a single operating point.
-   */
-  public static class ValueResult implements Serializable {
-
-    /** Serialization version identifier. */
+    /**
+     * Serialization version identifier.
+     */
     private static final long serialVersionUID = 1000L;
 
-    /** Sales revenue in currency per day. */
-    private final double revenueNokPerDay;
-
-    /** Energy operating cost in currency per day. */
-    private final double energyCostNokPerDay;
-
-    /** Carbon cost in currency per day. */
-    private final double carbonCostNokPerDay;
-
-    /** Emitted CO2 in tonnes per day. */
-    private final double co2TonnePerDay;
-
-    /** Net value (revenue minus energy and carbon cost) in currency per day. */
-    private final double netValueNokPerDay;
+    /**
+     * Days of production assumed per calendar year for annualisation.
+     */
+    public static final double PRODUCTION_DAYS_PER_YEAR = 365.0;
 
     /**
-     * Creates an immutable value result.
-     *
-     * @param revenueNokPerDay sales revenue in currency per day
-     * @param energyCostNokPerDay energy operating cost in currency per day
-     * @param carbonCostNokPerDay carbon cost in currency per day
-     * @param co2TonnePerDay emitted CO2 in tonnes per day
-     * @param netValueNokPerDay net value in currency per day
+     * The economic parameters backing this objective.
      */
-    public ValueResult(double revenueNokPerDay, double energyCostNokPerDay, double carbonCostNokPerDay,
-        double co2TonnePerDay, double netValueNokPerDay) {
-      this.revenueNokPerDay = revenueNokPerDay;
-      this.energyCostNokPerDay = energyCostNokPerDay;
-      this.carbonCostNokPerDay = carbonCostNokPerDay;
-      this.co2TonnePerDay = co2TonnePerDay;
-      this.netValueNokPerDay = netValueNokPerDay;
+    private final EconomicParameters econ;
+
+    /**
+     * Immutable breakdown of the economic value of a single operating point.
+     */
+    public static class ValueResult implements Serializable {
+
+        /**
+         * Serialization version identifier.
+         */
+        private static final long serialVersionUID = 1000L;
+
+        /**
+         * Sales revenue in currency per day.
+         */
+        private final double revenueNokPerDay;
+
+        /**
+         * Energy operating cost in currency per day.
+         */
+        private final double energyCostNokPerDay;
+
+        /**
+         * Carbon cost in currency per day.
+         */
+        private final double carbonCostNokPerDay;
+
+        /**
+         * Emitted CO2 in tonnes per day.
+         */
+        private final double co2TonnePerDay;
+
+        /**
+         * Net value (revenue minus energy and carbon cost) in currency per day.
+         */
+        private final double netValueNokPerDay;
+
+        /**
+         * Creates an immutable value result.
+         *
+         * @param revenueNokPerDay sales revenue in currency per day
+         * @param energyCostNokPerDay energy operating cost in currency per day
+         * @param carbonCostNokPerDay carbon cost in currency per day
+         * @param co2TonnePerDay emitted CO2 in tonnes per day
+         * @param netValueNokPerDay net value in currency per day
+         */
+        public ValueResult(double revenueNokPerDay, double energyCostNokPerDay, double carbonCostNokPerDay, double co2TonnePerDay, double netValueNokPerDay) {
+            this.revenueNokPerDay = revenueNokPerDay;
+            this.energyCostNokPerDay = energyCostNokPerDay;
+            this.carbonCostNokPerDay = carbonCostNokPerDay;
+            this.co2TonnePerDay = co2TonnePerDay;
+            this.netValueNokPerDay = netValueNokPerDay;
+        }
+
+        public double getRevenueNokPerDay() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getEnergyCostNokPerDay() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getCarbonCostNokPerDay() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getCo2TonnePerDay() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getNetValueNokPerDay() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String toJson() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Formats a double for JSON output with six significant digits.
+         *
+         * @param value the value to format
+         * @return the formatted string
+         */
+        private static String fmt(double value) {
+            return String.format(Locale.US, "%.6g", value);
+        }
     }
 
     /**
-     * Gets the sales revenue.
+     * Creates a value-chain objective backed by the supplied economic parameters.
      *
-     * @return revenue in currency per day
+     * @param econ the economic parameters (must not be null)
      */
-    public double getRevenueNokPerDay() {
-      return revenueNokPerDay;
+    public ValueChainObjective(EconomicParameters econ) {
+        if (econ == null) {
+            throw new IllegalArgumentException("EconomicParameters must not be null");
+        }
+        this.econ = econ;
     }
 
-    /**
-     * Gets the energy operating cost.
-     *
-     * @return energy cost in currency per day
-     */
-    public double getEnergyCostNokPerDay() {
-      return energyCostNokPerDay;
+    public EconomicParameters getEconomicParameters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the carbon cost.
-     *
-     * @return carbon cost in currency per day
-     */
-    public double getCarbonCostNokPerDay() {
-      return carbonCostNokPerDay;
+    public ValueResult evaluate(double exportGasSm3PerDay, double exportOilSm3PerDay, double totalPowerKw) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the emitted CO2.
-     *
-     * @return emitted CO2 in tonnes per day
-     */
-    public double getCo2TonnePerDay() {
-      return co2TonnePerDay;
+    public ValueResult evaluate(double exportGasSm3PerDay, double exportOilSm3PerDay, double totalPowerKw, double carbonPriceNokPerTonne) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the net value.
-     *
-     * @return net value in currency per day
-     */
-    public double getNetValueNokPerDay() {
-      return netValueNokPerDay;
+    public double presentValueOfAnnualCashFlow(double netValueNokPerDay, double year) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    /**
-     * Renders this result as a compact JSON object.
-     *
-     * @return a JSON string with the value breakdown
-     */
-    public String toJson() {
-      StringBuilder sb = new StringBuilder();
-      sb.append("{");
-      sb.append("\"revenueNokPerDay\":").append(fmt(revenueNokPerDay)).append(",");
-      sb.append("\"energyCostNokPerDay\":").append(fmt(energyCostNokPerDay)).append(",");
-      sb.append("\"carbonCostNokPerDay\":").append(fmt(carbonCostNokPerDay)).append(",");
-      sb.append("\"co2TonnePerDay\":").append(fmt(co2TonnePerDay)).append(",");
-      sb.append("\"netValueNokPerDay\":").append(fmt(netValueNokPerDay));
-      sb.append("}");
-      return sb.toString();
-    }
-
-    /**
-     * Formats a double for JSON output with six significant digits.
-     *
-     * @param value the value to format
-     * @return the formatted string
-     */
-    private static String fmt(double value) {
-      return String.format(Locale.US, "%.6g", value);
-    }
-  }
-
-  /**
-   * Creates a value-chain objective backed by the supplied economic parameters.
-   *
-   * @param econ the economic parameters (must not be null)
-   */
-  public ValueChainObjective(EconomicParameters econ) {
-    if (econ == null) {
-      throw new IllegalArgumentException("EconomicParameters must not be null");
-    }
-    this.econ = econ;
-  }
-
-  /**
-   * Gets the economic parameters backing this objective.
-   *
-   * @return the economic parameters
-   */
-  public EconomicParameters getEconomicParameters() {
-    return econ;
-  }
-
-  /**
-   * Evaluates the net daily economic value of an operating point using the configured carbon price.
-   *
-   * @param exportGasSm3PerDay export sales-gas rate in Sm3/day (non-negative)
-   * @param exportOilSm3PerDay export oil/condensate rate in Sm3/day (non-negative; 0 for dry gas)
-   * @param totalPowerKw total consumed shaft/electrical power in kW (non-negative)
-   * @return the value breakdown for this operating point
-   */
-  public ValueResult evaluate(double exportGasSm3PerDay, double exportOilSm3PerDay, double totalPowerKw) {
-    return evaluate(exportGasSm3PerDay, exportOilSm3PerDay, totalPowerKw, econ.getCo2Tax());
-  }
-
-  /**
-   * Evaluates the net daily economic value of an operating point with an explicit carbon price.
-   *
-   * <p>
-   * Energy is converted to CO<sub>2</sub> via the configured carbon intensity (tonnes/MWh). Sweep
-   * {@code carbonPriceNokPerTonne} to trace a revenue-versus-emissions Pareto front for a fixed operating point.
-   * </p>
-   *
-   * @param exportGasSm3PerDay export sales-gas rate in Sm3/day (non-negative)
-   * @param exportOilSm3PerDay export oil/condensate rate in Sm3/day (non-negative)
-   * @param totalPowerKw total consumed shaft/electrical power in kW (non-negative)
-   * @param carbonPriceNokPerTonne carbon price in currency per tonne CO2 (non-negative)
-   * @return the value breakdown for this operating point
-   */
-  public ValueResult evaluate(double exportGasSm3PerDay, double exportOilSm3PerDay, double totalPowerKw,
-      double carbonPriceNokPerTonne) {
-    double revenue = exportGasSm3PerDay * econ.getGasPrice() + exportOilSm3PerDay * econ.getOilPrice();
-    double energyMwhPerDay = totalPowerKw * 24.0 / 1000.0;
-    double energyCost = energyMwhPerDay * 1000.0 * econ.getPowerCost();
-    double co2TonnePerDay = energyMwhPerDay * econ.getCo2IntensityTonnePerMWh();
-    double carbonCost = co2TonnePerDay * carbonPriceNokPerTonne;
-    double net = revenue - energyCost - carbonCost;
-    return new ValueResult(revenue, energyCost, carbonCost, co2TonnePerDay, net);
-  }
-
-  /**
-   * Computes the present value of an annual cash flow received in a given year.
-   *
-   * <p>
-   * The daily net value is annualised over {@link #PRODUCTION_DAYS_PER_YEAR} and discounted to the present using the
-   * configured discount rate.
-   * </p>
-   *
-   * @param netValueNokPerDay the net daily value in currency per day
-   * @param year the year in which the cash flow is received (0 = present)
-   * @return the present value of one year of cash flow in the configured currency
-   */
-  public double presentValueOfAnnualCashFlow(double netValueNokPerDay, double year) {
-    double annual = netValueNokPerDay * PRODUCTION_DAYS_PER_YEAR;
-    return annual * econ.discountFactor(year);
-  }
 }

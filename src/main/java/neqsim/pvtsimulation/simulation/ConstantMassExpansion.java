@@ -20,540 +20,137 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class ConstantMassExpansion extends BasePVTsimulation {
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(ConstantMassExpansion.class);
 
-  double[] relativeVolume = null;
-  double[] totalVolume = null;
-  private double[] liquidRelativeVolume = null;
-  private double[] viscosity = null;
-  private double[] viscosityOil = null;
-  private double[] Zgas = null;
-  private double[] density = null;
-  private double[] Yfactor = null;
-  private double[] isoThermalCompressibility = null;
-  private double[] gasExpensionFactor = null;
-  private double[] gasFormationVolumeFactor = null;
-  private double[] Bg = null;
-  private double[] gasStandardVolume = null;
-  private double[] gasVolume = null;
-  boolean saturationConditionFound = false;
-  private double saturationIsoThermalCompressibility = 0.0;
-  double[] temperatures = null;
-
-  /**
-   * Constructor for ConstantMassExpansion.
-   *
-   * @param tempSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public ConstantMassExpansion(SystemInterface tempSystem) {
-    super(tempSystem);
-  }
-
-  /**
-   * calcSaturationConditions.
-   */
-  public void calcSaturationConditions() {
-    getThermoSystem().setPressure(1.0);
-    do {
-      getThermoSystem().setPressure(getThermoSystem().getPressure() + 10.0);
-      thermoOps.TPflash();
-      // System.out.println("pressure "+ getThermoSystem().getPressure() );
-    } while (getThermoSystem().getNumberOfPhases() == 1 && getThermoSystem().getPressure() < 1000.0);
-    do {
-      getThermoSystem().setPressure(getThermoSystem().getPressure() + 10.0);
-      thermoOps.TPflash();
-    } while (getThermoSystem().getNumberOfPhases() > 1 && getThermoSystem().getPressure() < 1000.0);
-    double minPres = getThermoSystem().getPressure() - 10.0;
-    double maxPres = getThermoSystem().getPressure();
-    do {
-      getThermoSystem().setPressure((minPres + maxPres) / 2.0);
-      thermoOps.TPflash();
-      if (getThermoSystem().getNumberOfPhases() > 1) {
-        minPres = getThermoSystem().getPressure();
-      } else {
-        maxPres = getThermoSystem().getPressure();
-      }
-    } while (Math.abs(maxPres - minPres) > 1e-5);
-    /*
-     * try { thermoOps.dewPointPressureFlash(); } catch (Exception ex) { logger.error(ex.getMessage(), ex); }
+    /**
+     * Logger object for class.
      */
-    saturationVolume = getThermoSystem().getVolume();
-    saturationPressure = getThermoSystem().getPressure();
-    Zsaturation = getThermoSystem().getZ();
-    saturationConditionFound = true;
+    static Logger logger = LogManager.getLogger(ConstantMassExpansion.class);
 
-    getThermoSystem().initPhysicalProperties();
-    saturationVolume = getThermoSystem().getPhase(0).getMass()
-        / getThermoSystem().getPhase(0).getPhysicalProperties().getDensity();
-    saturationPressure = getThermoSystem().getPressure();
-    Zsaturation = getThermoSystem().getZ();
-    saturationConditionFound = true;
-  }
+    double[] relativeVolume = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public double getSaturationPressure() {
-    return saturationPressure;
-  }
+    double[] totalVolume = null;
 
-  /**
-   * runCalc.
-   */
-  public void runCalc() {
-    saturationConditionFound = false;
-    relativeVolume = new double[pressures.length];
-    totalVolume = new double[pressures.length];
-    liquidRelativeVolume = new double[pressures.length];
-    Zgas = new double[pressures.length];
-    Bg = new double[pressures.length];
-    gasStandardVolume = new double[pressures.length];
-    gasVolume = new double[pressures.length];
-    density = new double[pressures.length];
-    Yfactor = new double[pressures.length];
-    isoThermalCompressibility = new double[pressures.length];
-    gasFormationVolumeFactor = new double[pressures.length];
-    viscosity = new double[pressures.length];
-    viscosityOil = new double[pressures.length];
-    gasExpensionFactor = new double[pressures.length];
-    if (!Double.isNaN(temperature)) {
-      getThermoSystem().setTemperature(temperature, temperatureUnit);
-    }
-    if (!saturationConditionFound) {
-      calcSaturationConditions();
-      try {
-        thermoOps.TPflash();
-      } catch (Exception ex) {
-        logger.error(ex.getMessage(), ex);
-      }
-    }
-    try {
-      // getThermoSystem().setPressure(400);
-      // thermoOps.bubblePointPressureFlash(false);
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
-    }
-    saturationVolume = getThermoSystem().getVolume();
-    saturationPressure = getThermoSystem().getPressure();
-    Zsaturation = getThermoSystem().getZ();
-    saturationIsoThermalCompressibility = -1.0 / getThermoSystem().getPhase(0).getVolume()
-        / getThermoSystem().getPhase(0).getdPdVTn();
+    private double[] liquidRelativeVolume = null;
 
-    for (int i = 0; i < pressures.length; i++) {
-      // getThermoSystem().init(0);
-      getThermoSystem().setPressure(pressures[i]);
-      try {
-        thermoOps.TPflash();
-      } catch (Exception ex) {
-        logger.error(ex.getMessage(), ex);
-      }
-      getThermoSystem().initPhysicalProperties();
-      // getThermoSystem().display();
-      totalVolume[i] = getThermoSystem().getVolume();
-      relativeVolume[i] = totalVolume[i] / saturationVolume;
-      density[i] = getThermoSystem().getPhase(0).getDensity("kg/m3");
-      gasVolume[i] = getThermoSystem().getPhase(0).getNumberOfMolesInPhase()
-          * getThermoSystem().getPhase(0).getMolarMass() / density[i]; // getThermoSystem().getPhase(0).getVolume();
-      gasStandardVolume[i] = getThermoSystem().getPhase(0).getVolume() * getThermoSystem().getPhase(0).getPressure()
-          / ThermodynamicConstantsInterface.referencePressure / getThermoSystem().getPhase(0).getZ() * 288.15
-          / getThermoSystem().getTemperature();
-      Bg[i] = gasVolume[i] * 1e5 / gasStandardVolume[i];
-      Zgas[i] = getThermoSystem().getPhase(0).getZ();
-      if (getThermoSystem().getNumberOfPhases() == 1) {
-        viscosity[i] = getThermoSystem().getPhase(0).getViscosity();
-        isoThermalCompressibility[i] = -1.0 / getThermoSystem().getPhase(0).getVolume()
-            / getThermoSystem().getPhase(0).getdPdVTn();
-        Yfactor[i] = Double.NaN;
-        liquidRelativeVolume[i] = Double.NaN;
-      }
-      if (getThermoSystem().getNumberOfPhases() > 1) {
-        liquidRelativeVolume[i] = getThermoSystem().getPhase("oil").getVolume() / saturationVolume * 100;
-        Yfactor[i] = ((saturationPressure - pressures[i]) / pressures[i])
-            / ((totalVolume[i] - saturationVolume) / saturationVolume);
-        viscosity[i] = Double.NaN;
-        isoThermalCompressibility[i] = Double.NaN;
-      }
-      // System.out.println("pressure " + getThermoSystem().getPressure() + " relative volume "
-      // + relativeVolume[i] + " liquid rel vol " + liquidRelativeVolume[i] + " Zgas " + Zgas[i]
-      // + " Yfactor " + getYfactor()[i] + " isoCompfactor " + getIsoThermalCompressibility()[i]);
-    }
+    private double[] viscosity = null;
 
-    // System.out.println("test finished");
-    // System.out.println("test finished");
-  }
+    private double[] viscosityOil = null;
 
-  /**
-   * runTuning.
-   */
-  public void runTuning() {
-    ArrayList<SampleValue> sampleList = new ArrayList<SampleValue>();
+    private double[] Zgas = null;
 
-    try {
-      System.out.println("adding....");
+    private double[] density = null;
 
-      for (int i = 0; i < experimentalData[0].length; i++) {
-        CMEFunction function = new CMEFunction();
-        double[] guess = new double[] {
-            getThermoSystem().getCharacterization().getPlusFractionModel().getMPlus() / 1000.0 };
-        function.setInitialGuess(guess);
+    private double[] Yfactor = null;
 
-        SystemInterface tempSystem = getThermoSystem(); // getThermoSystem().clone();
+    private double[] isoThermalCompressibility = null;
 
-        tempSystem.setTemperature(temperature);
-        tempSystem.setPressure(pressures[i]);
-        // thermoOps.TPflash();
-        // tempSystem.display();
-        double[] sample1 = { temperature, pressures[i] };
-        double relativeVolume = experimentalData[0][i];
-        double[] standardDeviation1 = { 1.5 };
-        SampleValue sample = new SampleValue(relativeVolume, relativeVolume / 50.0, sample1, standardDeviation1);
-        sample.setFunction(function);
-        sample.setThermodynamicSystem(tempSystem);
-        sampleList.add(sample);
-      }
-    } catch (Exception ex) {
-      logger.error("database error", ex);
-    }
+    private double[] gasExpensionFactor = null;
 
-    SampleSet sampleSet = new SampleSet(sampleList);
+    private double[] gasFormationVolumeFactor = null;
 
-    optimizer = new LevenbergMarquardt();
-    optimizer.setMaxNumberOfIterations(5);
+    private double[] Bg = null;
 
-    optimizer.setSampleSet(sampleSet);
-    optimizer.solve();
-    runCalc();
-    // optim.displayCurveFit();
-  }
+    private double[] gasStandardVolume = null;
 
-  /**
-   * main.
-   *
-   * @param args an array of {@link java.lang.String} objects
-   */
-  @ExcludeFromJacocoGeneratedReport
-  public static void main(String[] args) {
-    SystemInterface tempSystem = new SystemSrkEos(273.15 + 73.0, 10.0);
-    tempSystem.addComponent("nitrogen", 0.972);
-    tempSystem.addComponent("CO2", 0.632);
-    tempSystem.addComponent("methane", 95.111);
-    tempSystem.addComponent("ethane", 2.553);
-    tempSystem.addComponent("propane", 0.104);
-    tempSystem.addComponent("i-butane", 0.121);
-    tempSystem.addComponent("n-butane", 0.021);
-    tempSystem.addComponent("i-pentane", 0.066);
-    tempSystem.addComponent("n-pentane", 0.02);
+    private double[] gasVolume = null;
 
-    tempSystem.addTBPfraction("C6", 0.058, 86.18 / 1000.0, 664.0e-3);
-    tempSystem.addTBPfraction("C7", 0.107, 96.0 / 1000.0, 738.0e-3);
-    tempSystem.addTBPfraction("C8", 0.073, 107.0 / 1000.0, 765.0e-3);
-    tempSystem.addTBPfraction("C9", 0.044, 121.0 / 1000.0, 781.0e-3);
-    tempSystem.addPlusFraction("C10", 0.118, 190.0 / 1000.0, 813.30e-3);
-    tempSystem.getCharacterization().getLumpingModel().setNumberOfPseudoComponents(12);
-    tempSystem.getCharacterization().setLumpingModel("PVTlumpingModel");
-    tempSystem.getCharacterization().characterisePlusFraction();
-    tempSystem.createDatabase(true);
-    tempSystem.setMixingRule(2);
-    tempSystem.init(0);
-    tempSystem.init(1);
-    /*
-     * tempSystem.addComponent("nitrogen", 0.6); tempSystem.addComponent("CO2", 3.34);
-     * tempSystem.addComponent("methane", 74.16); tempSystem.addComponent("ethane", 7.9);
-     * tempSystem.addComponent("propane", 4.15); tempSystem.addComponent("i-butane", 0.71);
-     * tempSystem.addComponent("n-butane", 0.71); tempSystem.addComponent("i-pentane", 0.66);
-     * tempSystem.addComponent("n-pentane", 0.66); tempSystem.addComponent("n-hexane", 0.81);
-     * tempSystem.addTBPfraction("C7", 1.2, 91.0 / 1000.0, 0.746); tempSystem.addTBPfraction("C8", 1.15, 104.0 / 1000.0,
-     * 0.770); tempSystem.addTBPfraction("C9", 5.15, 125.0 / 1000.0, 0.8);
+    boolean saturationConditionFound = false;
+
+    private double saturationIsoThermalCompressibility = 0.0;
+
+    double[] temperatures = null;
+
+    /**
+     * Constructor for ConstantMassExpansion.
+     *
+     * @param tempSystem a {@link neqsim.thermo.system.SystemInterface} object
      */
-
-    ConstantMassExpansion CMEsim = new ConstantMassExpansion(tempSystem);
-    // CMEsim.runCalc();
-    // double a = CMEsim.getSaturationPressure();
-
-    CMEsim.setTemperaturesAndPressures(
-        new double[] { 273.15 + 73.9, 273.15 + 73.9, 273.15 + 73.9, 273.15 + 73.9, 273.15 + 73.9 },
-        new double[] { 400, 300.0, 250.0, 200.0, 100.0 });
-    double[][] expData = { { 0.95, 0.99, 1.12, 1.9 } };
-    CMEsim.setExperimentalData(expData);
-    // CMEsim.runTuning();
-    CMEsim.runCalc();
-  }
-
-  /**
-   * Getter for the field <code>relativeVolume</code>.
-   *
-   * @return the relativeVolume
-   */
-  public double[] getRelativeVolume() {
-    return relativeVolume;
-  }
-
-  /**
-   * Getter for the field <code>liquidRelativeVolume</code>.
-   *
-   * @return the liquidRelativeVolume
-   */
-  public double[] getLiquidRelativeVolume() {
-    return liquidRelativeVolume;
-  }
-
-  /**
-   * getZgas.
-   *
-   * @return the Zgas
-   */
-  public double[] getZgas() {
-    return Zgas;
-  }
-
-  /**
-   * getYfactor.
-   *
-   * @return the Yfactor
-   */
-  public double[] getYfactor() {
-    return Yfactor;
-  }
-
-  /**
-   * Getter for the field <code>density</code>.
-   *
-   * @return the density
-   */
-  public double[] getDensity() {
-    return density;
-  }
-
-  /**
-   * Getter for the field <code>viscosity</code>.
-   *
-   * @return the gas viscosity
-   */
-  public double[] getViscosity() {
-    return viscosity;
-  }
-
-  /**
-   * getBg.
-   *
-   * @return the gas volume formation factor
-   */
-  public double[] getBg() {
-    return Bg;
-  }
-
-  /**
-   * Getter for the field <code>isoThermalCompressibility</code>.
-   *
-   * @return the isoThermalCompressibility
-   */
-  public double[] getIsoThermalCompressibility() {
-    return isoThermalCompressibility;
-  }
-
-  /**
-   * Getter for the field <code>saturationIsoThermalCompressibility</code>.
-   *
-   * @return the saturationIsoThermalCompressibility
-   */
-  public double getSaturationIsoThermalCompressibility() {
-    return saturationIsoThermalCompressibility;
-  }
-
-  /**
-   * setTemperaturesAndPressures.
-   *
-   * @param temperature an array of type double
-   * @param pressure an array of type double
-   */
-  public void setTemperaturesAndPressures(double[] temperature, double[] pressure) {
-    this.pressures = pressure;
-    this.temperatures = temperature;
-    experimentalData = new double[temperature.length][1];
-  }
-
-  // ============================================================================
-  // QC/QA Methods per Whitson methodology (https://wiki.whitson.com/phase_behavior/pvt_exp/CCE/)
-  // ============================================================================
-
-  /**
-   * Validate mass balance consistency in CCE data.
-   *
-   * <p>
-   * Per Whitson methodology, the total mass in the CCE cell should remain constant throughout the experiment. This QC
-   * check verifies that mass = density × volume is consistent at each pressure step.
-   * </p>
-   *
-   * @param tolerance acceptable relative error (e.g., 0.01 for 1%)
-   * @return true if mass balance is satisfied within tolerance
-   */
-  public boolean validateMassBalance(double tolerance) {
-    if (relativeVolume == null || density == null || relativeVolume.length != density.length) {
-      return false;
+    public ConstantMassExpansion(SystemInterface tempSystem) {
+        super(tempSystem);
     }
 
-    // Calculate mass at each pressure step (mass = density * volume)
-    // For CCE, relative volume and density give: mass ~ density * relativeVolume * Vsat
-    double[] mass = new double[relativeVolume.length];
-    double referenceMass = -1.0;
-
-    for (int i = 0; i < relativeVolume.length; i++) {
-      if (density[i] > 0 && relativeVolume[i] > 0) {
-        mass[i] = density[i] * relativeVolume[i];
-        if (referenceMass < 0) {
-          referenceMass = mass[i];
-        }
-      }
+    public void calcSaturationConditions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (referenceMass <= 0) {
-      return false;
+    @Override
+    public double getSaturationPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Check that mass is constant within tolerance
-    for (int i = 0; i < mass.length; i++) {
-      if (mass[i] > 0) {
-        double relativeError = Math.abs(mass[i] - referenceMass) / referenceMass;
-        if (relativeError > tolerance) {
-          logger.warn("CCE QC: Mass balance error at step " + i + ": " + (relativeError * 100) + "% deviation");
-          return false;
-        }
-      }
+    public void runCalc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return true;
-  }
-
-  /**
-   * Calculate Z-factor from CCE data for gas phase.
-   *
-   * <p>
-   * For gas phase above saturation, Z-factor can be estimated from: Z = PV / (nRT)
-   * </p>
-   *
-   * <p>
-   * This QC method allows comparison with reported Z-factors to validate data consistency.
-   * </p>
-   *
-   * @return array of calculated Z-factors
-   */
-  public double[] calculateZFactorQC() {
-    if (pressures == null || relativeVolume == null) {
-      return null;
+    public void runTuning() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double[] zFactor = new double[pressures.length];
-    double R = 8.314; // J/(mol·K)
-    double T = !Double.isNaN(temperature) ? temperature : getThermoSystem().getTemperature();
-    double n = getThermoSystem().getTotalNumberOfMoles();
-
-    for (int i = 0; i < pressures.length; i++) {
-      if (saturationVolume > 0 && relativeVolume[i] > 0) {
-        double P = pressures[i] * 1e5; // bar to Pa
-        double V = relativeVolume[i] * saturationVolume / 1e6; // L to m³
-        zFactor[i] = (P * V) / (n * R * T);
-      }
+    @ExcludeFromJacocoGeneratedReport
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return zFactor;
-  }
-
-  /**
-   * Compare experimental and simulated relative volumes.
-   *
-   * <p>
-   * This QC method calculates the deviation between experimental and simulated relative volumes, useful for EOS model
-   * tuning assessment.
-   * </p>
-   *
-   * @param experimentalRelVol array of experimental relative volume values
-   * @return array of deviations (simulated - experimental)
-   */
-  public double[] calculateRelativeVolumeDeviation(double[] experimentalRelVol) {
-    if (relativeVolume == null || experimentalRelVol == null || relativeVolume.length != experimentalRelVol.length) {
-      return null;
+    public double[] getRelativeVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double[] deviation = new double[relativeVolume.length];
-    for (int i = 0; i < relativeVolume.length; i++) {
-      deviation[i] = relativeVolume[i] - experimentalRelVol[i];
+    public double[] getLiquidRelativeVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return deviation;
-  }
-
-  /**
-   * Calculate average absolute deviation (AAD) between simulated and experimental relative volumes.
-   *
-   * @param experimentalRelVol array of experimental relative volume values
-   * @return average absolute deviation as percentage
-   */
-  public double calculateAAD(double[] experimentalRelVol) {
-    if (relativeVolume == null || experimentalRelVol == null || relativeVolume.length != experimentalRelVol.length) {
-      return Double.NaN;
+    public double[] getZgas() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double sum = 0.0;
-    int count = 0;
-    for (int i = 0; i < relativeVolume.length; i++) {
-      if (experimentalRelVol[i] > 0) {
-        sum += Math.abs((relativeVolume[i] - experimentalRelVol[i]) / experimentalRelVol[i]);
-        count++;
-      }
+    public double[] getYfactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return count > 0 ? (sum / count) * 100.0 : Double.NaN;
-  }
-
-  /**
-   * Generate a CCE QC report as formatted text.
-   *
-   * <p>
-   * This method produces a comprehensive QC report following Whitson methodology, including:
-   * <ul>
-   * <li>Saturation conditions</li>
-   * <li>Relative volume at each pressure</li>
-   * <li>Density and compressibility data</li>
-   * <li>Mass balance validation</li>
-   * </ul>
-   *
-   * @return formatted QC report string
-   */
-  public String generateQCReport() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("=== CCE Quality Control Report ===\n\n");
-
-    // Saturation conditions
-    sb.append("Saturation Conditions:\n");
-    sb.append(String.format("  Saturation Pressure: %.2f bar\n", saturationPressure));
-    sb.append(String.format("  Saturation Volume: %.4f L\n", saturationVolume));
-    sb.append(String.format("  Z at Saturation: %.4f\n", Zsaturation));
-    sb.append(String.format("  Iso. Compressibility at Sat.: %.6f 1/bar\n", saturationIsoThermalCompressibility));
-    sb.append("\n");
-
-    // Results table
-    sb.append("Pressure Step Results:\n");
-    sb.append(String.format("%10s %12s %12s %12s %12s\n", "P (bar)", "Vrel", "Density", "Z-gas", "Compress."));
-    sb.append(StringUtils.repeat("-", 60) + "\n");
-
-    if (pressures != null) {
-      for (int i = 0; i < pressures.length; i++) {
-        double vrel = (relativeVolume != null && i < relativeVolume.length) ? relativeVolume[i] : Double.NaN;
-        double dens = (density != null && i < density.length) ? density[i] : Double.NaN;
-        double zg = (Zgas != null && i < Zgas.length) ? Zgas[i] : Double.NaN;
-        double comp = (isoThermalCompressibility != null && i < isoThermalCompressibility.length)
-            ? isoThermalCompressibility[i]
-            : Double.NaN;
-
-        sb.append(String.format("%10.2f %12.4f %12.2f %12.4f %12.6f\n", pressures[i], vrel, dens, zg, comp));
-      }
+    public double[] getDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    sb.append("\n");
 
-    // Mass balance check
-    boolean mbPassed = validateMassBalance(0.02);
-    sb.append("Mass Balance Check: " + (mbPassed ? "PASSED" : "FAILED") + "\n");
+    public double[] getViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return sb.toString();
-  }
+    public double[] getBg() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getIsoThermalCompressibility() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSaturationIsoThermalCompressibility() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTemperaturesAndPressures(double[] temperature, double[] pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================================
+    // QC/QA Methods per Whitson methodology (https://wiki.whitson.com/phase_behavior/pvt_exp/CCE/)
+    // ============================================================================
+    public boolean validateMassBalance(double tolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] calculateZFactorQC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] calculateRelativeVolumeDeviation(double[] experimentalRelVol) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double calculateAAD(double[] experimentalRelVol) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String generateQCReport() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

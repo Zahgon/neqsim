@@ -12,117 +12,76 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class KValueProcessBenchmarkResult implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Number of benchmark cases. */
-  private final int caseCount;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Total rigorous rerun time in nanoseconds. */
-  private final long rigorousTotalTimeNanos;
+    /**
+     * Number of benchmark cases.
+     */
+    private final int caseCount;
 
-  /** Total proxy rerun time in nanoseconds. */
-  private final long proxyTotalTimeNanos;
+    /**
+     * Total rigorous rerun time in nanoseconds.
+     */
+    private final long rigorousTotalTimeNanos;
 
-  /** Maximum relative terminal mass deviation between proxy and rigorous runs. */
-  private final double maxTerminalMassDeviation;
+    /**
+     * Total proxy rerun time in nanoseconds.
+     */
+    private final long proxyTotalTimeNanos;
 
-  /**
-   * Creates a benchmark result.
-   *
-   * @param caseCount number of benchmark cases
-   * @param rigorousTotalTimeNanos total rigorous rerun time in nanoseconds
-   * @param proxyTotalTimeNanos total proxy rerun time in nanoseconds
-   * @param maxTerminalMassDeviation maximum relative terminal mass deviation
-   */
-  KValueProcessBenchmarkResult(int caseCount, long rigorousTotalTimeNanos, long proxyTotalTimeNanos,
-      double maxTerminalMassDeviation) {
-    this.caseCount = caseCount;
-    this.rigorousTotalTimeNanos = rigorousTotalTimeNanos;
-    this.proxyTotalTimeNanos = proxyTotalTimeNanos;
-    this.maxTerminalMassDeviation = maxTerminalMassDeviation;
-  }
+    /**
+     * Maximum relative terminal mass deviation between proxy and rigorous runs.
+     */
+    private final double maxTerminalMassDeviation;
 
-  /**
-   * Gets the number of benchmark cases.
-   *
-   * @return case count
-   */
-  public int getCaseCount() {
-    return caseCount;
-  }
+    /**
+     * Creates a benchmark result.
+     *
+     * @param caseCount number of benchmark cases
+     * @param rigorousTotalTimeNanos total rigorous rerun time in nanoseconds
+     * @param proxyTotalTimeNanos total proxy rerun time in nanoseconds
+     * @param maxTerminalMassDeviation maximum relative terminal mass deviation
+     */
+    KValueProcessBenchmarkResult(int caseCount, long rigorousTotalTimeNanos, long proxyTotalTimeNanos, double maxTerminalMassDeviation) {
+        this.caseCount = caseCount;
+        this.rigorousTotalTimeNanos = rigorousTotalTimeNanos;
+        this.proxyTotalTimeNanos = proxyTotalTimeNanos;
+        this.maxTerminalMassDeviation = maxTerminalMassDeviation;
+    }
 
-  /**
-   * Gets the total rigorous time.
-   *
-   * @return total rigorous time in nanoseconds
-   */
-  public long getRigorousTotalTimeNanos() {
-    return rigorousTotalTimeNanos;
-  }
+    public int getCaseCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the total proxy time.
-   *
-   * @return total proxy time in nanoseconds
-   */
-  public long getProxyTotalTimeNanos() {
-    return proxyTotalTimeNanos;
-  }
+    public long getRigorousTotalTimeNanos() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the average rigorous time.
-   *
-   * @return average rigorous time in nanoseconds
-   */
-  public double getRigorousAverageTimeNanos() {
-    return caseCount == 0 ? 0.0 : ((double) rigorousTotalTimeNanos) / caseCount;
-  }
+    public long getProxyTotalTimeNanos() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the average proxy time.
-   *
-   * @return average proxy time in nanoseconds
-   */
-  public double getProxyAverageTimeNanos() {
-    return caseCount == 0 ? 0.0 : ((double) proxyTotalTimeNanos) / caseCount;
-  }
+    public double getRigorousAverageTimeNanos() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the measured speedup.
-   *
-   * @return rigorous average time divided by proxy average time
-   */
-  public double getSpeedup() {
-    double proxyAverage = getProxyAverageTimeNanos();
-    return proxyAverage <= 0.0 ? Double.POSITIVE_INFINITY : getRigorousAverageTimeNanos() / proxyAverage;
-  }
+    public double getProxyAverageTimeNanos() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the maximum terminal mass deviation.
-   *
-   * @return maximum relative terminal mass deviation
-   */
-  public double getMaxTerminalMassDeviation() {
-    return maxTerminalMassDeviation;
-  }
+    public double getSpeedup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serializes the benchmark result to JSON.
-   *
-   * @return pretty-printed JSON
-   */
-  public String toJson() {
-    Map<String, Object> root = new LinkedHashMap<String, Object>();
-    root.put("schemaVersion", KValueProcessResult.SCHEMA_VERSION);
-    root.put("method", "cached-k-value-process-simulation-benchmark");
-    root.put("caseCount", caseCount);
-    root.put("rigorousTotalTimeNanos", rigorousTotalTimeNanos);
-    root.put("proxyTotalTimeNanos", proxyTotalTimeNanos);
-    root.put("rigorousAverageTimeNanos", getRigorousAverageTimeNanos());
-    root.put("proxyAverageTimeNanos", getProxyAverageTimeNanos());
-    root.put("speedup", getSpeedup());
-    root.put("maxTerminalMassDeviation", maxTerminalMassDeviation);
-    return new GsonBuilder().setPrettyPrinting().create().toJson(root);
-  }
+    public double getMaxTerminalMassDeviation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

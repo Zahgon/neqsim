@@ -33,245 +33,145 @@ import neqsim.process.chemistry.util.StandardsRegistry.StandardReference;
  */
 public class AsphalteneInhibitorPerformance implements Serializable {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Inhibitor chemistry. */
-  public enum InhibitorChemistry {
-    /** Alkyl-phenol-formaldehyde resin. */
-    ALKYLPHENOL_RESIN,
-    /** Polyolefin amide alkeneamine. */
-    POAA,
-    /** Surfactant-based dispersant. */
-    SURFACTANT,
-    /** Polymeric ester. */
-    POLYMERIC_ESTER;
-  }
+    /**
+     * Inhibitor chemistry.
+     */
+    public enum InhibitorChemistry {
 
-  // ─── Inputs ─────────────────────────────────────────────
-
-  private InhibitorChemistry chemistry = InhibitorChemistry.POAA;
-  private double baseColloidalInstabilityIndex = 0.95;
-  private double baseAsphalteneOnsetPressureBara = 200.0;
-  private double doseMgL = 100.0;
-  private double maxCiiReduction = 0.30;
-  private double maxAopShiftBar = 60.0;
-  private double doseAt50PctEfficacyMgL = 75.0;
-
-  // ─── Outputs ────────────────────────────────────────────
-
-  private double inhibitedCii;
-  private double inhibitedAopBara;
-  private double ciiReduction;
-  private double aopShiftBar;
-  private double efficacyFraction;
-  private boolean stableAfterTreatment;
-  private boolean evaluated = false;
-  private final List<String> warnings = new ArrayList<String>();
-
-  /**
-   * Default constructor.
-   */
-  public AsphalteneInhibitorPerformance() {
-  }
-
-  /**
-   * Sets the inhibitor chemistry.
-   *
-   * @param chemistry chemistry enum
-   */
-  public void setInhibitorChemistry(InhibitorChemistry chemistry) {
-    this.chemistry = chemistry;
-  }
-
-  /**
-   * Sets the untreated CII.
-   *
-   * @param cii colloidal instability index
-   */
-  public void setBaseColloidalInstabilityIndex(double cii) {
-    this.baseColloidalInstabilityIndex = cii;
-  }
-
-  /**
-   * Sets the untreated asphaltene onset pressure.
-   *
-   * @param bara onset pressure in bara
-   */
-  public void setBaseAsphalteneOnsetPressureBara(double bara) {
-    this.baseAsphalteneOnsetPressureBara = bara;
-  }
-
-  /**
-   * Sets the inhibitor dose.
-   *
-   * @param mgL dose in mg/L
-   */
-  public void setDoseMgL(double mgL) {
-    this.doseMgL = mgL;
-  }
-
-  /**
-   * Sets the maximum CII reduction achievable.
-   *
-   * @param dCii maximum reduction (absolute)
-   */
-  public void setMaxCiiReduction(double dCii) {
-    this.maxCiiReduction = dCii;
-  }
-
-  /**
-   * Sets the maximum AOP downward shift achievable.
-   *
-   * @param bar shift in bar
-   */
-  public void setMaxAopShiftBar(double bar) {
-    this.maxAopShiftBar = bar;
-  }
-
-  /**
-   * Sets the dose at 50% efficacy.
-   *
-   * @param mgL dose in mg/L
-   */
-  public void setDoseAt50PctEfficacyMgL(double mgL) {
-    this.doseAt50PctEfficacyMgL = mgL;
-  }
-
-  /**
-   * Runs the calculation.
-   */
-  public void evaluate() {
-    warnings.clear();
-    efficacyFraction = doseMgL / (doseAt50PctEfficacyMgL + doseMgL);
-    ciiReduction = efficacyFraction * maxCiiReduction;
-    aopShiftBar = efficacyFraction * maxAopShiftBar;
-    inhibitedCii = Math.max(0.0, baseColloidalInstabilityIndex - ciiReduction);
-    inhibitedAopBara = baseAsphalteneOnsetPressureBara - aopShiftBar;
-    stableAfterTreatment = inhibitedCii < 0.7;
-    if (!stableAfterTreatment) {
-      warnings
-          .add("CII after treatment " + String.format("%.2f", inhibitedCii) + " still > 0.7 — fluid remains unstable");
+        /**
+         * Alkyl-phenol-formaldehyde resin.
+         */
+        ALKYLPHENOL_RESIN,
+        /**
+         * Polyolefin amide alkeneamine.
+         */
+        POAA,
+        /**
+         * Surfactant-based dispersant.
+         */
+        SURFACTANT,
+        /**
+         * Polymeric ester.
+         */
+        POLYMERIC_ESTER
     }
-    if (efficacyFraction < 0.4) {
-      warnings.add("Dose " + doseMgL + " mg/L is below 50% efficacy point");
+
+    // ─── Inputs ─────────────────────────────────────────────
+    private InhibitorChemistry chemistry = InhibitorChemistry.POAA;
+
+    private double baseColloidalInstabilityIndex = 0.95;
+
+    private double baseAsphalteneOnsetPressureBara = 200.0;
+
+    private double doseMgL = 100.0;
+
+    private double maxCiiReduction = 0.30;
+
+    private double maxAopShiftBar = 60.0;
+
+    private double doseAt50PctEfficacyMgL = 75.0;
+
+    // ─── Outputs ────────────────────────────────────────────
+    private double inhibitedCii;
+
+    private double inhibitedAopBara;
+
+    private double ciiReduction;
+
+    private double aopShiftBar;
+
+    private double efficacyFraction;
+
+    private boolean stableAfterTreatment;
+
+    private boolean evaluated = false;
+
+    private final List<String> warnings = new ArrayList<String>();
+
+    /**
+     * Default constructor.
+     */
+    public AsphalteneInhibitorPerformance() {
     }
-    evaluated = true;
-  }
 
-  /**
-   * Returns the inhibited CII.
-   *
-   * @return CII (dimensionless)
-   */
-  public double getInhibitedCii() {
-    return inhibitedCii;
-  }
+    public void setInhibitorChemistry(InhibitorChemistry chemistry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the inhibited asphaltene onset pressure.
-   *
-   * @return AOP in bara
-   */
-  public double getInhibitedAopBara() {
-    return inhibitedAopBara;
-  }
+    public void setBaseColloidalInstabilityIndex(double cii) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the CII reduction.
-   *
-   * @return reduction
-   */
-  public double getCiiReduction() {
-    return ciiReduction;
-  }
+    public void setBaseAsphalteneOnsetPressureBara(double bara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the AOP shift.
-   *
-   * @return shift in bar
-   */
-  public double getAopShiftBar() {
-    return aopShiftBar;
-  }
+    public void setDoseMgL(double mgL) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the dose-response efficacy fraction.
-   *
-   * @return fraction (0-1)
-   */
-  public double getEfficacyFraction() {
-    return efficacyFraction;
-  }
+    public void setMaxCiiReduction(double dCii) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether the fluid is stable after treatment (CII &lt; 0.7).
-   *
-   * @return true if stable
-   */
-  public boolean isStableAfterTreatment() {
-    return stableAfterTreatment;
-  }
+    public void setMaxAopShiftBar(double bar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns warnings.
-   *
-   * @return list of warnings
-   */
-  public List<String> getWarnings() {
-    return new ArrayList<String>(warnings);
-  }
+    public void setDoseAt50PctEfficacyMgL(double mgL) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether evaluate() was called.
-   *
-   * @return true if evaluated
-   */
-  public boolean isEvaluated() {
-    return evaluated;
-  }
+    public void evaluate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the standards applied.
-   *
-   * @return list of standards
-   */
-  public List<Map<String, Object>> getStandardsApplied() {
-    return StandardsRegistry.toMapList(
-        new StandardReference("ASTM D6560", "ASTM",
-            "Determination of asphaltenes (heptane insolubles) in crude petroleum"),
-        new StandardReference("Yen-Mullins model", "Industrial", "Asphaltene aggregation reference framework"));
-  }
+    public double getInhibitedCii() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the structured result.
-   *
-   * @return ordered map
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("inhibitorChemistry", chemistry.name());
-    map.put("baseColloidalInstabilityIndex", baseColloidalInstabilityIndex);
-    map.put("baseAsphalteneOnsetPressureBara", baseAsphalteneOnsetPressureBara);
-    map.put("doseMgL", doseMgL);
-    map.put("efficacyFraction", efficacyFraction);
-    map.put("ciiReduction", ciiReduction);
-    map.put("aopShiftBar", aopShiftBar);
-    map.put("inhibitedCii", inhibitedCii);
-    map.put("inhibitedAopBara", inhibitedAopBara);
-    map.put("stableAfterTreatment", stableAfterTreatment);
-    map.put("warnings", warnings);
-    map.put("standardsApplied", getStandardsApplied());
-    return map;
-  }
+    public double getInhibitedAopBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the result as JSON.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    Gson gson = new GsonBuilder().setPrettyPrinting().serializeNulls().create();
-    return gson.toJson(toMap());
-  }
+    public double getCiiReduction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getAopShiftBar() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEfficacyFraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isStableAfterTreatment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isEvaluated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Map<String, Object>> getStandardsApplied() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

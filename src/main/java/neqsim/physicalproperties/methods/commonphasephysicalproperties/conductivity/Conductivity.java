@@ -12,33 +12,30 @@ import neqsim.physicalproperties.system.PhysicalProperties;
  * @author Even Solbraa
  */
 public abstract class Conductivity extends CommonPhysicalPropertyMethod implements ConductivityInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(Conductivity.class);
 
-  double conductivity = 0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for Conductivity.
-   *
-   * @param phase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
-   */
-  public Conductivity(PhysicalProperties phase) {
-    super(phase);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(Conductivity.class);
 
-  /** {@inheritDoc} */
-  @Override
-  public Conductivity clone() {
-    Conductivity properties = null;
+    double conductivity = 0;
 
-    try {
-      properties = (Conductivity) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for Conductivity.
+     *
+     * @param phase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
+     */
+    public Conductivity(PhysicalProperties phase) {
+        super(phase);
     }
 
-    return properties;
-  }
+    @Override
+    public Conductivity clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

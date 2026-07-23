@@ -1,7 +1,6 @@
 /*
  * ControllerPerformanceMetrics.java
  */
-
 package neqsim.process.controllerdevice;
 
 import java.io.Serializable;
@@ -27,295 +26,119 @@ import java.util.List;
  * @version $Id: $Id
  */
 public final class ControllerPerformanceMetrics implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /** Default settling band as a fraction of max(|setpoint|, 1). */
-  public static final double DEFAULT_SETTLING_TOLERANCE = 0.02;
+    private static final long serialVersionUID = 1L;
 
-  private final int sampleCount;
-  private final double duration;
-  private final double integralAbsoluteError;
-  private final double integralSquaredError;
-  private final double integralTimeAbsoluteError;
-  private final double meanProcessValue;
-  private final double processValueStandardDeviation;
-  private final double peakAbsoluteError;
-  private final double controllerOutputTravel;
-  private final int controllerOutputReversals;
-  private final double settlingTime;
-  private final double settlingTolerance;
+    /**
+     * Default settling band as a fraction of max(|setpoint|, 1).
+     */
+    public static final double DEFAULT_SETTLING_TOLERANCE = 0.02;
 
-  private ControllerPerformanceMetrics(int sampleCount, double duration, double integralAbsoluteError,
-      double integralSquaredError, double integralTimeAbsoluteError, double meanProcessValue,
-      double processValueStandardDeviation, double peakAbsoluteError, double controllerOutputTravel,
-      int controllerOutputReversals, double settlingTime, double settlingTolerance) {
-    this.sampleCount = sampleCount;
-    this.duration = duration;
-    this.integralAbsoluteError = integralAbsoluteError;
-    this.integralSquaredError = integralSquaredError;
-    this.integralTimeAbsoluteError = integralTimeAbsoluteError;
-    this.meanProcessValue = meanProcessValue;
-    this.processValueStandardDeviation = processValueStandardDeviation;
-    this.peakAbsoluteError = peakAbsoluteError;
-    this.controllerOutputTravel = controllerOutputTravel;
-    this.controllerOutputReversals = controllerOutputReversals;
-    this.settlingTime = settlingTime;
-    this.settlingTolerance = settlingTolerance;
-  }
+    private final int sampleCount;
 
-  /**
-   * Compute loop KPIs from a controller event log using the default settling tolerance.
-   *
-   * @param eventLog list of {@link ControllerEvent} entries in chronological order
-   * @return computed performance metrics
-   */
-  public static ControllerPerformanceMetrics fromEventLog(List<ControllerEvent> eventLog) {
-    return fromEventLog(eventLog, DEFAULT_SETTLING_TOLERANCE);
-  }
+    private final double duration;
 
-  /**
-   * Compute loop KPIs from a controller event log.
-   *
-   * @param eventLog list of {@link ControllerEvent} entries in chronological order
-   * @param settlingTolerance settling band as a fraction of max(|setpoint|, 1); negative values are clamped to 0
-   * @return computed performance metrics
-   */
-  public static ControllerPerformanceMetrics fromEventLog(List<ControllerEvent> eventLog, double settlingTolerance) {
-    if (eventLog == null || eventLog.isEmpty()) {
-      return new ControllerPerformanceMetrics(0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0,
-          Math.max(0.0, settlingTolerance));
-    }
-    int n = eventLog.size();
-    double[] time = new double[n];
-    double[] pv = new double[n];
-    double[] sp = new double[n];
-    double[] op = new double[n];
-    for (int i = 0; i < n; i++) {
-      ControllerEvent event = eventLog.get(i);
-      time[i] = event.getTime();
-      pv[i] = event.getMeasuredValue();
-      sp[i] = event.getSetPoint();
-      op[i] = event.getResponse();
-    }
-    return fromArrays(time, pv, sp, op, settlingTolerance);
-  }
+    private final double integralAbsoluteError;
 
-  /**
-   * Compute loop KPIs from raw arrays using the default settling tolerance.
-   *
-   * @param time simulation time samples [s]
-   * @param processValue measured process value samples
-   * @param setPoint set-point samples
-   * @param controllerOutput controller output (valve) samples
-   * @return computed performance metrics
-   */
-  public static ControllerPerformanceMetrics fromArrays(double[] time, double[] processValue, double[] setPoint,
-      double[] controllerOutput) {
-    return fromArrays(time, processValue, setPoint, controllerOutput, DEFAULT_SETTLING_TOLERANCE);
-  }
+    private final double integralSquaredError;
 
-  /**
-   * Compute loop KPIs from raw arrays.
-   *
-   * @param time simulation time samples [s]
-   * @param processValue measured process value samples
-   * @param setPoint set-point samples
-   * @param controllerOutput controller output (valve) samples
-   * @param settlingTolerance settling band as a fraction of max(|setpoint|, 1); negative values are clamped to 0
-   * @return computed performance metrics
-   * @throws IllegalArgumentException if the input arrays are null or of differing length
-   */
-  public static ControllerPerformanceMetrics fromArrays(double[] time, double[] processValue, double[] setPoint,
-      double[] controllerOutput, double settlingTolerance) {
-    if (time == null || processValue == null || setPoint == null || controllerOutput == null) {
-      throw new IllegalArgumentException("Input arrays must not be null.");
-    }
-    int n = time.length;
-    if (processValue.length != n || setPoint.length != n || controllerOutput.length != n) {
-      throw new IllegalArgumentException("Input arrays must all have the same length.");
-    }
-    double tolerance = Math.max(0.0, settlingTolerance);
-    if (n == 0) {
-      return new ControllerPerformanceMetrics(0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, tolerance);
+    private final double integralTimeAbsoluteError;
+
+    private final double meanProcessValue;
+
+    private final double processValueStandardDeviation;
+
+    private final double peakAbsoluteError;
+
+    private final double controllerOutputTravel;
+
+    private final int controllerOutputReversals;
+
+    private final double settlingTime;
+
+    private final double settlingTolerance;
+
+    private ControllerPerformanceMetrics(int sampleCount, double duration, double integralAbsoluteError, double integralSquaredError, double integralTimeAbsoluteError, double meanProcessValue, double processValueStandardDeviation, double peakAbsoluteError, double controllerOutputTravel, int controllerOutputReversals, double settlingTime, double settlingTolerance) {
+        this.sampleCount = sampleCount;
+        this.duration = duration;
+        this.integralAbsoluteError = integralAbsoluteError;
+        this.integralSquaredError = integralSquaredError;
+        this.integralTimeAbsoluteError = integralTimeAbsoluteError;
+        this.meanProcessValue = meanProcessValue;
+        this.processValueStandardDeviation = processValueStandardDeviation;
+        this.peakAbsoluteError = peakAbsoluteError;
+        this.controllerOutputTravel = controllerOutputTravel;
+        this.controllerOutputReversals = controllerOutputReversals;
+        this.settlingTime = settlingTime;
+        this.settlingTolerance = settlingTolerance;
     }
 
-    double startTime = time[0];
-    double duration = time[n - 1] - startTime;
-
-    double iae = 0.0;
-    double ise = 0.0;
-    double itae = 0.0;
-    double travel = 0.0;
-    int reversals = 0;
-    double peakAbsError = 0.0;
-    double pvSum = 0.0;
-    double lastTimeOutsideBand = 0.0;
-    double previousTravelStep = 0.0;
-
-    for (int i = 0; i < n; i++) {
-      double error = processValue[i] - setPoint[i];
-      double absError = Math.abs(error);
-      if (absError > peakAbsError) {
-        peakAbsError = absError;
-      }
-      pvSum += processValue[i];
-
-      double band = tolerance * Math.max(Math.abs(setPoint[i]), 1.0);
-      if (absError > band) {
-        lastTimeOutsideBand = time[i] - startTime;
-      }
-
-      if (i > 0) {
-        double dt = time[i] - time[i - 1];
-        // Trapezoidal integration of the error criteria over the interval.
-        double prevError = processValue[i - 1] - setPoint[i - 1];
-        double prevAbsError = Math.abs(prevError);
-        iae += 0.5 * (absError + prevAbsError) * dt;
-        ise += 0.5 * (error * error + prevError * prevError) * dt;
-        double relTime = time[i] - startTime;
-        double prevRelTime = time[i - 1] - startTime;
-        itae += 0.5 * (relTime * absError + prevRelTime * prevAbsError) * dt;
-
-        double travelStep = controllerOutput[i] - controllerOutput[i - 1];
-        travel += Math.abs(travelStep);
-        if (travelStep != 0.0 && previousTravelStep != 0.0
-            && Math.signum(travelStep) != Math.signum(previousTravelStep)) {
-          reversals++;
-        }
-        if (travelStep != 0.0) {
-          previousTravelStep = travelStep;
-        }
-      }
+    public static ControllerPerformanceMetrics fromEventLog(List<ControllerEvent> eventLog) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double meanPv = pvSum / n;
-    double varianceSum = 0.0;
-    for (int i = 0; i < n; i++) {
-      double d = processValue[i] - meanPv;
-      varianceSum += d * d;
+    public static ControllerPerformanceMetrics fromEventLog(List<ControllerEvent> eventLog, double settlingTolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double pvStdDev = Math.sqrt(varianceSum / n);
 
-    return new ControllerPerformanceMetrics(n, duration, iae, ise, itae, meanPv, pvStdDev, peakAbsError, travel,
-        reversals, lastTimeOutsideBand, tolerance);
-  }
+    public static ControllerPerformanceMetrics fromArrays(double[] time, double[] processValue, double[] setPoint, double[] controllerOutput) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Number of samples used in the calculation.
-   *
-   * @return sample count
-   */
-  public int getSampleCount() {
-    return sampleCount;
-  }
+    public static ControllerPerformanceMetrics fromArrays(double[] time, double[] processValue, double[] setPoint, double[] controllerOutput, double settlingTolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Total time span of the samples.
-   *
-   * @return duration [s]
-   */
-  public double getDuration() {
-    return duration;
-  }
+    public int getSampleCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Integral of the absolute error (IAE).
-   *
-   * @return IAE in (process-value unit).s
-   */
-  public double getIntegralAbsoluteError() {
-    return integralAbsoluteError;
-  }
+    public double getDuration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Integral of the squared error (ISE).
-   *
-   * @return ISE in (process-value unit)^2.s
-   */
-  public double getIntegralSquaredError() {
-    return integralSquaredError;
-  }
+    public double getIntegralAbsoluteError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Integral of time multiplied by the absolute error (ITAE), time referenced to the first sample.
-   *
-   * @return ITAE in (process-value unit).s^2
-   */
-  public double getIntegralTimeAbsoluteError() {
-    return integralTimeAbsoluteError;
-  }
+    public double getIntegralSquaredError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Mean process value over the samples.
-   *
-   * @return mean process value
-   */
-  public double getMeanProcessValue() {
-    return meanProcessValue;
-  }
+    public double getIntegralTimeAbsoluteError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Process-value variability, expressed as the population standard deviation of the process value.
-   *
-   * @return process-value standard deviation
-   */
-  public double getProcessValueStandardDeviation() {
-    return processValueStandardDeviation;
-  }
+    public double getMeanProcessValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Peak absolute control error observed.
-   *
-   * @return peak absolute error
-   */
-  public double getPeakAbsoluteError() {
-    return peakAbsoluteError;
-  }
+    public double getProcessValueStandardDeviation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Total controller-output (valve) travel, the sum of the absolute output increments.
-   *
-   * @return total controller-output travel in output units
-   */
-  public double getControllerOutputTravel() {
-    return controllerOutputTravel;
-  }
+    public double getPeakAbsoluteError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Number of controller-output (valve) direction reversals.
-   *
-   * @return reversal count
-   */
-  public int getControllerOutputReversals() {
-    return controllerOutputReversals;
-  }
+    public double getControllerOutputTravel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Settling time, the time of the last sample where the error exceeded the settling band, relative to the first
-   * sample.
-   *
-   * @return settling time [s]
-   */
-  public double getSettlingTime() {
-    return settlingTime;
-  }
+    public int getControllerOutputReversals() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Settling band tolerance used for the settling-time calculation.
-   *
-   * @return settling tolerance (fraction of max(|setpoint|, 1))
-   */
-  public double getSettlingTolerance() {
-    return settlingTolerance;
-  }
+    public double getSettlingTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String toString() {
-    return "ControllerPerformanceMetrics{" + "samples=" + sampleCount + ", duration=" + duration + " s" + ", IAE="
-        + integralAbsoluteError + ", ISE=" + integralSquaredError + ", ITAE=" + integralTimeAbsoluteError + ", meanPV="
-        + meanProcessValue + ", PVstd=" + processValueStandardDeviation + ", peakError=" + peakAbsoluteError
-        + ", valveTravel=" + controllerOutputTravel + ", valveReversals=" + controllerOutputReversals
-        + ", settlingTime=" + settlingTime + " s}";
-  }
+    public double getSettlingTolerance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

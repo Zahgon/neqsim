@@ -10,46 +10,40 @@ import neqsim.thermo.util.constants.FurstElectrolyteConstants;
  * @version $Id: $Id
  */
 public class SystemElectrolyteCPAstatoil extends SystemFurstElectrolyteEos {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemElectrolyteCPAstatoil.
-   */
-  public SystemElectrolyteCPAstatoil() {
-    this(298.15, 1.0);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemElectrolyteCPAstatoil.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   */
-  public SystemElectrolyteCPAstatoil(double T, double P) {
-    super(T, P);
-    modelName = "Electrolyte-CPA-EOS-statoil";
-    attractiveTermNumber = 15;
-
-    for (int i = 0; i < numberOfPhases; i++) {
-      phaseArray[i] = new PhaseElectrolyteCPAstatoil();
-      phaseArray[i].setTemperature(T);
-      phaseArray[i].setPressure(P);
-    }
-    FurstElectrolyteConstants.setFurstParams("electrolyteCPA");
-    this.useVolumeCorrection(true);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public SystemElectrolyteCPAstatoil clone() {
-    SystemElectrolyteCPAstatoil clonedSystem = null;
-    try {
-      clonedSystem = (SystemElectrolyteCPAstatoil) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for SystemElectrolyteCPAstatoil.
+     */
+    public SystemElectrolyteCPAstatoil() {
+        this(298.15, 1.0);
     }
 
-    return clonedSystem;
-  }
+    /**
+     * Constructor for SystemElectrolyteCPAstatoil.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     */
+    public SystemElectrolyteCPAstatoil(double T, double P) {
+        super(T, P);
+        modelName = "Electrolyte-CPA-EOS-statoil";
+        attractiveTermNumber = 15;
+        for (int i = 0; i < numberOfPhases; i++) {
+            phaseArray[i] = new PhaseElectrolyteCPAstatoil();
+            phaseArray[i].setTemperature(T);
+            phaseArray[i].setPressure(P);
+        }
+        FurstElectrolyteConstants.setFurstParams("electrolyteCPA");
+        this.useVolumeCorrection(true);
+    }
+
+    @Override
+    public SystemElectrolyteCPAstatoil clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

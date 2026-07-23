@@ -10,261 +10,134 @@ import java.io.Serializable;
  * @version 1.0
  */
 public class SystemBlackOil implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  private final BlackOilPVTTable pvt;
-  private final BlackOilFlash flash;
-  private double P;
-  private double T;
-  private double Otot_std;
-  private double Gtot_std;
-  private double W_std;
-  private BlackOilFlashResult last;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Constructor for SystemBlackOil.
-   *
-   * @param pvt a {@link neqsim.blackoil.BlackOilPVTTable} object
-   * @param rho_o_sc a double
-   * @param rho_g_sc a double
-   * @param rho_w_sc a double
-   */
-  public SystemBlackOil(BlackOilPVTTable pvt, double rho_o_sc, double rho_g_sc, double rho_w_sc) {
-    this.pvt = pvt;
-    this.flash = new BlackOilFlash(pvt, rho_o_sc, rho_g_sc, rho_w_sc);
-  }
+    private final BlackOilPVTTable pvt;
 
-  /**
-   * copyShallow.
-   *
-   * @return a {@link neqsim.blackoil.SystemBlackOil} object
-   */
-  public SystemBlackOil copyShallow() {
-    SystemBlackOil s = new SystemBlackOil(this.pvt, 800.0, 1.2, 1000.0);
-    s.P = this.P;
-    s.T = this.T;
-    s.Otot_std = this.Otot_std;
-    s.Gtot_std = this.Gtot_std;
-    s.W_std = this.W_std;
-    s.last = null;
-    return s;
-  }
+    private final BlackOilFlash flash;
 
-  /**
-   * setPressure.
-   *
-   * @param P a double
-   */
-  public void setPressure(double P) {
-    this.P = P;
-    this.last = null;
-  }
+    private double P;
 
-  /**
-   * setTemperature.
-   *
-   * @param T a double
-   */
-  public void setTemperature(double T) {
-    this.T = T;
-    this.last = null;
-  }
+    private double T;
 
-  /**
-   * setStdTotals.
-   *
-   * @param Otot_std a double
-   * @param Gtot_std a double
-   * @param W_std a double
-   */
-  public void setStdTotals(double Otot_std, double Gtot_std, double W_std) {
-    this.Otot_std = Math.max(0.0, Otot_std);
-    this.Gtot_std = Math.max(0.0, Gtot_std);
-    this.W_std = Math.max(0.0, W_std);
-    this.last = null;
-  }
+    private double Otot_std;
 
-  /**
-   * getPressure.
-   *
-   * @return a double
-   */
-  public double getPressure() {
-    return P;
-  }
+    private double Gtot_std;
 
-  /**
-   * getTemperature.
-   *
-   * @return a double
-   */
-  public double getTemperature() {
-    return T;
-  }
+    private double W_std;
 
-  /**
-   * getOilStdTotal.
-   *
-   * @return a double
-   */
-  public double getOilStdTotal() {
-    return Otot_std;
-  }
+    private BlackOilFlashResult last;
 
-  /**
-   * getGasStdTotal.
-   *
-   * @return a double
-   */
-  public double getGasStdTotal() {
-    return Gtot_std;
-  }
-
-  /**
-   * getWaterStd.
-   *
-   * @return a double
-   */
-  public double getWaterStd() {
-    return W_std;
-  }
-
-  /**
-   * flash.
-   *
-   * @return a {@link neqsim.blackoil.BlackOilFlashResult} object
-   */
-  public BlackOilFlashResult flash() {
-    if (last == null) {
-      last = flash.flash(P, T, Otot_std, Gtot_std, W_std);
+    /**
+     * Constructor for SystemBlackOil.
+     *
+     * @param pvt a {@link neqsim.blackoil.BlackOilPVTTable} object
+     * @param rho_o_sc a double
+     * @param rho_g_sc a double
+     * @param rho_w_sc a double
+     */
+    public SystemBlackOil(BlackOilPVTTable pvt, double rho_o_sc, double rho_g_sc, double rho_w_sc) {
+        this.pvt = pvt;
+        this.flash = new BlackOilFlash(pvt, rho_o_sc, rho_g_sc, rho_w_sc);
     }
-    return last;
-  }
 
-  /**
-   * getBo.
-   *
-   * @return a double
-   */
-  public double getBo() {
-    return pvt.Bo(P);
-  }
+    public SystemBlackOil copyShallow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getBg.
-   *
-   * @return a double
-   */
-  public double getBg() {
-    return pvt.Bg(P);
-  }
+    public void setPressure(double P) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getBw.
-   *
-   * @return a double
-   */
-  public double getBw() {
-    return pvt.Bw(P);
-  }
+    public void setTemperature(double T) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getRs.
-   *
-   * @return a double
-   */
-  public double getRs() {
-    return pvt.RsEffective(P);
-  }
+    public void setStdTotals(double Otot_std, double Gtot_std, double W_std) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getRv.
-   *
-   * @return a double
-   */
-  public double getRv() {
-    return pvt.Rv(P);
-  }
+    public double getPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getOilDensity.
-   *
-   * @return a double
-   */
-  public double getOilDensity() {
-    return flash().rho_o;
-  }
+    public double getTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getGasDensity.
-   *
-   * @return a double
-   */
-  public double getGasDensity() {
-    return flash().rho_g;
-  }
+    public double getOilStdTotal() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getWaterDensity.
-   *
-   * @return a double
-   */
-  public double getWaterDensity() {
-    return flash().rho_w;
-  }
+    public double getGasStdTotal() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getOilViscosity.
-   *
-   * @return a double
-   */
-  public double getOilViscosity() {
-    return flash().mu_o;
-  }
+    public double getWaterStd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getGasViscosity.
-   *
-   * @return a double
-   */
-  public double getGasViscosity() {
-    return flash().mu_g;
-  }
+    public BlackOilFlashResult flash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getWaterViscosity.
-   *
-   * @return a double
-   */
-  public double getWaterViscosity() {
-    return flash().mu_w;
-  }
+    public double getBo() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getOilReservoirVolume.
-   *
-   * @return a double
-   */
-  public double getOilReservoirVolume() {
-    return flash().V_o;
-  }
+    public double getBg() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getGasReservoirVolume.
-   *
-   * @return a double
-   */
-  public double getGasReservoirVolume() {
-    return flash().V_g;
-  }
+    public double getBw() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getWaterReservoirVolume.
-   *
-   * @return a double
-   */
-  public double getWaterReservoirVolume() {
-    return flash().V_w;
-  }
+    public double getRs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRv() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilReservoirVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasReservoirVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaterReservoirVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

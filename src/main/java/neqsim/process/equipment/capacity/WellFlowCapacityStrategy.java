@@ -24,160 +24,104 @@ import neqsim.process.equipment.reservoir.WellFlow;
  */
 public class WellFlowCapacityStrategy implements EquipmentCapacityStrategy {
 
-  /** Default maximum well production index in Sm3/d/bar. */
-  public static final double DEFAULT_MAX_PI = 100.0;
+    /**
+     * Default maximum well production index in Sm3/d/bar.
+     */
+    public static final double DEFAULT_MAX_PI = 100.0;
 
-  /** Default maximum drawdown pressure in bar. */
-  public static final double DEFAULT_MAX_DRAWDOWN_BAR = 200.0;
+    /**
+     * Default maximum drawdown pressure in bar.
+     */
+    public static final double DEFAULT_MAX_DRAWDOWN_BAR = 200.0;
 
-  private double maxPI = DEFAULT_MAX_PI;
-  private double maxDrawdownBar = DEFAULT_MAX_DRAWDOWN_BAR;
+    private double maxPI = DEFAULT_MAX_PI;
 
-  /**
-   * Default constructor.
-   */
-  public WellFlowCapacityStrategy() {
-  }
+    private double maxDrawdownBar = DEFAULT_MAX_DRAWDOWN_BAR;
 
-  /**
-   * Constructor with custom constraints.
-   *
-   * @param maxPI maximum well production index
-   * @param maxDrawdownBar maximum drawdown pressure in bar
-   */
-  public WellFlowCapacityStrategy(double maxPI, double maxDrawdownBar) {
-    this.maxPI = maxPI;
-    this.maxDrawdownBar = maxDrawdownBar;
-  }
+    /**
+     * Default constructor.
+     */
+    public WellFlowCapacityStrategy() {
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean supports(ProcessEquipmentInterface equipment) {
-    return equipment instanceof WellFlow;
-  }
+    /**
+     * Constructor with custom constraints.
+     *
+     * @param maxPI maximum well production index
+     * @param maxDrawdownBar maximum drawdown pressure in bar
+     */
+    public WellFlowCapacityStrategy(double maxPI, double maxDrawdownBar) {
+        this.maxPI = maxPI;
+        this.maxDrawdownBar = maxDrawdownBar;
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public int getPriority() {
-    return 10;
-  }
+    @Override
+    public boolean supports(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getName() {
-    return "WellFlowCapacityStrategy";
-  }
+    @Override
+    public int getPriority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public Class<? extends ProcessEquipmentInterface> getEquipmentClass() {
-    return WellFlow.class;
-  }
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double evaluateCapacity(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-    double maxUtil = 0.0;
-    for (CapacityConstraint c : constraints.values()) {
-      if (c.isEnabled()) {
-        double util = c.getUtilization();
-        if (!Double.isNaN(util) && util > maxUtil) {
-          maxUtil = util;
+    @Override
+    public Class<? extends ProcessEquipmentInterface> getEquipmentClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double evaluateCapacity(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double evaluateMaxCapacity(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Map<String, CapacityConstraint> getConstraints(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Adds constraints for well flow.
+     *
+     * @param constraints map to add constraints to
+     * @param well the well flow equipment
+     */
+    private void addWellFlowConstraints(Map<String, CapacityConstraint> constraints, WellFlow well) {
+        // Well production index constraint
+        double pi = well.getWellProductionIndex();
+        if (pi > 0) {
+            CapacityConstraint piConstraint = new CapacityConstraint("productionIndex").setDesignValue(maxPI).setMaxValue(maxPI * 1.2).setUnit("Sm3/d/bar").setSeverity(CapacityConstraint.ConstraintSeverity.SOFT).setWarningThreshold(0.9).setDescription("Well production index vs expected").setValueSupplier(() -> well.getWellProductionIndex());
+            constraints.put("productionIndex", piConstraint);
         }
-      }
-    }
-    return maxUtil;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double evaluateMaxCapacity(ProcessEquipmentInterface equipment) {
-    if (equipment instanceof WellFlow) {
-      return ((WellFlow) equipment).getWellProductionIndex();
-    }
-    return 0.0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, CapacityConstraint> getConstraints(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = new HashMap<String, CapacityConstraint>();
-
-    if (equipment instanceof WellFlow) {
-      addWellFlowConstraints(constraints, (WellFlow) equipment);
     }
 
-    return constraints;
-  }
-
-  /**
-   * Adds constraints for well flow.
-   *
-   * @param constraints map to add constraints to
-   * @param well the well flow equipment
-   */
-  private void addWellFlowConstraints(Map<String, CapacityConstraint> constraints, WellFlow well) {
-    // Well production index constraint
-    double pi = well.getWellProductionIndex();
-    if (pi > 0) {
-      CapacityConstraint piConstraint = new CapacityConstraint("productionIndex").setDesignValue(maxPI)
-          .setMaxValue(maxPI * 1.2).setUnit("Sm3/d/bar").setSeverity(CapacityConstraint.ConstraintSeverity.SOFT)
-          .setWarningThreshold(0.9).setDescription("Well production index vs expected")
-          .setValueSupplier(() -> well.getWellProductionIndex());
-      constraints.put("productionIndex", piConstraint);
+    @Override
+    public List<CapacityConstraint> getViolations(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public List<CapacityConstraint> getViolations(ProcessEquipmentInterface equipment) {
-    List<CapacityConstraint> violations = new ArrayList<CapacityConstraint>();
-    for (CapacityConstraint c : getConstraints(equipment).values()) {
-      if (c.isViolated()) {
-        violations.add(c);
-      }
+    @Override
+    public CapacityConstraint getBottleneckConstraint(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return violations;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public CapacityConstraint getBottleneckConstraint(ProcessEquipmentInterface equipment) {
-    CapacityConstraint bottleneck = null;
-    double maxUtil = 0.0;
-    for (CapacityConstraint c : getConstraints(equipment).values()) {
-      double util = c.getUtilization();
-      if (!Double.isNaN(util) && util > maxUtil) {
-        maxUtil = util;
-        bottleneck = c;
-      }
+    @Override
+    public boolean isWithinHardLimits(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return bottleneck;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isWithinHardLimits(ProcessEquipmentInterface equipment) {
-    for (CapacityConstraint c : getConstraints(equipment).values()) {
-      if (c.getSeverity() == CapacityConstraint.ConstraintSeverity.HARD
-          || c.getSeverity() == CapacityConstraint.ConstraintSeverity.CRITICAL) {
-        if (c.isHardLimitExceeded()) {
-          return false;
-        }
-      }
+    @Override
+    public boolean isWithinSoftLimits(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return true;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isWithinSoftLimits(ProcessEquipmentInterface equipment) {
-    for (CapacityConstraint c : getConstraints(equipment).values()) {
-      if (c.isViolated()) {
-        return false;
-      }
-    }
-    return true;
-  }
 }

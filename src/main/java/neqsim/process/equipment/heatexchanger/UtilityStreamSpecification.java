@@ -13,191 +13,93 @@ import neqsim.util.unit.TemperatureUnit;
  * </p>
  */
 public class UtilityStreamSpecification implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private double supplyTemperature = Double.NaN; // Kelvin
-  private double returnTemperature = Double.NaN; // Kelvin
-  private double approachTemperature = Double.NaN; // Kelvin difference
-  private double heatCapacityRate = Double.NaN; // W/K
-  private double overallHeatTransferCoefficient = Double.NaN; // W/(m^2*K)
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Returns the utility supply temperature in Kelvin.
-   *
-   * @return supply temperature in Kelvin
-   */
-  public double getSupplyTemperature() {
-    return supplyTemperature;
-  }
+    // Kelvin
+    private double supplyTemperature = Double.NaN;
 
-  /**
-   * Returns the utility return temperature in Kelvin.
-   *
-   * @return return temperature in Kelvin
-   */
-  public double getReturnTemperature() {
-    return returnTemperature;
-  }
+    // Kelvin
+    private double returnTemperature = Double.NaN;
 
-  /**
-   * Returns the minimum approach temperature in Kelvin.
-   *
-   * @return approach temperature in Kelvin
-   */
-  public double getApproachTemperature() {
-    return approachTemperature;
-  }
+    // Kelvin difference
+    private double approachTemperature = Double.NaN;
 
-  /**
-   * Returns the utility heat-capacity rate in W/K.
-   *
-   * @return heat-capacity rate in W/K
-   */
-  public double getHeatCapacityRate() {
-    return heatCapacityRate;
-  }
+    // W/K
+    private double heatCapacityRate = Double.NaN;
 
-  /**
-   * Returns the assumed overall heat-transfer coefficient in W/(m^2*K).
-   *
-   * @return overall heat-transfer coefficient in W/(m^2*K)
-   */
-  public double getOverallHeatTransferCoefficient() {
-    return overallHeatTransferCoefficient;
-  }
+    // W/(m^2*K)
+    private double overallHeatTransferCoefficient = Double.NaN;
 
-  /**
-   * Set the utility supply temperature in Kelvin.
-   *
-   * @param temperature supply temperature in Kelvin
-   */
-  public void setSupplyTemperature(double temperature) {
-    this.supplyTemperature = temperature;
-  }
-
-  /**
-   * Set the utility supply temperature using the specified unit.
-   *
-   * @param temperature supply temperature value
-   * @param unit unit of the supplied temperature
-   */
-  public void setSupplyTemperature(double temperature, String unit) {
-    this.supplyTemperature = new TemperatureUnit(temperature, unit).getValue("K");
-  }
-
-  /**
-   * Set the utility return temperature in Kelvin.
-   *
-   * @param temperature return temperature in Kelvin
-   */
-  public void setReturnTemperature(double temperature) {
-    this.returnTemperature = temperature;
-  }
-
-  /**
-   * Set the utility return temperature using the specified unit.
-   *
-   * @param temperature return temperature value
-   * @param unit unit of the supplied temperature
-   */
-  public void setReturnTemperature(double temperature, String unit) {
-    this.returnTemperature = new TemperatureUnit(temperature, unit).getValue("K");
-  }
-
-  /**
-   * Set the minimum approach temperature (absolute difference) in Kelvin.
-   *
-   * @param approach approach temperature in Kelvin
-   */
-  public void setApproachTemperature(double approach) {
-    this.approachTemperature = approach;
-  }
-
-  /**
-   * Set the minimum approach temperature (absolute difference) using the specified unit.
-   *
-   * @param approach approach temperature value
-   * @param unit unit of the supplied temperature difference
-   */
-  public void setApproachTemperature(double approach, String unit) {
-    switch (unit) {
-    case "K":
-      this.approachTemperature = approach;
-      break;
-    case "C":
-      this.approachTemperature = approach;
-      break;
-    case "F":
-      this.approachTemperature = approach * 5.0 / 9.0;
-      break;
-    case "R":
-      this.approachTemperature = approach * 5.0 / 9.0;
-      break;
-    default:
-      throw new IllegalArgumentException("Unsupported unit for temperature difference: " + unit);
+    public double getSupplyTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Set the utility heat-capacity rate in W/K.
-   *
-   * @param heatCapacityRate heat-capacity rate in W/K
-   */
-  public void setHeatCapacityRate(double heatCapacityRate) {
-    this.heatCapacityRate = heatCapacityRate;
-  }
+    public double getReturnTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the assumed overall heat-transfer coefficient in W/(m^2*K).
-   *
-   * @param overallHeatTransferCoefficient overall heat-transfer coefficient in W/(m^2*K)
-   */
-  public void setOverallHeatTransferCoefficient(double overallHeatTransferCoefficient) {
-    this.overallHeatTransferCoefficient = overallHeatTransferCoefficient;
-  }
+    public double getApproachTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns true if a supply temperature has been specified.
-   *
-   * @return true if supply temperature is specified
-   */
-  public boolean hasSupplyTemperature() {
-    return !Double.isNaN(supplyTemperature);
-  }
+    public double getHeatCapacityRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns true if a return temperature has been specified.
-   *
-   * @return true if return temperature is specified
-   */
-  public boolean hasReturnTemperature() {
-    return !Double.isNaN(returnTemperature);
-  }
+    public double getOverallHeatTransferCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns true if a minimum approach temperature has been specified.
-   *
-   * @return true if approach temperature is specified
-   */
-  public boolean hasApproachTemperature() {
-    return !Double.isNaN(approachTemperature);
-  }
+    public void setSupplyTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns true if a heat-capacity rate has been specified.
-   *
-   * @return true if heat capacity rate is specified
-   */
-  public boolean hasHeatCapacityRate() {
-    return !Double.isNaN(heatCapacityRate) && heatCapacityRate > 0.0;
-  }
+    public void setSupplyTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns true if an overall heat-transfer coefficient has been specified.
-   *
-   * @return true if overall heat transfer coefficient is specified
-   */
-  public boolean hasOverallHeatTransferCoefficient() {
-    return !Double.isNaN(overallHeatTransferCoefficient) && overallHeatTransferCoefficient > 0.0;
-  }
+    public void setReturnTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setReturnTemperature(double temperature, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setApproachTemperature(double approach) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setApproachTemperature(double approach, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHeatCapacityRate(double heatCapacityRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOverallHeatTransferCoefficient(double overallHeatTransferCoefficient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasSupplyTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasReturnTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasApproachTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasHeatCapacityRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasOverallHeatTransferCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

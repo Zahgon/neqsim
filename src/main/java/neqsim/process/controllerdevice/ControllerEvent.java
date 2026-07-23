@@ -9,73 +9,53 @@ import java.io.Serializable;
  * @author esol
  */
 public class ControllerEvent implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final double time;
-  private final double measuredValue;
-  private final double setPoint;
-  private final double error;
-  private final double response;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Create a new event log entry.
-   *
-   * @param time simulation time of the event
-   * @param measuredValue current transmitter measurement
-   * @param setPoint active controller set-point
-   * @param error controller error at this time
-   * @param response controller output signal
-   */
-  public ControllerEvent(double time, double measuredValue, double setPoint, double error, double response) {
-    this.time = time;
-    this.measuredValue = measuredValue;
-    this.setPoint = setPoint;
-    this.error = error;
-    this.response = response;
-  }
+    private final double time;
 
-  /**
-   * Getter for the field <code>time</code>.
-   *
-   * @return simulation time of the event
-   */
-  public double getTime() {
-    return time;
-  }
+    private final double measuredValue;
 
-  /**
-   * Getter for the field <code>measuredValue</code>.
-   *
-   * @return measured process value
-   */
-  public double getMeasuredValue() {
-    return measuredValue;
-  }
+    private final double setPoint;
 
-  /**
-   * Getter for the field <code>setPoint</code>.
-   *
-   * @return controller set-point
-   */
-  public double getSetPoint() {
-    return setPoint;
-  }
+    private final double error;
 
-  /**
-   * Getter for the field <code>error</code>.
-   *
-   * @return control error
-   */
-  public double getError() {
-    return error;
-  }
+    private final double response;
 
-  /**
-   * Getter for the field <code>response</code>.
-   *
-   * @return controller output
-   */
-  public double getResponse() {
-    return response;
-  }
+    /**
+     * Create a new event log entry.
+     *
+     * @param time simulation time of the event
+     * @param measuredValue current transmitter measurement
+     * @param setPoint active controller set-point
+     * @param error controller error at this time
+     * @param response controller output signal
+     */
+    public ControllerEvent(double time, double measuredValue, double setPoint, double error, double response) {
+        this.time = time;
+        this.measuredValue = measuredValue;
+        this.setPoint = setPoint;
+        this.error = error;
+        this.response = response;
+    }
+
+    public double getTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMeasuredValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSetPoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

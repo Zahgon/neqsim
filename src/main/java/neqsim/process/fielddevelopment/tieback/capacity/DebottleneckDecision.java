@@ -9,117 +9,98 @@ import java.io.Serializable;
  * @version 1.0
  */
 public final class DebottleneckDecision implements Serializable, Comparable<DebottleneckDecision> {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Bottleneck or capacity category addressed by the decision. */
-  private final String bottleneckName;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Decision description. */
-  private final String description;
+    /**
+     * Bottleneck or capacity category addressed by the decision.
+     */
+    private final String bottleneckName;
 
-  /** Estimated investment in million USD. */
-  private final double capexMusd;
+    /**
+     * Decision description.
+     */
+    private final String description;
 
-  /** Estimated recoverable deferred value in million USD. */
-  private final double recoveredValueMusd;
+    /**
+     * Estimated investment in million USD.
+     */
+    private final double capexMusd;
 
-  /** Net present value after investment in million USD. */
-  private final double npvMusd;
+    /**
+     * Estimated recoverable deferred value in million USD.
+     */
+    private final double recoveredValueMusd;
 
-  /** Simple payback period in years. */
-  private final double paybackYears;
+    /**
+     * Net present value after investment in million USD.
+     */
+    private final double npvMusd;
 
-  /** True when NPV is positive. */
-  private final boolean recommended;
+    /**
+     * Simple payback period in years.
+     */
+    private final double paybackYears;
 
-  /**
-   * Creates a debottleneck decision.
-   *
-   * @param bottleneckName bottleneck or capacity category
-   * @param description decision description
-   * @param capexMusd estimated CAPEX in MUSD
-   * @param recoveredValueMusd recovered value in MUSD
-   * @param npvMusd net present value in MUSD
-   * @param paybackYears simple payback period in years
-   * @param recommended true if the decision is economically attractive
-   */
-  public DebottleneckDecision(String bottleneckName, String description, double capexMusd, double recoveredValueMusd,
-      double npvMusd, double paybackYears, boolean recommended) {
-    this.bottleneckName = bottleneckName;
-    this.description = description;
-    this.capexMusd = capexMusd;
-    this.recoveredValueMusd = recoveredValueMusd;
-    this.npvMusd = npvMusd;
-    this.paybackYears = paybackYears;
-    this.recommended = recommended;
-  }
+    /**
+     * True when NPV is positive.
+     */
+    private final boolean recommended;
 
-  /**
-   * Gets the bottleneck name.
-   *
-   * @return bottleneck name
-   */
-  public String getBottleneckName() {
-    return bottleneckName;
-  }
+    /**
+     * Creates a debottleneck decision.
+     *
+     * @param bottleneckName bottleneck or capacity category
+     * @param description decision description
+     * @param capexMusd estimated CAPEX in MUSD
+     * @param recoveredValueMusd recovered value in MUSD
+     * @param npvMusd net present value in MUSD
+     * @param paybackYears simple payback period in years
+     * @param recommended true if the decision is economically attractive
+     */
+    public DebottleneckDecision(String bottleneckName, String description, double capexMusd, double recoveredValueMusd, double npvMusd, double paybackYears, boolean recommended) {
+        this.bottleneckName = bottleneckName;
+        this.description = description;
+        this.capexMusd = capexMusd;
+        this.recoveredValueMusd = recoveredValueMusd;
+        this.npvMusd = npvMusd;
+        this.paybackYears = paybackYears;
+        this.recommended = recommended;
+    }
 
-  /**
-   * Gets the decision description.
-   *
-   * @return decision description
-   */
-  public String getDescription() {
-    return description;
-  }
+    public String getBottleneckName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets CAPEX.
-   *
-   * @return CAPEX in MUSD
-   */
-  public double getCapexMusd() {
-    return capexMusd;
-  }
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets recovered value.
-   *
-   * @return recovered value in MUSD
-   */
-  public double getRecoveredValueMusd() {
-    return recoveredValueMusd;
-  }
+    public double getCapexMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets NPV.
-   *
-   * @return NPV in MUSD
-   */
-  public double getNpvMusd() {
-    return npvMusd;
-  }
+    public double getRecoveredValueMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets payback period.
-   *
-   * @return payback in years
-   */
-  public double getPaybackYears() {
-    return paybackYears;
-  }
+    public double getNpvMusd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Checks if the decision is recommended.
-   *
-   * @return true if NPV is positive
-   */
-  public boolean isRecommended() {
-    return recommended;
-  }
+    public double getPaybackYears() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int compareTo(DebottleneckDecision other) {
-    return Double.compare(other.npvMusd, this.npvMusd);
-  }
+    public boolean isRecommended() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int compareTo(DebottleneckDecision other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

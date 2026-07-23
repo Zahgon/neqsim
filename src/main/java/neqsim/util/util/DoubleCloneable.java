@@ -3,7 +3,6 @@
  *
  * Created on 3. juni 2001, 20:19
  */
-
 package neqsim.util.util;
 
 import org.apache.logging.log4j.LogManager;
@@ -16,52 +15,39 @@ import org.apache.logging.log4j.Logger;
  * @version $Id: $Id
  */
 public class DoubleCloneable implements Cloneable {
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(DoubleCloneable.class);
-  double doubleValue;
 
-  /**
-   * Constructor for DoubleCloneable.
-   */
-  public DoubleCloneable() {
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(DoubleCloneable.class);
 
-  /**
-   * Constructor for DoubleCloneable.
-   *
-   * @param val a double
-   */
-  public DoubleCloneable(double val) {
-    this.doubleValue = val;
-  }
+    double doubleValue;
 
-  /** {@inheritDoc} */
-  @Override
-  public DoubleCloneable clone() {
-    DoubleCloneable clonedSystem = null;
-    try {
-      clonedSystem = (DoubleCloneable) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    /**
+     * Constructor for DoubleCloneable.
+     */
+    public DoubleCloneable() {
     }
-    return clonedSystem;
-  }
 
-  /**
-   * doubleValue.
-   *
-   * @return a double
-   */
-  public double doubleValue() {
-    return doubleValue;
-  }
+    /**
+     * Constructor for DoubleCloneable.
+     *
+     * @param val a double
+     */
+    public DoubleCloneable(double val) {
+        this.doubleValue = val;
+    }
 
-  /**
-   * set.
-   *
-   * @param val a double
-   */
-  public void set(double val) {
-    doubleValue = val;
-  }
+    @Override
+    public DoubleCloneable clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double doubleValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void set(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

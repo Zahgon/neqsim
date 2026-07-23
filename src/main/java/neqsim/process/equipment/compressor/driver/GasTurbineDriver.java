@@ -47,295 +47,163 @@ package neqsim.process.equipment.compressor.driver;
  */
 public class GasTurbineDriver extends DriverCurveBase {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001L;
 
-  /** ISO reference temperature in Celsius. */
-  private static final double ISO_REFERENCE_TEMP = 15.0;
+    /**
+     * ISO reference temperature in Celsius.
+     */
+    private static final double ISO_REFERENCE_TEMP = 15.0;
 
-  /** Sea level reference altitude in meters. */
-  private static final double SEA_LEVEL_ALTITUDE = 0.0;
+    /**
+     * Sea level reference altitude in meters.
+     */
+    private static final double SEA_LEVEL_ALTITUDE = 0.0;
 
-  /** Temperature derating factor (fraction per °C above ISO). */
-  private double temperatureDeratingFactor = 0.007; // 0.7% per °C
+    /**
+     * Temperature derating factor (fraction per °C above ISO).
+     */
+    // 0.7% per °C
+    private double temperatureDeratingFactor = 0.007;
 
-  /** Altitude derating factor (fraction per 305m / 1000ft). */
-  private double altitudeDeratingFactor = 0.035; // 3.5% per 305m
+    /**
+     * Altitude derating factor (fraction per 305m / 1000ft).
+     */
+    // 3.5% per 305m
+    private double altitudeDeratingFactor = 0.035;
 
-  /** Heat rate at rated conditions in kJ/kWh. */
-  private double ratedHeatRate = 10000.0; // Typical aeroderivative
+    /**
+     * Heat rate at rated conditions in kJ/kWh.
+     */
+    // Typical aeroderivative
+    private double ratedHeatRate = 10000.0;
 
-  /** Fuel gas lower heating value in kJ/kg. */
-  private double fuelLHV = 50000.0; // Typical natural gas
+    /**
+     * Fuel gas lower heating value in kJ/kg.
+     */
+    // Typical natural gas
+    private double fuelLHV = 50000.0;
 
-  /** Speed turndown capability (minimum speed as fraction of rated). */
-  private double speedTurndown = 0.7;
+    /**
+     * Speed turndown capability (minimum speed as fraction of rated).
+     */
+    private double speedTurndown = 0.7;
 
-  /** Part-load efficiency curve coefficients. */
-  private double[] efficiencyCoeffs = { 0.1, 0.6, 0.3 }; // a + b*x + c*x^2
+    /**
+     * Part-load efficiency curve coefficients.
+     */
+    // a + b*x + c*x^2
+    private double[] efficiencyCoeffs = { 0.1, 0.6, 0.3 };
 
-  /**
-   * Default constructor.
-   */
-  public GasTurbineDriver() {
-    setDriverType();
-  }
-
-  /**
-   * Constructor with rated power and efficiency.
-   *
-   * @param ratedPowerKW rated power in kW at ISO conditions
-   * @param designEfficiency design efficiency at rated conditions (0-1)
-   */
-  public GasTurbineDriver(double ratedPowerKW, double designEfficiency) {
-    super(ratedPowerKW, 7500.0, designEfficiency); // Typical GT speed
-    setDriverType();
-    this.minSpeed = ratedSpeed * speedTurndown;
-  }
-
-  /**
-   * Constructor with full parameters.
-   *
-   * @param ratedPowerKW rated power in kW at ISO conditions
-   * @param ratedSpeedRPM rated speed in RPM
-   * @param designEfficiency design efficiency at rated conditions (0-1)
-   */
-  public GasTurbineDriver(double ratedPowerKW, double ratedSpeedRPM, double designEfficiency) {
-    super(ratedPowerKW, ratedSpeedRPM, designEfficiency);
-    setDriverType();
-    this.minSpeed = ratedSpeed * speedTurndown;
-  }
-
-  private void setDriverType() {
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String getDriverType() {
-    return "GasTurbine";
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getAvailablePower(double speed) {
-    if (speed < minSpeed || speed > maxSpeed) {
-      return 0.0;
+    /**
+     * Default constructor.
+     */
+    public GasTurbineDriver() {
+        setDriverType();
     }
 
-    // Apply ambient derating
-    double deratedPower = ratedPower * getAmbientDeratingFactor();
-
-    // Gas turbines have roughly constant power over speed range
-    // with some variation near minimum speed
-    double speedRatio = speed / ratedSpeed;
-    double speedFactor = 1.0;
-    if (speedRatio < 0.9) {
-      // Slight power reduction at lower speeds
-      speedFactor = 0.9 + 0.1 * (speedRatio - speedTurndown) / (0.9 - speedTurndown);
+    /**
+     * Constructor with rated power and efficiency.
+     *
+     * @param ratedPowerKW rated power in kW at ISO conditions
+     * @param designEfficiency design efficiency at rated conditions (0-1)
+     */
+    public GasTurbineDriver(double ratedPowerKW, double designEfficiency) {
+        // Typical GT speed
+        super(ratedPowerKW, 7500.0, designEfficiency);
+        setDriverType();
+        this.minSpeed = ratedSpeed * speedTurndown;
     }
 
-    return deratedPower * speedFactor;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getEfficiency(double speed, double loadFraction) {
-    if (speed < minSpeed || speed > maxSpeed) {
-      return 0.0;
-    }
-    if (loadFraction <= 0 || loadFraction > 1.2) {
-      return 0.0;
-    }
-
-    // Part-load efficiency drops significantly
-    // Typical curve: efficiency = design_eff * (a + b*load + c*load^2)
-    double x = loadFraction;
-    double loadFactor = efficiencyCoeffs[0] + efficiencyCoeffs[1] * x + efficiencyCoeffs[2] * x * x;
-    loadFactor = Math.min(1.0, loadFactor);
-
-    return designEfficiency * loadFactor;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getAmbientDeratingFactor() {
-    // Temperature derating
-    double tempDerate = 1.0;
-    if (ambientTemperature > ISO_REFERENCE_TEMP) {
-      tempDerate = 1.0 - temperatureDeratingFactor * (ambientTemperature - ISO_REFERENCE_TEMP);
-    } else if (ambientTemperature < ISO_REFERENCE_TEMP) {
-      // Cold temperature can increase power (limited)
-      double bonus = temperatureDeratingFactor * (ISO_REFERENCE_TEMP - ambientTemperature) * 0.5;
-      tempDerate = Math.min(1.1, 1.0 + bonus);
+    /**
+     * Constructor with full parameters.
+     *
+     * @param ratedPowerKW rated power in kW at ISO conditions
+     * @param ratedSpeedRPM rated speed in RPM
+     * @param designEfficiency design efficiency at rated conditions (0-1)
+     */
+    public GasTurbineDriver(double ratedPowerKW, double ratedSpeedRPM, double designEfficiency) {
+        super(ratedPowerKW, ratedSpeedRPM, designEfficiency);
+        setDriverType();
+        this.minSpeed = ratedSpeed * speedTurndown;
     }
 
-    // Altitude derating
-    double altDerate = 1.0;
-    if (altitude > SEA_LEVEL_ALTITUDE) {
-      altDerate = 1.0 - altitudeDeratingFactor * (altitude / 305.0);
+    private void setDriverType() {
     }
 
-    return Math.max(0.1, tempDerate * altDerate);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getFuelConsumption(double powerOutput, double speed) {
-    if (powerOutput <= 0 || speed < minSpeed || speed > maxSpeed) {
-      return 0.0;
+    @Override
+    public String getDriverType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double availablePower = getAvailablePower(speed);
-    double loadFraction = powerOutput / availablePower;
-    double efficiency = getEfficiency(speed, loadFraction);
-
-    if (efficiency <= 0) {
-      return 0.0;
+    @Override
+    public double getAvailablePower(double speed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Power input = Power output / efficiency
-    double powerInput = powerOutput / efficiency;
-
-    // Fuel consumption (kg/hr) = Power input (kW) * 3600 (s/hr) / LHV (kJ/kg)
-    return powerInput * 3600.0 / fuelLHV;
-  }
-
-  /**
-   * Gets the heat rate at the specified operating point.
-   *
-   * @param speed operating speed in RPM
-   * @param loadFraction load as fraction of available power
-   * @return heat rate in kJ/kWh
-   */
-  public double getHeatRate(double speed, double loadFraction) {
-    double efficiency = getEfficiency(speed, loadFraction);
-    if (efficiency <= 0) {
-      return Double.MAX_VALUE;
+    @Override
+    public double getEfficiency(double speed, double loadFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return 3600.0 / efficiency; // kJ/kWh
-  }
 
-  /**
-   * Gets the exhaust gas temperature.
-   *
-   * <p>
-   * Exhaust temperature typically increases at part load due to reduced turbine work extraction.
-   * </p>
-   *
-   * @param loadFraction load as fraction of available power
-   * @return exhaust temperature in Celsius
-   */
-  public double getExhaustTemperature(double loadFraction) {
-    // Base exhaust temp (typical for aeroderivative GT)
-    double baseExhaustTemp = 500.0;
+    @Override
+    public double getAmbientDeratingFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Exhaust temp rises at part load
-    double loadFactor = 1.0 + 0.15 * (1.0 - loadFraction);
+    @Override
+    public double getFuelConsumption(double powerOutput, double speed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return baseExhaustTemp * loadFactor;
-  }
+    public double getHeatRate(double speed, double loadFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the exhaust mass flow rate.
-   *
-   * @param speed operating speed in RPM
-   * @return exhaust mass flow in kg/s
-   */
-  public double getExhaustMassFlow(double speed) {
-    // Approximate: mass flow proportional to power
-    double baseMassFlow = ratedPower / 500.0; // Rough estimate: 500 kW per kg/s
-    double speedRatio = speed / ratedSpeed;
-    return baseMassFlow * speedRatio * getAmbientDeratingFactor();
-  }
+    public double getExhaustTemperature(double loadFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters and setters for configuration
+    public double getExhaustMassFlow(double speed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the temperature derating factor.
-   *
-   * @return temperature derating factor (fraction per °C)
-   */
-  public double getTemperatureDeratingFactor() {
-    return temperatureDeratingFactor;
-  }
+    // Getters and setters for configuration
+    public double getTemperatureDeratingFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the temperature derating factor.
-   *
-   * @param factor derating factor (fraction per °C above ISO)
-   */
-  public void setTemperatureDeratingFactor(double factor) {
-    this.temperatureDeratingFactor = factor;
-  }
+    public void setTemperatureDeratingFactor(double factor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the altitude derating factor.
-   *
-   * @return altitude derating factor (fraction per 305m)
-   */
-  public double getAltitudeDeratingFactor() {
-    return altitudeDeratingFactor;
-  }
+    public double getAltitudeDeratingFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the altitude derating factor.
-   *
-   * @param factor derating factor (fraction per 305m)
-   */
-  public void setAltitudeDeratingFactor(double factor) {
-    this.altitudeDeratingFactor = factor;
-  }
+    public void setAltitudeDeratingFactor(double factor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the fuel lower heating value.
-   *
-   * @return LHV in kJ/kg
-   */
-  public double getFuelLHV() {
-    return fuelLHV;
-  }
+    public double getFuelLHV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the fuel lower heating value.
-   *
-   * @param lhv LHV in kJ/kg
-   */
-  public void setFuelLHV(double lhv) {
-    this.fuelLHV = lhv;
-  }
+    public void setFuelLHV(double lhv) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the speed turndown capability.
-   *
-   * @return minimum speed as fraction of rated speed
-   */
-  public double getSpeedTurndown() {
-    return speedTurndown;
-  }
+    public double getSpeedTurndown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the speed turndown capability.
-   *
-   * @param turndown minimum speed as fraction of rated speed
-   */
-  public void setSpeedTurndown(double turndown) {
-    this.speedTurndown = turndown;
-    this.minSpeed = ratedSpeed * turndown;
-  }
+    public void setSpeedTurndown(double turndown) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the part-load efficiency curve coefficients.
-   *
-   * <p>
-   * The efficiency at part load is calculated as: design_eff * (a + b*load + c*load^2) where load is the load fraction
-   * (0-1).
-   * </p>
-   *
-   * @param a constant term
-   * @param b linear term
-   * @param c quadratic term
-   */
-  public void setEfficiencyCurve(double a, double b, double c) {
-    this.efficiencyCoeffs = new double[] { a, b, c };
-  }
+    public void setEfficiencyCurve(double a, double b, double c) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -61,948 +61,664 @@ import neqsim.process.mechanicaldesign.pipeline.TopsidePipingMechanicalDesign;
  */
 public class TopsidePiping extends PipeBeggsAndBrills {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Topside piping mechanical design. */
-  private TopsidePipingMechanicalDesign topsideMechanicalDesign;
+    /**
+     * Topside piping mechanical design.
+     */
+    private TopsidePipingMechanicalDesign topsideMechanicalDesign;
 
-  /**
-   * Service types for topside piping with different design requirements.
-   */
-  public enum ServiceType {
-    /** Process gas piping - high pressure hydrocarbon gas. */
-    PROCESS_GAS("Process Gas", 0.72),
-    /** Process liquid piping - liquid hydrocarbons. */
-    PROCESS_LIQUID("Process Liquid", 0.72),
-    /** Multiphase piping - gas-liquid mixtures. */
-    MULTIPHASE("Multiphase", 0.67),
-    /** Produced water piping. */
-    PRODUCED_WATER("Produced Water", 0.72),
-    /** Steam piping. */
-    STEAM("Steam", 0.80),
-    /** Utility air piping. */
-    UTILITY_AIR("Utility Air", 0.72),
-    /** Flare header piping. */
-    FLARE("Flare", 0.67),
-    /** Fuel gas distribution. */
-    FUEL_GAS("Fuel Gas", 0.72),
-    /** Cooling medium piping. */
-    COOLING_MEDIUM("Cooling Medium", 0.72),
-    /** Chemical injection piping. */
-    CHEMICAL_INJECTION("Chemical Injection", 0.67),
-    /** Vent and drain piping. */
-    VENT_DRAIN("Vent/Drain", 0.50),
-    /** Relief valve outlet piping. */
-    RELIEF("Relief", 0.67);
+    /**
+     * Service types for topside piping with different design requirements.
+     */
+    public enum ServiceType {
 
-    private final String displayName;
-    private final double velocityFactor;
+        /**
+         * Process gas piping - high pressure hydrocarbon gas.
+         */
+        PROCESS_GAS("Process Gas", 0.72),
+        /**
+         * Process liquid piping - liquid hydrocarbons.
+         */
+        PROCESS_LIQUID("Process Liquid", 0.72),
+        /**
+         * Multiphase piping - gas-liquid mixtures.
+         */
+        MULTIPHASE("Multiphase", 0.67),
+        /**
+         * Produced water piping.
+         */
+        PRODUCED_WATER("Produced Water", 0.72),
+        /**
+         * Steam piping.
+         */
+        STEAM("Steam", 0.80),
+        /**
+         * Utility air piping.
+         */
+        UTILITY_AIR("Utility Air", 0.72),
+        /**
+         * Flare header piping.
+         */
+        FLARE("Flare", 0.67),
+        /**
+         * Fuel gas distribution.
+         */
+        FUEL_GAS("Fuel Gas", 0.72),
+        /**
+         * Cooling medium piping.
+         */
+        COOLING_MEDIUM("Cooling Medium", 0.72),
+        /**
+         * Chemical injection piping.
+         */
+        CHEMICAL_INJECTION("Chemical Injection", 0.67),
+        /**
+         * Vent and drain piping.
+         */
+        VENT_DRAIN("Vent/Drain", 0.50),
+        /**
+         * Relief valve outlet piping.
+         */
+        RELIEF("Relief", 0.67);
 
-    ServiceType(String displayName, double velocityFactor) {
-      this.displayName = displayName;
-      this.velocityFactor = velocityFactor;
+        private final String displayName;
+
+        private final double velocityFactor;
+
+        ServiceType(String displayName, double velocityFactor) {
+            this.displayName = displayName;
+            this.velocityFactor = velocityFactor;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getVelocityFactor() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Get display name for service type.
-     *
-     * @return display name
+     * Pipe schedule for wall thickness selection.
      */
-    public String getDisplayName() {
-      return displayName;
+    public enum PipeSchedule {
+
+        /**
+         * Schedule 5 - thin wall.
+         */
+        SCH_5("5", 0.0),
+        /**
+         * Schedule 10 - light weight.
+         */
+        SCH_10("10", 0.0),
+        /**
+         * Schedule 20.
+         */
+        SCH_20("20", 0.0),
+        /**
+         * Schedule 30.
+         */
+        SCH_30("30", 0.0),
+        /**
+         * Schedule 40 - standard weight.
+         */
+        SCH_40("40", 0.0),
+        /**
+         * Schedule 60.
+         */
+        SCH_60("60", 0.0),
+        /**
+         * Schedule 80 - extra strong.
+         */
+        SCH_80("80", 0.0),
+        /**
+         * Schedule 100.
+         */
+        SCH_100("100", 0.0),
+        /**
+         * Schedule 120.
+         */
+        SCH_120("120", 0.0),
+        /**
+         * Schedule 140.
+         */
+        SCH_140("140", 0.0),
+        /**
+         * Schedule 160 - double extra strong.
+         */
+        SCH_160("160", 0.0),
+        /**
+         * Schedule STD - standard.
+         */
+        STD("STD", 0.0),
+        /**
+         * Schedule XS - extra strong.
+         */
+        XS("XS", 0.0),
+        /**
+         * Schedule XXS - double extra strong.
+         */
+        XXS("XXS", 0.0);
+
+        private final String displayName;
+
+        private final double minThickness;
+
+        PipeSchedule(String displayName, double minThickness) {
+            this.displayName = displayName;
+            this.minThickness = minThickness;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getMinThickness() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Get velocity reduction factor for this service.
-     *
-     * @return velocity factor (0.5-1.0)
+     * Insulation type for topside piping.
      */
-    public double getVelocityFactor() {
-      return velocityFactor;
+    public enum InsulationType {
+
+        /**
+         * No insulation.
+         */
+        NONE("None", 0.0, 0.0),
+        /**
+         * Mineral wool insulation.
+         */
+        MINERAL_WOOL("Mineral Wool", 0.04, 100.0),
+        /**
+         * Calcium silicate insulation.
+         */
+        CALCIUM_SILICATE("Calcium Silicate", 0.055, 240.0),
+        /**
+         * Polyurethane foam insulation.
+         */
+        POLYURETHANE_FOAM("PU Foam", 0.025, 40.0),
+        /**
+         * Aerogel insulation.
+         */
+        AEROGEL("Aerogel", 0.015, 150.0),
+        /**
+         * Cellular glass insulation.
+         */
+        CELLULAR_GLASS("Cellular Glass", 0.045, 120.0),
+        /**
+         * Heat tracing with insulation.
+         */
+        HEAT_TRACED("Heat Traced", 0.04, 100.0);
+
+        private final String displayName;
+
+        private final double thermalConductivity;
+
+        private final double density;
+
+        InsulationType(String displayName, double thermalConductivity, double density) {
+            this.displayName = displayName;
+            this.thermalConductivity = thermalConductivity;
+            this.density = density;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getThermalConductivity() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDensity() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  /**
-   * Pipe schedule for wall thickness selection.
-   */
-  public enum PipeSchedule {
-    /** Schedule 5 - thin wall. */
-    SCH_5("5", 0.0),
-    /** Schedule 10 - light weight. */
-    SCH_10("10", 0.0),
-    /** Schedule 20. */
-    SCH_20("20", 0.0),
-    /** Schedule 30. */
-    SCH_30("30", 0.0),
-    /** Schedule 40 - standard weight. */
-    SCH_40("40", 0.0),
-    /** Schedule 60. */
-    SCH_60("60", 0.0),
-    /** Schedule 80 - extra strong. */
-    SCH_80("80", 0.0),
-    /** Schedule 100. */
-    SCH_100("100", 0.0),
-    /** Schedule 120. */
-    SCH_120("120", 0.0),
-    /** Schedule 140. */
-    SCH_140("140", 0.0),
-    /** Schedule 160 - double extra strong. */
-    SCH_160("160", 0.0),
-    /** Schedule STD - standard. */
-    STD("STD", 0.0),
-    /** Schedule XS - extra strong. */
-    XS("XS", 0.0),
-    /** Schedule XXS - double extra strong. */
-    XXS("XXS", 0.0);
+    // ============ Piping Configuration ============
+    /**
+     * Service type for this piping.
+     */
+    private ServiceType serviceType = ServiceType.PROCESS_GAS;
 
-    private final String displayName;
-    private final double minThickness;
+    /**
+     * Pipe schedule.
+     */
+    private PipeSchedule pipeSchedule = PipeSchedule.SCH_40;
 
-    PipeSchedule(String displayName, double minThickness) {
-      this.displayName = displayName;
-      this.minThickness = minThickness;
+    /**
+     * Insulation type.
+     */
+    private InsulationType insulationType = InsulationType.NONE;
+
+    /**
+     * Insulation thickness in meters.
+     */
+    private double insulationThickness = 0.0;
+
+    // ============ Operating Conditions ============
+    /**
+     * Maximum operating pressure in bara.
+     */
+    private double maxOperatingPressure = 0.0;
+
+    /**
+     * Minimum operating pressure in bara.
+     */
+    private double minOperatingPressure = 0.0;
+
+    /**
+     * Maximum operating temperature in Celsius.
+     */
+    private double maxOperatingTemperature = 0.0;
+
+    /**
+     * Minimum operating temperature in Celsius.
+     */
+    private double minOperatingTemperature = 0.0;
+
+    // ============ Layout Parameters ============
+    /**
+     * Number of 90-degree elbows.
+     */
+    private int numberOfElbows90 = 0;
+
+    /**
+     * Number of 45-degree elbows.
+     */
+    private int numberOfElbows45 = 0;
+
+    /**
+     * Number of tees.
+     */
+    private int numberOfTees = 0;
+
+    /**
+     * Number of reducers.
+     */
+    private int numberOfReducers = 0;
+
+    /**
+     * Number of valves.
+     */
+    private int numberOfValves = 0;
+
+    /**
+     * Valve type (Gate, Ball, Globe, Check).
+     */
+    private String valveType = "Gate";
+
+    /**
+     * Number of flanges.
+     */
+    private int numberOfFlanges = 0;
+
+    /**
+     * Flange rating class (150, 300, 600, 900, 1500, 2500).
+     */
+    private int flangeRating = 300;
+
+    // ============ Support Configuration ============
+    /**
+     * Support spacing in meters.
+     */
+    private double supportSpacing = 0.0;
+
+    /**
+     * Number of pipe supports.
+     */
+    private int numberOfSupports = 0;
+
+    /**
+     * Number of anchors.
+     */
+    private int numberOfAnchors = 0;
+
+    /**
+     * Number of guides.
+     */
+    private int numberOfGuides = 0;
+
+    /**
+     * Number of expansion loops.
+     */
+    private int numberOfExpansionLoops = 0;
+
+    // ============ Environmental Parameters ============
+    /**
+     * Ambient temperature in Celsius.
+     */
+    private double ambientTemperature = 15.0;
+
+    /**
+     * Wind speed in m/s.
+     */
+    private double windSpeed = 25.0;
+
+    /**
+     * Is the piping exposed to weather?
+     */
+    private boolean exposedToWeather = true;
+
+    /**
+     * Is the piping in a corrosive environment?
+     */
+    private boolean corrosiveEnvironment = false;
+
+    /**
+     * Default constructor.
+     */
+    public TopsidePiping() {
+        super("topsidePiping");
     }
 
     /**
-     * Get display name for schedule.
+     * Constructor with name.
      *
-     * @return display name
+     * @param name equipment name
      */
-    public String getDisplayName() {
-      return displayName;
+    public TopsidePiping(String name) {
+        super(name);
     }
 
     /**
-     * Get minimum thickness for this schedule.
+     * Constructor with name and inlet stream.
      *
-     * @return minimum thickness in mm
+     * @param name equipment name
+     * @param inStream inlet stream
      */
-    public double getMinThickness() {
-      return minThickness;
-    }
-  }
-
-  /**
-   * Insulation type for topside piping.
-   */
-  public enum InsulationType {
-    /** No insulation. */
-    NONE("None", 0.0, 0.0),
-    /** Mineral wool insulation. */
-    MINERAL_WOOL("Mineral Wool", 0.04, 100.0),
-    /** Calcium silicate insulation. */
-    CALCIUM_SILICATE("Calcium Silicate", 0.055, 240.0),
-    /** Polyurethane foam insulation. */
-    POLYURETHANE_FOAM("PU Foam", 0.025, 40.0),
-    /** Aerogel insulation. */
-    AEROGEL("Aerogel", 0.015, 150.0),
-    /** Cellular glass insulation. */
-    CELLULAR_GLASS("Cellular Glass", 0.045, 120.0),
-    /** Heat tracing with insulation. */
-    HEAT_TRACED("Heat Traced", 0.04, 100.0);
-
-    private final String displayName;
-    private final double thermalConductivity;
-    private final double density;
-
-    InsulationType(String displayName, double thermalConductivity, double density) {
-      this.displayName = displayName;
-      this.thermalConductivity = thermalConductivity;
-      this.density = density;
+    public TopsidePiping(String name, StreamInterface inStream) {
+        super(name, inStream);
     }
 
     /**
-     * Get display name for insulation type.
+     * Constructor with service type, name and inlet stream.
      *
-     * @return display name
+     * @param serviceType the service type
+     * @param name equipment name
+     * @param inStream inlet stream
      */
-    public String getDisplayName() {
-      return displayName;
+    public TopsidePiping(ServiceType serviceType, String name, StreamInterface inStream) {
+        super(name, inStream);
+        this.serviceType = serviceType;
     }
 
-    /**
-     * Get thermal conductivity in W/(m·K).
-     *
-     * @return thermal conductivity
-     */
-    public double getThermalConductivity() {
-      return thermalConductivity;
+    // ============ Factory Methods ============
+    public static TopsidePiping createProcessGas(String name, StreamInterface inStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get density in kg/m³.
-     *
-     * @return density
-     */
-    public double getDensity() {
-      return density;
-    }
-  }
-
-  // ============ Piping Configuration ============
-  /** Service type for this piping. */
-  private ServiceType serviceType = ServiceType.PROCESS_GAS;
-
-  /** Pipe schedule. */
-  private PipeSchedule pipeSchedule = PipeSchedule.SCH_40;
-
-  /** Insulation type. */
-  private InsulationType insulationType = InsulationType.NONE;
-
-  /** Insulation thickness in meters. */
-  private double insulationThickness = 0.0;
-
-  // ============ Operating Conditions ============
-  /** Maximum operating pressure in bara. */
-  private double maxOperatingPressure = 0.0;
-
-  /** Minimum operating pressure in bara. */
-  private double minOperatingPressure = 0.0;
-
-  /** Maximum operating temperature in Celsius. */
-  private double maxOperatingTemperature = 0.0;
-
-  /** Minimum operating temperature in Celsius. */
-  private double minOperatingTemperature = 0.0;
-
-  // ============ Layout Parameters ============
-  /** Number of 90-degree elbows. */
-  private int numberOfElbows90 = 0;
-
-  /** Number of 45-degree elbows. */
-  private int numberOfElbows45 = 0;
-
-  /** Number of tees. */
-  private int numberOfTees = 0;
-
-  /** Number of reducers. */
-  private int numberOfReducers = 0;
-
-  /** Number of valves. */
-  private int numberOfValves = 0;
-
-  /** Valve type (Gate, Ball, Globe, Check). */
-  private String valveType = "Gate";
-
-  /** Number of flanges. */
-  private int numberOfFlanges = 0;
-
-  /** Flange rating class (150, 300, 600, 900, 1500, 2500). */
-  private int flangeRating = 300;
-
-  // ============ Support Configuration ============
-  /** Support spacing in meters. */
-  private double supportSpacing = 0.0;
-
-  /** Number of pipe supports. */
-  private int numberOfSupports = 0;
-
-  /** Number of anchors. */
-  private int numberOfAnchors = 0;
-
-  /** Number of guides. */
-  private int numberOfGuides = 0;
-
-  /** Number of expansion loops. */
-  private int numberOfExpansionLoops = 0;
-
-  // ============ Environmental Parameters ============
-  /** Ambient temperature in Celsius. */
-  private double ambientTemperature = 15.0;
-
-  /** Wind speed in m/s. */
-  private double windSpeed = 25.0;
-
-  /** Is the piping exposed to weather? */
-  private boolean exposedToWeather = true;
-
-  /** Is the piping in a corrosive environment? */
-  private boolean corrosiveEnvironment = false;
-
-  /**
-   * Default constructor.
-   */
-  public TopsidePiping() {
-    super("topsidePiping");
-  }
-
-  /**
-   * Constructor with name.
-   *
-   * @param name equipment name
-   */
-  public TopsidePiping(String name) {
-    super(name);
-  }
-
-  /**
-   * Constructor with name and inlet stream.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream
-   */
-  public TopsidePiping(String name, StreamInterface inStream) {
-    super(name, inStream);
-  }
-
-  /**
-   * Constructor with service type, name and inlet stream.
-   *
-   * @param serviceType the service type
-   * @param name equipment name
-   * @param inStream inlet stream
-   */
-  public TopsidePiping(ServiceType serviceType, String name, StreamInterface inStream) {
-    super(name, inStream);
-    this.serviceType = serviceType;
-  }
-
-  // ============ Factory Methods ============
-
-  /**
-   * Create process gas piping.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream
-   * @return configured process gas piping
-   */
-  public static TopsidePiping createProcessGas(String name, StreamInterface inStream) {
-    TopsidePiping pipe = new TopsidePiping(ServiceType.PROCESS_GAS, name, inStream);
-    return pipe;
-  }
-
-  /**
-   * Create process liquid piping.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream
-   * @return configured process liquid piping
-   */
-  public static TopsidePiping createProcessLiquid(String name, StreamInterface inStream) {
-    TopsidePiping pipe = new TopsidePiping(ServiceType.PROCESS_LIQUID, name, inStream);
-    return pipe;
-  }
-
-  /**
-   * Create multiphase piping.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream
-   * @return configured multiphase piping
-   */
-  public static TopsidePiping createMultiphase(String name, StreamInterface inStream) {
-    TopsidePiping pipe = new TopsidePiping(ServiceType.MULTIPHASE, name, inStream);
-    return pipe;
-  }
-
-  /**
-   * Create flare header piping.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream
-   * @return configured flare header piping
-   */
-  public static TopsidePiping createFlareHeader(String name, StreamInterface inStream) {
-    TopsidePiping pipe = new TopsidePiping(ServiceType.FLARE, name, inStream);
-    return pipe;
-  }
-
-  /**
-   * Create fuel gas piping.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream
-   * @return configured fuel gas piping
-   */
-  public static TopsidePiping createFuelGas(String name, StreamInterface inStream) {
-    TopsidePiping pipe = new TopsidePiping(ServiceType.FUEL_GAS, name, inStream);
-    return pipe;
-  }
-
-  /**
-   * Create steam piping.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream
-   * @return configured steam piping
-   */
-  public static TopsidePiping createSteam(String name, StreamInterface inStream) {
-    TopsidePiping pipe = new TopsidePiping(ServiceType.STEAM, name, inStream);
-    return pipe;
-  }
-
-  // ============ Overrides ============
-
-  /** {@inheritDoc} */
-  @Override
-  public void initMechanicalDesign() {
-    topsideMechanicalDesign = new TopsidePipingMechanicalDesign(this);
-    // Also call parent
-    super.initMechanicalDesign();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public PipelineMechanicalDesign getMechanicalDesign() {
-    if (topsideMechanicalDesign == null) {
-      initMechanicalDesign();
-    }
-    return topsideMechanicalDesign;
-  }
-
-  /**
-   * Get mechanical design as TopsidePipingMechanicalDesign.
-   *
-   * @return topside piping mechanical design
-   */
-  public TopsidePipingMechanicalDesign getTopsideMechanicalDesign() {
-    if (topsideMechanicalDesign == null) {
-      initMechanicalDesign();
-    }
-    return topsideMechanicalDesign;
-  }
-
-  /**
-   * Calculate total equivalent length including fittings.
-   *
-   * @return equivalent length in meters
-   */
-  @Override
-  public double getEquivalentLength() {
-    double diameter = getDiameter();
-    double leq = getLength();
-
-    // Add equivalent lengths for fittings (in pipe diameters)
-    // 90-degree elbow: ~30 D
-    leq += numberOfElbows90 * 30.0 * diameter;
-    // 45-degree elbow: ~16 D
-    leq += numberOfElbows45 * 16.0 * diameter;
-    // Tee (through): ~20 D, Tee (branch): ~60 D - assume average
-    leq += numberOfTees * 40.0 * diameter;
-    // Reducer: ~5 D
-    leq += numberOfReducers * 5.0 * diameter;
-    // Gate valve: ~8 D, Ball valve: ~3 D, Globe valve: ~340 D
-    if ("Gate".equals(valveType)) {
-      leq += numberOfValves * 8.0 * diameter;
-    } else if ("Ball".equals(valveType)) {
-      leq += numberOfValves * 3.0 * diameter;
-    } else if ("Globe".equals(valveType)) {
-      leq += numberOfValves * 340.0 * diameter;
-    } else if ("Check".equals(valveType)) {
-      leq += numberOfValves * 100.0 * diameter;
+    public static TopsidePiping createProcessLiquid(String name, StreamInterface inStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return leq;
-  }
+    public static TopsidePiping createMultiphase(String name, StreamInterface inStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // ============ Getters and Setters ============
+    public static TopsidePiping createFlareHeader(String name, StreamInterface inStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get service type.
-   *
-   * @return service type
-   */
-  public ServiceType getServiceType() {
-    return serviceType;
-  }
+    public static TopsidePiping createFuelGas(String name, StreamInterface inStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set service type.
-   *
-   * @param serviceType service type
-   */
-  public void setServiceType(ServiceType serviceType) {
-    this.serviceType = serviceType;
-  }
+    public static TopsidePiping createSteam(String name, StreamInterface inStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get pipe schedule enum.
-   *
-   * @return pipe schedule enum
-   */
-  public PipeSchedule getPipeScheduleEnum() {
-    return pipeSchedule;
-  }
+    // ============ Overrides ============
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getPipeSchedule() {
-    return pipeSchedule != null ? pipeSchedule.name() : "SCH_40";
-  }
+    @Override
+    public PipelineMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set pipe schedule.
-   *
-   * @param pipeSchedule pipe schedule
-   */
-  public void setPipeSchedule(PipeSchedule pipeSchedule) {
-    this.pipeSchedule = pipeSchedule;
-  }
+    public TopsidePipingMechanicalDesign getTopsideMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get insulation type enum.
-   *
-   * @return insulation type enum
-   */
-  public InsulationType getInsulationTypeEnum() {
-    return insulationType;
-  }
+    @Override
+    public double getEquivalentLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getInsulationType() {
-    return insulationType != null ? insulationType.getDisplayName() : "none";
-  }
+    // ============ Getters and Setters ============
+    public ServiceType getServiceType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set insulation type.
-   *
-   * @param insulationType insulation type
-   */
-  public void setInsulationType(InsulationType insulationType) {
-    this.insulationType = insulationType;
-  }
+    public void setServiceType(ServiceType serviceType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get insulation thickness.
-   *
-   * @return insulation thickness in meters
-   */
-  @Override
-  public double getInsulationThickness() {
-    return insulationThickness;
-  }
+    public PipeSchedule getPipeScheduleEnum() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set insulation thickness.
-   *
-   * @param insulationThickness insulation thickness in meters
-   */
-  @Override
-  public void setInsulationThickness(double insulationThickness) {
-    this.insulationThickness = insulationThickness;
-  }
+    @Override
+    public String getPipeSchedule() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get maximum operating pressure.
-   *
-   * @return maximum operating pressure in bara
-   */
-  public double getMaxOperatingPressure() {
-    return maxOperatingPressure;
-  }
+    public void setPipeSchedule(PipeSchedule pipeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set maximum operating pressure.
-   *
-   * @param maxOperatingPressure maximum operating pressure in bara
-   */
-  public void setMaxOperatingPressure(double maxOperatingPressure) {
-    this.maxOperatingPressure = maxOperatingPressure;
-  }
+    public InsulationType getInsulationTypeEnum() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get minimum operating pressure.
-   *
-   * @return minimum operating pressure in bara
-   */
-  public double getMinOperatingPressure() {
-    return minOperatingPressure;
-  }
+    @Override
+    public String getInsulationType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set minimum operating pressure.
-   *
-   * @param minOperatingPressure minimum operating pressure in bara
-   */
-  public void setMinOperatingPressure(double minOperatingPressure) {
-    this.minOperatingPressure = minOperatingPressure;
-  }
+    public void setInsulationType(InsulationType insulationType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get maximum operating temperature.
-   *
-   * @return maximum operating temperature in Celsius
-   */
-  public double getMaxOperatingTemperature() {
-    return maxOperatingTemperature;
-  }
+    @Override
+    public double getInsulationThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set maximum operating temperature.
-   *
-   * @param maxOperatingTemperature maximum operating temperature in Celsius
-   */
-  public void setMaxOperatingTemperature(double maxOperatingTemperature) {
-    this.maxOperatingTemperature = maxOperatingTemperature;
-  }
+    @Override
+    public void setInsulationThickness(double insulationThickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get minimum operating temperature.
-   *
-   * @return minimum operating temperature in Celsius
-   */
-  public double getMinOperatingTemperature() {
-    return minOperatingTemperature;
-  }
+    public double getMaxOperatingPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set minimum operating temperature.
-   *
-   * @param minOperatingTemperature minimum operating temperature in Celsius
-   */
-  public void setMinOperatingTemperature(double minOperatingTemperature) {
-    this.minOperatingTemperature = minOperatingTemperature;
-  }
+    public void setMaxOperatingPressure(double maxOperatingPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of 90-degree elbows.
-   *
-   * @return number of 90-degree elbows
-   */
-  public int getNumberOfElbows90() {
-    return numberOfElbows90;
-  }
+    public double getMinOperatingPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of 90-degree elbows.
-   *
-   * @param numberOfElbows90 number of 90-degree elbows
-   */
-  public void setNumberOfElbows90(int numberOfElbows90) {
-    this.numberOfElbows90 = numberOfElbows90;
-  }
+    public void setMinOperatingPressure(double minOperatingPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of 45-degree elbows.
-   *
-   * @return number of 45-degree elbows
-   */
-  public int getNumberOfElbows45() {
-    return numberOfElbows45;
-  }
+    public double getMaxOperatingTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of 45-degree elbows.
-   *
-   * @param numberOfElbows45 number of 45-degree elbows
-   */
-  public void setNumberOfElbows45(int numberOfElbows45) {
-    this.numberOfElbows45 = numberOfElbows45;
-  }
+    public void setMaxOperatingTemperature(double maxOperatingTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of tees.
-   *
-   * @return number of tees
-   */
-  public int getNumberOfTees() {
-    return numberOfTees;
-  }
+    public double getMinOperatingTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of tees.
-   *
-   * @param numberOfTees number of tees
-   */
-  public void setNumberOfTees(int numberOfTees) {
-    this.numberOfTees = numberOfTees;
-  }
+    public void setMinOperatingTemperature(double minOperatingTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of reducers.
-   *
-   * @return number of reducers
-   */
-  public int getNumberOfReducers() {
-    return numberOfReducers;
-  }
+    public int getNumberOfElbows90() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of reducers.
-   *
-   * @param numberOfReducers number of reducers
-   */
-  public void setNumberOfReducers(int numberOfReducers) {
-    this.numberOfReducers = numberOfReducers;
-  }
+    public void setNumberOfElbows90(int numberOfElbows90) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of valves.
-   *
-   * @return number of valves
-   */
-  public int getNumberOfValves() {
-    return numberOfValves;
-  }
+    public int getNumberOfElbows45() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of valves.
-   *
-   * @param numberOfValves number of valves
-   */
-  public void setNumberOfValves(int numberOfValves) {
-    this.numberOfValves = numberOfValves;
-  }
+    public void setNumberOfElbows45(int numberOfElbows45) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get valve type.
-   *
-   * @return valve type
-   */
-  public String getValveType() {
-    return valveType;
-  }
+    public int getNumberOfTees() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set valve type.
-   *
-   * @param valveType valve type (Gate, Ball, Globe, Check)
-   */
-  public void setValveType(String valveType) {
-    this.valveType = valveType;
-  }
+    public void setNumberOfTees(int numberOfTees) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of flanges.
-   *
-   * @return number of flanges
-   */
-  public int getNumberOfFlanges() {
-    return numberOfFlanges;
-  }
+    public int getNumberOfReducers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of flanges.
-   *
-   * @param numberOfFlanges number of flanges
-   */
-  public void setNumberOfFlanges(int numberOfFlanges) {
-    this.numberOfFlanges = numberOfFlanges;
-  }
+    public void setNumberOfReducers(int numberOfReducers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get flange rating.
-   *
-   * @return flange rating class
-   */
-  public int getFlangeRating() {
-    return flangeRating;
-  }
+    public int getNumberOfValves() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set flange rating.
-   *
-   * @param flangeRating flange rating class (150, 300, 600, 900, 1500, 2500)
-   */
-  public void setFlangeRating(int flangeRating) {
-    this.flangeRating = flangeRating;
-  }
+    public void setNumberOfValves(int numberOfValves) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get support spacing.
-   *
-   * @return support spacing in meters
-   */
-  public double getSupportSpacing() {
-    return supportSpacing;
-  }
+    public String getValveType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set support spacing.
-   *
-   * @param supportSpacing support spacing in meters
-   */
-  public void setSupportSpacing(double supportSpacing) {
-    this.supportSpacing = supportSpacing;
-  }
+    public void setValveType(String valveType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of pipe supports.
-   *
-   * @return number of supports
-   */
-  public int getNumberOfSupports() {
-    return numberOfSupports;
-  }
+    public int getNumberOfFlanges() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of pipe supports.
-   *
-   * @param numberOfSupports number of supports
-   */
-  public void setNumberOfSupports(int numberOfSupports) {
-    this.numberOfSupports = numberOfSupports;
-  }
+    public void setNumberOfFlanges(int numberOfFlanges) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of anchors.
-   *
-   * @return number of anchors
-   */
-  public int getNumberOfAnchors() {
-    return numberOfAnchors;
-  }
+    public int getFlangeRating() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of anchors.
-   *
-   * @param numberOfAnchors number of anchors
-   */
-  public void setNumberOfAnchors(int numberOfAnchors) {
-    this.numberOfAnchors = numberOfAnchors;
-  }
+    public void setFlangeRating(int flangeRating) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of guides.
-   *
-   * @return number of guides
-   */
-  public int getNumberOfGuides() {
-    return numberOfGuides;
-  }
+    public double getSupportSpacing() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of guides.
-   *
-   * @param numberOfGuides number of guides
-   */
-  public void setNumberOfGuides(int numberOfGuides) {
-    this.numberOfGuides = numberOfGuides;
-  }
+    public void setSupportSpacing(double supportSpacing) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of expansion loops.
-   *
-   * @return number of expansion loops
-   */
-  public int getNumberOfExpansionLoops() {
-    return numberOfExpansionLoops;
-  }
+    public int getNumberOfSupports() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of expansion loops.
-   *
-   * @param numberOfExpansionLoops number of expansion loops
-   */
-  public void setNumberOfExpansionLoops(int numberOfExpansionLoops) {
-    this.numberOfExpansionLoops = numberOfExpansionLoops;
-  }
+    public void setNumberOfSupports(int numberOfSupports) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get ambient temperature.
-   *
-   * @return ambient temperature in Celsius
-   */
-  @Override
-  public double getAmbientTemperature() {
-    return ambientTemperature;
-  }
+    public int getNumberOfAnchors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set ambient temperature.
-   *
-   * @param ambientTemperature ambient temperature in Celsius
-   */
-  @Override
-  public void setAmbientTemperature(double ambientTemperature) {
-    this.ambientTemperature = ambientTemperature;
-  }
+    public void setNumberOfAnchors(int numberOfAnchors) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get wind speed.
-   *
-   * @return wind speed in m/s
-   */
-  public double getWindSpeed() {
-    return windSpeed;
-  }
+    public int getNumberOfGuides() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set wind speed.
-   *
-   * @param windSpeed wind speed in m/s
-   */
-  public void setWindSpeed(double windSpeed) {
-    this.windSpeed = windSpeed;
-  }
+    public void setNumberOfGuides(int numberOfGuides) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if piping is exposed to weather.
-   *
-   * @return true if exposed to weather
-   */
-  public boolean isExposedToWeather() {
-    return exposedToWeather;
-  }
+    public int getNumberOfExpansionLoops() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set if piping is exposed to weather.
-   *
-   * @param exposedToWeather true if exposed to weather
-   */
-  public void setExposedToWeather(boolean exposedToWeather) {
-    this.exposedToWeather = exposedToWeather;
-  }
+    public void setNumberOfExpansionLoops(int numberOfExpansionLoops) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if in corrosive environment.
-   *
-   * @return true if in corrosive environment
-   */
-  public boolean isCorrosiveEnvironment() {
-    return corrosiveEnvironment;
-  }
+    @Override
+    public double getAmbientTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set if in corrosive environment.
-   *
-   * @param corrosiveEnvironment true if in corrosive environment
-   */
-  public void setCorrosiveEnvironment(boolean corrosiveEnvironment) {
-    this.corrosiveEnvironment = corrosiveEnvironment;
-  }
+    @Override
+    public void setAmbientTemperature(double ambientTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set layout configuration for fittings.
-   *
-   * @param elbows90 number of 90-degree elbows
-   * @param elbows45 number of 45-degree elbows
-   * @param tees number of tees
-   * @param valves number of valves
-   */
-  public void setFittings(int elbows90, int elbows45, int tees, int valves) {
-    this.numberOfElbows90 = elbows90;
-    this.numberOfElbows45 = elbows45;
-    this.numberOfTees = tees;
-    this.numberOfValves = valves;
-  }
+    public double getWindSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set insulation configuration.
-   *
-   * @param type insulation type
-   * @param thickness thickness in meters
-   */
-  public void setInsulation(InsulationType type, double thickness) {
-    this.insulationType = type;
-    this.insulationThickness = thickness;
-  }
+    public void setWindSpeed(double windSpeed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set operating envelope.
-   *
-   * @param minPressure minimum operating pressure in bara
-   * @param maxPressure maximum operating pressure in bara
-   * @param minTemperature minimum operating temperature in Celsius
-   * @param maxTemperature maximum operating temperature in Celsius
-   */
-  public void setOperatingEnvelope(double minPressure, double maxPressure, double minTemperature,
-      double maxTemperature) {
-    this.minOperatingPressure = minPressure;
-    this.maxOperatingPressure = maxPressure;
-    this.minOperatingTemperature = minTemperature;
-    this.maxOperatingTemperature = maxTemperature;
-  }
+    public boolean isExposedToWeather() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setExposedToWeather(boolean exposedToWeather) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isCorrosiveEnvironment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCorrosiveEnvironment(boolean corrosiveEnvironment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFittings(int elbows90, int elbows45, int tees, int valves) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInsulation(InsulationType type, double thickness) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOperatingEnvelope(double minPressure, double maxPressure, double minTemperature, double maxTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

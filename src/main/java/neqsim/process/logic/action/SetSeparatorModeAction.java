@@ -10,51 +10,45 @@ import neqsim.process.logic.LogicAction;
  * @version 1.0
  */
 public class SetSeparatorModeAction implements LogicAction {
-  private final Separator separator;
-  private final boolean steadyState;
-  private boolean executed = false;
 
-  /**
-   * Creates a set separator mode action.
-   *
-   * @param separator separator to configure
-   * @param steadyState true for steady-state, false for transient
-   */
-  public SetSeparatorModeAction(Separator separator, boolean steadyState) {
-    this.separator = separator;
-    this.steadyState = steadyState;
-  }
+    private final Separator separator;
 
-  @Override
-  public void execute() {
-    if (!executed) {
-      separator.setCalculateSteadyState(steadyState);
-      executed = true;
+    private final boolean steadyState;
+
+    private boolean executed = false;
+
+    /**
+     * Creates a set separator mode action.
+     *
+     * @param separator separator to configure
+     * @param steadyState true for steady-state, false for transient
+     */
+    public SetSeparatorModeAction(Separator separator, boolean steadyState) {
+        this.separator = separator;
+        this.steadyState = steadyState;
     }
-  }
 
-  @Override
-  public String getDescription() {
-    return String.format("Set separator %s to %s mode", separator.getName(),
-        steadyState ? "steady-state" : "transient");
-  }
+    @Override
+    public void execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean isComplete() {
-    return executed; // Instantaneous action
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getTargetName() {
-    return separator.getName();
-  }
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the target mode.
-   *
-   * @return true for steady-state, false for transient
-   */
-  public boolean isSteadyState() {
-    return steadyState;
-  }
+    @Override
+    public String getTargetName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSteadyState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

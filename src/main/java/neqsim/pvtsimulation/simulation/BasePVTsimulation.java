@@ -11,155 +11,112 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public class BasePVTsimulation implements SimulationInterface {
-  private SystemInterface thermoSystem = null;
-  private SystemInterface baseThermoSystem = null;
-  public ThermodynamicOperations thermoOps = null;
-  private double pressure;
-  public double[] pressures = { 381.5, 338.9, 290.6, 242.3, 194.1, 145.8, 145.8, 97.5, 49.3 };
-  public double temperature = Double.NaN;
-  double[][] experimentalData = null;
-  double saturationVolume = 0;
-  double saturationPressure = 0;
-  double saturationTemperature;
-  double Zsaturation = 0;
-  String temperatureUnit = "K";
-  public LevenbergMarquardt optimizer = new LevenbergMarquardt();
 
-  /**
-   * Constructor for BasePVTsimulation.
-   *
-   * @param tempSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public BasePVTsimulation(SystemInterface tempSystem) {
-    thermoSystem = tempSystem; // tempSystem.clone();
-    thermoOps = new ThermodynamicOperations(getThermoSystem());
-    baseThermoSystem = thermoSystem.clone();
-  }
+    private SystemInterface thermoSystem = null;
 
-  /**
-   * Setter for the field <code>experimentalData</code>.
-   *
-   * @param expData an array of type double
-   */
-  public void setExperimentalData(double[][] expData) {
-    experimentalData = expData;
-  }
+    private SystemInterface baseThermoSystem = null;
 
-  /**
-   * Getter for the field <code>saturationPressure</code>.
-   *
-   * @return a double
-   */
-  public double getSaturationPressure() {
-    return saturationPressure;
-  }
+    public ThermodynamicOperations thermoOps = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getThermoSystem() {
-    return thermoSystem;
-  }
+    private double pressure;
 
-  /** {@inheritDoc} */
-  @Override
-  public void run() {
-    thermoOps = new ThermodynamicOperations(getThermoSystem());
-  }
+    public double[] pressures = { 381.5, 338.9, 290.6, 242.3, 194.1, 145.8, 145.8, 97.5, 49.3 };
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getBaseThermoSystem() {
-    return baseThermoSystem;
-  }
+    public double temperature = Double.NaN;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setThermoSystem(SystemInterface thermoSystem) {
-    this.thermoSystem = thermoSystem;
-  }
+    double[][] experimentalData = null;
 
-  /**
-   * Getter for the field <code>pressure</code>.
-   *
-   * @return the pressure
-   */
-  public double getPressure() {
-    return pressure;
-  }
+    double saturationVolume = 0;
 
-  /**
-   * Setter for the field <code>pressure</code>.
-   *
-   * @param pressure the pressure to set
-   */
-  public void setPressure(double pressure) {
-    this.pressure = pressure;
-  }
+    double saturationPressure = 0;
 
-  /**
-   * Getter for the field <code>temperature</code>.
-   *
-   * @return the temperature
-   */
-  public double getTemperature() {
-    return temperature;
-  }
+    double saturationTemperature;
 
-  /**
-   * Setter for the field <code>temperature</code>. NB! Verify unit is correct.
-   *
-   * @param temperature the temperature to set
-   */
-  public void setTemperature(double temperature) {
-    this.temperature = temperature;
-  }
+    double Zsaturation = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setTemperature(double temperature, String temperatureUnit) {
-    this.temperature = temperature;
-    this.temperatureUnit = temperatureUnit;
-  }
+    String temperatureUnit = "K";
 
-  /**
-   * Getter for the field <code>pressures</code>.
-   *
-   * @return the pressures
-   */
-  public double[] getPressures() {
-    return pressures;
-  }
+    public LevenbergMarquardt optimizer = new LevenbergMarquardt();
 
-  /**
-   * Setter for the field <code>pressures</code>.
-   *
-   * @param pressures the pressures to set
-   */
-  public void setPressures(double[] pressures) {
-    this.pressures = pressures;
-  }
+    /**
+     * Constructor for BasePVTsimulation.
+     *
+     * @param tempSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public BasePVTsimulation(SystemInterface tempSystem) {
+        // tempSystem.clone();
+        thermoSystem = tempSystem;
+        thermoOps = new ThermodynamicOperations(getThermoSystem());
+        baseThermoSystem = thermoSystem.clone();
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public LevenbergMarquardt getOptimizer() {
-    return optimizer;
-  }
+    public void setExperimentalData(double[][] expData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getZsaturation.
-   *
-   * @return the Zsaturation
-   */
-  public double getZsaturation() {
-    return Zsaturation;
-  }
+    public double getSaturationPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>saturationTemperature</code>.
-   *
-   * @return the saturationTemperature
-   */
-  public double getSaturationTemperature() {
-    return saturationTemperature;
-  }
+    @Override
+    public SystemInterface getThermoSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public SystemInterface getBaseThermoSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setThermoSystem(SystemInterface thermoSystem) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setTemperature(double temperature, String temperatureUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getPressures() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPressures(double[] pressures) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public LevenbergMarquardt getOptimizer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getZsaturation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSaturationTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

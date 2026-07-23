@@ -23,198 +23,123 @@ import neqsim.process.equipment.ProcessEquipmentInterface;
  * @version 1.0
  */
 public class InstrumentDesign implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** The process equipment this instrument design belongs to. */
-  private ProcessEquipmentInterface processEquipment;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** The list of instruments for this equipment. */
-  private InstrumentList instrumentList;
+    /**
+     * The process equipment this instrument design belongs to.
+     */
+    private ProcessEquipmentInterface processEquipment;
 
-  /** Hazardous area zone classification for the equipment location. */
-  private String hazardousAreaZone = "Zone 1";
+    /**
+     * The list of instruments for this equipment.
+     */
+    private InstrumentList instrumentList;
 
-  /** Explosion protection concept (e.g. "Ex d", "Ex e", "Ex ia"). */
-  private String protectionConcept = "Ex ia";
+    /**
+     * Hazardous area zone classification for the equipment location.
+     */
+    private String hazardousAreaZone = "Zone 1";
 
-  /** Design standard for instrumentation (e.g. "IEC", "ISA"). */
-  private String instrumentStandard = "IEC";
+    /**
+     * Explosion protection concept (e.g. "Ex d", "Ex e", "Ex ia").
+     */
+    private String protectionConcept = "Ex ia";
 
-  /** Whether to include safety instrumented function (SIF) instruments. */
-  private boolean includeSafetyInstruments = true;
+    /**
+     * Design standard for instrumentation (e.g. "IEC", "ISA").
+     */
+    private String instrumentStandard = "IEC";
 
-  /** Default SIL level for safety instruments. */
-  private int defaultSilLevel = 2;
+    /**
+     * Whether to include safety instrumented function (SIF) instruments.
+     */
+    private boolean includeSafetyInstruments = true;
 
-  /**
-   * Constructor for InstrumentDesign.
-   *
-   * @param processEquipment the process equipment this design belongs to
-   */
-  public InstrumentDesign(ProcessEquipmentInterface processEquipment) {
-    this.processEquipment = processEquipment;
-    this.instrumentList = new InstrumentList(processEquipment.getName());
-  }
+    /**
+     * Default SIL level for safety instruments.
+     */
+    private int defaultSilLevel = 2;
 
-  /**
-   * Run the instrument design calculation.
-   *
-   * <p>
-   * Determines the required instruments based on the equipment type and process conditions. Subclasses override this to
-   * add equipment-specific instruments.
-   * </p>
-   */
-  public void calcDesign() {
-    readDesignSpecifications();
-  }
+    /**
+     * Constructor for InstrumentDesign.
+     *
+     * @param processEquipment the process equipment this design belongs to
+     */
+    public InstrumentDesign(ProcessEquipmentInterface processEquipment) {
+        this.processEquipment = processEquipment;
+        this.instrumentList = new InstrumentList(processEquipment.getName());
+    }
 
-  /**
-   * Read design specifications from data sources.
-   *
-   * <p>
-   * Subclasses can override to load equipment-specific instrument specifications.
-   * </p>
-   */
-  public void readDesignSpecifications() {
-  }
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the instrument list.
-   *
-   * @return the instrument list
-   */
-  public InstrumentList getInstrumentList() {
-    return instrumentList;
-  }
+    public void readDesignSpecifications() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the total I/O count for this equipment.
-   *
-   * @return total I/O count
-   */
-  public int getTotalIOCount() {
-    return instrumentList.getTotalIOCount();
-  }
+    public InstrumentList getInstrumentList() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the total estimated instrument cost in USD.
-   *
-   * @return estimated cost in USD
-   */
-  public double getEstimatedCostUSD() {
-    return instrumentList.getTotalCostUSD();
-  }
+    public int getTotalIOCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serialize the instrument design to JSON.
-   *
-   * @return JSON string with all instrument design data
-   */
-  public String toJson() {
-    InstrumentDesignResponse response = new InstrumentDesignResponse(this);
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create()
-        .toJson(JsonParser.parseString(response.toJson()));
-  }
+    public double getEstimatedCostUSD() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // === Getters and Setters ===
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the process equipment.
-   *
-   * @return the process equipment
-   */
-  public ProcessEquipmentInterface getProcessEquipment() {
-    return processEquipment;
-  }
+    // === Getters and Setters ===
+    public ProcessEquipmentInterface getProcessEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get hazardous area zone.
-   *
-   * @return hazardous area zone classification
-   */
-  public String getHazardousAreaZone() {
-    return hazardousAreaZone;
-  }
+    public String getHazardousAreaZone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set hazardous area zone.
-   *
-   * @param hazardousAreaZone hazardous area zone classification
-   */
-  public void setHazardousAreaZone(String hazardousAreaZone) {
-    this.hazardousAreaZone = hazardousAreaZone;
-  }
+    public void setHazardousAreaZone(String hazardousAreaZone) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get explosion protection concept.
-   *
-   * @return protection concept
-   */
-  public String getProtectionConcept() {
-    return protectionConcept;
-  }
+    public String getProtectionConcept() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set explosion protection concept.
-   *
-   * @param protectionConcept protection concept (e.g. "Ex ia", "Ex d")
-   */
-  public void setProtectionConcept(String protectionConcept) {
-    this.protectionConcept = protectionConcept;
-  }
+    public void setProtectionConcept(String protectionConcept) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get instrument standard.
-   *
-   * @return instrument standard
-   */
-  public String getInstrumentStandard() {
-    return instrumentStandard;
-  }
+    public String getInstrumentStandard() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set instrument standard.
-   *
-   * @param instrumentStandard instrument standard (e.g. "IEC", "ISA")
-   */
-  public void setInstrumentStandard(String instrumentStandard) {
-    this.instrumentStandard = instrumentStandard;
-  }
+    public void setInstrumentStandard(String instrumentStandard) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if safety instruments are included.
-   *
-   * @return true if SIF instruments are included
-   */
-  public boolean isIncludeSafetyInstruments() {
-    return includeSafetyInstruments;
-  }
+    public boolean isIncludeSafetyInstruments() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether to include safety instruments.
-   *
-   * @param includeSafetyInstruments true to include SIF instruments
-   */
-  public void setIncludeSafetyInstruments(boolean includeSafetyInstruments) {
-    this.includeSafetyInstruments = includeSafetyInstruments;
-  }
+    public void setIncludeSafetyInstruments(boolean includeSafetyInstruments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get default SIL level for safety instruments.
-   *
-   * @return SIL level (1-3)
-   */
-  public int getDefaultSilLevel() {
-    return defaultSilLevel;
-  }
+    public int getDefaultSilLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set default SIL level for safety instruments.
-   *
-   * @param defaultSilLevel SIL level (1-3)
-   */
-  public void setDefaultSilLevel(int defaultSilLevel) {
-    this.defaultSilLevel = defaultSilLevel;
-  }
+    public void setDefaultSilLevel(int defaultSilLevel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

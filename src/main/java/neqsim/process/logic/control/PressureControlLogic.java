@@ -34,139 +34,117 @@ import neqsim.process.processmodel.ProcessSystem;
  */
 public class PressureControlLogic implements ProcessLogic {
 
-  private static final long serialVersionUID = 1L;
-  private final String name;
-  private final ControlValve controlValve;
-  private final double targetOpening;
-  private final ProcessSystem system;
-  private final boolean runSystemAfterChange;
-  private LogicState state = LogicState.IDLE;
-  private final List<LogicAction> actions = new ArrayList<>();
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Creates pressure control logic with system run.
-   *
-   * @param name the logic name
-   * @param controlValve the valve to throttle
-   * @param targetOpening the target valve opening percentage (0-100)
-   * @param system the process system to run after valve change
-   */
-  public PressureControlLogic(String name, ControlValve controlValve, double targetOpening, ProcessSystem system) {
-    this.name = name;
-    this.controlValve = controlValve;
-    this.targetOpening = targetOpening;
-    this.system = system;
-    this.runSystemAfterChange = true;
+    private final String name;
 
-    // Add action to set valve opening
-    this.actions.add(new SetValveOpeningAction(controlValve, targetOpening));
-  }
+    private final ControlValve controlValve;
 
-  /**
-   * Creates pressure control logic without automatic system run.
-   *
-   * @param name the logic name
-   * @param controlValve the valve to throttle
-   * @param targetOpening the target valve opening percentage (0-100)
-   */
-  public PressureControlLogic(String name, ControlValve controlValve, double targetOpening) {
-    this.name = name;
-    this.controlValve = controlValve;
-    this.targetOpening = targetOpening;
-    this.system = null;
-    this.runSystemAfterChange = false;
+    private final double targetOpening;
 
-    // Add action to set valve opening
-    this.actions.add(new SetValveOpeningAction(controlValve, targetOpening));
-  }
+    private final ProcessSystem system;
 
-  @Override
-  public String getName() {
-    return name;
-  }
+    private final boolean runSystemAfterChange;
 
-  @Override
-  public LogicState getState() {
-    return state;
-  }
+    private LogicState state = LogicState.IDLE;
 
-  @Override
-  public void activate() {
-    if (state == LogicState.IDLE || state == LogicState.COMPLETED || state == LogicState.FAILED) {
-      state = LogicState.RUNNING;
+    private final List<LogicAction> actions = new ArrayList<>();
 
-      // Execute all actions immediately
-      for (LogicAction action : actions) {
-        action.execute();
-      }
-
-      state = LogicState.COMPLETED;
-
-      // Optionally run system after valve change to update pressures
-      if (runSystemAfterChange && system != null) {
-        system.run();
-      }
+    /**
+     * Creates pressure control logic with system run.
+     *
+     * @param name the logic name
+     * @param controlValve the valve to throttle
+     * @param targetOpening the target valve opening percentage (0-100)
+     * @param system the process system to run after valve change
+     */
+    public PressureControlLogic(String name, ControlValve controlValve, double targetOpening, ProcessSystem system) {
+        this.name = name;
+        this.controlValve = controlValve;
+        this.targetOpening = targetOpening;
+        this.system = system;
+        this.runSystemAfterChange = true;
+        // Add action to set valve opening
+        this.actions.add(new SetValveOpeningAction(controlValve, targetOpening));
     }
-  }
 
-  @Override
-  public void deactivate() {
-    state = LogicState.IDLE;
-  }
+    /**
+     * Creates pressure control logic without automatic system run.
+     *
+     * @param name the logic name
+     * @param controlValve the valve to throttle
+     * @param targetOpening the target valve opening percentage (0-100)
+     */
+    public PressureControlLogic(String name, ControlValve controlValve, double targetOpening) {
+        this.name = name;
+        this.controlValve = controlValve;
+        this.targetOpening = targetOpening;
+        this.system = null;
+        this.runSystemAfterChange = false;
+        // Add action to set valve opening
+        this.actions.add(new SetValveOpeningAction(controlValve, targetOpening));
+    }
 
-  @Override
-  public boolean reset() {
-    state = LogicState.IDLE;
-    return true;
-  }
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void execute(double timeStep) {
-    // Nothing to execute in time steps - action happens immediately on activation
-  }
+    @Override
+    public LogicState getState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean isActive() {
-    return state == LogicState.RUNNING;
-  }
+    @Override
+    public void activate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean isComplete() {
-    return state == LogicState.COMPLETED;
-  }
+    @Override
+    public void deactivate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<ProcessEquipmentInterface> getTargetEquipment() {
-    List<ProcessEquipmentInterface> equipment = new ArrayList<>();
-    equipment.add(controlValve);
-    return equipment;
-  }
+    @Override
+    public boolean reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getStatusDescription() {
-    return String.format("%s [%s]: Throttle %s to %.1f%%", name, state, controlValve.getName(), targetOpening);
-  }
+    @Override
+    public void execute(double timeStep) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the control valve being manipulated.
-   *
-   * @return the control valve
-   */
-  public ControlValve getControlValve() {
-    return controlValve;
-  }
+    @Override
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the target valve opening percentage.
-   *
-   * @return target opening (0-100%)
-   */
-  public double getTargetOpening() {
-    return targetOpening;
-  }
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return getStatusDescription();
-  }
+    @Override
+    public List<ProcessEquipmentInterface> getTargetEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getStatusDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ControlValve getControlValve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTargetOpening() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

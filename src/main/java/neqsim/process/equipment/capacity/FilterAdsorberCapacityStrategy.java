@@ -25,167 +25,107 @@ import neqsim.process.equipment.filter.Filter;
  */
 public class FilterAdsorberCapacityStrategy implements EquipmentCapacityStrategy {
 
-  /** Default maximum pressure drop in bar. */
-  public static final double DEFAULT_MAX_DP_BAR = 5.0;
+    /**
+     * Default maximum pressure drop in bar.
+     */
+    public static final double DEFAULT_MAX_DP_BAR = 5.0;
 
-  private double maxDpBar = DEFAULT_MAX_DP_BAR;
+    private double maxDpBar = DEFAULT_MAX_DP_BAR;
 
-  /**
-   * Default constructor.
-   */
-  public FilterAdsorberCapacityStrategy() {
-  }
+    /**
+     * Default constructor.
+     */
+    public FilterAdsorberCapacityStrategy() {
+    }
 
-  /**
-   * Constructor with custom maximum pressure drop.
-   *
-   * @param maxDpBar maximum pressure drop in bar
-   */
-  public FilterAdsorberCapacityStrategy(double maxDpBar) {
-    this.maxDpBar = maxDpBar;
-  }
+    /**
+     * Constructor with custom maximum pressure drop.
+     *
+     * @param maxDpBar maximum pressure drop in bar
+     */
+    public FilterAdsorberCapacityStrategy(double maxDpBar) {
+        this.maxDpBar = maxDpBar;
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean supports(ProcessEquipmentInterface equipment) {
-    return equipment instanceof Filter || equipment instanceof SimpleAdsorber;
-  }
+    @Override
+    public boolean supports(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public int getPriority() {
-    return 10;
-  }
+    @Override
+    public int getPriority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getName() {
-    return "FilterAdsorberCapacityStrategy";
-  }
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public Class<? extends ProcessEquipmentInterface> getEquipmentClass() {
-    return Filter.class;
-  }
+    @Override
+    public Class<? extends ProcessEquipmentInterface> getEquipmentClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double evaluateCapacity(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-    double maxUtil = 0.0;
-    for (CapacityConstraint c : constraints.values()) {
-      if (c.isEnabled()) {
-        double util = c.getUtilization();
-        if (!Double.isNaN(util) && util > maxUtil) {
-          maxUtil = util;
+    @Override
+    public double evaluateCapacity(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double evaluateMaxCapacity(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Map<String, CapacityConstraint> getConstraints(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Adds constraints specific to filter equipment.
+     *
+     * @param constraints map to add constraints to
+     * @param filter the filter
+     */
+    private void addFilterConstraints(Map<String, CapacityConstraint> constraints, Filter filter) {
+        // Pressure drop constraint
+        CapacityConstraint dpConstraint = new CapacityConstraint("pressureDrop").setDesignValue(maxDpBar).setMaxValue(maxDpBar * 1.2).setUnit("bar").setSeverity(CapacityConstraint.ConstraintSeverity.SOFT).setWarningThreshold(0.8).setDescription("Filter pressure drop vs maximum allowable").setValueSupplier(() -> Math.abs(filter.getDeltaP()));
+        constraints.put("pressureDrop", dpConstraint);
+    }
+
+    /**
+     * Adds constraints specific to adsorber equipment.
+     *
+     * @param constraints map to add constraints to
+     * @param adsorber the adsorber
+     */
+    private void addAdsorberConstraints(Map<String, CapacityConstraint> constraints, SimpleAdsorber adsorber) {
+        // NTU constraint
+        double ntu = adsorber.getNTU();
+        if (ntu > 0) {
+            CapacityConstraint ntuConstraint = new CapacityConstraint("NTU").setDesignValue(ntu).setMaxValue(ntu * 1.5).setUnit("").setSeverity(CapacityConstraint.ConstraintSeverity.SOFT).setWarningThreshold(0.9).setDescription("Number of transfer units vs design").setValueSupplier(() -> adsorber.getNTU());
+            constraints.put("NTU", ntuConstraint);
         }
-      }
-    }
-    return maxUtil;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double evaluateMaxCapacity(ProcessEquipmentInterface equipment) {
-    return maxDpBar;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, CapacityConstraint> getConstraints(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = new HashMap<String, CapacityConstraint>();
-
-    if (equipment instanceof Filter) {
-      addFilterConstraints(constraints, (Filter) equipment);
-    } else if (equipment instanceof SimpleAdsorber) {
-      addAdsorberConstraints(constraints, (SimpleAdsorber) equipment);
     }
 
-    return constraints;
-  }
-
-  /**
-   * Adds constraints specific to filter equipment.
-   *
-   * @param constraints map to add constraints to
-   * @param filter the filter
-   */
-  private void addFilterConstraints(Map<String, CapacityConstraint> constraints, Filter filter) {
-    // Pressure drop constraint
-    CapacityConstraint dpConstraint = new CapacityConstraint("pressureDrop").setDesignValue(maxDpBar)
-        .setMaxValue(maxDpBar * 1.2).setUnit("bar").setSeverity(CapacityConstraint.ConstraintSeverity.SOFT)
-        .setWarningThreshold(0.8).setDescription("Filter pressure drop vs maximum allowable")
-        .setValueSupplier(() -> Math.abs(filter.getDeltaP()));
-    constraints.put("pressureDrop", dpConstraint);
-  }
-
-  /**
-   * Adds constraints specific to adsorber equipment.
-   *
-   * @param constraints map to add constraints to
-   * @param adsorber the adsorber
-   */
-  private void addAdsorberConstraints(Map<String, CapacityConstraint> constraints, SimpleAdsorber adsorber) {
-    // NTU constraint
-    double ntu = adsorber.getNTU();
-    if (ntu > 0) {
-      CapacityConstraint ntuConstraint = new CapacityConstraint("NTU").setDesignValue(ntu).setMaxValue(ntu * 1.5)
-          .setUnit("").setSeverity(CapacityConstraint.ConstraintSeverity.SOFT).setWarningThreshold(0.9)
-          .setDescription("Number of transfer units vs design").setValueSupplier(() -> adsorber.getNTU());
-      constraints.put("NTU", ntuConstraint);
+    @Override
+    public List<CapacityConstraint> getViolations(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public List<CapacityConstraint> getViolations(ProcessEquipmentInterface equipment) {
-    List<CapacityConstraint> violations = new ArrayList<CapacityConstraint>();
-    for (CapacityConstraint c : getConstraints(equipment).values()) {
-      if (c.isViolated()) {
-        violations.add(c);
-      }
+    @Override
+    public CapacityConstraint getBottleneckConstraint(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return violations;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public CapacityConstraint getBottleneckConstraint(ProcessEquipmentInterface equipment) {
-    CapacityConstraint bottleneck = null;
-    double maxUtil = 0.0;
-    for (CapacityConstraint c : getConstraints(equipment).values()) {
-      double util = c.getUtilization();
-      if (!Double.isNaN(util) && util > maxUtil) {
-        maxUtil = util;
-        bottleneck = c;
-      }
+    @Override
+    public boolean isWithinHardLimits(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return bottleneck;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isWithinHardLimits(ProcessEquipmentInterface equipment) {
-    for (CapacityConstraint c : getConstraints(equipment).values()) {
-      if (c.getSeverity() == CapacityConstraint.ConstraintSeverity.HARD
-          || c.getSeverity() == CapacityConstraint.ConstraintSeverity.CRITICAL) {
-        if (c.isHardLimitExceeded()) {
-          return false;
-        }
-      }
+    @Override
+    public boolean isWithinSoftLimits(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return true;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isWithinSoftLimits(ProcessEquipmentInterface equipment) {
-    for (CapacityConstraint c : getConstraints(equipment).values()) {
-      if (c.isViolated()) {
-        return false;
-      }
-    }
-    return true;
-  }
 }

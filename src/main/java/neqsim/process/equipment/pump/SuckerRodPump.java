@@ -31,179 +31,119 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @see Pump
  */
 public class SuckerRodPump extends Pump {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(SuckerRodPump.class);
 
-  private double plungerDiameter = 0.0381; // m (1.5 in)
-  private double strokeLength = 1.5; // m
-  private double strokesPerMinute = 8.0; // SPM
-  private double volumetricEfficiency = 0.80; // fraction
-  private double rodWeightPerLength = 16.0; // kg/m (rod string in fluid)
-  private double pumpDepth = 1500.0; // m
-  private double fluidDensity = 900.0; // kg/m3
-  private double dischargePressureBara = 0.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // Operating state
-  private double theoreticalDisplacement = 0.0; // m3/s
-  private double actualDisplacement = 0.0; // m3/s
-  private double polishedRodLoad = 0.0; // N
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(SuckerRodPump.class);
 
-  /**
-   * Constructor for SuckerRodPump.
-   *
-   * @param name name of sucker-rod pump
-   */
-  public SuckerRodPump(String name) {
-    super(name);
-  }
+    // m (1.5 in)
+    private double plungerDiameter = 0.0381;
 
-  /**
-   * Constructor for SuckerRodPump.
-   *
-   * @param name name of sucker-rod pump
-   * @param inletStream inlet (pump intake) stream
-   */
-  public SuckerRodPump(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-  }
+    // m
+    private double strokeLength = 1.5;
 
-  /**
-   * Sets the plunger diameter.
-   *
-   * @param plungerDiameterM plunger diameter in m
-   */
-  public void setPlungerDiameter(double plungerDiameterM) {
-    this.plungerDiameter = plungerDiameterM;
-  }
+    // SPM
+    private double strokesPerMinute = 8.0;
 
-  /**
-   * Sets the effective stroke length.
-   *
-   * @param strokeLengthM stroke length in m
-   */
-  public void setStrokeLength(double strokeLengthM) {
-    this.strokeLength = strokeLengthM;
-  }
+    // fraction
+    private double volumetricEfficiency = 0.80;
 
-  /**
-   * Sets the pumping speed.
-   *
-   * @param spm strokes per minute
-   */
-  public void setStrokesPerMinute(double spm) {
-    this.strokesPerMinute = spm;
-  }
+    // kg/m (rod string in fluid)
+    private double rodWeightPerLength = 16.0;
 
-  /**
-   * Sets the volumetric efficiency (slippage, gas interference, fillage).
-   *
-   * @param volumetricEfficiency efficiency fraction (0..1)
-   */
-  public void setVolumetricEfficiency(double volumetricEfficiency) {
-    this.volumetricEfficiency = volumetricEfficiency;
-  }
+    // m
+    private double pumpDepth = 1500.0;
 
-  /**
-   * Sets the rod-string weight per unit length (buoyant) for rod-load estimation.
-   *
-   * @param rodWeightPerLengthKgPerM rod weight in kg/m
-   */
-  public void setRodWeightPerLength(double rodWeightPerLengthKgPerM) {
-    this.rodWeightPerLength = rodWeightPerLengthKgPerM;
-  }
+    // kg/m3
+    private double fluidDensity = 900.0;
 
-  /**
-   * Sets the pump setting depth.
-   *
-   * @param pumpDepthM pump depth in m
-   */
-  public void setPumpDepth(double pumpDepthM) {
-    this.pumpDepth = pumpDepthM;
-  }
+    private double dischargePressureBara = 0.0;
 
-  /**
-   * Sets the produced-fluid density used for the rod-load estimate.
-   *
-   * @param fluidDensityKgPerM3 fluid density in kg/m3
-   */
-  public void setFluidDensity(double fluidDensityKgPerM3) {
-    this.fluidDensity = fluidDensityKgPerM3;
-  }
+    // Operating state
+    // m3/s
+    private double theoreticalDisplacement = 0.0;
 
-  /**
-   * Sets the pump discharge pressure.
-   *
-   * @param dischargePressureBara discharge pressure in bara
-   */
-  public void setDischargePressure(double dischargePressureBara) {
-    this.dischargePressureBara = dischargePressureBara;
-  }
+    // m3/s
+    private double actualDisplacement = 0.0;
 
-  /**
-   * Returns the plunger cross-sectional area.
-   *
-   * @return plunger area in m2
-   */
-  public double getPlungerArea() {
-    return 0.25 * Math.PI * plungerDiameter * plungerDiameter;
-  }
+    // N
+    private double polishedRodLoad = 0.0;
 
-  /**
-   * Returns the theoretical (100% fillage) displacement.
-   *
-   * @param unit "m3/sec" or "m3/day"
-   * @return theoretical displacement in the requested unit
-   */
-  public double getTheoreticalDisplacement(String unit) {
-    double qps = getPlungerArea() * strokeLength * (strokesPerMinute / 60.0);
-    if ("m3/day".equals(unit)) {
-      return qps * 86400.0;
+    /**
+     * Constructor for SuckerRodPump.
+     *
+     * @param name name of sucker-rod pump
+     */
+    public SuckerRodPump(String name) {
+        super(name);
     }
-    return qps;
-  }
 
-  /**
-   * Returns the actual displacement including volumetric efficiency.
-   *
-   * @param unit "m3/sec" or "m3/day"
-   * @return actual displacement in the requested unit
-   */
-  public double getActualDisplacement(String unit) {
-    return getTheoreticalDisplacement(unit) * volumetricEfficiency;
-  }
-
-  /**
-   * Returns the most recent estimated polished-rod load.
-   *
-   * @return polished-rod load in N
-   */
-  public double getPolishedRodLoad() {
-    return polishedRodLoad;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Computes the displacement and rod load, then boosts the inlet stream to the configured discharge pressure.
-   * </p>
-   */
-  @Override
-  public void run(UUID id) {
-    theoreticalDisplacement = getTheoreticalDisplacement("m3/sec");
-    actualDisplacement = getActualDisplacement("m3/sec");
-    double g = 9.80665;
-    double rodWeight = rodWeightPerLength * pumpDepth * g;
-    double fluidLoad = getPlungerArea() * pumpDepth * fluidDensity * g;
-    polishedRodLoad = rodWeight + fluidLoad;
-    double suctionPressure = getInletStream().getPressure("bara");
-    double outP = dischargePressureBara > 0.0 ? dischargePressureBara : suctionPressure;
-    if (outP < suctionPressure) {
-      outP = suctionPressure;
+    /**
+     * Constructor for SuckerRodPump.
+     *
+     * @param name name of sucker-rod pump
+     * @param inletStream inlet (pump intake) stream
+     */
+    public SuckerRodPump(String name, StreamInterface inletStream) {
+        super(name, inletStream);
     }
-    setOutletPressure(outP, "bara");
-    super.run(id);
-  }
+
+    public void setPlungerDiameter(double plungerDiameterM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStrokeLength(double strokeLengthM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStrokesPerMinute(double spm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setVolumetricEfficiency(double volumetricEfficiency) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRodWeightPerLength(double rodWeightPerLengthKgPerM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPumpDepth(double pumpDepthM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFluidDensity(double fluidDensityKgPerM3) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDischargePressure(double dischargePressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPlungerArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTheoreticalDisplacement(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getActualDisplacement(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPolishedRodLoad() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

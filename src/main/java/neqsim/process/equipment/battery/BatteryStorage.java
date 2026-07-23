@@ -15,124 +15,83 @@ import neqsim.process.equipment.ProcessEquipmentBaseClass;
  * @author esol
  */
 public class BatteryStorage extends ProcessEquipmentBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  private double capacity; // [J]
-  private double stateOfCharge; // [J]
-  private double chargeEfficiency = 0.95;
-  private double dischargeEfficiency = 0.95;
-  private double currentPower = 0.0; // [W]
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Construct a battery with the given name and capacity.
-   *
-   * @param name name of the unit
-   * @param capacity maximum energy capacity [J]
-   */
-  public BatteryStorage(String name, double capacity) {
-    super(name);
-    this.capacity = capacity;
-    this.stateOfCharge = 0.0;
-  }
+    // [J]
+    private double capacity;
 
-  /**
-   * Default constructor with zero capacity.
-   */
-  public BatteryStorage() {
-    this("BatteryStorage", 0.0);
-  }
+    // [J]
+    private double stateOfCharge;
 
-  /**
-   * Construct a battery with a given name and zero capacity.
-   *
-   * @param name name of the unit
-   */
-  public BatteryStorage(String name) {
-    this(name, 0.0);
-  }
+    private double chargeEfficiency = 0.95;
 
-  /**
-   * Charge the battery.
-   *
-   * @param power charging power [W]
-   * @param hours duration of charging [h]
-   */
-  public void charge(double power, double hours) {
-    double energyIn = power * hours * chargeEfficiency;
-    stateOfCharge = Math.min(capacity, stateOfCharge + energyIn);
-    currentPower = -power;
-  }
+    private double dischargeEfficiency = 0.95;
 
-  /**
-   * Discharge the battery.
-   *
-   * @param power requested power [W]
-   * @param hours duration of discharge [h]
-   * @return actual delivered power [W]
-   */
-  public double discharge(double power, double hours) {
-    double energyNeeded = power * hours / dischargeEfficiency;
-    double actualPower = power;
-    if (energyNeeded > stateOfCharge && hours > 0.0) {
-      actualPower = stateOfCharge * dischargeEfficiency / hours;
-      energyNeeded = stateOfCharge;
+    // [W]
+    private double currentPower = 0.0;
+
+    /**
+     * Construct a battery with the given name and capacity.
+     *
+     * @param name name of the unit
+     * @param capacity maximum energy capacity [J]
+     */
+    public BatteryStorage(String name, double capacity) {
+        super(name);
+        this.capacity = capacity;
+        this.stateOfCharge = 0.0;
     }
-    stateOfCharge = Math.max(0.0, stateOfCharge - energyNeeded);
-    currentPower = actualPower;
-    return actualPower;
-  }
 
-  /**
-   * Get state of charge [J].
-   *
-   * @return current stored energy
-   */
-  public double getStateOfCharge() {
-    return stateOfCharge;
-  }
+    /**
+     * Default constructor with zero capacity.
+     */
+    public BatteryStorage() {
+        this("BatteryStorage", 0.0);
+    }
 
-  /**
-   * Set state of charge [J].
-   *
-   * @param soc stored energy
-   */
-  public void setStateOfCharge(double soc) {
-    stateOfCharge = Math.max(0.0, Math.min(capacity, soc));
-  }
+    /**
+     * Construct a battery with a given name and zero capacity.
+     *
+     * @param name name of the unit
+     */
+    public BatteryStorage(String name) {
+        this(name, 0.0);
+    }
 
-  /**
-   * Get capacity [J].
-   *
-   * @return maximum storage capacity
-   */
-  public double getCapacity() {
-    return capacity;
-  }
+    public void charge(double power, double hours) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set capacity [J].
-   *
-   * @param capacity maximum storage capacity
-   */
-  public void setCapacity(double capacity) {
-    this.capacity = capacity;
-    stateOfCharge = Math.min(stateOfCharge, capacity);
-  }
+    public double discharge(double power, double hours) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get state of charge as a fraction of capacity.
-   *
-   * @return state of charge [0-1]
-   */
-  public double getStateOfChargeFraction() {
-    return capacity > 0.0 ? stateOfCharge / capacity : 0.0;
-  }
+    public double getStateOfCharge() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    getEnergyStream().setDuty(-currentPower);
-    setCalculationIdentifier(id);
-  }
+    public void setStateOfCharge(double soc) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCapacity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCapacity(double capacity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getStateOfChargeFraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

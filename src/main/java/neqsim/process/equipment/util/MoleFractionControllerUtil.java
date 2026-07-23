@@ -15,120 +15,65 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class MoleFractionControllerUtil extends TwoPortEquipment {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  SystemInterface thermoSystem;
-  ThermodynamicOperations thermoOps;
-  String compName = null;
-  double moleFrac = 1.0;
-  double molesChange = 0.0;
-  double moleFractionReductionRatio = 0.0;
-  boolean moleFractionReduction = false;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for MoleFractionControllerUtil.
-   *
-   * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public MoleFractionControllerUtil(StreamInterface inletStream) {
-    super("MoleFractionControllerUtil");
-    setInletStream(inletStream);
-  }
+    SystemInterface thermoSystem;
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Setter for the field <code>inletStream</code>.
-   * </p>
-   */
-  @Override
-  public void setInletStream(StreamInterface inletStream) {
-    this.inStream = inletStream;
+    ThermodynamicOperations thermoOps;
 
-    thermoSystem = inletStream.getThermoSystem().clone();
-    outStream = new Stream("outStream", thermoSystem);
-  }
+    String compName = null;
 
-  /**
-   * Getter for the field <code>molesChange</code>.
-   *
-   * @return a double
-   */
-  public double getMolesChange() {
-    return molesChange;
-  }
+    double moleFrac = 1.0;
 
-  /**
-   * setMoleFraction.
-   *
-   * @param compName a {@link java.lang.String} object
-   * @param moleFrac a double
-   */
-  public void setMoleFraction(String compName, double moleFrac) {
-    moleFractionReduction = false;
-    this.moleFrac = moleFrac;
-    this.compName = compName;
-  }
+    double molesChange = 0.0;
 
-  /**
-   * setComponentRate.
-   *
-   * @param compName a {@link java.lang.String} object
-   * @param rate a double
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setComponentRate(String compName, double rate, String unit) {
-    moleFractionReduction = false;
+    double moleFractionReductionRatio = 0.0;
 
-    if (unit.equals("litre/MSm^3")) {
-      // System.out.println("density .." +
-      // thermoSystem.getPhase(0).getComponent(compName).getNormalLiquidDensity());
-      this.moleFrac = rate * thermoSystem.getPhase(0).getComponent(compName).getNormalLiquidDensity()
-          / thermoSystem.getPhase(0).getComponent(compName).getMolarMass() / 42294896.67;
-    } else {
-      // System.out.println("error ..unit not defined..");
+    boolean moleFractionReduction = false;
+
+    /**
+     * Constructor for MoleFractionControllerUtil.
+     *
+     * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public MoleFractionControllerUtil(StreamInterface inletStream) {
+        super("MoleFractionControllerUtil");
+        setInletStream(inletStream);
     }
-    this.compName = compName;
-  }
 
-  /**
-   * setRelativeMoleFractionReduction.
-   *
-   * @param compName a {@link java.lang.String} object
-   * @param moleFracRatio a double
-   */
-  public void setRelativeMoleFractionReduction(String compName, double moleFracRatio) {
-    moleFractionReduction = true;
-    moleFractionReductionRatio = moleFracRatio;
-    this.compName = compName;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    // System.out.println("MoleFractionContollerUtil running..");
-    thermoSystem = inStream.getThermoSystem().clone();
-    if (thermoSystem.getPhase(0).hasComponent(compName)) {
-      thermoOps = new ThermodynamicOperations(thermoSystem);
-      thermoSystem.init(1);
-      double deltaFrac = moleFrac - thermoSystem.getPhase(0).getComponent(compName).getz();
-      if (moleFractionReduction) {
-        deltaFrac = (moleFractionReductionRatio) * thermoSystem.getPhase(0).getComponent(compName).getz();
-      }
-      double molesChange = deltaFrac * thermoSystem.getTotalNumberOfMoles();
-      thermoSystem.addComponent(compName, molesChange); // deltaFrac*thermoSystem.getTotalNumberOfMoles());
-      thermoOps.TPflash();
+    @Override
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    outStream.setThermoSystem(thermoSystem);
-    setCalculationIdentifier(id);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    thermoSystem.display(getName());
-  }
+    public double getMolesChange() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMoleFraction(String compName, double moleFrac) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setComponentRate(String compName, double rate, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRelativeMoleFractionReduction(String compName, double moleFracRatio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

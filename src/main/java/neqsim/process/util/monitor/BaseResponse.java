@@ -11,51 +11,43 @@ import neqsim.process.util.report.ReportConfig.DetailLevel;
  * @author esol
  */
 public class BaseResponse {
-  public String tagName = "";
-  public String name = "";
 
-  /**
-   * Constructor for BaseResponse.
-   */
-  public BaseResponse() {
-    // Default constructor
-  }
+    public String tagName = "";
 
-  /**
-   * Constructor for BaseResponse.
-   *
-   * @param equipment a {@link neqsim.process.equipment.ProcessEquipmentInterface} object
-   */
-  public BaseResponse(ProcessEquipmentInterface equipment) {
-    tagName = equipment.getTagName();
-    name = equipment.getName();
-  }
+    public String name = "";
 
-  /**
-   * Constructor for BaseResponse.
-   *
-   * @param equipment a {@link neqsim.process.measurementdevice.MeasurementDeviceInterface} object
-   */
-  public BaseResponse(MeasurementDeviceInterface equipment) {
-    tagName = equipment.getTagName();
-    name = equipment.getName();
-  }
+    /**
+     * Constructor for BaseResponse.
+     */
+    public BaseResponse() {
+        // Default constructor
+    }
 
-  /**
-   * Apply reporting configuration - default does nothing.
-   *
-   * @param cfg a {@link neqsim.process.util.report.ReportConfig} object
-   */
-  public void applyConfig(ReportConfig cfg) {
-  }
+    /**
+     * Constructor for BaseResponse.
+     *
+     * @param equipment a {@link neqsim.process.equipment.ProcessEquipmentInterface} object
+     */
+    public BaseResponse(ProcessEquipmentInterface equipment) {
+        tagName = equipment.getTagName();
+        name = equipment.getName();
+    }
 
-  /**
-   * Determine detail level for this response based on config.
-   *
-   * @param cfg a {@link neqsim.process.util.report.ReportConfig} object
-   * @return a {@link neqsim.process.util.report.ReportConfig.DetailLevel} object
-   */
-  protected DetailLevel getDetailLevel(ReportConfig cfg) {
-    return cfg == null ? DetailLevel.FULL : cfg.getDetailLevel(name);
-  }
+    /**
+     * Constructor for BaseResponse.
+     *
+     * @param equipment a {@link neqsim.process.measurementdevice.MeasurementDeviceInterface} object
+     */
+    public BaseResponse(MeasurementDeviceInterface equipment) {
+        tagName = equipment.getTagName();
+        name = equipment.getName();
+    }
+
+    public void applyConfig(ReportConfig cfg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected DetailLevel getDetailLevel(ReportConfig cfg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -41,194 +41,127 @@ import java.util.List;
  */
 public class NetworkLoop implements Serializable {
 
-  private static final long serialVersionUID = 1000L;
-
-  /**
-   * Represents a pipeline member of a loop with its traversal direction.
-   */
-  public static class LoopMember implements Serializable {
-    private static final long serialVersionUID = 1L;
-
-    /** The pipeline name. */
-    private final String pipeName;
-
-    /** Direction in the loop: +1 = same as loop direction, -1 = opposite. */
-    private final int direction;
+    private static final long serialVersionUID = 1000L;
 
     /**
-     * Create a loop member.
-     *
-     * @param pipeName the pipeline name
-     * @param direction the direction (+1 or -1)
+     * Represents a pipeline member of a loop with its traversal direction.
      */
-    public LoopMember(String pipeName, int direction) {
-      this.pipeName = pipeName;
-      this.direction = direction;
+    public static class LoopMember implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * The pipeline name.
+         */
+        private final String pipeName;
+
+        /**
+         * Direction in the loop: +1 = same as loop direction, -1 = opposite.
+         */
+        private final int direction;
+
+        /**
+         * Create a loop member.
+         *
+         * @param pipeName the pipeline name
+         * @param direction the direction (+1 or -1)
+         */
+        public LoopMember(String pipeName, int direction) {
+            this.pipeName = pipeName;
+            this.direction = direction;
+        }
+
+        public String getPipeName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public int getDirection() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Get the pipeline name.
-     *
-     * @return the pipeline name
+     * Unique identifier for this loop.
      */
-    public String getPipeName() {
-      return pipeName;
-    }
+    private final String loopId;
 
     /**
-     * Get the direction in the loop.
-     *
-     * @return +1 if same as loop direction, -1 if opposite
+     * Pipes in this loop with their directions.
      */
-    public int getDirection() {
-      return direction;
+    private final List<LoopMember> members;
+
+    /**
+     * Last calculated head loss imbalance (Pa).
+     */
+    private double lastHeadLossImbalance = 0.0;
+
+    /**
+     * Last calculated flow correction (kg/s).
+     */
+    private double lastFlowCorrection = 0.0;
+
+    /**
+     * Convergence tolerance for head loss balance (Pa).
+     */
+    // 100 Pa default
+    private double tolerance = 100.0;
+
+    /**
+     * Create a new network loop.
+     *
+     * @param loopId unique identifier
+     */
+    public NetworkLoop(String loopId) {
+        this.loopId = loopId;
+        this.members = new ArrayList<>();
     }
-  }
 
-  /** Unique identifier for this loop. */
-  private final String loopId;
-
-  /** Pipes in this loop with their directions. */
-  private final List<LoopMember> members;
-
-  /** Last calculated head loss imbalance (Pa). */
-  private double lastHeadLossImbalance = 0.0;
-
-  /** Last calculated flow correction (kg/s). */
-  private double lastFlowCorrection = 0.0;
-
-  /** Convergence tolerance for head loss balance (Pa). */
-  private double tolerance = 100.0; // 100 Pa default
-
-  /**
-   * Create a new network loop.
-   *
-   * @param loopId unique identifier
-   */
-  public NetworkLoop(String loopId) {
-    this.loopId = loopId;
-    this.members = new ArrayList<>();
-  }
-
-  /**
-   * Add a pipeline to this loop.
-   *
-   * @param pipeName the pipeline name
-   * @param direction +1 if flow direction aligns with loop traversal, -1 otherwise
-   */
-  public void addMember(String pipeName, int direction) {
-    members.add(new LoopMember(pipeName, direction));
-  }
-
-  /**
-   * Get the loop identifier.
-   *
-   * @return loop ID
-   */
-  public String getLoopId() {
-    return loopId;
-  }
-
-  /**
-   * Get all members of this loop.
-   *
-   * @return unmodifiable list of loop members
-   */
-  public List<LoopMember> getMembers() {
-    return Collections.unmodifiableList(members);
-  }
-
-  /**
-   * Get the number of pipes in this loop.
-   *
-   * @return number of pipes
-   */
-  public int size() {
-    return members.size();
-  }
-
-  /**
-   * Check if the loop is balanced within tolerance.
-   *
-   * @param imbalance current head loss imbalance in Pa
-   * @return true if |head loss imbalance| is less than tolerance
-   */
-  public boolean isBalanced(double imbalance) {
-    return Math.abs(imbalance) < tolerance;
-  }
-
-  /**
-   * Get the last calculated head loss imbalance.
-   *
-   * @return head loss imbalance in Pa
-   */
-  public double getLastHeadLossImbalance() {
-    return lastHeadLossImbalance;
-  }
-
-  /**
-   * Set the last head loss imbalance.
-   *
-   * @param imbalance head loss imbalance in Pa
-   */
-  public void setLastHeadLossImbalance(double imbalance) {
-    this.lastHeadLossImbalance = imbalance;
-  }
-
-  /**
-   * Get the last calculated flow correction.
-   *
-   * @return flow correction in kg/s
-   */
-  public double getLastFlowCorrection() {
-    return lastFlowCorrection;
-  }
-
-  /**
-   * Set the last flow correction.
-   *
-   * @param correction flow correction in kg/s
-   */
-  public void setLastFlowCorrection(double correction) {
-    this.lastFlowCorrection = correction;
-  }
-
-  /**
-   * Set the convergence tolerance for head loss balance.
-   *
-   * @param tolerance tolerance in Pa
-   */
-  public void setTolerance(double tolerance) {
-    this.tolerance = tolerance;
-  }
-
-  /**
-   * Get the convergence tolerance.
-   *
-   * @return tolerance in Pa
-   */
-  public double getTolerance() {
-    return tolerance;
-  }
-
-  /**
-   * Get a string representation of the loop for debugging.
-   *
-   * @return string describing the loop
-   */
-  @Override
-  public String toString() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("Loop-").append(loopId).append(" [");
-    for (int i = 0; i < members.size(); i++) {
-      if (i > 0) {
-        sb.append(" -> ");
-      }
-      LoopMember m = members.get(i);
-      sb.append(m.getPipeName());
-      sb.append(m.getDirection() > 0 ? "(+)" : "(-)");
+    public void addMember(String pipeName, int direction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    sb.append("]");
-    return sb.toString();
-  }
+
+    public String getLoopId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<LoopMember> getMembers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int size() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isBalanced(double imbalance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLastHeadLossImbalance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLastHeadLossImbalance(double imbalance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLastFlowCorrection() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLastFlowCorrection(double correction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTolerance(double tolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTolerance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

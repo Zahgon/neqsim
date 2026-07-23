@@ -14,92 +14,62 @@ import neqsim.process.processmodel.ProcessModuleBaseClass;
  * @version $Id: $Id
  */
 public class CO2RemovalModule extends ProcessModuleBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(CO2RemovalModule.class);
 
-  protected StreamInterface streamToAbsorber = null, streamFromAbsorber = null, gasFromCO2Stripper = null;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  protected Separator inletSeparator = null;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(CO2RemovalModule.class);
 
-  /**
-   * Constructor for CO2RemovalModule.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public CO2RemovalModule(String name) {
-    super(name);
-  }
+    protected StreamInterface streamToAbsorber = null, streamFromAbsorber = null, gasFromCO2Stripper = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public void addInputStream(String streamName, StreamInterface stream) {
-    if (streamName.equals("streamToAbsorber")) {
-      this.streamToAbsorber = stream;
+    protected Separator inletSeparator = null;
+
+    /**
+     * Constructor for CO2RemovalModule.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public CO2RemovalModule(String name) {
+        super(name);
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getOutputStream(String streamName) {
-    if (!isInitializedStreams) {
-      initializeStreams();
+    @Override
+    public void addInputStream(String streamName, StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (streamName.equals("streamFromAbsorber")) {
-      return this.streamFromAbsorber;
-    } else {
-      return null;
+
+    @Override
+    public StreamInterface getOutputStream(String streamName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    if (!isInitializedModule) {
-      initializeModule();
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    getOperations().run(id);
 
-    streamFromAbsorber = inletSeparator.getGasOutStream().clone();
-    streamFromAbsorber.getThermoSystem().addComponent("CO2",
-        -streamFromAbsorber.getThermoSystem().getPhase(0).getComponent("CO2").getNumberOfMolesInPhase() * 0.99);
-    streamFromAbsorber.getThermoSystem().addComponent("MEG",
-        -streamFromAbsorber.getThermoSystem().getPhase(0).getComponent("MEG").getNumberOfMolesInPhase() * 0.99);
-    streamFromAbsorber.getThermoSystem().init(1);
-    setCalculationIdentifier(id);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void initializeStreams() {
-    isInitializedStreams = true;
-    try {
-      this.streamFromAbsorber = this.streamToAbsorber.clone("Stream from Absorber");
-      this.gasFromCO2Stripper = this.streamToAbsorber.clone("Gas stream from Stripper");
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    @Override
+    public void initializeStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void initializeModule() {
-    isInitializedModule = true;
-    inletSeparator = new Separator("inletSeparator", streamToAbsorber);
+    @Override
+    public void initializeModule() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    getOperations().add(inletSeparator);
-  }
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    // design is done here
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setDesign() {
-    // set design is done here
-  }
+    @Override
+    public void setDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

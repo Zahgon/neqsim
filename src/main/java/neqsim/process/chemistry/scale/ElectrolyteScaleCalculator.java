@@ -47,381 +47,213 @@ import neqsim.process.chemistry.util.StandardsRegistry;
  */
 public class ElectrolyteScaleCalculator implements Serializable {
 
-  private static final long serialVersionUID = 1000L;
+    private static final long serialVersionUID = 1000L;
 
-  // ─── Inputs ─────────────────────────────────────────────
-  private double temperatureC = 25.0;
-  private double pressureBara = 1.0;
-  private double calciumMgL = 0.0;
-  private double bariumMgL = 0.0;
-  private double strontiumMgL = 0.0;
-  private double magnesiumMgL = 0.0;
-  private double sodiumMgL = 0.0;
-  private double potassiumMgL = 0.0;
-  private double ironMgL = 0.0;
-  private double chlorideMgL = 0.0;
-  private double sulphateMgL = 0.0;
-  private double bicarbonateMgL = 0.0;
-  private double carbonateMgL = 0.0;
-  private double pH = 7.0;
-  private double co2PartialPressureBar = 0.0;
+    // ─── Inputs ─────────────────────────────────────────────
+    private double temperatureC = 25.0;
 
-  // ─── Outputs ────────────────────────────────────────────
-  private double ionicStrengthMolKg = 0.0;
-  private double debyeHueckelA = 0.5092;
-  private final Map<String, Double> activityCoefficients = new LinkedHashMap<String, Double>();
-  private double caco3SaturationIndex = 0.0;
-  private double baso4SaturationIndex = 0.0;
-  private double caso4SaturationIndex = 0.0;
-  private double srso4SaturationIndex = 0.0;
-  private boolean evaluated = false;
+    private double pressureBara = 1.0;
 
-  // Molar masses (g/mol)
-  private static final double MM_CA = 40.08;
-  private static final double MM_BA = 137.33;
-  private static final double MM_SR = 87.62;
-  private static final double MM_MG = 24.31;
-  private static final double MM_NA = 22.99;
-  private static final double MM_K = 39.10;
-  private static final double MM_FE = 55.85;
-  private static final double MM_CL = 35.45;
-  private static final double MM_SO4 = 96.06;
-  private static final double MM_HCO3 = 61.02;
-  private static final double MM_CO3 = 60.01;
+    private double calciumMgL = 0.0;
 
-  /**
-   * Default constructor.
-   */
-  public ElectrolyteScaleCalculator() {
-  }
+    private double bariumMgL = 0.0;
 
-  // ─── Setters ────────────────────────────────────────────
+    private double strontiumMgL = 0.0;
 
-  /**
-   * Sets temperature in Celsius.
-   *
-   * @param tC temperature [C]
-   * @return this for chaining
-   */
-  public ElectrolyteScaleCalculator setTemperatureCelsius(double tC) {
-    this.temperatureC = tC;
-    return this;
-  }
+    private double magnesiumMgL = 0.0;
 
-  /**
-   * Sets system pressure in bara.
-   *
-   * @param p pressure [bara]
-   * @return this for chaining
-   */
-  public ElectrolyteScaleCalculator setPressureBara(double p) {
-    this.pressureBara = p;
-    return this;
-  }
+    private double sodiumMgL = 0.0;
 
-  /**
-   * Sets pH of aqueous phase.
-   *
-   * @param pH pH value
-   * @return this for chaining
-   */
-  public ElectrolyteScaleCalculator setPH(double pH) {
-    this.pH = pH;
-    return this;
-  }
+    private double potassiumMgL = 0.0;
 
-  /**
-   * Sets CO2 partial pressure in bar.
-   *
-   * @param pco2 CO2 partial pressure [bar]
-   * @return this for chaining
-   */
-  public ElectrolyteScaleCalculator setCO2PartialPressureBar(double pco2) {
-    this.co2PartialPressureBar = pco2;
-    return this;
-  }
+    private double ironMgL = 0.0;
 
-  /**
-   * Sets cation concentrations in mg/L.
-   *
-   * @param ca calcium [mg/L]
-   * @param ba barium [mg/L]
-   * @param sr strontium [mg/L]
-   * @param mg magnesium [mg/L]
-   * @param na sodium [mg/L]
-   * @param k potassium [mg/L]
-   * @param fe iron(II) [mg/L]
-   * @return this for chaining
-   */
-  public ElectrolyteScaleCalculator setCations(double ca, double ba, double sr, double mg, double na, double k,
-      double fe) {
-    this.calciumMgL = ca;
-    this.bariumMgL = ba;
-    this.strontiumMgL = sr;
-    this.magnesiumMgL = mg;
-    this.sodiumMgL = na;
-    this.potassiumMgL = k;
-    this.ironMgL = fe;
-    return this;
-  }
+    private double chlorideMgL = 0.0;
 
-  /**
-   * Sets anion concentrations in mg/L.
-   *
-   * @param cl chloride [mg/L]
-   * @param so4 sulphate [mg/L]
-   * @param hco3 bicarbonate [mg/L]
-   * @param co3 carbonate [mg/L]
-   * @return this for chaining
-   */
-  public ElectrolyteScaleCalculator setAnions(double cl, double so4, double hco3, double co3) {
-    this.chlorideMgL = cl;
-    this.sulphateMgL = so4;
-    this.bicarbonateMgL = hco3;
-    this.carbonateMgL = co3;
-    return this;
-  }
+    private double sulphateMgL = 0.0;
 
-  // ─── Calculation ────────────────────────────────────────
+    private double bicarbonateMgL = 0.0;
 
-  /**
-   * Computes ionic strength, Davies-equation activity coefficients, and activity-corrected saturation indices for
-   * CaCO3, BaSO4, CaSO4, SrSO4.
-   *
-   * @return this for chaining
-   */
-  public ElectrolyteScaleCalculator calculate() {
-    activityCoefficients.clear();
+    private double carbonateMgL = 0.0;
 
-    // Convert mg/L to molality (assume density ≈ 1 kg/L, dilute solution approximation)
-    double mCa = calciumMgL / MM_CA / 1000.0;
-    double mBa = bariumMgL / MM_BA / 1000.0;
-    double mSr = strontiumMgL / MM_SR / 1000.0;
-    double mMg = magnesiumMgL / MM_MG / 1000.0;
-    double mNa = sodiumMgL / MM_NA / 1000.0;
-    double mK = potassiumMgL / MM_K / 1000.0;
-    double mFe = ironMgL / MM_FE / 1000.0;
-    double mCl = chlorideMgL / MM_CL / 1000.0;
-    double mSO4 = sulphateMgL / MM_SO4 / 1000.0;
-    double mHCO3 = bicarbonateMgL / MM_HCO3 / 1000.0;
-    double mCO3 = carbonateMgL / MM_CO3 / 1000.0;
+    private double pH = 7.0;
 
-    // Ionic strength I = 0.5 * sum(m_i * z_i^2)
-    ionicStrengthMolKg = 0.5 * (mCa * 4 + mBa * 4 + mSr * 4 + mMg * 4 + mNa * 1 + mK * 1 + mFe * 4 + mCl * 1 + mSO4 * 4
-        + mHCO3 * 1 + mCO3 * 4);
+    private double co2PartialPressureBar = 0.0;
 
-    // Debye-Hueckel constant A(T) — linear approximation 0..100 C
-    debyeHueckelA = 0.5092 + 8.5e-4 * (temperatureC - 25.0);
-    if (debyeHueckelA < 0.5) {
-      debyeHueckelA = 0.5;
+    // ─── Outputs ────────────────────────────────────────────
+    private double ionicStrengthMolKg = 0.0;
+
+    private double debyeHueckelA = 0.5092;
+
+    private final Map<String, Double> activityCoefficients = new LinkedHashMap<String, Double>();
+
+    private double caco3SaturationIndex = 0.0;
+
+    private double baso4SaturationIndex = 0.0;
+
+    private double caso4SaturationIndex = 0.0;
+
+    private double srso4SaturationIndex = 0.0;
+
+    private boolean evaluated = false;
+
+    // Molar masses (g/mol)
+    private static final double MM_CA = 40.08;
+
+    private static final double MM_BA = 137.33;
+
+    private static final double MM_SR = 87.62;
+
+    private static final double MM_MG = 24.31;
+
+    private static final double MM_NA = 22.99;
+
+    private static final double MM_K = 39.10;
+
+    private static final double MM_FE = 55.85;
+
+    private static final double MM_CL = 35.45;
+
+    private static final double MM_SO4 = 96.06;
+
+    private static final double MM_HCO3 = 61.02;
+
+    private static final double MM_CO3 = 60.01;
+
+    /**
+     * Default constructor.
+     */
+    public ElectrolyteScaleCalculator() {
     }
 
-    // Davies activity coefficients
-    double logG1 = daviesLogGamma(1);
-    double logG2 = daviesLogGamma(2);
-    double g1 = Math.pow(10.0, logG1);
-    double g2 = Math.pow(10.0, logG2);
-    activityCoefficients.put("Ca2+", g2);
-    activityCoefficients.put("Ba2+", g2);
-    activityCoefficients.put("Sr2+", g2);
-    activityCoefficients.put("Mg2+", g2);
-    activityCoefficients.put("Fe2+", g2);
-    activityCoefficients.put("Na+", g1);
-    activityCoefficients.put("K+", g1);
-    activityCoefficients.put("HCO3-", g1);
-    activityCoefficients.put("Cl-", g1);
-    activityCoefficients.put("SO42-", g2);
-    activityCoefficients.put("CO32-", g2);
-
-    // Carbonate ion activity from pH and HCO3- (K2 carbonic acid)
-    // CO3^2- = HCO3- * K2 / [H+]
-    double tK = temperatureC + 273.15;
-    double pK2 = 10.329 + 0.013 * (tK - 298.15) / 25.0; // Plummer-Busenberg-ish trend
-    double mCO3Eff = mHCO3 * Math.pow(10.0, pH - pK2);
-
-    // Solubility products (Ksp at T)
-    double pKspCaCO3 = ksPCaCO3(tK);
-    double pKspBaSO4 = ksPBaSO4(tK);
-    double pKspCaSO4 = ksPCaSO4(tK);
-    double pKspSrSO4 = ksPSrSO4(tK);
-
-    // SI = log10( (γ_M * m_M) * (γ_X * m_X) / Ksp )
-    caco3SaturationIndex = saturationIndex(g2 * Math.max(mCa, 1e-15), g2 * Math.max(mCO3Eff + mCO3, 1e-15), pKspCaCO3);
-    baso4SaturationIndex = saturationIndex(g2 * Math.max(mBa, 1e-15), g2 * Math.max(mSO4, 1e-15), pKspBaSO4);
-    caso4SaturationIndex = saturationIndex(g2 * Math.max(mCa, 1e-15), g2 * Math.max(mSO4, 1e-15), pKspCaSO4);
-    srso4SaturationIndex = saturationIndex(g2 * Math.max(mSr, 1e-15), g2 * Math.max(mSO4, 1e-15), pKspSrSO4);
-
-    evaluated = true;
-    return this;
-  }
-
-  /**
-   * Davies equation log10(gamma) for an ion of charge magnitude z.
-   *
-   * @param z charge magnitude
-   * @return log10(activity coefficient)
-   */
-  private double daviesLogGamma(int z) {
-    if (ionicStrengthMolKg <= 0.0) {
-      return 0.0;
+    // ─── Setters ────────────────────────────────────────────
+    public ElectrolyteScaleCalculator setTemperatureCelsius(double tC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double sqrtI = Math.sqrt(ionicStrengthMolKg);
-    return -debyeHueckelA * z * z * (sqrtI / (1.0 + sqrtI) - 0.3 * ionicStrengthMolKg);
-  }
 
-  private double saturationIndex(double aM, double aX, double pKsp) {
-    if (aM <= 0.0 || aX <= 0.0) {
-      return -10.0;
+    public ElectrolyteScaleCalculator setPressureBara(double p) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double iap = aM * aX;
-    return Math.log10(iap) + pKsp;
-  }
 
-  private double applyPressureCorrection(double ksp0, double tK, double vDelta) {
-    if (pressureBara <= 1.013 || Math.abs(vDelta) < 1.0e-10) {
-      return ksp0;
+    public ElectrolyteScaleCalculator setPH(double pH) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double gasConstantCm3Bar = 83.1446;
-    double deltaPbar = pressureBara - 1.01325;
-    double lnCorrection = -vDelta * deltaPbar / (gasConstantCm3Bar * tK);
-    return ksp0 * Math.exp(lnCorrection);
-  }
 
-  private double pKsp(double ksp0, double tK, double vDelta) {
-    return -Math.log10(applyPressureCorrection(ksp0, tK, vDelta));
-  }
+    public ElectrolyteScaleCalculator setCO2PartialPressureBar(double pco2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private double ksPCaCO3(double tK) {
-    double log10Ksp = -171.9065 - 0.077993 * tK + 2839.319 / tK + 71.595 * Math.log10(tK);
-    return pKsp(Math.pow(10.0, log10Ksp), tK, -58.4);
-  }
+    public ElectrolyteScaleCalculator setCations(double ca, double ba, double sr, double mg, double na, double k, double fe) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private double ksPBaSO4(double tK) {
-    double lnKsp = 37588.0 / tK - 747.610 + Math.log(tK) * 119.280 - tK * 0.162830 - 2880000.0 / (tK * tK);
-    return pKsp(Math.exp(lnKsp), tK, -46.4);
-  }
+    public ElectrolyteScaleCalculator setAnions(double cl, double so4, double hco3, double co3) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private double ksPCaSO4(double tK) {
-    double lnKsp = -26309.9 / tK + 815.978 + Math.log(tK) * -138.361 + tK * 0.167863 + 18.6143 / (tK * tK);
-    return pKsp(Math.exp(lnKsp), tK, -33.0);
-  }
+    // ─── Calculation ────────────────────────────────────────
+    public ElectrolyteScaleCalculator calculate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private double ksPSrSO4(double tK) {
-    double lnKsp = -10452.9 / tK + 19.790;
-    return pKsp(Math.exp(lnKsp), tK, -47.0);
-  }
+    /**
+     * Davies equation log10(gamma) for an ion of charge magnitude z.
+     *
+     * @param z charge magnitude
+     * @return log10(activity coefficient)
+     */
+    private double daviesLogGamma(int z) {
+        if (ionicStrengthMolKg <= 0.0) {
+            return 0.0;
+        }
+        double sqrtI = Math.sqrt(ionicStrengthMolKg);
+        return -debyeHueckelA * z * z * (sqrtI / (1.0 + sqrtI) - 0.3 * ionicStrengthMolKg);
+    }
 
-  // ─── Getters ────────────────────────────────────────────
+    private double saturationIndex(double aM, double aX, double pKsp) {
+        if (aM <= 0.0 || aX <= 0.0) {
+            return -10.0;
+        }
+        double iap = aM * aX;
+        return Math.log10(iap) + pKsp;
+    }
 
-  /**
-   * Returns the calculated ionic strength.
-   *
-   * @return ionic strength [mol/kg]
-   */
-  public double getIonicStrength() {
-    return ionicStrengthMolKg;
-  }
+    private double applyPressureCorrection(double ksp0, double tK, double vDelta) {
+        if (pressureBara <= 1.013 || Math.abs(vDelta) < 1.0e-10) {
+            return ksp0;
+        }
+        double gasConstantCm3Bar = 83.1446;
+        double deltaPbar = pressureBara - 1.01325;
+        double lnCorrection = -vDelta * deltaPbar / (gasConstantCm3Bar * tK);
+        return ksp0 * Math.exp(lnCorrection);
+    }
 
-  /**
-   * Returns the temperature-corrected Debye-Hueckel constant A.
-   *
-   * @return A [kg^0.5/mol^0.5]
-   */
-  public double getDebyeHueckelA() {
-    return debyeHueckelA;
-  }
+    private double pKsp(double ksp0, double tK, double vDelta) {
+        return -Math.log10(applyPressureCorrection(ksp0, tK, vDelta));
+    }
 
-  /**
-   * Returns activity coefficients keyed by species.
-   *
-   * @return map of species name to activity coefficient
-   */
-  public Map<String, Double> getActivityCoefficients() {
-    return new LinkedHashMap<String, Double>(activityCoefficients);
-  }
+    private double ksPCaCO3(double tK) {
+        double log10Ksp = -171.9065 - 0.077993 * tK + 2839.319 / tK + 71.595 * Math.log10(tK);
+        return pKsp(Math.pow(10.0, log10Ksp), tK, -58.4);
+    }
 
-  /**
-   * Returns the activity-corrected CaCO3 (calcite) saturation index.
-   *
-   * @return SI value
-   */
-  public double getCaCO3SaturationIndex() {
-    return caco3SaturationIndex;
-  }
+    private double ksPBaSO4(double tK) {
+        double lnKsp = 37588.0 / tK - 747.610 + Math.log(tK) * 119.280 - tK * 0.162830 - 2880000.0 / (tK * tK);
+        return pKsp(Math.exp(lnKsp), tK, -46.4);
+    }
 
-  /**
-   * Returns the activity-corrected BaSO4 (barite) saturation index.
-   *
-   * @return SI value
-   */
-  public double getBaSO4SaturationIndex() {
-    return baso4SaturationIndex;
-  }
+    private double ksPCaSO4(double tK) {
+        double lnKsp = -26309.9 / tK + 815.978 + Math.log(tK) * -138.361 + tK * 0.167863 + 18.6143 / (tK * tK);
+        return pKsp(Math.exp(lnKsp), tK, -33.0);
+    }
 
-  /**
-   * Returns the activity-corrected CaSO4 (gypsum) saturation index.
-   *
-   * @return SI value
-   */
-  public double getCaSO4SaturationIndex() {
-    return caso4SaturationIndex;
-  }
+    private double ksPSrSO4(double tK) {
+        double lnKsp = -10452.9 / tK + 19.790;
+        return pKsp(Math.exp(lnKsp), tK, -47.0);
+    }
 
-  /**
-   * Returns the activity-corrected SrSO4 (celestite) saturation index.
-   *
-   * @return SI value
-   */
-  public double getSrSO4SaturationIndex() {
-    return srso4SaturationIndex;
-  }
+    // ─── Getters ────────────────────────────────────────────
+    public double getIonicStrength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns true once {@link #calculate()} has been invoked.
-   *
-   * @return true if evaluated
-   */
-  public boolean isEvaluated() {
-    return evaluated;
-  }
+    public double getDebyeHueckelA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the standards used by this calculator.
-   *
-   * @return list of standard reference maps
-   */
-  public List<Map<String, Object>> getStandardsApplied() {
-    return StandardsRegistry.toMapList(StandardsRegistry.NACE_TM0374, StandardsRegistry.NORSOK_M001);
-  }
+    public Map<String, Double> getActivityCoefficients() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a structured map representation suitable for JSON serialisation.
-   *
-   * @return ordered map
-   */
-  public Map<String, Object> toMap() {
-    Map<String, Object> map = new LinkedHashMap<String, Object>();
-    map.put("temperatureC", temperatureC);
-    map.put("pressureBara", pressureBara);
-    map.put("pH", pH);
-    map.put("ionicStrengthMolKg", ionicStrengthMolKg);
-    map.put("debyeHueckelA", debyeHueckelA);
-    map.put("activityCoefficients", new LinkedHashMap<String, Double>(activityCoefficients));
-    map.put("caco3SaturationIndex", caco3SaturationIndex);
-    map.put("baso4SaturationIndex", baso4SaturationIndex);
-    map.put("caso4SaturationIndex", caso4SaturationIndex);
-    map.put("srso4SaturationIndex", srso4SaturationIndex);
-    map.put("standardsApplied", getStandardsApplied());
-    return map;
-  }
+    public double getCaCO3SaturationIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a JSON representation of the calculator state.
-   *
-   * @return pretty-printed JSON string
-   */
-  public String toJson() {
-    Gson gson = new GsonBuilder().setPrettyPrinting().serializeNulls().serializeSpecialFloatingPointValues().create();
-    return gson.toJson(toMap());
-  }
+    public double getBaSO4SaturationIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCaSO4SaturationIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSrSO4SaturationIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isEvaluated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Map<String, Object>> getStandardsApplied() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

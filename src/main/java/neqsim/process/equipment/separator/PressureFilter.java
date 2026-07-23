@@ -25,73 +25,60 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public class PressureFilter extends SolidsSeparator {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Operating pressure in bar gauge. */
-  private double operatingPressure = 5.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Filter area in m2. */
-  private double filterArea = 10.0;
+    /**
+     * Operating pressure in bar gauge.
+     */
+    private double operatingPressure = 5.0;
 
-  /**
-   * Constructor for PressureFilter.
-   *
-   * @param name name of the filter
-   */
-  public PressureFilter(String name) {
-    super(name);
-    this.equipmentType = "PressureFilter";
-    setSpecificEnergy(3.0);
-    setMoistureContent(0.45);
-  }
+    /**
+     * Filter area in m2.
+     */
+    private double filterArea = 10.0;
 
-  /**
-   * Constructor for PressureFilter with inlet stream.
-   *
-   * @param name name of the filter
-   * @param inletStream the feed stream
-   */
-  public PressureFilter(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    this.equipmentType = "PressureFilter";
-    setSpecificEnergy(3.0);
-    setMoistureContent(0.45);
-  }
+    /**
+     * Constructor for PressureFilter.
+     *
+     * @param name name of the filter
+     */
+    public PressureFilter(String name) {
+        super(name);
+        this.equipmentType = "PressureFilter";
+        setSpecificEnergy(3.0);
+        setMoistureContent(0.45);
+    }
 
-  /**
-   * Set the operating pressure.
-   *
-   * @param pressure operating pressure in bar gauge
-   */
-  public void setOperatingPressure(double pressure) {
-    this.operatingPressure = pressure;
-  }
+    /**
+     * Constructor for PressureFilter with inlet stream.
+     *
+     * @param name name of the filter
+     * @param inletStream the feed stream
+     */
+    public PressureFilter(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        this.equipmentType = "PressureFilter";
+        setSpecificEnergy(3.0);
+        setMoistureContent(0.45);
+    }
 
-  /**
-   * Get the operating pressure.
-   *
-   * @return pressure in bar gauge
-   */
-  public double getOperatingPressure() {
-    return operatingPressure;
-  }
+    public void setOperatingPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the filter area.
-   *
-   * @param area filter area in m2
-   */
-  public void setFilterArea(double area) {
-    this.filterArea = area;
-  }
+    public double getOperatingPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the filter area.
-   *
-   * @return filter area in m2
-   */
-  public double getFilterArea() {
-    return filterArea;
-  }
+    public void setFilterArea(double area) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getFilterArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

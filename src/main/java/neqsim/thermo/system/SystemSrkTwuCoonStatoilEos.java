@@ -7,49 +7,44 @@ package neqsim.thermo.system;
  * @version $Id: $Id
  */
 public class SystemSrkTwuCoonStatoilEos extends SystemSrkEos {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemSrkTwuCoonStatoilEos.
-   */
-  public SystemSrkTwuCoonStatoilEos() {
-    this(298.15, 1.0, false);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SystemSrkTwuCoonStatoilEos.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   */
-  public SystemSrkTwuCoonStatoilEos(double T, double P) {
-    this(T, P, false);
-  }
-
-  /**
-   * Constructor for SystemSrkTwuCoonStatoilEos.
-   *
-   * @param T The temperature in unit Kelvin
-   * @param P The pressure in unit bara (absolute pressure)
-   * @param checkForSolids Set true to do solid phase check and calculations
-   */
-  public SystemSrkTwuCoonStatoilEos(double T, double P, boolean checkForSolids) {
-    super(T, P, checkForSolids);
-    modelName = "TwuCoonStatoil-EOS";
-    attractiveTermNumber = 18;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public SystemSrkTwuCoonStatoilEos clone() {
-    SystemSrkTwuCoonStatoilEos clonedSystem = null;
-    try {
-      clonedSystem = (SystemSrkTwuCoonStatoilEos) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for SystemSrkTwuCoonStatoilEos.
+     */
+    public SystemSrkTwuCoonStatoilEos() {
+        this(298.15, 1.0, false);
     }
 
-    return clonedSystem;
-  }
+    /**
+     * Constructor for SystemSrkTwuCoonStatoilEos.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     */
+    public SystemSrkTwuCoonStatoilEos(double T, double P) {
+        this(T, P, false);
+    }
+
+    /**
+     * Constructor for SystemSrkTwuCoonStatoilEos.
+     *
+     * @param T The temperature in unit Kelvin
+     * @param P The pressure in unit bara (absolute pressure)
+     * @param checkForSolids Set true to do solid phase check and calculations
+     */
+    public SystemSrkTwuCoonStatoilEos(double T, double P, boolean checkForSolids) {
+        super(T, P, checkForSolids);
+        modelName = "TwuCoonStatoil-EOS";
+        attractiveTermNumber = 18;
+    }
+
+    @Override
+    public SystemSrkTwuCoonStatoilEos clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

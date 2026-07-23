@@ -61,350 +61,189 @@ import neqsim.process.logic.sis.VotingLogic;
  * @version 1.0
  */
 public class HIPPSLogic implements ProcessLogic {
-  private static final long serialVersionUID = 1L;
-  private final String name;
-  private final VotingLogic votingLogic;
-  private final transient List<Detector> pressureSensors = new ArrayList<>();
 
-  private ThrottlingValve isolationValve;
-  private ProcessLogic escalationLogic; // ESD logic to activate if pressure remains high
-  private double escalationDelay = 5.0; // Time in seconds before escalating to ESD
+    private static final long serialVersionUID = 1L;
 
-  private LogicState state = LogicState.IDLE;
-  private boolean isTripped = false;
-  private boolean isOverridden = false;
-  private double timeSinceTrip = 0.0;
-  private boolean escalated = false;
+    private final String name;
 
-  // Closure timing
-  private double valveClosureTime = 2.0; // Target closure time in seconds (typical HIPPS)
-  private int maxBypassedSensors = 1;
+    private final VotingLogic votingLogic;
 
-  /**
-   * Creates a HIPPS logic instance.
-   *
-   * @param name HIPPS name/tag (e.g., "HIPPS-101")
-   * @param votingLogic voting pattern for pressure sensors (typically 2oo3 for SIL 3)
-   */
-  public HIPPSLogic(String name, VotingLogic votingLogic) {
-    this.name = name;
-    this.votingLogic = votingLogic;
-  }
+    private final transient List<Detector> pressureSensors = new ArrayList<>();
 
-  /**
-   * Adds a pressure sensor to the HIPPS voting group.
-   *
-   * @param sensor pressure detector/transmitter
-   * @throws IllegalStateException if too many sensors added
-   */
-  public void addPressureSensor(Detector sensor) {
-    if (pressureSensors.size() >= votingLogic.getTotalSensors()) {
-      throw new IllegalStateException("Cannot add more than " + votingLogic.getTotalSensors() + " sensors for "
-          + votingLogic.getNotation() + " voting");
-    }
-    pressureSensors.add(sensor);
-  }
+    private ThrottlingValve isolationValve;
 
-  /**
-   * Sets the isolation valve that HIPPS will close on trip.
-   *
-   * @param valve isolation valve (typically full-bore ball valve)
-   */
-  public void setIsolationValve(ThrottlingValve valve) {
-    this.isolationValve = valve;
-  }
+    // ESD logic to activate if pressure remains high
+    private ProcessLogic escalationLogic;
 
-  /**
-   * Links HIPPS to an escalation logic (typically ESD) that activates if HIPPS fails to control pressure.
-   *
-   * @param escalationLogic ESD or other backup logic
-   * @param delay time in seconds before escalating
-   */
-  public void linkToEscalationLogic(ProcessLogic escalationLogic, double delay) {
-    this.escalationLogic = escalationLogic;
-    this.escalationDelay = delay;
-  }
+    // Time in seconds before escalating to ESD
+    private double escalationDelay = 5.0;
 
-  /**
-   * Sets the target valve closure time.
-   *
-   * @param closureTime time in seconds (typically 1-2 seconds for HIPPS)
-   */
-  public void setValveClosureTime(double closureTime) {
-    this.valveClosureTime = closureTime;
-  }
+    private LogicState state = LogicState.IDLE;
 
-  /**
-   * Updates all pressure sensors and evaluates voting logic.
-   *
-   * @param pressureValues array of pressure values from each sensor
-   * @throws IllegalArgumentException if array size doesn't match sensor count
-   */
-  public void update(double... pressureValues) {
-    if (pressureValues.length != pressureSensors.size()) {
-      throw new IllegalArgumentException("Number of pressure values (" + pressureValues.length
-          + ") doesn't match number of sensors (" + pressureSensors.size() + ")");
+    private boolean isTripped = false;
+
+    private boolean isOverridden = false;
+
+    private double timeSinceTrip = 0.0;
+
+    private boolean escalated = false;
+
+    // Closure timing
+    // Target closure time in seconds (typical HIPPS)
+    private double valveClosureTime = 2.0;
+
+    private int maxBypassedSensors = 1;
+
+    /**
+     * Creates a HIPPS logic instance.
+     *
+     * @param name HIPPS name/tag (e.g., "HIPPS-101")
+     * @param votingLogic voting pattern for pressure sensors (typically 2oo3 for SIL 3)
+     */
+    public HIPPSLogic(String name, VotingLogic votingLogic) {
+        this.name = name;
+        this.votingLogic = votingLogic;
     }
 
-    // Update each sensor
-    for (int i = 0; i < pressureSensors.size(); i++) {
-      pressureSensors.get(i).update(pressureValues[i]);
+    public void addPressureSensor(Detector sensor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Evaluate voting logic
-    evaluateVoting();
-  }
-
-  /**
-   * Evaluates voting logic and determines if HIPPS should trip.
-   */
-  private void evaluateVoting() {
-    if (isOverridden) {
-      return;
+    public void setIsolationValve(ThrottlingValve valve) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Check bypass constraint
-    int bypassedCount = 0;
-    int faultyCount = 0;
-    for (Detector sensor : pressureSensors) {
-      if (sensor.isBypassed()) {
-        bypassedCount++;
-      }
-      if (sensor.isFaulty()) {
-        faultyCount++;
-      }
+    public void linkToEscalationLogic(ProcessLogic escalationLogic, double delay) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (bypassedCount > maxBypassedSensors) {
-      state = LogicState.FAILED;
-      return;
+    public void setValveClosureTime(double closureTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Faulty sensors also degrade the voting group
-    if (bypassedCount + faultyCount > maxBypassedSensors) {
-      state = LogicState.FAILED;
-      return;
+    public void update(double... pressureValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Count tripped sensors (excluding bypassed and faulty)
-    int trippedCount = 0;
-    for (Detector sensor : pressureSensors) {
-      if (!sensor.isBypassed() && !sensor.isFaulty() && sensor.isTripped()) {
-        trippedCount++;
-      }
-    }
-
-    // Evaluate voting condition
-    boolean shouldTrip = votingLogic.evaluate(trippedCount);
-
-    if (shouldTrip && !isTripped) {
-      // HIPPS trips - close isolation valve immediately
-      isTripped = true;
-      state = LogicState.RUNNING;
-
-      if (isolationValve != null) {
-        // Rapid closure for HIPPS
-        isolationValve.setPercentValveOpening(0.0);
-      }
-    }
-  }
-
-  /**
-   * Executes HIPPS logic over a time step, including escalation if needed.
-   *
-   * @param timeStep time step in seconds
-   */
-  @Override
-  public void execute(double timeStep) {
-    if (!isTripped || isOverridden) {
-      return;
-    }
-
-    timeSinceTrip += timeStep;
-
-    // Check if escalation to ESD is needed
-    if (!escalated && escalationLogic != null && timeSinceTrip >= escalationDelay) {
-      // Check if pressure is still high (voting still true)
-      int trippedCount = 0;
-      for (Detector sensor : pressureSensors) {
-        if (sensor.isTripped()) {
-          trippedCount++;
+    /**
+     * Evaluates voting logic and determines if HIPPS should trip.
+     */
+    private void evaluateVoting() {
+        if (isOverridden) {
+            return;
         }
-      }
-
-      if (votingLogic.evaluate(trippedCount)) {
-        // Pressure still high after delay - escalate to ESD
-        escalated = true;
-        escalationLogic.activate();
-      }
-    }
-  }
-
-  /**
-   * Manually overrides HIPPS (inhibits trip function).
-   *
-   * @param override true to override
-   */
-  public void setOverride(boolean override) {
-    this.isOverridden = override;
-    if (override) {
-      state = LogicState.PAUSED;
-    } else {
-      state = isTripped ? LogicState.RUNNING : LogicState.IDLE;
-    }
-  }
-
-  /**
-   * Resets HIPPS after trip conditions have cleared.
-   *
-   * @return true if reset successful
-   */
-  @Override
-  public boolean reset() {
-    // Check if all sensors are clear
-    for (Detector sensor : pressureSensors) {
-      if (sensor.isTripped()) {
-        return false;
-      }
-    }
-
-    isTripped = false;
-    timeSinceTrip = 0.0;
-    escalated = false;
-    state = LogicState.IDLE;
-
-    // Re-open isolation valve (requires manual action in real system)
-    if (isolationValve != null) {
-      isolationValve.setPercentValveOpening(100.0);
+        // Check bypass constraint
+        int bypassedCount = 0;
+        int faultyCount = 0;
+        for (Detector sensor : pressureSensors) {
+            if (sensor.isBypassed()) {
+                bypassedCount++;
+            }
+            if (sensor.isFaulty()) {
+                faultyCount++;
+            }
+        }
+        if (bypassedCount > maxBypassedSensors) {
+            state = LogicState.FAILED;
+            return;
+        }
+        // Faulty sensors also degrade the voting group
+        if (bypassedCount + faultyCount > maxBypassedSensors) {
+            state = LogicState.FAILED;
+            return;
+        }
+        // Count tripped sensors (excluding bypassed and faulty)
+        int trippedCount = 0;
+        for (Detector sensor : pressureSensors) {
+            if (!sensor.isBypassed() && !sensor.isFaulty() && sensor.isTripped()) {
+                trippedCount++;
+            }
+        }
+        // Evaluate voting condition
+        boolean shouldTrip = votingLogic.evaluate(trippedCount);
+        if (shouldTrip && !isTripped) {
+            // HIPPS trips - close isolation valve immediately
+            isTripped = true;
+            state = LogicState.RUNNING;
+            if (isolationValve != null) {
+                // Rapid closure for HIPPS
+                isolationValve.setPercentValveOpening(0.0);
+            }
+        }
     }
 
-    return true;
-  }
-
-  /**
-   * Gets a specific pressure sensor.
-   *
-   * @param index sensor index
-   * @return pressure sensor
-   */
-  public Detector getPressureSensor(int index) {
-    return pressureSensors.get(index);
-  }
-
-  /**
-   * Checks if HIPPS has tripped.
-   *
-   * @return true if tripped
-   */
-  public boolean isTripped() {
-    return isTripped;
-  }
-
-  /**
-   * Checks if HIPPS has escalated to ESD.
-   *
-   * @return true if escalated
-   */
-  public boolean hasEscalated() {
-    return escalated;
-  }
-
-  /**
-   * Gets time since trip.
-   *
-   * @return time in seconds
-   */
-  public double getTimeSinceTrip() {
-    return timeSinceTrip;
-  }
-
-  @Override
-  public String getName() {
-    return name;
-  }
-
-  @Override
-  public LogicState getState() {
-    return state;
-  }
-
-  @Override
-  public void activate() {
-    if (!isOverridden) {
-      isTripped = true;
-      state = LogicState.RUNNING;
-
-      if (isolationValve != null) {
-        isolationValve.setPercentValveOpening(0.0);
-      }
-    }
-  }
-
-  @Override
-  public void deactivate() {
-    // HIPPS doesn't support deactivation - requires reset
-  }
-
-  @Override
-  public boolean isActive() {
-    return isTripped && !isOverridden;
-  }
-
-  @Override
-  public boolean isComplete() {
-    return false; // HIPPS never "completes" - always monitoring
-  }
-
-  @Override
-  public List<ProcessEquipmentInterface> getTargetEquipment() {
-    List<ProcessEquipmentInterface> equipment = new ArrayList<>();
-    if (isolationValve != null) {
-      equipment.add(isolationValve);
-    }
-    return equipment;
-  }
-
-  @Override
-  public String getStatusDescription() {
-    StringBuilder sb = new StringBuilder();
-    sb.append(name).append(" [").append(votingLogic.getNotation()).append("] - ");
-
-    if (isOverridden) {
-      sb.append("OVERRIDDEN");
-    } else if (escalated) {
-      sb.append("ESCALATED TO ESD");
-    } else if (isTripped) {
-      sb.append(String.format("TRIPPED (%.1fs)", timeSinceTrip));
-    } else {
-      sb.append("NORMAL");
+    @Override
+    public void execute(double timeStep) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    int trippedCount = 0;
-    int bypassedCount = 0;
-    for (Detector sensor : pressureSensors) {
-      if (sensor.isTripped()) {
-        trippedCount++;
-      }
-      if (sensor.isBypassed()) {
-        bypassedCount++;
-      }
+    public void setOverride(boolean override) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    sb.append(" (").append(trippedCount).append("/").append(pressureSensors.size()).append(" tripped");
-    if (bypassedCount > 0) {
-      sb.append(", ").append(bypassedCount).append(" bypassed");
-    }
-    sb.append(")");
-
-    if (isolationValve != null) {
-      sb.append(String.format(" - Valve: %.0f%%", isolationValve.getPercentValveOpening()));
+    @Override
+    public boolean reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return sb.toString();
-  }
+    public Detector getPressureSensor(int index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return getStatusDescription();
-  }
+    public boolean isTripped() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasEscalated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTimeSinceTrip() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public LogicState getState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void activate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void deactivate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<ProcessEquipmentInterface> getTargetEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getStatusDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

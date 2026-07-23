@@ -15,181 +15,93 @@ import java.util.List;
  * @version 1.0
  */
 public class InstrumentList implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Equipment tag prefix used for tag number generation (e.g. "V-101"). */
-  private String equipmentTag;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** The list of instrument specifications. */
-  private List<InstrumentSpecification> instruments = new ArrayList<InstrumentSpecification>();
+    /**
+     * Equipment tag prefix used for tag number generation (e.g. "V-101").
+     */
+    private String equipmentTag;
 
-  /** Running counter for tag number generation per ISA prefix. */
-  private int tagCounter = 1;
+    /**
+     * The list of instrument specifications.
+     */
+    private List<InstrumentSpecification> instruments = new ArrayList<InstrumentSpecification>();
 
-  /**
-   * Constructor for InstrumentList.
-   *
-   * @param equipmentTag the equipment tag prefix for instrument tag generation
-   */
-  public InstrumentList(String equipmentTag) {
-    this.equipmentTag = equipmentTag;
-  }
+    /**
+     * Running counter for tag number generation per ISA prefix.
+     */
+    private int tagCounter = 1;
 
-  /**
-   * Add an instrument specification and auto-generate its tag number.
-   *
-   * @param spec the instrument specification to add
-   */
-  public void add(InstrumentSpecification spec) {
-    if (spec.getTagNumber() == null || spec.getTagNumber().trim().isEmpty()) {
-      spec.setTagNumber(generateTagNumber(spec.getIsaSymbol()));
+    /**
+     * Constructor for InstrumentList.
+     *
+     * @param equipmentTag the equipment tag prefix for instrument tag generation
+     */
+    public InstrumentList(String equipmentTag) {
+        this.equipmentTag = equipmentTag;
     }
-    instruments.add(spec);
-  }
 
-  /**
-   * Get all instrument specifications.
-   *
-   * @return list of instrument specifications
-   */
-  public List<InstrumentSpecification> getAll() {
-    return instruments;
-  }
-
-  /**
-   * Get instrument count.
-   *
-   * @return total number of instruments
-   */
-  public int size() {
-    return instruments.size();
-  }
-
-  /**
-   * Count analog inputs.
-   *
-   * @return number of AI channels
-   */
-  public int getAnalogInputCount() {
-    int count = 0;
-    for (InstrumentSpecification spec : instruments) {
-      if ("AI".equals(spec.getIoType())) {
-        count++;
-      }
+    public void add(InstrumentSpecification spec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return count;
-  }
 
-  /**
-   * Count analog outputs.
-   *
-   * @return number of AO channels
-   */
-  public int getAnalogOutputCount() {
-    int count = 0;
-    for (InstrumentSpecification spec : instruments) {
-      if ("AO".equals(spec.getIoType())) {
-        count++;
-      }
+    public List<InstrumentSpecification> getAll() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return count;
-  }
 
-  /**
-   * Count digital inputs.
-   *
-   * @return number of DI channels
-   */
-  public int getDigitalInputCount() {
-    int count = 0;
-    for (InstrumentSpecification spec : instruments) {
-      if ("DI".equals(spec.getIoType())) {
-        count++;
-      }
+    public int size() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return count;
-  }
 
-  /**
-   * Count digital outputs.
-   *
-   * @return number of DO channels
-   */
-  public int getDigitalOutputCount() {
-    int count = 0;
-    for (InstrumentSpecification spec : instruments) {
-      if ("DO".equals(spec.getIoType())) {
-        count++;
-      }
+    public int getAnalogInputCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return count;
-  }
 
-  /**
-   * Get total I/O count (AI + AO + DI + DO).
-   *
-   * @return total I/O count
-   */
-  public int getTotalIOCount() {
-    return instruments.size();
-  }
-
-  /**
-   * Count safety-related (SIS) instruments.
-   *
-   * @return number of safety instruments
-   */
-  public int getSafetyInstrumentCount() {
-    int count = 0;
-    for (InstrumentSpecification spec : instruments) {
-      if (spec.isSafetyRelated()) {
-        count++;
-      }
+    public int getAnalogOutputCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return count;
-  }
 
-  /**
-   * Get total estimated cost in USD for all instruments.
-   *
-   * @return total cost in USD
-   */
-  public double getTotalCostUSD() {
-    double total = 0.0;
-    for (InstrumentSpecification spec : instruments) {
-      total += spec.getEstimatedCostUSD();
+    public int getDigitalInputCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return total;
-  }
 
-  /**
-   * Generate a tag number from ISA symbol and running counter.
-   *
-   * @param isaSymbol ISA functional identification
-   * @return generated tag number (e.g. "PT-1001")
-   */
-  private String generateTagNumber(String isaSymbol) {
-    String tag = isaSymbol + "-" + (1000 + tagCounter);
-    tagCounter++;
-    return tag;
-  }
+    public int getDigitalOutputCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the equipment tag prefix.
-   *
-   * @return the equipment tag
-   */
-  public String getEquipmentTag() {
-    return equipmentTag;
-  }
+    public int getTotalIOCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the equipment tag prefix.
-   *
-   * @param equipmentTag the equipment tag
-   */
-  public void setEquipmentTag(String equipmentTag) {
-    this.equipmentTag = equipmentTag;
-  }
+    public int getSafetyInstrumentCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalCostUSD() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Generate a tag number from ISA symbol and running counter.
+     *
+     * @param isaSymbol ISA functional identification
+     * @return generated tag number (e.g. "PT-1001")
+     */
+    private String generateTagNumber(String isaSymbol) {
+        String tag = isaSymbol + "-" + (1000 + tagCounter);
+        tagCounter++;
+        return tag;
+    }
+
+    public String getEquipmentTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEquipmentTag(String equipmentTag) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

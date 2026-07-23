@@ -3,7 +3,6 @@
  *
  * High-performance VU flash with optimized convergence for separator applications
  */
-
 package neqsim.thermodynamicoperations.flashops;
 
 import org.apache.logging.log4j.LogManager;
@@ -24,267 +23,150 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public class OptimizedVUflash extends Flash {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(OptimizedVUflash.class);
 
-  double Vspec = 0;
-  double Uspec = 0.0;
-  Flash tpFlash;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  // Optimization parameters
-  private static final double MIN_PRESSURE = 0.01; // bar
-  private static final double MAX_PRESSURE = 2000.0; // bar
-  private static final double MIN_TEMPERATURE = 50.0; // K
-  private static final double MAX_TEMPERATURE = 5000.0; // K
-  private static final double ADAPTIVE_TOL_FACTOR = 1e-8; // Base tolerance
-  private static final double FAST_CONV_TOL = 1e-6; // Relaxed tolerance for fast convergence
-  private static final double DERIVATIVE_THRESHOLD = 1e-12;
-  private static final int MAX_ITERATIONS = 100;
-  private static final double MIN_DAMPING = 0.05;
-  private static final double MAX_DAMPING = 0.8;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(OptimizedVUflash.class);
 
-  // Performance tracking - instance-level to avoid cross-contamination between different systems
-  private double lastPressure = Double.NaN;
-  private double lastTemperature = Double.NaN;
-  private boolean isWellBehaved = true;
+    double Vspec = 0;
 
-  /**
-   * Constructor for OptimizedVUflash.
-   *
-   * @param system thermodynamic system to flash
-   * @param Vspec specified total volume
-   * @param Uspec specified internal energy
-   */
-  public OptimizedVUflash(SystemInterface system, double Vspec, double Uspec) {
-    this.system = system;
-    this.tpFlash = new TPflash(system);
-    this.Vspec = Vspec;
-    this.Uspec = Uspec;
-  }
+    double Uspec = 0.0;
 
-  /**
-   * Validates inputs with fast checks.
-   *
-   * @return true if specified volume and internal energy are finite and usable
-   */
-  private boolean validateInputs() {
-    return Vspec > 0 && Double.isFinite(Uspec);
-  }
+    Flash tpFlash;
 
-  /**
-   * Smart initial guess using previous solution and system characteristics.
-   */
-  private void improveInitialGuess() {
-    if (!Double.isNaN(lastPressure) && !Double.isNaN(lastTemperature)) {
-      // Use previous solution as starting point for transient calculations
-      double pressureDiff = Math.abs(system.getPressure() - lastPressure);
-      double tempDiff = Math.abs(system.getTemperature() - lastTemperature);
+    // Optimization parameters
+    // bar
+    private static final double MIN_PRESSURE = 0.01;
 
-      // If we're close to the previous solution, use it as starting point
-      if (pressureDiff < 0.5 * lastPressure && tempDiff < 20.0) {
-        system.setPressure(lastPressure);
-        system.setTemperature(lastTemperature);
-        return;
-      }
+    // bar
+    private static final double MAX_PRESSURE = 2000.0;
+
+    // K
+    private static final double MIN_TEMPERATURE = 50.0;
+
+    // K
+    private static final double MAX_TEMPERATURE = 5000.0;
+
+    // Base tolerance
+    private static final double ADAPTIVE_TOL_FACTOR = 1e-8;
+
+    // Relaxed tolerance for fast convergence
+    private static final double FAST_CONV_TOL = 1e-6;
+
+    private static final double DERIVATIVE_THRESHOLD = 1e-12;
+
+    private static final int MAX_ITERATIONS = 100;
+
+    private static final double MIN_DAMPING = 0.05;
+
+    private static final double MAX_DAMPING = 0.8;
+
+    // Performance tracking - instance-level to avoid cross-contamination between different systems
+    private double lastPressure = Double.NaN;
+
+    private double lastTemperature = Double.NaN;
+
+    private boolean isWellBehaved = true;
+
+    /**
+     * Constructor for OptimizedVUflash.
+     *
+     * @param system thermodynamic system to flash
+     * @param Vspec specified total volume
+     * @param Uspec specified internal energy
+     */
+    public OptimizedVUflash(SystemInterface system, double Vspec, double Uspec) {
+        this.system = system;
+        this.tpFlash = new TPflash(system);
+        this.Vspec = Vspec;
+        this.Uspec = Uspec;
     }
 
-    // Estimate initial guess based on ideal gas behavior
-    double currentVolume = system.getVolume();
-    if (currentVolume > 0) {
-      double volumeRatio = Vspec / currentVolume;
-      // Adjust pressure inversely proportional to volume change (ideal gas approximation)
-      double newPressure = system.getPressure() / volumeRatio;
-      newPressure = Math.max(MIN_PRESSURE, Math.min(MAX_PRESSURE, newPressure));
-      system.setPressure(newPressure);
-    }
-  }
-
-  /**
-   * Optimized derivative calculations with safety checks.
-   *
-   * @return derivative of the objective with respect to pressure
-   */
-  private double calcdQdP() {
-    return system.getPressure() * (system.getVolume() - Vspec)
-        / (neqsim.thermo.ThermodynamicConstantsInterface.R * system.getTemperature());
-  }
-
-  private double calcdQdT() {
-    return (Uspec + system.getPressure() * Vspec - system.getEnthalpy())
-        / (system.getTemperature() * neqsim.thermo.ThermodynamicConstantsInterface.R);
-  }
-
-  private double calcdQdPP() {
-    double dVdP = system.getdVdPtn();
-    double dQdVV = (system.getVolume() - Vspec)
-        / (neqsim.thermo.ThermodynamicConstantsInterface.R * system.getTemperature())
-        + system.getPressure() * dVdP / (neqsim.thermo.ThermodynamicConstantsInterface.R * system.getTemperature());
-
-    // Ensure derivative is not too small
-    if (Math.abs(dQdVV) < DERIVATIVE_THRESHOLD) {
-      dQdVV = Math.signum(dQdVV) * DERIVATIVE_THRESHOLD;
-    }
-    return dQdVV;
-  }
-
-  private double calcdQdTT() {
-    double dQdT_val = calcdQdT();
-    double dQdTT = -system.getCp() / (system.getTemperature() * neqsim.thermo.ThermodynamicConstantsInterface.R)
-        - dQdT_val / system.getTemperature();
-
-    // Ensure derivative is not too small
-    if (Math.abs(dQdTT) < DERIVATIVE_THRESHOLD) {
-      dQdTT = Math.signum(dQdTT) * DERIVATIVE_THRESHOLD;
-    }
-    return dQdTT;
-  }
-
-  /**
-   * High-performance solver with adaptive convergence and line search.
-   *
-   * @return converged pressure, or the current system pressure if input validation fails
-   */
-  public double solveQ() {
-    if (!validateInputs()) {
-      logger.warn("Invalid inputs for OptimizedVUflash");
-      return system.getPressure();
+    /**
+     * Validates inputs with fast checks.
+     *
+     * @return true if specified volume and internal energy are finite and usable
+     */
+    private boolean validateInputs() {
+        return Vspec > 0 && Double.isFinite(Uspec);
     }
 
-    // Smart initial guess
-    improveInitialGuess();
-
-    double oldPres = system.getPressure();
-    double oldTemp = system.getTemperature();
-    double nyPres = oldPres;
-    double nyTemp = oldTemp;
-
-    int iterations = 0;
-    double tolerance = isWellBehaved ? FAST_CONV_TOL : ADAPTIVE_TOL_FACTOR;
-    double damping = isWellBehaved ? MAX_DAMPING : MIN_DAMPING;
-
-    // Track convergence quality
-    double lastError = Double.MAX_VALUE;
-    int stagnationCount = 0;
-
-    try {
-      do {
-        iterations++;
-        oldPres = nyPres;
-        oldTemp = nyTemp;
-
-        // Batch initialization to reduce overhead
-        system.init(3);
-
-        // Calculate all derivatives at once
-        double dQdP = calcdQdP();
-        double dQdT = calcdQdT();
-        double dQdPP = calcdQdPP();
-        double dQdTT = calcdQdTT();
-
-        // Newton-Raphson updates with adaptive damping
-        double deltaPres = -damping * dQdP / dQdPP;
-        double deltaTemp = -damping * dQdT / dQdTT;
-
-        // Limit step sizes based on system behavior
-        double maxPresChange = isWellBehaved ? 0.3 * oldPres : 0.1 * oldPres;
-        double maxTempChange = isWellBehaved ? 50.0 : 20.0;
-
-        deltaPres = Math.max(-maxPresChange, Math.min(maxPresChange, deltaPres));
-        deltaTemp = Math.max(-maxTempChange, Math.min(maxTempChange, deltaTemp));
-
-        nyPres = oldPres + deltaPres;
-        nyTemp = oldTemp + deltaTemp;
-
-        // Enforce bounds
-        nyPres = Math.max(MIN_PRESSURE, Math.min(MAX_PRESSURE, nyPres));
-        nyTemp = Math.max(MIN_TEMPERATURE, Math.min(MAX_TEMPERATURE, nyTemp));
-
-        system.setPressure(nyPres);
-        system.setTemperature(nyTemp);
-
-        // Single TP flash per iteration
-        tpFlash.run();
-
-        // Calculate convergence metrics - check BOTH iteration variable changes AND
-        // specification
-        // errors
-        double presError = Math.abs((nyPres - oldPres) / Math.max(nyPres, 0.1));
-        double tempError = Math.abs((nyTemp - oldTemp) / Math.max(nyTemp, 1.0));
-        double totalError = presError + tempError;
-
-        // Also check actual volume and energy specification errors
-        double volErr = Math.abs((system.getVolume() - Vspec) / Vspec);
-        double hTarget = Uspec + system.getPressure() * Vspec;
-        double hErr = Math.abs((system.getEnthalpy() - hTarget) / Math.max(Math.abs(hTarget), 1.0));
-
-        // Early termination only if BOTH iteration convergence AND specification errors are
-        // small
-        if (totalError < tolerance && volErr < 1e-6 && hErr < 1e-5) {
-          isWellBehaved = true;
-          break;
+    /**
+     * Smart initial guess using previous solution and system characteristics.
+     */
+    private void improveInitialGuess() {
+        if (!Double.isNaN(lastPressure) && !Double.isNaN(lastTemperature)) {
+            // Use previous solution as starting point for transient calculations
+            double pressureDiff = Math.abs(system.getPressure() - lastPressure);
+            double tempDiff = Math.abs(system.getTemperature() - lastTemperature);
+            // If we're close to the previous solution, use it as starting point
+            if (pressureDiff < 0.5 * lastPressure && tempDiff < 20.0) {
+                system.setPressure(lastPressure);
+                system.setTemperature(lastTemperature);
+                return;
+            }
         }
-
-        // Adaptive damping and tolerance
-        if (totalError < lastError) {
-          damping = Math.min(MAX_DAMPING, damping * 1.1); // Increase damping
-          stagnationCount = 0;
-        } else {
-          damping = Math.max(MIN_DAMPING, damping * 0.7); // Decrease damping
-          stagnationCount++;
+        // Estimate initial guess based on ideal gas behavior
+        double currentVolume = system.getVolume();
+        if (currentVolume > 0) {
+            double volumeRatio = Vspec / currentVolume;
+            // Adjust pressure inversely proportional to volume change (ideal gas approximation)
+            double newPressure = system.getPressure() / volumeRatio;
+            newPressure = Math.max(MIN_PRESSURE, Math.min(MAX_PRESSURE, newPressure));
+            system.setPressure(newPressure);
         }
-
-        // Detect stagnation and adjust strategy
-        if (stagnationCount > 3) {
-          tolerance *= 2; // Relax tolerance
-          isWellBehaved = false;
-        }
-
-        lastError = totalError;
-      } while (iterations < MAX_ITERATIONS);
-
-      // Update performance tracking
-      if (iterations < MAX_ITERATIONS) {
-        lastPressure = nyPres;
-        lastTemperature = nyTemp;
-
-        // Consider system well-behaved if converged quickly
-        if (iterations <= 10) {
-          isWellBehaved = true;
-        }
-      } else {
-        logger.warn("OptimizedVUflash did not converge after " + MAX_ITERATIONS + " iterations");
-        isWellBehaved = false;
-      }
-    } catch (Exception e) {
-      logger.warn("Exception in OptimizedVUflash: " + e.getMessage());
-      isWellBehaved = false;
     }
 
-    return nyPres;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run() {
-    // First TPflash runs COLD (Wilson K) to avoid bias from stale K-values;
-    // warm-start enabled only for subsequent iterations.
-    boolean prevWarm = neqsim.thermo.ThermodynamicModelSettings.isUseWarmStartKValues();
-    try {
-      neqsim.thermo.ThermodynamicModelSettings.setUseWarmStartKValues(false);
-      // Minimal TP flash for initialization
-      tpFlash.run();
-      neqsim.thermo.ThermodynamicModelSettings.setUseWarmStartKValues(true);
-      solveQ();
-    } finally {
-      neqsim.thermo.ThermodynamicModelSettings.setUseWarmStartKValues(prevWarm);
+    /**
+     * Optimized derivative calculations with safety checks.
+     *
+     * @return derivative of the objective with respect to pressure
+     */
+    private double calcdQdP() {
+        return system.getPressure() * (system.getVolume() - Vspec) / (neqsim.thermo.ThermodynamicConstantsInterface.R * system.getTemperature());
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public org.jfree.chart.JFreeChart getJFreeChart(String name) {
-    return null;
-  }
+    private double calcdQdT() {
+        return (Uspec + system.getPressure() * Vspec - system.getEnthalpy()) / (system.getTemperature() * neqsim.thermo.ThermodynamicConstantsInterface.R);
+    }
+
+    private double calcdQdPP() {
+        double dVdP = system.getdVdPtn();
+        double dQdVV = (system.getVolume() - Vspec) / (neqsim.thermo.ThermodynamicConstantsInterface.R * system.getTemperature()) + system.getPressure() * dVdP / (neqsim.thermo.ThermodynamicConstantsInterface.R * system.getTemperature());
+        // Ensure derivative is not too small
+        if (Math.abs(dQdVV) < DERIVATIVE_THRESHOLD) {
+            dQdVV = Math.signum(dQdVV) * DERIVATIVE_THRESHOLD;
+        }
+        return dQdVV;
+    }
+
+    private double calcdQdTT() {
+        double dQdT_val = calcdQdT();
+        double dQdTT = -system.getCp() / (system.getTemperature() * neqsim.thermo.ThermodynamicConstantsInterface.R) - dQdT_val / system.getTemperature();
+        // Ensure derivative is not too small
+        if (Math.abs(dQdTT) < DERIVATIVE_THRESHOLD) {
+            dQdTT = Math.signum(dQdTT) * DERIVATIVE_THRESHOLD;
+        }
+        return dQdTT;
+    }
+
+    public double solveQ() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public org.jfree.chart.JFreeChart getJFreeChart(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

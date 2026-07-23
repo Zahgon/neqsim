@@ -7,51 +7,41 @@ package neqsim.util;
  * @version $Id: $Id
  */
 public interface NamedInterface {
-  /**
-   * Getter for the field <code>name</code>.
-   *
-   * @return a {@link java.lang.String} object
-   */
-  public String getName();
 
-  /**
-   * Setter for the field <code>name</code>.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public void setName(String name);
+    /**
+     * Getter for the field <code>name</code>.
+     *
+     * @return a {@link java.lang.String} object
+     */
+    public String getName();
 
-  /**
-   * Sets the tag name for the process equipment.
-   *
-   * @param tagName a {@link java.lang.String} representing the tag name
-   * @throws java.lang.IllegalArgumentException if the tag name is null
-   */
-  default public void setTagName(String tagName) {
-    this.setTagNumber(tagName);
-  }
+    /**
+     * Setter for the field <code>name</code>.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public void setName(String name);
 
-  /**
-   * Retrieves the tag name of the process equipment.
-   *
-   * @return the tag name as a String.
-   */
-  default public String getTagName() {
-    return this.getTagNumber();
-  }
+    default public void setTagName(String tagName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the tag number for the process equipment.
-   *
-   * @param tagNumber a {@link java.lang.String} representing the tag number
-   * @throws java.lang.IllegalArgumentException if the tag number is null
-   */
-  public void setTagNumber(String tagNumber);
+    default public String getTagName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Retrieves the tag number of the process equipment.
-   *
-   * @return the tag number as a String.
-   */
-  public String getTagNumber();
+    /**
+     * Sets the tag number for the process equipment.
+     *
+     * @param tagNumber a {@link java.lang.String} representing the tag number
+     * @throws java.lang.IllegalArgumentException if the tag number is null
+     */
+    public void setTagNumber(String tagNumber);
+
+    /**
+     * Retrieves the tag number of the process equipment.
+     *
+     * @return the tag number as a String.
+     */
+    public String getTagNumber();
 }

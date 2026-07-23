@@ -12,115 +12,100 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public abstract class BaseFunction implements FunctionInterface {
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(BaseFunction.class);
-  public double[] params = null;
-  public double[][] bounds = null;
 
-  public SystemInterface system;
-  public ThermodynamicOperations thermoOps;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(BaseFunction.class);
 
-  /**
-   * Constructor for BaseFunction.
-   */
-  public BaseFunction() {
-  }
+    public double[] params = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public BaseFunction clone() {
-    BaseFunction clonedClass = null;
-    try {
-      clonedClass = (BaseFunction) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    public double[][] bounds = null;
+
+    public SystemInterface system;
+
+    public ThermodynamicOperations thermoOps;
+
+    /**
+     * Constructor for BaseFunction.
+     */
+    public BaseFunction() {
     }
-    // if(system!=null) clonedClass.system = system.clone();
-    clonedClass.params = params.clone();
-    System.arraycopy(params, 0, clonedClass.params, 0, params.length);
 
-    return clonedClass;
-  }
+    @Override
+    public BaseFunction clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setThermodynamicSystem(SystemInterface system) {
-    this.system = system;
-    thermoOps = new ThermodynamicOperations(system);
-  }
+    @Override
+    public void setThermodynamicSystem(SystemInterface system) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double[] getFittingParams() {
-    return params;
-  }
+    @Override
+    public double[] getFittingParams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getFittingParams(int i) {
-    return params[i];
-  }
+    @Override
+    public double getFittingParams(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getSystem() {
-    return system;
-  }
+    @Override
+    public SystemInterface getSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public int getNumberOfFittingParams() {
-    return params.length;
-  }
+    @Override
+    public int getNumberOfFittingParams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setInitialGuess(double[] guess) {
-    logger.debug("Start fitting {} parameter(s)", guess.length);
-    params = new double[guess.length];
-    System.arraycopy(guess, 0, params, 0, guess.length);
-  }
+    @Override
+    public void setInitialGuess(double[] guess) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public abstract double calcValue(double[] dependentValues);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public abstract double calcValue(double[] dependentValues);
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcTrueValue(double val) {
-    return val;
-  }
+    @Override
+    public double calcTrueValue(double val) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public abstract void setFittingParams(int i, double value);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public abstract void setFittingParams(int i, double value);
 
-  /** {@inheritDoc} */
-  @Override
-  public void setDatabaseParameters() {
-  }
+    @Override
+    public void setDatabaseParameters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getLowerBound(int i) {
-    return this.bounds[i][0];
-  }
+    @Override
+    public double getLowerBound(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getUpperBound(int i) {
-    return this.bounds[i][1];
-  }
+    @Override
+    public double getUpperBound(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double[][] getBounds() {
-    return this.bounds;
-  }
+    @Override
+    public double[][] getBounds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setBounds(double[][] bounds) {
-    this.bounds = bounds;
-  }
+    @Override
+    public void setBounds(double[][] bounds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -10,23 +10,25 @@ import neqsim.physicalproperties.system.PhysicalProperties;
  * @version $Id: $Id
  */
 public abstract class SolidPhysicalPropertyMethod extends PhysicalPropertyMethod {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  protected PhysicalProperties solidPhase;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SolidPhysicalPropertyMethod.
-   *
-   * @param solidPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
-   */
-  public SolidPhysicalPropertyMethod(PhysicalProperties solidPhase) {
-    super(solidPhase);
-  }
+    protected PhysicalProperties solidPhase;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setPhase(PhysicalProperties solidPhase) {
-    this.solidPhase = solidPhase;
-  }
+    /**
+     * Constructor for SolidPhysicalPropertyMethod.
+     *
+     * @param solidPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
+     */
+    public SolidPhysicalPropertyMethod(PhysicalProperties solidPhase) {
+        super(solidPhase);
+    }
+
+    @Override
+    public void setPhase(PhysicalProperties solidPhase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

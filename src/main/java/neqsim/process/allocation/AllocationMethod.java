@@ -27,80 +27,60 @@ package neqsim.process.allocation;
  */
 public enum AllocationMethod {
 
-  /**
-   * Common overall recovery factor: one shared per-component, per-custody recovery factor extracted from the commingled
-   * base case and applied to every source. Relative cost 1 (no extra simulation).
-   */
-  COMPONENT_RATIO("Component ratio (common overall recovery factor)",
-      "Applies a single common per-component recovery factor, taken from the commingled base case, to every source.",
-      1),
+    /**
+     * Common overall recovery factor: one shared per-component, per-custody recovery factor extracted from the commingled
+     * base case and applied to every source. Relative cost 1 (no extra simulation).
+     */
+    COMPONENT_RATIO("Component ratio (common overall recovery factor)", "Applies a single common per-component recovery factor, taken from the commingled base case, to every source.", 1),
+    /**
+     * Linearised per-equipment recovery factors propagated through the flowsheet by superposition (the linear proxy
+     * network). Relative cost 2 (one base-case run plus linear solves).
+     */
+    ALL_IN("All-in (linearised per-equipment recovery factors)", "Freezes per-unit per-component split factors from the commingled base case and propagates each source through " + "the network by superposition.", 2),
+    /**
+     * Isolated per-source re-simulation: run the process once per source with the other feeds suppressed, then
+     * renormalise the standalone custody distributions to the measured commingled totals. Relative cost scales with the
+     * number of sources.
+     */
+    STAND_ALONE("Stand-alone (isolated per-source re-simulation)", "Runs the process once per source with the other feeds suppressed, then renormalises the standalone custody " + "distributions to the measured commingled totals.", 3);
 
-  /**
-   * Linearised per-equipment recovery factors propagated through the flowsheet by superposition (the linear proxy
-   * network). Relative cost 2 (one base-case run plus linear solves).
-   */
-  ALL_IN("All-in (linearised per-equipment recovery factors)",
-      "Freezes per-unit per-component split factors from the commingled base case and propagates each source through "
-          + "the network by superposition.",
-      2),
+    /**
+     * Human-readable display label.
+     */
+    private final String displayName;
 
-  /**
-   * Isolated per-source re-simulation: run the process once per source with the other feeds suppressed, then
-   * renormalise the standalone custody distributions to the measured commingled totals. Relative cost scales with the
-   * number of sources.
-   */
-  STAND_ALONE("Stand-alone (isolated per-source re-simulation)",
-      "Runs the process once per source with the other feeds suppressed, then renormalises the standalone custody "
-          + "distributions to the measured commingled totals.",
-      3);
+    /**
+     * One-line description of the method.
+     */
+    private final String description;
 
-  /** Human-readable display label. */
-  private final String displayName;
+    /**
+     * Relative computational cost rank (1 = cheapest).
+     */
+    private final int relativeCostRank;
 
-  /** One-line description of the method. */
-  private final String description;
+    /**
+     * Creates an allocation-method enum constant.
+     *
+     * @param displayName the human-readable label; must be non-null
+     * @param description a one-line description of the method; must be non-null
+     * @param relativeCostRank the relative cost rank (1 = cheapest, larger = more expensive)
+     */
+    AllocationMethod(String displayName, String description, int relativeCostRank) {
+        this.displayName = displayName;
+        this.description = description;
+        this.relativeCostRank = relativeCostRank;
+    }
 
-  /** Relative computational cost rank (1 = cheapest). */
-  private final int relativeCostRank;
+    public String getDisplayName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Creates an allocation-method enum constant.
-   *
-   * @param displayName the human-readable label; must be non-null
-   * @param description a one-line description of the method; must be non-null
-   * @param relativeCostRank the relative cost rank (1 = cheapest, larger = more expensive)
-   */
-  AllocationMethod(String displayName, String description, int relativeCostRank) {
-    this.displayName = displayName;
-    this.description = description;
-    this.relativeCostRank = relativeCostRank;
-  }
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the human-readable display label of the method.
-   *
-   * @return the display name
-   */
-  public String getDisplayName() {
-    return displayName;
-  }
-
-  /**
-   * Gets the one-line description of the method.
-   *
-   * @return the description
-   */
-  public String getDescription() {
-    return description;
-  }
-
-  /**
-   * Gets the relative computational cost rank (1 = cheapest, larger = more expensive). For {@link #STAND_ALONE} the
-   * actual cost additionally scales with the number of sources.
-   *
-   * @return the relative cost rank
-   */
-  public int getRelativeCostRank() {
-    return relativeCostRank;
-  }
+    public int getRelativeCostRank() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

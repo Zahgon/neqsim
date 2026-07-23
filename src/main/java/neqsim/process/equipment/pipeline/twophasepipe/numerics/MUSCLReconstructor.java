@@ -42,303 +42,131 @@ import java.io.Serializable;
  */
 public class MUSCLReconstructor implements Serializable {
 
-  private static final long serialVersionUID = 1L;
-
-  /**
-   * Available slope limiter types.
-   */
-  public enum SlopeLimiter {
-    /** Minmod limiter - most diffusive, very robust. */
-    MINMOD,
-    /** Van Leer limiter - smooth, good balance. */
-    VAN_LEER,
-    /** Van Albada limiter - smooth, C1 continuous. */
-    VAN_ALBADA,
-    /** Superbee limiter - least diffusive. */
-    SUPERBEE,
-    /** Monotonized Central limiter. */
-    MC,
-    /** No limiter (first-order upwind). */
-    NONE
-  }
-
-  /** Current limiter type. */
-  private SlopeLimiter limiterType = SlopeLimiter.VAN_LEER;
-
-  /** Small value to prevent division by zero. */
-  private static final double EPSILON = 1e-12;
-
-  /**
-   * Reconstructed values at a cell interface.
-   */
-  public static class ReconstructedPair implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    /** Left state at interface (from cell i). */
-    public double left;
+    /**
+     * Available slope limiter types.
+     */
+    public enum SlopeLimiter {
 
-    /** Right state at interface (from cell i+1). */
-    public double right;
-  }
-
-  /**
-   * Default constructor using Van Leer limiter.
-   */
-  public MUSCLReconstructor() {
-  }
-
-  /**
-   * Constructor with specified limiter.
-   *
-   * @param limiter Slope limiter type
-   */
-  public MUSCLReconstructor(SlopeLimiter limiter) {
-    this.limiterType = limiter;
-  }
-
-  /**
-   * Reconstruct interface values between cells i and i+1.
-   *
-   * @param uLeft Value at cell i-1 (or i for boundary)
-   * @param uCenter Value at cell i
-   * @param uRight Value at cell i+1
-   * @param uFarRight Value at cell i+2 (or i+1 for boundary)
-   * @return Reconstructed left and right states at interface i+1/2
-   */
-  public ReconstructedPair reconstruct(double uLeft, double uCenter, double uRight, double uFarRight) {
-    ReconstructedPair result = new ReconstructedPair();
-
-    // Calculate slopes
-    double deltaLeft = uCenter - uLeft;
-    double deltaCenter = uRight - uCenter;
-    double deltaRight = uFarRight - uRight;
-
-    // Left state (extrapolated from cell i towards right interface)
-    double slopeL = calcLimitedSlope(deltaLeft, deltaCenter);
-    result.left = uCenter + 0.5 * slopeL;
-
-    // Right state (extrapolated from cell i+1 towards left interface)
-    double slopeR = calcLimitedSlope(deltaCenter, deltaRight);
-    result.right = uRight - 0.5 * slopeR;
-
-    return result;
-  }
-
-  /**
-   * Reconstruct interface values for an array of cell values.
-   *
-   * <p>
-   * Returns arrays of left and right states at each interface.
-   * </p>
-   *
-   * @param u Cell-average values [0..n-1]
-   * @return Array of reconstructed pairs at interfaces [0..n-2]
-   */
-  public ReconstructedPair[] reconstructArray(double[] u) {
-    int n = u.length;
-    if (n < 2) {
-      return new ReconstructedPair[0];
+        /**
+         * Minmod limiter - most diffusive, very robust.
+         */
+        MINMOD,
+        /**
+         * Van Leer limiter - smooth, good balance.
+         */
+        VAN_LEER,
+        /**
+         * Van Albada limiter - smooth, C1 continuous.
+         */
+        VAN_ALBADA,
+        /**
+         * Superbee limiter - least diffusive.
+         */
+        SUPERBEE,
+        /**
+         * Monotonized Central limiter.
+         */
+        MC,
+        /**
+         * No limiter (first-order upwind).
+         */
+        NONE
     }
 
-    ReconstructedPair[] result = new ReconstructedPair[n - 1];
+    /**
+     * Current limiter type.
+     */
+    private SlopeLimiter limiterType = SlopeLimiter.VAN_LEER;
 
-    for (int i = 0; i < n - 1; i++) {
-      // Handle boundary cells with reduced stencil
-      double uLeft = i > 0 ? u[i - 1] : u[i];
-      double uCenter = u[i];
-      double uRight = u[i + 1];
-      double uFarRight = i < n - 2 ? u[i + 2] : u[i + 1];
+    /**
+     * Small value to prevent division by zero.
+     */
+    private static final double EPSILON = 1e-12;
 
-      result[i] = reconstruct(uLeft, uCenter, uRight, uFarRight);
+    /**
+     * Reconstructed values at a cell interface.
+     */
+    public static class ReconstructedPair implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * Left state at interface (from cell i).
+         */
+        public double left;
+
+        /**
+         * Right state at interface (from cell i+1).
+         */
+        public double right;
     }
 
-    return result;
-  }
-
-  /**
-   * Calculate limited slope using current limiter.
-   *
-   * @param deltaLeft Left difference (U_i - U_{i-1})
-   * @param deltaRight Right difference (U_{i+1} - U_i)
-   * @return Limited slope
-   */
-  public double calcLimitedSlope(double deltaLeft, double deltaRight) {
-    if (limiterType == SlopeLimiter.NONE) {
-      return 0; // First-order (no reconstruction)
+    /**
+     * Default constructor using Van Leer limiter.
+     */
+    public MUSCLReconstructor() {
     }
 
-    // Calculate gradient ratio
-    double r;
-    if (Math.abs(deltaRight) < EPSILON) {
-      if (Math.abs(deltaLeft) < EPSILON) {
-        return 0; // Both gradients zero
-      }
-      r = deltaLeft > 0 ? 1e10 : -1e10; // Large ratio
-    } else {
-      r = deltaLeft / deltaRight;
+    /**
+     * Constructor with specified limiter.
+     *
+     * @param limiter Slope limiter type
+     */
+    public MUSCLReconstructor(SlopeLimiter limiter) {
+        this.limiterType = limiter;
     }
 
-    // Apply limiter
-    double phi = calcLimiter(r);
-
-    // Limited slope
-    return phi * deltaRight;
-  }
-
-  /**
-   * Calculate slope limiter value φ(r).
-   *
-   * @param r Gradient ratio
-   * @return Limiter value φ
-   */
-  public double calcLimiter(double r) {
-    switch (limiterType) {
-    case MINMOD:
-      return minmod(r);
-    case VAN_LEER:
-      return vanLeer(r);
-    case VAN_ALBADA:
-      return vanAlbada(r);
-    case SUPERBEE:
-      return superbee(r);
-    case MC:
-      return mc(r);
-    case NONE:
-    default:
-      return 0;
+    public ReconstructedPair reconstruct(double uLeft, double uCenter, double uRight, double uFarRight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Minmod limiter: φ(r) = max(0, min(1, r)).
-   *
-   * <p>
-   * Most diffusive limiter, very robust for shocks.
-   * </p>
-   *
-   * @param r Gradient ratio
-   * @return Limiter value
-   */
-  public double minmod(double r) {
-    if (r <= 0) {
-      return 0;
+    public ReconstructedPair[] reconstructArray(double[] u) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Math.min(1.0, r);
-  }
 
-  /**
-   * Van Leer limiter: φ(r) = (r + |r|) / (1 + |r|).
-   *
-   * <p>
-   * Smooth limiter with good balance of accuracy and stability.
-   * </p>
-   *
-   * @param r Gradient ratio
-   * @return Limiter value
-   */
-  public double vanLeer(double r) {
-    if (r <= 0) {
-      return 0;
+    public double calcLimitedSlope(double deltaLeft, double deltaRight) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return (r + Math.abs(r)) / (1.0 + Math.abs(r));
-  }
 
-  /**
-   * Van Albada limiter: φ(r) = (r² + r) / (r² + 1).
-   *
-   * <p>
-   * C1 continuous, good for smooth solutions.
-   * </p>
-   *
-   * @param r Gradient ratio
-   * @return Limiter value
-   */
-  public double vanAlbada(double r) {
-    if (r <= 0) {
-      return 0;
+    public double calcLimiter(double r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return (r * r + r) / (r * r + 1.0);
-  }
 
-  /**
-   * Superbee limiter: φ(r) = max(0, min(2r, 1), min(r, 2)).
-   *
-   * <p>
-   * Least diffusive, compresses discontinuities but can overshoot.
-   * </p>
-   *
-   * @param r Gradient ratio
-   * @return Limiter value
-   */
-  public double superbee(double r) {
-    if (r <= 0) {
-      return 0;
+    public double minmod(double r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double a = Math.min(2.0 * r, 1.0);
-    double b = Math.min(r, 2.0);
-    return Math.max(Math.max(0, a), b);
-  }
 
-  /**
-   * MC (Monotonized Central) limiter: φ(r) = max(0, min(2, 2r, (1+r)/2)).
-   *
-   * <p>
-   * Between minmod and superbee in diffusivity.
-   * </p>
-   *
-   * @param r Gradient ratio
-   * @return Limiter value
-   */
-  public double mc(double r) {
-    if (r <= 0) {
-      return 0;
+    public double vanLeer(double r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double c = (1.0 + r) / 2.0;
-    return Math.max(0, Math.min(Math.min(2.0, 2.0 * r), c));
-  }
 
-  /**
-   * Classic minmod function for three arguments.
-   *
-   * @param a First value
-   * @param b Second value
-   * @param c Third value
-   * @return Minmod result
-   */
-  public double minmod3(double a, double b, double c) {
-    if (a > 0 && b > 0 && c > 0) {
-      return Math.min(Math.min(a, b), c);
-    } else if (a < 0 && b < 0 && c < 0) {
-      return Math.max(Math.max(a, b), c);
-    } else {
-      return 0;
+    public double vanAlbada(double r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Get current limiter type.
-   *
-   * @return Current slope limiter
-   */
-  public SlopeLimiter getLimiterType() {
-    return limiterType;
-  }
+    public double superbee(double r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set limiter type.
-   *
-   * @param limiterType New slope limiter
-   */
-  public void setLimiterType(SlopeLimiter limiterType) {
-    this.limiterType = limiterType;
-  }
+    public double mc(double r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if reconstruction is second-order.
-   *
-   * @return true if using a limiter (second-order)
-   */
-  public boolean isSecondOrder() {
-    return limiterType != SlopeLimiter.NONE;
-  }
+    public double minmod3(double a, double b, double c) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SlopeLimiter getLimiterType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setLimiterType(SlopeLimiter limiterType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSecondOrder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

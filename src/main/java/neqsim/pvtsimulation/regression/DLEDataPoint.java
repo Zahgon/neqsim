@@ -7,154 +7,91 @@ package neqsim.pvtsimulation.regression;
  * @version 1.0
  */
 public class DLEDataPoint {
-  private double pressure;
-  private double rs;
-  private double bo;
-  private double oilDensity;
-  private double temperature;
-  private double gasGravity = Double.NaN;
-  private double oilViscosity = Double.NaN;
 
-  /**
-   * Create a DLE data point.
-   *
-   * @param pressure pressure in bar
-   * @param rs solution gas-oil ratio (Sm³/Sm³)
-   * @param bo oil formation volume factor (m³/Sm³)
-   * @param oilDensity oil density (kg/m³)
-   * @param temperature temperature in K
-   */
-  public DLEDataPoint(double pressure, double rs, double bo, double oilDensity, double temperature) {
-    this.pressure = pressure;
-    this.rs = rs;
-    this.bo = bo;
-    this.oilDensity = oilDensity;
-    this.temperature = temperature;
-  }
+    private double pressure;
 
-  /**
-   * Get pressure.
-   *
-   * @return pressure in bar
-   */
-  public double getPressure() {
-    return pressure;
-  }
+    private double rs;
 
-  /**
-   * Set pressure.
-   *
-   * @param pressure pressure in bar
-   */
-  public void setPressure(double pressure) {
-    this.pressure = pressure;
-  }
+    private double bo;
 
-  /**
-   * Get solution gas-oil ratio.
-   *
-   * @return Rs in Sm³/Sm³
-   */
-  public double getRs() {
-    return rs;
-  }
+    private double oilDensity;
 
-  /**
-   * Set solution gas-oil ratio.
-   *
-   * @param rs Rs in Sm³/Sm³
-   */
-  public void setRs(double rs) {
-    this.rs = rs;
-  }
+    private double temperature;
 
-  /**
-   * Get oil formation volume factor.
-   *
-   * @return Bo in m³/Sm³
-   */
-  public double getBo() {
-    return bo;
-  }
+    private double gasGravity = Double.NaN;
 
-  /**
-   * Set oil formation volume factor.
-   *
-   * @param bo Bo in m³/Sm³
-   */
-  public void setBo(double bo) {
-    this.bo = bo;
-  }
+    private double oilViscosity = Double.NaN;
 
-  /**
-   * Get oil density.
-   *
-   * @return oil density in kg/m³
-   */
-  public double getOilDensity() {
-    return oilDensity;
-  }
+    /**
+     * Create a DLE data point.
+     *
+     * @param pressure pressure in bar
+     * @param rs solution gas-oil ratio (Sm³/Sm³)
+     * @param bo oil formation volume factor (m³/Sm³)
+     * @param oilDensity oil density (kg/m³)
+     * @param temperature temperature in K
+     */
+    public DLEDataPoint(double pressure, double rs, double bo, double oilDensity, double temperature) {
+        this.pressure = pressure;
+        this.rs = rs;
+        this.bo = bo;
+        this.oilDensity = oilDensity;
+        this.temperature = temperature;
+    }
 
-  /**
-   * Set oil density.
-   *
-   * @param oilDensity oil density in kg/m³
-   */
-  public void setOilDensity(double oilDensity) {
-    this.oilDensity = oilDensity;
-  }
+    public double getPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get temperature.
-   *
-   * @return temperature in K
-   */
-  public double getTemperature() {
-    return temperature;
-  }
+    public void setPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set temperature.
-   *
-   * @param temperature temperature in K
-   */
-  public void setTemperature(double temperature) {
-    this.temperature = temperature;
-  }
+    public double getRs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get gas gravity.
-   *
-   * @return gas gravity (relative to air)
-   */
-  public double getGasGravity() {
-    return gasGravity;
-  }
+    public void setRs(double rs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set gas gravity.
-   *
-   * @param gasGravity gas gravity (relative to air)
-   */
-  public void setGasGravity(double gasGravity) {
-    this.gasGravity = gasGravity;
-  }
+    public double getBo() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get oil viscosity.
-   *
-   * @return oil viscosity in cP
-   */
-  public double getOilViscosity() {
-    return oilViscosity;
-  }
+    public void setBo(double bo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set oil viscosity.
-   *
-   * @param oilViscosity oil viscosity in cP
-   */
-  public void setOilViscosity(double oilViscosity) {
-    this.oilViscosity = oilViscosity;
-  }
+    public double getOilDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilDensity(double oilDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGasGravity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGasGravity(double gasGravity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOilViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOilViscosity(double oilViscosity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

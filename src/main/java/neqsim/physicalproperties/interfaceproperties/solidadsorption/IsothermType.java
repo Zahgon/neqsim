@@ -42,92 +42,58 @@ package neqsim.physicalproperties.interfaceproperties.solidadsorption;
  * @version 1.0
  */
 public enum IsothermType {
-  /**
-   * Dubinin-Radushkevich-Astakhov potential theory. Best for microporous adsorbents like activated carbon and zeolites.
-   */
-  DRA("Dubinin-Radushkevich-Astakhov", true),
 
-  /**
-   * Langmuir isotherm for monolayer adsorption on homogeneous surfaces. Assumes single adsorption site type and no
-   * adsorbate-adsorbate interactions.
-   */
-  LANGMUIR("Langmuir", false),
+    /**
+     * Dubinin-Radushkevich-Astakhov potential theory. Best for microporous adsorbents like activated carbon and zeolites.
+     */
+    DRA("Dubinin-Radushkevich-Astakhov", true),
+    /**
+     * Langmuir isotherm for monolayer adsorption on homogeneous surfaces. Assumes single adsorption site type and no
+     * adsorbate-adsorbate interactions.
+     */
+    LANGMUIR("Langmuir", false),
+    /**
+     * Freundlich isotherm for heterogeneous surfaces. Empirical model with no saturation limit.
+     */
+    FREUNDLICH("Freundlich", false),
+    /**
+     * Brunauer-Emmett-Teller (BET) isotherm for multilayer adsorption. Used for surface area determination.
+     */
+    BET("Brunauer-Emmett-Teller", false),
+    /**
+     * Sips (Langmuir-Freundlich) isotherm. Combines Langmuir saturation with Freundlich heterogeneity.
+     */
+    SIPS("Sips/Langmuir-Freundlich", false),
+    /**
+     * Extended Langmuir for multi-component competitive adsorption. Models competition between adsorbates for surface
+     * sites.
+     */
+    EXTENDED_LANGMUIR("Extended Langmuir", true);
 
-  /**
-   * Freundlich isotherm for heterogeneous surfaces. Empirical model with no saturation limit.
-   */
-  FREUNDLICH("Freundlich", false),
+    private final String displayName;
 
-  /**
-   * Brunauer-Emmett-Teller (BET) isotherm for multilayer adsorption. Used for surface area determination.
-   */
-  BET("Brunauer-Emmett-Teller", false),
+    private final boolean supportsMultiComponent;
 
-  /**
-   * Sips (Langmuir-Freundlich) isotherm. Combines Langmuir saturation with Freundlich heterogeneity.
-   */
-  SIPS("Sips/Langmuir-Freundlich", false),
-
-  /**
-   * Extended Langmuir for multi-component competitive adsorption. Models competition between adsorbates for surface
-   * sites.
-   */
-  EXTENDED_LANGMUIR("Extended Langmuir", true);
-
-  private final String displayName;
-  private final boolean supportsMultiComponent;
-
-  /**
-   * Constructor for IsothermType.
-   *
-   * @param displayName the human-readable name for the isotherm
-   * @param supportsMultiComponent whether this model handles mixtures directly
-   */
-  IsothermType(String displayName, boolean supportsMultiComponent) {
-    this.displayName = displayName;
-    this.supportsMultiComponent = supportsMultiComponent;
-  }
-
-  /**
-   * Get the display name of the isotherm type.
-   *
-   * @return the human-readable name
-   */
-  public String getDisplayName() {
-    return displayName;
-  }
-
-  /**
-   * Check if this isotherm type supports multi-component mixtures directly.
-   *
-   * @return true if the model handles mixtures, false for pure component models
-   */
-  public boolean supportsMultiComponent() {
-    return supportsMultiComponent;
-  }
-
-  /**
-   * Get IsothermType from string name (case-insensitive).
-   *
-   * @param name the name of the isotherm type
-   * @return the corresponding IsothermType, or DRA if not found
-   */
-  public static IsothermType fromString(String name) {
-    if (name == null || name.trim().isEmpty()) {
-      return DRA;
+    /**
+     * Constructor for IsothermType.
+     *
+     * @param displayName the human-readable name for the isotherm
+     * @param supportsMultiComponent whether this model handles mixtures directly
+     */
+    IsothermType(String displayName, boolean supportsMultiComponent) {
+        this.displayName = displayName;
+        this.supportsMultiComponent = supportsMultiComponent;
     }
-    String upperName = name.toUpperCase().trim();
-    for (IsothermType type : values()) {
-      if (type.name().equals(upperName)) {
-        return type;
-      }
+
+    public String getDisplayName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // Check display names
-    for (IsothermType type : values()) {
-      if (type.getDisplayName().equalsIgnoreCase(name)) {
-        return type;
-      }
+
+    public boolean supportsMultiComponent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return DRA;
-  }
+
+    public static IsothermType fromString(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

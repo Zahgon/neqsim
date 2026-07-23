@@ -16,496 +16,309 @@ import java.util.List;
  * @version 1.0
  */
 public class ShutdownProfile implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /**
-   * Enum for shutdown types.
-   */
-  public enum ShutdownType {
-    /** Normal controlled shutdown. */
-    NORMAL,
-    /** Rapid shutdown due to process upset. */
-    RAPID,
-    /** Emergency shutdown due to safety issue. */
-    EMERGENCY,
-    /** Coastdown with no braking. */
-    COASTDOWN
-  }
-
-  private final List<ProfilePoint> profile = new ArrayList<>();
-  private ShutdownType shutdownType = ShutdownType.NORMAL;
-  private double normalRampRate = 100.0; // RPM/s for normal shutdown
-  private double rapidRampRate = 300.0; // RPM/s for rapid shutdown
-  private double emergencyRampRate = 500.0; // RPM/s for emergency
-  private double coastdownTime = 120.0; // seconds for natural coastdown
-  private double minimumIdleSpeed = 1000.0; // RPM
-  private double idleRundownTime = 30.0; // seconds at idle before stop
-  private boolean openAntisurgeOnShutdown = true;
-  private double antisurgeOpenDelay = 2.0; // seconds after shutdown starts
-  private double depressurizationTime = 300.0; // seconds for settle pressure
-  private double maximumDepressurizationRate = 10.0; // bar/min
-
-  /**
-   * Inner class representing a point in the shutdown profile.
-   */
-  public static class ProfilePoint implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private final double time;
-    private final double targetSpeed;
-    private final String action;
+    /**
+     * Enum for shutdown types.
+     */
+    public enum ShutdownType {
+
+        /**
+         * Normal controlled shutdown.
+         */
+        NORMAL,
+        /**
+         * Rapid shutdown due to process upset.
+         */
+        RAPID,
+        /**
+         * Emergency shutdown due to safety issue.
+         */
+        EMERGENCY,
+        /**
+         * Coastdown with no braking.
+         */
+        COASTDOWN
+    }
+
+    private final List<ProfilePoint> profile = new ArrayList<>();
+
+    private ShutdownType shutdownType = ShutdownType.NORMAL;
+
+    // RPM/s for normal shutdown
+    private double normalRampRate = 100.0;
+
+    // RPM/s for rapid shutdown
+    private double rapidRampRate = 300.0;
+
+    // RPM/s for emergency
+    private double emergencyRampRate = 500.0;
+
+    // seconds for natural coastdown
+    private double coastdownTime = 120.0;
+
+    // RPM
+    private double minimumIdleSpeed = 1000.0;
+
+    // seconds at idle before stop
+    private double idleRundownTime = 30.0;
+
+    private boolean openAntisurgeOnShutdown = true;
+
+    // seconds after shutdown starts
+    private double antisurgeOpenDelay = 2.0;
+
+    // seconds for settle pressure
+    private double depressurizationTime = 300.0;
+
+    // bar/min
+    private double maximumDepressurizationRate = 10.0;
 
     /**
-     * Constructor for ProfilePoint.
-     *
-     * @param time elapsed time from shutdown start in seconds
-     * @param targetSpeed target speed at this point in RPM
-     * @param action action or check description
+     * Inner class representing a point in the shutdown profile.
      */
-    public ProfilePoint(double time, double targetSpeed, String action) {
-      this.time = time;
-      this.targetSpeed = targetSpeed;
-      this.action = action;
-    }
+    public static class ProfilePoint implements Serializable {
 
-    /**
-     * Get the elapsed time.
-     *
-     * @return time in seconds
-     */
-    public double getTime() {
-      return time;
-    }
+        private static final long serialVersionUID = 1L;
 
-    /**
-     * Get the target speed.
-     *
-     * @return speed in RPM
-     */
-    public double getTargetSpeed() {
-      return targetSpeed;
-    }
+        private final double time;
 
-    /**
-     * Get the action description.
-     *
-     * @return action string
-     */
-    public String getAction() {
-      return action;
-    }
-  }
+        private final double targetSpeed;
 
-  /**
-   * Default constructor creating a normal shutdown profile.
-   */
-  public ShutdownProfile() {
-    createProfile(ShutdownType.NORMAL, 5000.0);
-  }
+        private final String action;
 
-  /**
-   * Constructor with shutdown type.
-   *
-   * @param type the shutdown type
-   * @param currentSpeed current operating speed in RPM
-   */
-  public ShutdownProfile(ShutdownType type, double currentSpeed) {
-    this.shutdownType = type;
-    createProfile(type, currentSpeed);
-  }
-
-  /**
-   * Create profile based on shutdown type.
-   *
-   * @param type shutdown type
-   * @param currentSpeed current speed in RPM
-   */
-  private void createProfile(ShutdownType type, double currentSpeed) {
-    profile.clear();
-
-    switch (type) {
-    case NORMAL:
-      createNormalProfile(currentSpeed);
-      break;
-    case RAPID:
-      createRapidProfile(currentSpeed);
-      break;
-    case EMERGENCY:
-      createEmergencyProfile(currentSpeed);
-      break;
-    case COASTDOWN:
-      createCoastdownProfile(currentSpeed);
-      break;
-    default:
-      createNormalProfile(currentSpeed);
-      break;
-    }
-  }
-
-  /**
-   * Create normal shutdown profile.
-   *
-   * @param currentSpeed current speed in RPM
-   */
-  private void createNormalProfile(double currentSpeed) {
-    double rampDownTime = (currentSpeed - minimumIdleSpeed) / normalRampRate;
-
-    profile.add(new ProfilePoint(0.0, currentSpeed, "Initiate shutdown, open antisurge valve"));
-    profile.add(new ProfilePoint(antisurgeOpenDelay, currentSpeed * 0.9, "Begin ramp down"));
-    profile.add(
-        new ProfilePoint(antisurgeOpenDelay + rampDownTime * 0.5, minimumIdleSpeed * 1.5, "Intermediate speed check"));
-    profile.add(
-        new ProfilePoint(antisurgeOpenDelay + rampDownTime, minimumIdleSpeed, "Idle speed reached, begin rundown"));
-    profile.add(new ProfilePoint(antisurgeOpenDelay + rampDownTime + idleRundownTime, 0.0, "Stop complete"));
-  }
-
-  /**
-   * Create rapid shutdown profile.
-   *
-   * @param currentSpeed current speed in RPM
-   */
-  private void createRapidProfile(double currentSpeed) {
-    double rampDownTime = currentSpeed / rapidRampRate;
-
-    profile.add(new ProfilePoint(0.0, currentSpeed, "Rapid shutdown initiated, open antisurge"));
-    profile.add(new ProfilePoint(rampDownTime * 0.5, currentSpeed * 0.3, "Rapid deceleration"));
-    profile.add(new ProfilePoint(rampDownTime, 0.0, "Stop complete"));
-  }
-
-  /**
-   * Create emergency shutdown profile.
-   *
-   * @param currentSpeed current speed in RPM
-   */
-  private void createEmergencyProfile(double currentSpeed) {
-    double rampDownTime = currentSpeed / emergencyRampRate;
-
-    profile.add(new ProfilePoint(0.0, currentSpeed, "EMERGENCY SHUTDOWN - Trip all, open antisurge"));
-    profile.add(new ProfilePoint(rampDownTime, 0.0, "Emergency stop complete"));
-  }
-
-  /**
-   * Create coastdown profile (natural deceleration).
-   *
-   * @param currentSpeed current speed in RPM
-   */
-  private void createCoastdownProfile(double currentSpeed) {
-    // Exponential decay model for coastdown
-    profile.add(new ProfilePoint(0.0, currentSpeed, "Power removed, coastdown started"));
-    profile.add(new ProfilePoint(coastdownTime * 0.2, currentSpeed * 0.6, "Coastdown in progress"));
-    profile.add(new ProfilePoint(coastdownTime * 0.5, currentSpeed * 0.2, "Coastdown continuing"));
-    profile.add(new ProfilePoint(coastdownTime, 0.0, "Coastdown complete"));
-  }
-
-  /**
-   * Get the target speed at a given elapsed time during shutdown.
-   *
-   * @param elapsedTime time since shutdown began in seconds
-   * @param initialSpeed the speed when shutdown started in RPM
-   * @return target speed in RPM
-   */
-  public double getTargetSpeedAtTime(double elapsedTime, double initialSpeed) {
-    if (profile.isEmpty()) {
-      return 0.0;
-    }
-
-    // Find current and next profile points
-    ProfilePoint current = null;
-    ProfilePoint next = null;
-
-    for (int i = 0; i < profile.size(); i++) {
-      ProfilePoint point = profile.get(i);
-      if (point.getTime() <= elapsedTime) {
-        current = point;
-        if (i + 1 < profile.size()) {
-          next = profile.get(i + 1);
+        /**
+         * Constructor for ProfilePoint.
+         *
+         * @param time elapsed time from shutdown start in seconds
+         * @param targetSpeed target speed at this point in RPM
+         * @param action action or check description
+         */
+        public ProfilePoint(double time, double targetSpeed, String action) {
+            this.time = time;
+            this.targetSpeed = targetSpeed;
+            this.action = action;
         }
-      }
+
+        public double getTime() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTargetSpeed() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getAction() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    if (current == null) {
-      return initialSpeed;
+    /**
+     * Default constructor creating a normal shutdown profile.
+     */
+    public ShutdownProfile() {
+        createProfile(ShutdownType.NORMAL, 5000.0);
     }
 
-    if (next == null) {
-      return current.getTargetSpeed();
+    /**
+     * Constructor with shutdown type.
+     *
+     * @param type the shutdown type
+     * @param currentSpeed current operating speed in RPM
+     */
+    public ShutdownProfile(ShutdownType type, double currentSpeed) {
+        this.shutdownType = type;
+        createProfile(type, currentSpeed);
     }
 
-    // Interpolate between points
-    double timeDiff = next.getTime() - current.getTime();
-    if (timeDiff <= 0) {
-      return next.getTargetSpeed();
+    /**
+     * Create profile based on shutdown type.
+     *
+     * @param type shutdown type
+     * @param currentSpeed current speed in RPM
+     */
+    private void createProfile(ShutdownType type, double currentSpeed) {
+        profile.clear();
+        switch(type) {
+            case NORMAL:
+                createNormalProfile(currentSpeed);
+                break;
+            case RAPID:
+                createRapidProfile(currentSpeed);
+                break;
+            case EMERGENCY:
+                createEmergencyProfile(currentSpeed);
+                break;
+            case COASTDOWN:
+                createCoastdownProfile(currentSpeed);
+                break;
+            default:
+                createNormalProfile(currentSpeed);
+                break;
+        }
     }
 
-    double progress = (elapsedTime - current.getTime()) / timeDiff;
-    progress = Math.max(0.0, Math.min(1.0, progress));
-
-    // For coastdown, use exponential decay
-    if (shutdownType == ShutdownType.COASTDOWN) {
-      double tau = coastdownTime / 3.0; // Time constant
-      return initialSpeed * Math.exp(-elapsedTime / tau);
+    /**
+     * Create normal shutdown profile.
+     *
+     * @param currentSpeed current speed in RPM
+     */
+    private void createNormalProfile(double currentSpeed) {
+        double rampDownTime = (currentSpeed - minimumIdleSpeed) / normalRampRate;
+        profile.add(new ProfilePoint(0.0, currentSpeed, "Initiate shutdown, open antisurge valve"));
+        profile.add(new ProfilePoint(antisurgeOpenDelay, currentSpeed * 0.9, "Begin ramp down"));
+        profile.add(new ProfilePoint(antisurgeOpenDelay + rampDownTime * 0.5, minimumIdleSpeed * 1.5, "Intermediate speed check"));
+        profile.add(new ProfilePoint(antisurgeOpenDelay + rampDownTime, minimumIdleSpeed, "Idle speed reached, begin rundown"));
+        profile.add(new ProfilePoint(antisurgeOpenDelay + rampDownTime + idleRundownTime, 0.0, "Stop complete"));
     }
 
-    return current.getTargetSpeed() + progress * (next.getTargetSpeed() - current.getTargetSpeed());
-  }
-
-  /**
-   * Get the total expected shutdown duration.
-   *
-   * @return duration in seconds
-   */
-  public double getTotalDuration() {
-    if (profile.isEmpty()) {
-      return 0.0;
+    /**
+     * Create rapid shutdown profile.
+     *
+     * @param currentSpeed current speed in RPM
+     */
+    private void createRapidProfile(double currentSpeed) {
+        double rampDownTime = currentSpeed / rapidRampRate;
+        profile.add(new ProfilePoint(0.0, currentSpeed, "Rapid shutdown initiated, open antisurge"));
+        profile.add(new ProfilePoint(rampDownTime * 0.5, currentSpeed * 0.3, "Rapid deceleration"));
+        profile.add(new ProfilePoint(rampDownTime, 0.0, "Stop complete"));
     }
-    return profile.get(profile.size() - 1).getTime();
-  }
 
-  /**
-   * Check if shutdown is complete.
-   *
-   * @param elapsedTime time since shutdown began in seconds
-   * @param currentSpeed current actual speed in RPM
-   * @return true if shutdown is complete
-   */
-  public boolean isShutdownComplete(double elapsedTime, double currentSpeed) {
-    return currentSpeed < 10.0 && elapsedTime >= getTotalDuration() * 0.9;
-  }
-
-  /**
-   * Get the current phase description.
-   *
-   * @param elapsedTime time since shutdown began in seconds
-   * @return phase description string
-   */
-  public String getCurrentPhase(double elapsedTime) {
-    for (int i = profile.size() - 1; i >= 0; i--) {
-      ProfilePoint point = profile.get(i);
-      if (point.getTime() <= elapsedTime) {
-        return point.getAction();
-      }
+    /**
+     * Create emergency shutdown profile.
+     *
+     * @param currentSpeed current speed in RPM
+     */
+    private void createEmergencyProfile(double currentSpeed) {
+        double rampDownTime = currentSpeed / emergencyRampRate;
+        profile.add(new ProfilePoint(0.0, currentSpeed, "EMERGENCY SHUTDOWN - Trip all, open antisurge"));
+        profile.add(new ProfilePoint(rampDownTime, 0.0, "Emergency stop complete"));
     }
-    return "Pre-shutdown";
-  }
 
-  /**
-   * Check if antisurge valve should be opened.
-   *
-   * @param elapsedTime time since shutdown began in seconds
-   * @return true if antisurge should be open
-   */
-  public boolean shouldOpenAntisurge(double elapsedTime) {
-    return openAntisurgeOnShutdown && elapsedTime >= antisurgeOpenDelay;
-  }
+    /**
+     * Create coastdown profile (natural deceleration).
+     *
+     * @param currentSpeed current speed in RPM
+     */
+    private void createCoastdownProfile(double currentSpeed) {
+        // Exponential decay model for coastdown
+        profile.add(new ProfilePoint(0.0, currentSpeed, "Power removed, coastdown started"));
+        profile.add(new ProfilePoint(coastdownTime * 0.2, currentSpeed * 0.6, "Coastdown in progress"));
+        profile.add(new ProfilePoint(coastdownTime * 0.5, currentSpeed * 0.2, "Coastdown continuing"));
+        profile.add(new ProfilePoint(coastdownTime, 0.0, "Coastdown complete"));
+    }
 
-  /**
-   * Get the profile points.
-   *
-   * @return list of profile points
-   */
-  public List<ProfilePoint> getProfilePoints() {
-    return new ArrayList<>(profile);
-  }
+    public double getTargetSpeedAtTime(double elapsedTime, double initialSpeed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters and setters
+    public double getTotalDuration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the shutdown type.
-   *
-   * @return shutdown type
-   */
-  public ShutdownType getShutdownType() {
-    return shutdownType;
-  }
+    public boolean isShutdownComplete(double elapsedTime, double currentSpeed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set shutdown type and rebuild profile.
-   *
-   * @param type shutdown type
-   * @param currentSpeed current operating speed in RPM
-   */
-  public void setShutdownType(ShutdownType type, double currentSpeed) {
-    this.shutdownType = type;
-    createProfile(type, currentSpeed);
-  }
+    public String getCurrentPhase(double elapsedTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get normal ramp rate.
-   *
-   * @return rate in RPM/s
-   */
-  public double getNormalRampRate() {
-    return normalRampRate;
-  }
+    public boolean shouldOpenAntisurge(double elapsedTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set normal ramp rate.
-   *
-   * @param rate rate in RPM/s
-   */
-  public void setNormalRampRate(double rate) {
-    this.normalRampRate = rate;
-  }
+    public List<ProfilePoint> getProfilePoints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rapid ramp rate.
-   *
-   * @return rate in RPM/s
-   */
-  public double getRapidRampRate() {
-    return rapidRampRate;
-  }
+    // Getters and setters
+    public ShutdownType getShutdownType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set rapid ramp rate.
-   *
-   * @param rate rate in RPM/s
-   */
-  public void setRapidRampRate(double rate) {
-    this.rapidRampRate = rate;
-  }
+    public void setShutdownType(ShutdownType type, double currentSpeed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get emergency ramp rate.
-   *
-   * @return rate in RPM/s
-   */
-  public double getEmergencyRampRate() {
-    return emergencyRampRate;
-  }
+    public double getNormalRampRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set emergency ramp rate.
-   *
-   * @param rate rate in RPM/s
-   */
-  public void setEmergencyRampRate(double rate) {
-    this.emergencyRampRate = rate;
-  }
+    public void setNormalRampRate(double rate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get coastdown time.
-   *
-   * @return time in seconds
-   */
-  public double getCoastdownTime() {
-    return coastdownTime;
-  }
+    public double getRapidRampRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set coastdown time.
-   *
-   * @param time time in seconds
-   */
-  public void setCoastdownTime(double time) {
-    this.coastdownTime = time;
-  }
+    public void setRapidRampRate(double rate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get minimum idle speed.
-   *
-   * @return speed in RPM
-   */
-  public double getMinimumIdleSpeed() {
-    return minimumIdleSpeed;
-  }
+    public double getEmergencyRampRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set minimum idle speed.
-   *
-   * @param speed speed in RPM
-   */
-  public void setMinimumIdleSpeed(double speed) {
-    this.minimumIdleSpeed = speed;
-  }
+    public void setEmergencyRampRate(double rate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get idle rundown time.
-   *
-   * @return time in seconds
-   */
-  public double getIdleRundownTime() {
-    return idleRundownTime;
-  }
+    public double getCoastdownTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set idle rundown time.
-   *
-   * @param time time in seconds
-   */
-  public void setIdleRundownTime(double time) {
-    this.idleRundownTime = time;
-  }
+    public void setCoastdownTime(double time) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if antisurge opens on shutdown.
-   *
-   * @return true if enabled
-   */
-  public boolean isOpenAntisurgeOnShutdown() {
-    return openAntisurgeOnShutdown;
-  }
+    public double getMinimumIdleSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether antisurge opens on shutdown.
-   *
-   * @param open true to open on shutdown
-   */
-  public void setOpenAntisurgeOnShutdown(boolean open) {
-    this.openAntisurgeOnShutdown = open;
-  }
+    public void setMinimumIdleSpeed(double speed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get antisurge open delay.
-   *
-   * @return delay in seconds
-   */
-  public double getAntisurgeOpenDelay() {
-    return antisurgeOpenDelay;
-  }
+    public double getIdleRundownTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set antisurge open delay.
-   *
-   * @param delay delay in seconds
-   */
-  public void setAntisurgeOpenDelay(double delay) {
-    this.antisurgeOpenDelay = delay;
-  }
+    public void setIdleRundownTime(double time) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get depressurization time.
-   *
-   * @return time in seconds
-   */
-  public double getDepressurizationTime() {
-    return depressurizationTime;
-  }
+    public boolean isOpenAntisurgeOnShutdown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set depressurization time.
-   *
-   * @param time time in seconds
-   */
-  public void setDepressurizationTime(double time) {
-    this.depressurizationTime = time;
-  }
+    public void setOpenAntisurgeOnShutdown(boolean open) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get maximum depressurization rate.
-   *
-   * @return rate in bar/min
-   */
-  public double getMaximumDepressurizationRate() {
-    return maximumDepressurizationRate;
-  }
+    public double getAntisurgeOpenDelay() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set maximum depressurization rate.
-   *
-   * @param rate rate in bar/min
-   */
-  public void setMaximumDepressurizationRate(double rate) {
-    this.maximumDepressurizationRate = rate;
-  }
+    public void setAntisurgeOpenDelay(double delay) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDepressurizationTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDepressurizationTime(double time) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaximumDepressurizationRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaximumDepressurizationRate(double rate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

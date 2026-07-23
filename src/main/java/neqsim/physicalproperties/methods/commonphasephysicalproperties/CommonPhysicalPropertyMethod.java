@@ -10,23 +10,25 @@ import neqsim.physicalproperties.system.PhysicalProperties;
  * @version $Id: $Id
  */
 public abstract class CommonPhysicalPropertyMethod extends PhysicalPropertyMethod {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  protected PhysicalProperties phase;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for CommonPhysicalPropertyMethod.
-   *
-   * @param phase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
-   */
-  public CommonPhysicalPropertyMethod(PhysicalProperties phase) {
-    super(phase);
-  }
+    protected PhysicalProperties phase;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setPhase(PhysicalProperties phase) {
-    this.phase = phase;
-  }
+    /**
+     * Constructor for CommonPhysicalPropertyMethod.
+     *
+     * @param phase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
+     */
+    public CommonPhysicalPropertyMethod(PhysicalProperties phase) {
+        super(phase);
+    }
+
+    @Override
+    public void setPhase(PhysicalProperties phase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

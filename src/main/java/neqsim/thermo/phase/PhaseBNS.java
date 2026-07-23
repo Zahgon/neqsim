@@ -11,90 +11,64 @@ import neqsim.thermo.mixingrule.MixingRuleTypeInterface;
  * @author esol
  */
 public class PhaseBNS extends PhasePrEos {
-  private static final long serialVersionUID = 1L;
 
-  private final double[] tcs;
-  private final double[] pcs;
-  private final double[] mws;
-  private final double[] acfs;
-  private final double[] omegaA;
-  private final double[] omegaB;
-  private final double[] vshift;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Constructor for PhaseBNS.
-   *
-   * @param tcs an array of double objects
-   * @param pcs an array of double objects
-   * @param mws an array of double objects
-   * @param acfs an array of double objects
-   * @param omegaA an array of double objects
-   * @param omegaB an array of double objects
-   * @param vshift an array of double objects
-   */
-  public PhaseBNS(double[] tcs, double[] pcs, double[] mws, double[] acfs, double[] omegaA, double[] omegaB,
-      double[] vshift) {
-    this.tcs = tcs;
-    this.pcs = pcs;
-    this.mws = mws;
-    this.acfs = acfs;
-    this.omegaA = omegaA;
-    this.omegaB = omegaB;
-    this.vshift = vshift;
-  }
+    private final double[] tcs;
 
-  private static double degRToK(double degR) {
-    return degR * 5.0 / 9.0;
-  }
+    private final double[] pcs;
 
-  /**
-   * setBnsBips.
-   *
-   * @param temperature a double
-   */
-  public void setBnsBips(double temperature) {
-    double tpcHc = tcs[4];
-    int[][] pairs = { { 4, 0 }, { 4, 1 }, { 4, 2 }, { 4, 3 }, { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 2 }, { 1, 3 },
-        { 2, 3 } };
-    double[] consts = { -0.145561, 0.16852, -0.108, -0.0620119, 0.248638, -0.25, -0.247153, -0.204414, 0.0, -0.166253 };
-    double[] slopes = { 0.276572, -0.122378, 0.0605506, 0.0427873, -0.138185, 0.11602, 0.16377, 0.234417, 0.0,
-        0.0788129 };
-    double[] tcsPair = { tpcHc, tpcHc, tpcHc, tpcHc, degRToK(547.416), degRToK(547.416), degRToK(547.416),
-        degRToK(672.12), degRToK(672.12), degRToK(227.16) };
-    EosMixingRulesInterface mix = getMixingRule();
-    for (int k = 0; k < pairs.length; k++) {
-      int i = pairs[k][0];
-      int j = pairs[k][1];
-      mix.setBinaryInteractionParameter(i, j, consts[k]);
-      mix.setBinaryInteractionParameter(j, i, consts[k]);
-      double t1 = slopes[k] * tcsPair[k];
-      mix.setBinaryInteractionParameterT1(i, j, t1);
-      mix.setBinaryInteractionParameterT1(j, i, t1);
-      if (mix instanceof EosMixingRuleHandler) {
-        ((EosMixingRuleHandler) mix).intparamTType[i][j] = 1;
-        ((EosMixingRuleHandler) mix).intparamTType[j][i] = 1;
-      }
+    private final double[] mws;
+
+    private final double[] acfs;
+
+    private final double[] omegaA;
+
+    private final double[] omegaB;
+
+    private final double[] vshift;
+
+    /**
+     * Constructor for PhaseBNS.
+     *
+     * @param tcs an array of double objects
+     * @param pcs an array of double objects
+     * @param mws an array of double objects
+     * @param acfs an array of double objects
+     * @param omegaA an array of double objects
+     * @param omegaB an array of double objects
+     * @param vshift an array of double objects
+     */
+    public PhaseBNS(double[] tcs, double[] pcs, double[] mws, double[] acfs, double[] omegaA, double[] omegaB, double[] vshift) {
+        this.tcs = tcs;
+        this.pcs = pcs;
+        this.mws = mws;
+        this.acfs = acfs;
+        this.omegaA = omegaA;
+        this.omegaB = omegaB;
+        this.vshift = vshift;
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
-    super.addComponent(name, molesInPhase, compNumber);
-    componentArray[compNumber] = new ComponentBNS(name, moles, molesInPhase, compNumber, tcs[compNumber],
-        pcs[compNumber], mws[compNumber], acfs[compNumber], omegaA[compNumber], omegaB[compNumber], vshift[compNumber]);
-  }
+    private static double degRToK(double degR) {
+        return degR * 5.0 / 9.0;
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public PhaseBNS clone() {
-    return (PhaseBNS) super.clone();
-  }
+    public void setBnsBips(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setMixingRule(MixingRuleTypeInterface mr) {
-    super.setMixingRule(mr);
-    setBnsBips(getTemperature());
-  }
+    @Override
+    public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public PhaseBNS clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setMixingRule(MixingRuleTypeInterface mr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

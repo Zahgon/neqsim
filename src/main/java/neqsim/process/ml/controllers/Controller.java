@@ -13,24 +13,22 @@ import java.io.Serializable;
  */
 public interface Controller extends Serializable {
 
-  /**
-   * Compute control action based on observation.
-   *
-   * @param observation normalized observation array
-   * @return action array
-   */
-  double[] computeAction(double[] observation);
+    /**
+     * Compute control action based on observation.
+     *
+     * @param observation normalized observation array
+     * @return action array
+     */
+    double[] computeAction(double[] observation);
 
-  /**
-   * Reset controller state (for stateful controllers like PID).
-   */
-  default void reset() {
-  }
+    default void reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get controller name.
-   *
-   * @return name
-   */
-  String getName();
+    /**
+     * Get controller name.
+     *
+     * @return name
+     */
+    String getName();
 }

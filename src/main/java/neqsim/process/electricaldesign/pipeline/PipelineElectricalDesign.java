@@ -24,194 +24,120 @@ import neqsim.process.equipment.pipeline.PipeBeggsAndBrills;
  * @version 1.0
  */
 public class PipelineElectricalDesign extends ElectricalDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  // === Heat tracing ===
-  private boolean hasHeatTracing = false;
-  private double heatTracingWPerM = 20.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // === Cathodic protection ===
-  private boolean hasCathodicProtection = false;
-  private double cathodicProtectionKW = 2.0;
+    // === Heat tracing ===
+    private boolean hasHeatTracing = false;
 
-  // === Instrumentation ===
-  private double instrumentationKW = 1.0;
+    private double heatTracingWPerM = 20.0;
 
-  private double totalAuxiliaryKW;
+    // === Cathodic protection ===
+    private boolean hasCathodicProtection = false;
 
-  /**
-   * Constructor for PipelineElectricalDesign.
-   *
-   * @param processEquipment the pipeline equipment
-   */
-  public PipelineElectricalDesign(ProcessEquipmentInterface processEquipment) {
-    super(processEquipment);
-  }
+    private double cathodicProtectionKW = 2.0;
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Pipelines have no rotating equipment. Shaft power is zero.
-   * </p>
-   */
-  @Override
-  protected double getProcessShaftPowerKW() {
-    return 0.0;
-  }
+    // === Instrumentation ===
+    private double instrumentationKW = 1.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void readDesignSpecifications() {
-    setRatedVoltageV(400);
-  }
+    private double totalAuxiliaryKW;
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    readDesignSpecifications();
-    calculateAuxiliaryLoads();
-    setShaftPowerKW(0.0);
-    setElectricalInputKW(totalAuxiliaryKW);
-
-    if (totalAuxiliaryKW > 0 && getPowerFactor() > 0) {
-      setApparentPowerKVA(totalAuxiliaryKW / getPowerFactor());
-      setReactivePowerKVAR(getApparentPowerKVA() * Math.sin(Math.acos(getPowerFactor())));
+    /**
+     * Constructor for PipelineElectricalDesign.
+     *
+     * @param processEquipment the pipeline equipment
+     */
+    public PipelineElectricalDesign(ProcessEquipmentInterface processEquipment) {
+        super(processEquipment);
     }
 
-    double current = getFullLoadCurrentA();
-    if (current > 0) {
-      getPowerCable().sizeCable(current, getRatedVoltageV(), getPowerCable().getLengthM(), "Tray", 40.0);
-      getSwitchgear().sizeSwitchgear(current, totalAuxiliaryKW, getRatedVoltageV(), false);
-    }
-  }
-
-  /**
-   * Calculate total auxiliary electrical loads for the pipeline.
-   */
-  private void calculateAuxiliaryLoads() {
-    double heatTracingKW = 0.0;
-    if (hasHeatTracing) {
-      double lengthM = getPipelineLength();
-      heatTracingKW = (heatTracingWPerM * lengthM) / 1000.0;
+    @Override
+    protected double getProcessShaftPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double cpKW = hasCathodicProtection ? cathodicProtectionKW : 0.0;
-    totalAuxiliaryKW = heatTracingKW + cpKW + instrumentationKW;
-  }
-
-  /**
-   * Get the pipeline length in metres from the process equipment.
-   *
-   * @return pipeline length in metres, or 0 if not available
-   */
-  private double getPipelineLength() {
-    if (getProcessEquipment() instanceof AdiabaticPipe) {
-      return ((AdiabaticPipe) getProcessEquipment()).getLength();
+    @Override
+    public void readDesignSpecifications() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (getProcessEquipment() instanceof PipeBeggsAndBrills) {
-      return ((PipeBeggsAndBrills) getProcessEquipment()).getLength();
+
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return 0.0;
-  }
 
-  /**
-   * Get the total auxiliary power in kW.
-   *
-   * @return total auxiliary power in kW
-   */
-  public double getTotalAuxiliaryKW() {
-    return totalAuxiliaryKW;
-  }
+    /**
+     * Calculate total auxiliary electrical loads for the pipeline.
+     */
+    private void calculateAuxiliaryLoads() {
+        double heatTracingKW = 0.0;
+        if (hasHeatTracing) {
+            double lengthM = getPipelineLength();
+            heatTracingKW = (heatTracingWPerM * lengthM) / 1000.0;
+        }
+        double cpKW = hasCathodicProtection ? cathodicProtectionKW : 0.0;
+        totalAuxiliaryKW = heatTracingKW + cpKW + instrumentationKW;
+    }
 
-  /**
-   * Check if heat tracing is enabled.
-   *
-   * @return true if heat tracing is enabled
-   */
-  public boolean isHasHeatTracing() {
-    return hasHeatTracing;
-  }
+    /**
+     * Get the pipeline length in metres from the process equipment.
+     *
+     * @return pipeline length in metres, or 0 if not available
+     */
+    private double getPipelineLength() {
+        if (getProcessEquipment() instanceof AdiabaticPipe) {
+            return ((AdiabaticPipe) getProcessEquipment()).getLength();
+        }
+        if (getProcessEquipment() instanceof PipeBeggsAndBrills) {
+            return ((PipeBeggsAndBrills) getProcessEquipment()).getLength();
+        }
+        return 0.0;
+    }
 
-  /**
-   * Set whether heat tracing is enabled.
-   *
-   * @param hasHeatTracing true to enable heat tracing
-   */
-  public void setHasHeatTracing(boolean hasHeatTracing) {
-    this.hasHeatTracing = hasHeatTracing;
-  }
+    public double getTotalAuxiliaryKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get heat tracing power in watts per metre.
-   *
-   * @return heat tracing power in W/m
-   */
-  public double getHeatTracingWPerM() {
-    return heatTracingWPerM;
-  }
+    public boolean isHasHeatTracing() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set heat tracing power in watts per metre.
-   *
-   * @param heatTracingWPerM heat tracing power in W/m (typical range: 10-40)
-   */
-  public void setHeatTracingWPerM(double heatTracingWPerM) {
-    this.heatTracingWPerM = heatTracingWPerM;
-  }
+    public void setHasHeatTracing(boolean hasHeatTracing) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if cathodic protection is enabled.
-   *
-   * @return true if cathodic protection is enabled
-   */
-  public boolean isHasCathodicProtection() {
-    return hasCathodicProtection;
-  }
+    public double getHeatTracingWPerM() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether cathodic protection is enabled.
-   *
-   * @param hasCathodicProtection true to enable cathodic protection
-   */
-  public void setHasCathodicProtection(boolean hasCathodicProtection) {
-    this.hasCathodicProtection = hasCathodicProtection;
-  }
+    public void setHeatTracingWPerM(double heatTracingWPerM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get cathodic protection system power in kW.
-   *
-   * @return cathodic protection power in kW
-   */
-  public double getCathodicProtectionKW() {
-    return cathodicProtectionKW;
-  }
+    public boolean isHasCathodicProtection() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set cathodic protection system power in kW.
-   *
-   * @param cathodicProtectionKW cathodic protection power in kW (typical range: 0.5-5)
-   */
-  public void setCathodicProtectionKW(double cathodicProtectionKW) {
-    this.cathodicProtectionKW = cathodicProtectionKW;
-  }
+    public void setHasCathodicProtection(boolean hasCathodicProtection) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get instrumentation power in kW.
-   *
-   * @return instrumentation power in kW
-   */
-  public double getInstrumentationKW() {
-    return instrumentationKW;
-  }
+    public double getCathodicProtectionKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set instrumentation power in kW.
-   *
-   * @param instrumentationKW instrumentation power in kW
-   */
-  public void setInstrumentationKW(double instrumentationKW) {
-    this.instrumentationKW = instrumentationKW;
-  }
+    public void setCathodicProtectionKW(double cathodicProtectionKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInstrumentationKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInstrumentationKW(double instrumentationKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -24,226 +24,118 @@ import neqsim.process.util.monitor.ScenarioKPI;
  * @version 1.0
  */
 public class ScenarioExecutionSummary {
-  private final String scenarioName;
-  private ProcessSafetyScenario scenario;
-  private final List<String> errors = new ArrayList<>();
-  private final List<String> warnings = new ArrayList<>();
-  private final Map<String, LogicResult> logicResults = new HashMap<>();
-  private long executionTimeMs;
-  private boolean successful = true;
-  private ScenarioKPI kpi;
 
-  /**
-   * Creates a new scenario execution summary.
-   *
-   * @param scenarioName name of the scenario
-   */
-  public ScenarioExecutionSummary(String scenarioName) {
-    this.scenarioName = scenarioName;
-  }
+    private final String scenarioName;
 
-  /**
-   * Gets the scenario name.
-   *
-   * @return scenario name
-   */
-  public String getScenarioName() {
-    return scenarioName;
-  }
+    private ProcessSafetyScenario scenario;
 
-  /**
-   * Sets the scenario configuration.
-   *
-   * @param scenario scenario configuration
-   */
-  public void setScenario(ProcessSafetyScenario scenario) {
-    this.scenario = scenario;
-  }
+    private final List<String> errors = new ArrayList<>();
 
-  /**
-   * Gets the scenario configuration.
-   *
-   * @return scenario configuration
-   */
-  public ProcessSafetyScenario getScenario() {
-    return scenario;
-  }
+    private final List<String> warnings = new ArrayList<>();
 
-  /**
-   * Adds an error message.
-   *
-   * @param error error description
-   */
-  public void addError(String error) {
-    errors.add(error);
-    successful = false;
-  }
+    private final Map<String, LogicResult> logicResults = new HashMap<>();
 
-  /**
-   * Adds a warning message.
-   *
-   * @param warning warning description
-   */
-  public void addWarning(String warning) {
-    warnings.add(warning);
-  }
+    private long executionTimeMs;
 
-  /**
-   * Gets all error messages.
-   *
-   * @return list of errors
-   */
-  public List<String> getErrors() {
-    return new ArrayList<>(errors);
-  }
+    private boolean successful = true;
 
-  /**
-   * Gets all warning messages.
-   *
-   * @return list of warnings
-   */
-  public List<String> getWarnings() {
-    return new ArrayList<>(warnings);
-  }
-
-  /**
-   * Adds a logic execution result.
-   *
-   * @param logicName name of the logic sequence
-   * @param finalState final state of the logic
-   * @param statusDescription detailed status description
-   */
-  public void addLogicResult(String logicName, LogicState finalState, String statusDescription) {
-    logicResults.put(logicName, new LogicResult(finalState, statusDescription));
-  }
-
-  /**
-   * Gets logic execution results.
-   *
-   * @return map of logic name to result
-   */
-  public Map<String, LogicResult> getLogicResults() {
-    return new HashMap<>(logicResults);
-  }
-
-  /**
-   * Sets the execution time.
-   *
-   * @param executionTimeMs execution time in milliseconds
-   */
-  public void setExecutionTime(long executionTimeMs) {
-    this.executionTimeMs = executionTimeMs;
-  }
-
-  /**
-   * Gets the execution time.
-   *
-   * @return execution time in milliseconds
-   */
-  public long getExecutionTime() {
-    return executionTimeMs;
-  }
-
-  /**
-   * Checks if the scenario executed successfully.
-   *
-   * @return true if successful (no errors)
-   */
-  public boolean isSuccessful() {
-    return successful;
-  }
-
-  /**
-   * Sets the KPI metrics for this scenario.
-   *
-   * @param kpi scenario KPI metrics
-   */
-  public void setKPI(ScenarioKPI kpi) {
-    this.kpi = kpi;
-  }
-
-  /**
-   * Gets the KPI metrics for this scenario.
-   *
-   * @return scenario KPI metrics
-   */
-  public ScenarioKPI getKPI() {
-    return kpi;
-  }
-
-  /**
-   * Prints detailed scenario results to console.
-   *
-   * <p>
-   * This is a convenience method for consistent result formatting. It displays:
-   * <ul>
-   * <li>Overall status (success or completed with issues)</li>
-   * <li>All errors (if any)</li>
-   * <li>All warnings (if any)</li>
-   * <li>Logic execution results</li>
-   * </ul>
-   */
-  public void printResults() {
-    System.out.println("\n--- SCENARIO RESULTS ---");
-    System.out.println("Status: " + (isSuccessful() ? "SUCCESS" : "COMPLETED WITH ISSUES"));
-
-    if (!errors.isEmpty()) {
-      System.out.println("Errors:");
-      for (String error : errors) {
-        System.out.println("  - " + error);
-      }
-    }
-
-    if (!warnings.isEmpty()) {
-      System.out.println("Warnings:");
-      for (String warning : warnings) {
-        System.out.println("  - " + warning);
-      }
-    }
-
-    System.out.println("Logic Results:");
-    for (Map.Entry<String, LogicResult> entry : logicResults.entrySet()) {
-      LogicResult result = entry.getValue();
-      System.out
-          .println("  " + entry.getKey() + ": " + result.getFinalState() + " (" + result.getStatusDescription() + ")");
-    }
-    System.out.println();
-  }
-
-  /**
-   * Result of a logic sequence execution.
-   */
-  public static class LogicResult {
-    private final LogicState finalState;
-    private final String statusDescription;
+    private ScenarioKPI kpi;
 
     /**
-     * Creates a logic result.
+     * Creates a new scenario execution summary.
      *
-     * @param finalState final state of the logic
-     * @param statusDescription status description
+     * @param scenarioName name of the scenario
      */
-    public LogicResult(LogicState finalState, String statusDescription) {
-      this.finalState = finalState;
-      this.statusDescription = statusDescription;
+    public ScenarioExecutionSummary(String scenarioName) {
+        this.scenarioName = scenarioName;
+    }
+
+    public String getScenarioName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setScenario(ProcessSafetyScenario scenario) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessSafetyScenario getScenario() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addError(String error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addWarning(String warning) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getErrors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addLogicResult(String logicName, LogicState finalState, String statusDescription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, LogicResult> getLogicResults() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setExecutionTime(long executionTimeMs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public long getExecutionTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSuccessful() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setKPI(ScenarioKPI kpi) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ScenarioKPI getKPI() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void printResults() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets the final state.
-     *
-     * @return final logic state
+     * Result of a logic sequence execution.
      */
-    public LogicState getFinalState() {
-      return finalState;
-    }
+    public static class LogicResult {
 
-    /**
-     * Gets the status description.
-     *
-     * @return status description
-     */
-    public String getStatusDescription() {
-      return statusDescription;
+        private final LogicState finalState;
+
+        private final String statusDescription;
+
+        /**
+         * Creates a logic result.
+         *
+         * @param finalState final state of the logic
+         * @param statusDescription status description
+         */
+        public LogicResult(LogicState finalState, String statusDescription) {
+            this.finalState = finalState;
+            this.statusDescription = statusDescription;
+        }
+
+        public LogicState getFinalState() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getStatusDescription() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

@@ -9,38 +9,31 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version $Id: $Id
  */
 public abstract class StreamMeasurementDeviceBaseClass extends MeasurementDeviceBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  protected StreamInterface stream = null;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for MeasurementDeviceBaseClass.
-   *
-   * @param name Name of the object
-   * @param unit Engineering unit of the measurement
-   * @param stream Streaminterface object to measure from
-   */
-  public StreamMeasurementDeviceBaseClass(String name, String unit, StreamInterface stream) {
-    super(name, unit);
-    setStream(stream);
-  }
+    protected StreamInterface stream = null;
 
-  /**
-   * Getter for property <code>stream</code>.
-   *
-   * @return StreamInterface object.
-   */
-  public StreamInterface getStream() {
-    return this.stream;
-  }
+    /**
+     * Constructor for MeasurementDeviceBaseClass.
+     *
+     * @param name Name of the object
+     * @param unit Engineering unit of the measurement
+     * @param stream Streaminterface object to measure from
+     */
+    public StreamMeasurementDeviceBaseClass(String name, String unit, StreamInterface stream) {
+        super(name, unit);
+        setStream(stream);
+    }
 
-  /**
-   * Setter for property <code>stream</code>.
-   *
-   * @param stream Stream to set.
-   */
-  public void setStream(StreamInterface stream) {
-    this.stream = stream;
-  }
+    public StreamInterface getStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStream(StreamInterface stream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

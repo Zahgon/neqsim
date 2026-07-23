@@ -21,70 +21,60 @@ import org.apache.logging.log4j.Logger;
  * @version 1.0
  */
 public class InletCyclones extends PrimarySeparation {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(InletCyclones.class);
 
-  /** Number of cyclone tubes in the inlet cluster. */
-  private int numberOfCyclones = 4;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** Individual cyclone tube diameter [m]. */
-  private double cycloneDiameter = 0.10;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(InletCyclones.class);
 
-  /**
-   * Constructs an InletCyclones device with default parameters.
-   */
-  public InletCyclones() {
-    super();
-    setMaxInletMomentum(8000.0);
-    setBulkSeparationEfficiency(0.95);
-  }
+    /**
+     * Number of cyclone tubes in the inlet cluster.
+     */
+    private int numberOfCyclones = 4;
 
-  /**
-   * Constructs an InletCyclones device with a name.
-   *
-   * @param name the name of this inlet cyclone device
-   */
-  public InletCyclones(String name) {
-    super(name);
-    setMaxInletMomentum(8000.0);
-    setBulkSeparationEfficiency(0.95);
-  }
+    /**
+     * Individual cyclone tube diameter [m].
+     */
+    private double cycloneDiameter = 0.10;
 
-  /**
-   * Gets the number of cyclone tubes.
-   *
-   * @return number of cyclone tubes
-   */
-  public int getNumberOfCyclones() {
-    return numberOfCyclones;
-  }
+    /**
+     * Constructs an InletCyclones device with default parameters.
+     */
+    public InletCyclones() {
+        super();
+        setMaxInletMomentum(8000.0);
+        setBulkSeparationEfficiency(0.95);
+    }
 
-  /**
-   * Sets the number of cyclone tubes.
-   *
-   * @param numberOfCyclones number of cyclone tubes
-   */
-  public void setNumberOfCyclones(int numberOfCyclones) {
-    this.numberOfCyclones = numberOfCyclones;
-  }
+    /**
+     * Constructs an InletCyclones device with a name.
+     *
+     * @param name the name of this inlet cyclone device
+     */
+    public InletCyclones(String name) {
+        super(name);
+        setMaxInletMomentum(8000.0);
+        setBulkSeparationEfficiency(0.95);
+    }
 
-  /**
-   * Gets the individual cyclone tube diameter.
-   *
-   * @return cyclone diameter [m]
-   */
-  public double getCycloneDiameter() {
-    return cycloneDiameter;
-  }
+    public int getNumberOfCyclones() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the individual cyclone tube diameter.
-   *
-   * @param cycloneDiameter cyclone diameter [m]
-   */
-  public void setCycloneDiameter(double cycloneDiameter) {
-    this.cycloneDiameter = cycloneDiameter;
-  }
+    public void setNumberOfCyclones(int numberOfCyclones) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCycloneDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCycloneDiameter(double cycloneDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

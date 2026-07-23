@@ -30,315 +30,198 @@ import java.util.List;
  * @version 1.0
  */
 public class EsdResponseTimeSimulator implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /** A single timed contribution to the ESD response time. */
-  public static class Contribution implements Serializable {
-    private static final long serialVersionUID = 1L;
-    private final String name;
-    private final Stage stage;
-    private final double timeS;
-
-    /**
-     * Create a response-time contribution.
-     *
-     * @param name descriptive name (e.g. "PT-1001 detection")
-     * @param stage the ESD loop stage this contribution belongs to
-     * @param timeS the time consumed by this contribution in s
-     */
-    public Contribution(String name, Stage stage, double timeS) {
-      if (name == null || stage == null) {
-        throw new IllegalArgumentException("name and stage must not be null");
-      }
-      if (timeS < 0.0) {
-        throw new IllegalArgumentException("contribution time must be non-negative");
-      }
-      this.name = name;
-      this.stage = stage;
-      this.timeS = timeS;
-    }
-
-    /**
-     * Contribution name.
-     *
-     * @return name
-     */
-    public String getName() {
-      return name;
-    }
-
-    /**
-     * Loop stage.
-     *
-     * @return stage
-     */
-    public Stage getStage() {
-      return stage;
-    }
-
-    /**
-     * Time consumed in seconds.
-     *
-     * @return time in s
-     */
-    public double getTimeS() {
-      return timeS;
-    }
-  }
-
-  /** ESD loop stages, in execution order. */
-  public enum Stage {
-    /** Process sensing / transmitter response. */
-    DETECTION,
-    /** Logic solver scan, voting and de-bounce. */
-    LOGIC,
-    /** Final-element command, solenoid de-energise and valve stroke. */
-    FINAL_ELEMENT
-  }
-
-  private final List<Contribution> contributions = new ArrayList<Contribution>();
-  private double allowableResponseTimeS = Double.NaN;
-  private String sifTag = "ESD-SIF";
-
-  /**
-   * Set the SIF tag/identifier for reporting.
-   *
-   * @param tag the SIF identifier
-   * @return this simulator for chaining
-   */
-  public EsdResponseTimeSimulator setSifTag(String tag) {
-    if (tag != null) {
-      this.sifTag = tag;
-    }
-    return this;
-  }
-
-  /**
-   * Add a detection (sensor/transmitter) delay contribution.
-   *
-   * @param name descriptive name
-   * @param timeS detection delay in s
-   * @return this simulator for chaining
-   */
-  public EsdResponseTimeSimulator addDetection(String name, double timeS) {
-    contributions.add(new Contribution(name, Stage.DETECTION, timeS));
-    return this;
-  }
-
-  /**
-   * Add a logic-solver delay contribution (scan time, voting, de-bounce).
-   *
-   * @param name descriptive name
-   * @param timeS logic delay in s
-   * @return this simulator for chaining
-   */
-  public EsdResponseTimeSimulator addLogic(String name, double timeS) {
-    contributions.add(new Contribution(name, Stage.LOGIC, timeS));
-    return this;
-  }
-
-  /**
-   * Add a final-element contribution (solenoid de-energise plus valve stroke/close time).
-   *
-   * @param name descriptive name (e.g. valve tag)
-   * @param solenoidDelayS solenoid de-energise delay in s
-   * @param valveStrokeS valve close/stroke time in s
-   * @return this simulator for chaining
-   */
-  public EsdResponseTimeSimulator addValve(String name, double solenoidDelayS, double valveStrokeS) {
-    contributions.add(new Contribution(name, Stage.FINAL_ELEMENT, solenoidDelayS + valveStrokeS));
-    return this;
-  }
-
-  /**
-   * Add an arbitrary contribution.
-   *
-   * @param contribution the contribution to add
-   * @return this simulator for chaining
-   */
-  public EsdResponseTimeSimulator add(Contribution contribution) {
-    if (contribution == null) {
-      throw new IllegalArgumentException("contribution must not be null");
-    }
-    contributions.add(contribution);
-    return this;
-  }
-
-  /**
-   * Set the allowable end-to-end response-time budget (e.g. from NOG 070 ESD valve closure target or API 521 isolation
-   * requirement).
-   *
-   * @param timeS allowable response time in s
-   * @return this simulator for chaining
-   */
-  public EsdResponseTimeSimulator setAllowableResponseTimeS(double timeS) {
-    this.allowableResponseTimeS = timeS;
-    return this;
-  }
-
-  /**
-   * Evaluate the cumulative response time and acceptance against the budget.
-   *
-   * @return the response-time result
-   */
-  public EsdResponseTimeResult evaluate() {
-    if (contributions.isEmpty()) {
-      throw new IllegalStateException("no response-time contributions added");
-    }
-    double detection = stageTotal(Stage.DETECTION);
-    double logic = stageTotal(Stage.LOGIC);
-    double finalElement = stageTotal(Stage.FINAL_ELEMENT);
-    double total = detection + logic + finalElement;
-    boolean withinBudget = Double.isNaN(allowableResponseTimeS) || total <= allowableResponseTimeS;
-    double margin = Double.isNaN(allowableResponseTimeS) ? Double.NaN : allowableResponseTimeS - total;
-    return new EsdResponseTimeResult(sifTag, new ArrayList<Contribution>(contributions), detection, logic, finalElement,
-        total, allowableResponseTimeS, margin, withinBudget);
-  }
-
-  /**
-   * Sum the contributions belonging to a stage.
-   *
-   * @param stage the stage to total
-   * @return total time for the stage in s
-   */
-  private double stageTotal(Stage stage) {
-    double sum = 0.0;
-    for (Contribution c : contributions) {
-      if (c.getStage() == stage) {
-        sum += c.getTimeS();
-      }
-    }
-    return sum;
-  }
-
-  /**
-   * Immutable result of an ESD response-time evaluation.
-   */
-  public static class EsdResponseTimeResult implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private final String sifTag;
-    private final List<Contribution> contributions;
-    private final double detectionTimeS;
-    private final double logicTimeS;
-    private final double finalElementTimeS;
-    private final double totalResponseTimeS;
-    private final double allowableResponseTimeS;
-    private final double marginS;
-    private final boolean withinBudget;
+    /**
+     * A single timed contribution to the ESD response time.
+     */
+    public static class Contribution implements Serializable {
 
-    EsdResponseTimeResult(String sifTag, List<Contribution> contributions, double detectionTimeS, double logicTimeS,
-        double finalElementTimeS, double totalResponseTimeS, double allowableResponseTimeS, double marginS,
-        boolean withinBudget) {
-      this.sifTag = sifTag;
-      this.contributions = contributions;
-      this.detectionTimeS = detectionTimeS;
-      this.logicTimeS = logicTimeS;
-      this.finalElementTimeS = finalElementTimeS;
-      this.totalResponseTimeS = totalResponseTimeS;
-      this.allowableResponseTimeS = allowableResponseTimeS;
-      this.marginS = marginS;
-      this.withinBudget = withinBudget;
+        private static final long serialVersionUID = 1L;
+
+        private final String name;
+
+        private final Stage stage;
+
+        private final double timeS;
+
+        /**
+         * Create a response-time contribution.
+         *
+         * @param name descriptive name (e.g. "PT-1001 detection")
+         * @param stage the ESD loop stage this contribution belongs to
+         * @param timeS the time consumed by this contribution in s
+         */
+        public Contribution(String name, Stage stage, double timeS) {
+            if (name == null || stage == null) {
+                throw new IllegalArgumentException("name and stage must not be null");
+            }
+            if (timeS < 0.0) {
+                throw new IllegalArgumentException("contribution time must be non-negative");
+            }
+            this.name = name;
+            this.stage = stage;
+            this.timeS = timeS;
+        }
+
+        public String getName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Stage getStage() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTimeS() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * SIF tag/identifier.
-     *
-     * @return SIF tag
+     * ESD loop stages, in execution order.
      */
-    public String getSifTag() {
-      return sifTag;
+    public enum Stage {
+
+        /**
+         * Process sensing / transmitter response.
+         */
+        DETECTION,
+        /**
+         * Logic solver scan, voting and de-bounce.
+         */
+        LOGIC,
+        /**
+         * Final-element command, solenoid de-energise and valve stroke.
+         */
+        FINAL_ELEMENT
+    }
+
+    private final List<Contribution> contributions = new ArrayList<Contribution>();
+
+    private double allowableResponseTimeS = Double.NaN;
+
+    private String sifTag = "ESD-SIF";
+
+    public EsdResponseTimeSimulator setSifTag(String tag) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EsdResponseTimeSimulator addDetection(String name, double timeS) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EsdResponseTimeSimulator addLogic(String name, double timeS) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EsdResponseTimeSimulator addValve(String name, double solenoidDelayS, double valveStrokeS) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EsdResponseTimeSimulator add(Contribution contribution) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EsdResponseTimeSimulator setAllowableResponseTimeS(double timeS) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EsdResponseTimeResult evaluate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * The list of contributions.
+     * Sum the contributions belonging to a stage.
      *
-     * @return contributions
+     * @param stage the stage to total
+     * @return total time for the stage in s
      */
-    public List<Contribution> getContributions() {
-      return contributions;
+    private double stageTotal(Stage stage) {
+        double sum = 0.0;
+        for (Contribution c : contributions) {
+            if (c.getStage() == stage) {
+                sum += c.getTimeS();
+            }
+        }
+        return sum;
     }
 
     /**
-     * Total detection-stage time in s.
-     *
-     * @return detection time
+     * Immutable result of an ESD response-time evaluation.
      */
-    public double getDetectionTimeS() {
-      return detectionTimeS;
-    }
+    public static class EsdResponseTimeResult implements Serializable {
 
-    /**
-     * Total logic-stage time in s.
-     *
-     * @return logic time
-     */
-    public double getLogicTimeS() {
-      return logicTimeS;
-    }
+        private static final long serialVersionUID = 1L;
 
-    /**
-     * Total final-element-stage time in s.
-     *
-     * @return final-element time
-     */
-    public double getFinalElementTimeS() {
-      return finalElementTimeS;
-    }
+        private final String sifTag;
 
-    /**
-     * End-to-end response time in s.
-     *
-     * @return total response time
-     */
-    public double getTotalResponseTimeS() {
-      return totalResponseTimeS;
-    }
+        private final List<Contribution> contributions;
 
-    /**
-     * Allowable response-time budget in s (NaN if not set).
-     *
-     * @return allowable response time
-     */
-    public double getAllowableResponseTimeS() {
-      return allowableResponseTimeS;
-    }
+        private final double detectionTimeS;
 
-    /**
-     * Margin to the budget in s (allowable minus total; NaN if no budget set).
-     *
-     * @return margin in s
-     */
-    public double getMarginS() {
-      return marginS;
-    }
+        private final double logicTimeS;
 
-    /**
-     * Whether the total response time is within the allowable budget.
-     *
-     * @return true if within budget or no budget set
-     */
-    public boolean isWithinBudget() {
-      return withinBudget;
-    }
+        private final double finalElementTimeS;
 
-    /**
-     * Build a brief human-readable summary.
-     *
-     * @return summary string
-     */
-    public String summary() {
-      StringBuilder sb = new StringBuilder();
-      sb.append("ESD response time (NOG 070 / IEC 61511) - ").append(sifTag).append(":\n");
-      sb.append(String.format("  Detection      : %.2f s%n", detectionTimeS));
-      sb.append(String.format("  Logic solver   : %.2f s%n", logicTimeS));
-      sb.append(String.format("  Final element  : %.2f s%n", finalElementTimeS));
-      sb.append(String.format("  TOTAL          : %.2f s%n", totalResponseTimeS));
-      if (!Double.isNaN(allowableResponseTimeS)) {
-        sb.append(String.format("  Allowable      : %.2f s (margin %.2f s) -> %s%n", allowableResponseTimeS, marginS,
-            withinBudget ? "OK" : "EXCEEDED"));
-      }
-      return sb.toString();
+        private final double totalResponseTimeS;
+
+        private final double allowableResponseTimeS;
+
+        private final double marginS;
+
+        private final boolean withinBudget;
+
+        EsdResponseTimeResult(String sifTag, List<Contribution> contributions, double detectionTimeS, double logicTimeS, double finalElementTimeS, double totalResponseTimeS, double allowableResponseTimeS, double marginS, boolean withinBudget) {
+            this.sifTag = sifTag;
+            this.contributions = contributions;
+            this.detectionTimeS = detectionTimeS;
+            this.logicTimeS = logicTimeS;
+            this.finalElementTimeS = finalElementTimeS;
+            this.totalResponseTimeS = totalResponseTimeS;
+            this.allowableResponseTimeS = allowableResponseTimeS;
+            this.marginS = marginS;
+            this.withinBudget = withinBudget;
+        }
+
+        public String getSifTag() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public List<Contribution> getContributions() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getDetectionTimeS() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getLogicTimeS() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getFinalElementTimeS() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTotalResponseTimeS() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getAllowableResponseTimeS() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getMarginS() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public boolean isWithinBudget() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String summary() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

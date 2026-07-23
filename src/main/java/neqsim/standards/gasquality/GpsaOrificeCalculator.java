@@ -25,225 +25,157 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class GpsaOrificeCalculator implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1L;
 
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(GpsaOrificeCalculator.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1L;
 
-  /** Metered fluid service category. */
-  public enum FluidService {
-    /** Incompressible liquid or NGL (Y = 1). */
-    LIQUID,
-    /** Compressible steam or vapour (Y from isentropic exponent). */
-    STEAM
-  }
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(GpsaOrificeCalculator.class);
 
-  /** Orifice bore diameter in meters. */
-  private double orificeDiameter = 0.0508;
+    /**
+     * Metered fluid service category.
+     */
+    public enum FluidService {
 
-  /** Pipe internal diameter in meters. */
-  private double pipeDiameter = 0.1023;
-
-  /** Differential pressure across the orifice in Pa. */
-  private double differentialPressure = 25000.0;
-
-  /** Upstream static pressure in Pa absolute. */
-  private double upstreamPressure = 1.0e6;
-
-  /** Upstream fluid density in kg/m3. */
-  private double upstreamDensity = 800.0;
-
-  /** Discharge coefficient. */
-  private double dischargeCoefficient = 0.61;
-
-  /** Isentropic exponent (only used for steam/vapour expansion factor). */
-  private double isentropicExponent = 1.3;
-
-  /** Fluid service. */
-  private FluidService fluidService = FluidService.LIQUID;
-
-  // ====================== Results ======================
-  private double betaRatio = 0.0;
-  private double velocityOfApproachFactor = 0.0;
-  private double expansionFactor = 1.0;
-  private double massFlowRate = 0.0;
-  private double volumetricFlowRate = 0.0;
-
-  /**
-   * Default constructor for GpsaOrificeCalculator.
-   */
-  public GpsaOrificeCalculator() {
-  }
-
-  /**
-   * Sets the orifice and pipe geometry.
-   *
-   * @param orificeDiameterM orifice bore diameter in meters (must be &gt; 0)
-   * @param pipeDiameterM pipe internal diameter in meters (must be &gt; orifice diameter)
-   */
-  public void setGeometry(double orificeDiameterM, double pipeDiameterM) {
-    this.orificeDiameter = orificeDiameterM;
-    this.pipeDiameter = pipeDiameterM;
-  }
-
-  /**
-   * Sets the flowing conditions.
-   *
-   * @param differentialPressurePa differential pressure across the orifice in Pa (must be &ge; 0)
-   * @param upstreamPressurePa upstream static pressure in Pa absolute (must be &gt; 0)
-   * @param upstreamDensityKgM3 upstream density in kg/m3 (must be &gt; 0)
-   */
-  public void setFlowConditions(double differentialPressurePa, double upstreamPressurePa, double upstreamDensityKgM3) {
-    this.differentialPressure = differentialPressurePa;
-    this.upstreamPressure = upstreamPressurePa;
-    this.upstreamDensity = upstreamDensityKgM3;
-  }
-
-  /**
-   * Sets the fluid service and isentropic exponent.
-   *
-   * @param service the fluid service (LIQUID or STEAM, must not be null)
-   * @param isentropicExp isentropic exponent (used only for STEAM, must be &gt; 1)
-   */
-  public void setFluidService(FluidService service, double isentropicExp) {
-    this.fluidService = service;
-    this.isentropicExponent = isentropicExp;
-  }
-
-  /**
-   * Sets the discharge coefficient.
-   *
-   * @param cd discharge coefficient (typically 0.6-0.62, must be &gt; 0)
-   */
-  public void setDischargeCoefficient(double cd) {
-    this.dischargeCoefficient = cd;
-  }
-
-  /**
-   * Computes the expansion factor Y. For liquids Y = 1; for steam/vapour the ISO 5167 compressible-flow expansion
-   * factor is used.
-   *
-   * @return expansion factor (dimensionless)
-   */
-  private double computeExpansionFactor() {
-    if (fluidService == FluidService.LIQUID) {
-      return 1.0;
+        /**
+         * Incompressible liquid or NGL (Y = 1).
+         */
+        LIQUID,
+        /**
+         * Compressible steam or vapour (Y from isentropic exponent).
+         */
+        STEAM
     }
-    double pressureRatio = (upstreamPressure - differentialPressure) / upstreamPressure;
-    if (pressureRatio < 0.0) {
-      pressureRatio = 0.0;
+
+    /**
+     * Orifice bore diameter in meters.
+     */
+    private double orificeDiameter = 0.0508;
+
+    /**
+     * Pipe internal diameter in meters.
+     */
+    private double pipeDiameter = 0.1023;
+
+    /**
+     * Differential pressure across the orifice in Pa.
+     */
+    private double differentialPressure = 25000.0;
+
+    /**
+     * Upstream static pressure in Pa absolute.
+     */
+    private double upstreamPressure = 1.0e6;
+
+    /**
+     * Upstream fluid density in kg/m3.
+     */
+    private double upstreamDensity = 800.0;
+
+    /**
+     * Discharge coefficient.
+     */
+    private double dischargeCoefficient = 0.61;
+
+    /**
+     * Isentropic exponent (only used for steam/vapour expansion factor).
+     */
+    private double isentropicExponent = 1.3;
+
+    /**
+     * Fluid service.
+     */
+    private FluidService fluidService = FluidService.LIQUID;
+
+    // ====================== Results ======================
+    private double betaRatio = 0.0;
+
+    private double velocityOfApproachFactor = 0.0;
+
+    private double expansionFactor = 1.0;
+
+    private double massFlowRate = 0.0;
+
+    private double volumetricFlowRate = 0.0;
+
+    /**
+     * Default constructor for GpsaOrificeCalculator.
+     */
+    public GpsaOrificeCalculator() {
     }
-    double beta4 = Math.pow(betaRatio, 4);
-    double term = (isentropicExponent / (isentropicExponent - 1.0)) * Math.pow(pressureRatio, 2.0 / isentropicExponent)
-        * (1.0 - Math.pow(pressureRatio, (isentropicExponent - 1.0) / isentropicExponent)) / (1.0 - pressureRatio);
-    double y = Math.sqrt(term * (1.0 - beta4) / (1.0 - beta4 * Math.pow(pressureRatio, 2.0 / isentropicExponent)));
-    if (Double.isNaN(y) || y <= 0.0) {
-      y = 1.0;
+
+    public void setGeometry(double orificeDiameterM, double pipeDiameterM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return y;
-  }
 
-  /**
-   * Runs the orifice mass and volumetric flow calculation.
-   */
-  public void calcFlow() {
-    betaRatio = orificeDiameter / pipeDiameter;
-    velocityOfApproachFactor = 1.0 / Math.sqrt(1.0 - Math.pow(betaRatio, 4));
-    expansionFactor = computeExpansionFactor();
-
-    double orificeArea = Math.PI / 4.0 * orificeDiameter * orificeDiameter;
-    massFlowRate = dischargeCoefficient * velocityOfApproachFactor * expansionFactor * orificeArea
-        * Math.sqrt(2.0 * differentialPressure * upstreamDensity);
-    volumetricFlowRate = upstreamDensity > 0.0 ? massFlowRate / upstreamDensity : 0.0;
-
-    logger.debug("GPSA orifice ({}): beta={}, Y={}, W={} kg/s", fluidService, betaRatio, expansionFactor, massFlowRate);
-  }
-
-  /**
-   * Sizes the orifice bore required to produce a target mass flow at the configured conditions. Updates the orifice
-   * diameter and re-runs the flow calculation.
-   *
-   * @param targetMassFlowKgS target mass flow rate in kg/s (must be &gt; 0)
-   * @return the required orifice bore diameter in meters
-   */
-  public double sizeOrificeForFlow(double targetMassFlowKgS) {
-    // Iterate because beta (and Y) depend on the bore.
-    double bore = 0.5 * pipeDiameter;
-    for (int i = 0; i < 50; i++) {
-      orificeDiameter = bore;
-      calcFlow();
-      if (massFlowRate <= 0.0) {
-        break;
-      }
-      double ratio = targetMassFlowKgS / massFlowRate;
-      // mass flow scales ~ with bore^2; adjust bore by sqrt(ratio).
-      double newBore = bore * Math.sqrt(ratio);
-      if (newBore > 0.98 * pipeDiameter) {
-        newBore = 0.98 * pipeDiameter;
-      }
-      if (Math.abs(newBore - bore) < 1e-7) {
-        bore = newBore;
-        break;
-      }
-      bore = newBore;
+    public void setFlowConditions(double differentialPressurePa, double upstreamPressurePa, double upstreamDensityKgM3) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    orificeDiameter = bore;
-    calcFlow();
-    return orificeDiameter;
-  }
 
-  /**
-   * Returns the calculated mass flow rate.
-   *
-   * @return mass flow rate in kg/s
-   */
-  public double getMassFlowRate() {
-    return massFlowRate;
-  }
+    public void setFluidService(FluidService service, double isentropicExp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the calculated volumetric flow rate at flowing conditions.
-   *
-   * @return volumetric flow rate in m3/s
-   */
-  public double getVolumetricFlowRate() {
-    return volumetricFlowRate;
-  }
+    public void setDischargeCoefficient(double cd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the beta ratio (d/D).
-   *
-   * @return beta ratio (dimensionless)
-   */
-  public double getBetaRatio() {
-    return betaRatio;
-  }
+    /**
+     * Computes the expansion factor Y. For liquids Y = 1; for steam/vapour the ISO 5167 compressible-flow expansion
+     * factor is used.
+     *
+     * @return expansion factor (dimensionless)
+     */
+    private double computeExpansionFactor() {
+        if (fluidService == FluidService.LIQUID) {
+            return 1.0;
+        }
+        double pressureRatio = (upstreamPressure - differentialPressure) / upstreamPressure;
+        if (pressureRatio < 0.0) {
+            pressureRatio = 0.0;
+        }
+        double beta4 = Math.pow(betaRatio, 4);
+        double term = (isentropicExponent / (isentropicExponent - 1.0)) * Math.pow(pressureRatio, 2.0 / isentropicExponent) * (1.0 - Math.pow(pressureRatio, (isentropicExponent - 1.0) / isentropicExponent)) / (1.0 - pressureRatio);
+        double y = Math.sqrt(term * (1.0 - beta4) / (1.0 - beta4 * Math.pow(pressureRatio, 2.0 / isentropicExponent)));
+        if (Double.isNaN(y) || y <= 0.0) {
+            y = 1.0;
+        }
+        return y;
+    }
 
-  /**
-   * Returns the expansion factor used in the calculation.
-   *
-   * @return expansion factor (dimensionless)
-   */
-  public double getExpansionFactor() {
-    return expansionFactor;
-  }
+    public void calcFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the orifice bore diameter (may have been updated by {@link #sizeOrificeForFlow(double)}).
-   *
-   * @return orifice bore diameter in meters
-   */
-  public double getOrificeDiameter() {
-    return orificeDiameter;
-  }
+    public double sizeOrificeForFlow(double targetMassFlowKgS) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serializes the calculation results to a pretty-printed JSON string.
-   *
-   * @return JSON representation of the results
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public double getMassFlowRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getVolumetricFlowRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBetaRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getExpansionFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOrificeDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

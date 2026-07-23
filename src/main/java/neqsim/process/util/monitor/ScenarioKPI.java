@@ -12,314 +12,278 @@ package neqsim.process.util.monitor;
  * @version 1.0
  */
 public class ScenarioKPI {
-  // Safety Performance Metrics
-  private double timeToESDActivation = -1.0; // seconds (-1 = not activated)
-  private double peakPressure = 0.0; // bara
-  private double peakTemperature = 0.0; // °C
-  private double safetyMarginToMAWP = 0.0; // bara
-  private int safetySystemActuations = 0;
-  private boolean psvActivated = false;
-  private boolean hippsTripped = false;
 
-  // Process Performance Metrics
-  private double productionLoss = 0.0; // kg
-  private double recoveryTime = 0.0; // seconds
-  private double steadyStateDeviation = 0.0; // %
-  private double averageFlowRate = 0.0; // kg/hr
+    // Safety Performance Metrics
+    // seconds (-1 = not activated)
+    private double timeToESDActivation = -1.0;
 
-  // Environmental Impact Metrics
-  private double flareGasVolume = 0.0; // Nm³
-  private double co2Emissions = 0.0; // kg
-  private double flaringDuration = 0.0; // seconds
-  private double ventedMass = 0.0; // kg
+    // bara
+    private double peakPressure = 0.0;
 
-  // Economic Impact Metrics
-  private double lostProductionValue = 0.0; // USD
-  private double operatingCost = 0.0; // USD
-  private double energyConsumption = 0.0; // kWh
+    // °C
+    private double peakTemperature = 0.0;
 
-  // Operational Metrics
-  private double simulationDuration = 0.0; // seconds
-  private int errorCount = 0;
-  private int warningCount = 0;
-  private String finalStatus = "UNKNOWN";
+    // bara
+    private double safetyMarginToMAWP = 0.0;
 
-  /**
-   * Builder for ScenarioKPI.
-   */
-  public static class Builder {
-    private final ScenarioKPI kpi = new ScenarioKPI();
+    private int safetySystemActuations = 0;
 
-    public Builder timeToESDActivation(double time) {
-      kpi.timeToESDActivation = time;
-      return this;
+    private boolean psvActivated = false;
+
+    private boolean hippsTripped = false;
+
+    // Process Performance Metrics
+    // kg
+    private double productionLoss = 0.0;
+
+    // seconds
+    private double recoveryTime = 0.0;
+
+    // %
+    private double steadyStateDeviation = 0.0;
+
+    // kg/hr
+    private double averageFlowRate = 0.0;
+
+    // Environmental Impact Metrics
+    // Nm³
+    private double flareGasVolume = 0.0;
+
+    // kg
+    private double co2Emissions = 0.0;
+
+    // seconds
+    private double flaringDuration = 0.0;
+
+    // kg
+    private double ventedMass = 0.0;
+
+    // Economic Impact Metrics
+    // USD
+    private double lostProductionValue = 0.0;
+
+    // USD
+    private double operatingCost = 0.0;
+
+    // kWh
+    private double energyConsumption = 0.0;
+
+    // Operational Metrics
+    // seconds
+    private double simulationDuration = 0.0;
+
+    private int errorCount = 0;
+
+    private int warningCount = 0;
+
+    private String finalStatus = "UNKNOWN";
+
+    /**
+     * Builder for ScenarioKPI.
+     */
+    public static class Builder {
+
+        private final ScenarioKPI kpi = new ScenarioKPI();
+
+        public Builder timeToESDActivation(double time) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder peakPressure(double pressure) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder peakTemperature(double temperature) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder safetyMarginToMAWP(double margin) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder safetySystemActuations(int count) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder psvActivated(boolean activated) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder hippsTripped(boolean tripped) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder productionLoss(double loss) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder recoveryTime(double time) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder steadyStateDeviation(double deviation) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder averageFlowRate(double flowRate) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder flareGasVolume(double volume) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder co2Emissions(double emissions) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder flaringDuration(double duration) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder ventedMass(double mass) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder lostProductionValue(double value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder operatingCost(double cost) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder energyConsumption(double energy) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder simulationDuration(double duration) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder errorCount(int count) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder warningCount(int count) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder finalStatus(String status) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public ScenarioKPI build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    public Builder peakPressure(double pressure) {
-      kpi.peakPressure = pressure;
-      return this;
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder peakTemperature(double temperature) {
-      kpi.peakTemperature = temperature;
-      return this;
+    // Getters
+    public double getTimeToESDActivation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder safetyMarginToMAWP(double margin) {
-      kpi.safetyMarginToMAWP = margin;
-      return this;
+    public double getPeakPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder safetySystemActuations(int count) {
-      kpi.safetySystemActuations = count;
-      return this;
+    public double getPeakTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder psvActivated(boolean activated) {
-      kpi.psvActivated = activated;
-      return this;
+    public double getSafetyMarginToMAWP() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder hippsTripped(boolean tripped) {
-      kpi.hippsTripped = tripped;
-      return this;
+    public int getSafetySystemActuations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder productionLoss(double loss) {
-      kpi.productionLoss = loss;
-      return this;
+    public boolean isPsvActivated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder recoveryTime(double time) {
-      kpi.recoveryTime = time;
-      return this;
+    public boolean isHippsTripped() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder steadyStateDeviation(double deviation) {
-      kpi.steadyStateDeviation = deviation;
-      return this;
+    public double getProductionLoss() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder averageFlowRate(double flowRate) {
-      kpi.averageFlowRate = flowRate;
-      return this;
+    public double getRecoveryTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder flareGasVolume(double volume) {
-      kpi.flareGasVolume = volume;
-      return this;
+    public double getSteadyStateDeviation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder co2Emissions(double emissions) {
-      kpi.co2Emissions = emissions;
-      return this;
+    public double getAverageFlowRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder flaringDuration(double duration) {
-      kpi.flaringDuration = duration;
-      return this;
+    public double getFlareGasVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder ventedMass(double mass) {
-      kpi.ventedMass = mass;
-      return this;
+    public double getCo2Emissions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder lostProductionValue(double value) {
-      kpi.lostProductionValue = value;
-      return this;
+    public double getFlaringDuration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder operatingCost(double cost) {
-      kpi.operatingCost = cost;
-      return this;
+    public double getVentedMass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder energyConsumption(double energy) {
-      kpi.energyConsumption = energy;
-      return this;
+    public double getLostProductionValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder simulationDuration(double duration) {
-      kpi.simulationDuration = duration;
-      return this;
+    public double getOperatingCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder errorCount(int count) {
-      kpi.errorCount = count;
-      return this;
+    public double getEnergyConsumption() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder warningCount(int count) {
-      kpi.warningCount = count;
-      return this;
+    public double getSimulationDuration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder finalStatus(String status) {
-      kpi.finalStatus = status;
-      return this;
+    public int getErrorCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public ScenarioKPI build() {
-      return kpi;
+    public int getWarningCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static Builder builder() {
-    return new Builder();
-  }
+    public String getFinalStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters
-  public double getTimeToESDActivation() {
-    return timeToESDActivation;
-  }
+    public double calculateSafetyScore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getPeakPressure() {
-    return peakPressure;
-  }
+    public double calculateEnvironmentalScore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getPeakTemperature() {
-    return peakTemperature;
-  }
+    public double calculateProcessScore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getSafetyMarginToMAWP() {
-    return safetyMarginToMAWP;
-  }
-
-  public int getSafetySystemActuations() {
-    return safetySystemActuations;
-  }
-
-  public boolean isPsvActivated() {
-    return psvActivated;
-  }
-
-  public boolean isHippsTripped() {
-    return hippsTripped;
-  }
-
-  public double getProductionLoss() {
-    return productionLoss;
-  }
-
-  public double getRecoveryTime() {
-    return recoveryTime;
-  }
-
-  public double getSteadyStateDeviation() {
-    return steadyStateDeviation;
-  }
-
-  public double getAverageFlowRate() {
-    return averageFlowRate;
-  }
-
-  public double getFlareGasVolume() {
-    return flareGasVolume;
-  }
-
-  public double getCo2Emissions() {
-    return co2Emissions;
-  }
-
-  public double getFlaringDuration() {
-    return flaringDuration;
-  }
-
-  public double getVentedMass() {
-    return ventedMass;
-  }
-
-  public double getLostProductionValue() {
-    return lostProductionValue;
-  }
-
-  public double getOperatingCost() {
-    return operatingCost;
-  }
-
-  public double getEnergyConsumption() {
-    return energyConsumption;
-  }
-
-  public double getSimulationDuration() {
-    return simulationDuration;
-  }
-
-  public int getErrorCount() {
-    return errorCount;
-  }
-
-  public int getWarningCount() {
-    return warningCount;
-  }
-
-  public String getFinalStatus() {
-    return finalStatus;
-  }
-
-  /**
-   * Calculates overall safety score (0-100, higher is better).
-   *
-   * @return the safety score from 0 to 100
-   */
-  public double calculateSafetyScore() {
-    double score = 100.0;
-
-    // Deduct points for safety system activations
-    if (hippsTripped)
-      score -= 15.0;
-    if (psvActivated)
-      score -= 25.0;
-    score -= Math.min(safetySystemActuations * 5.0, 30.0);
-
-    // Deduct points based on safety margin
-    if (safetyMarginToMAWP < 5.0)
-      score -= 20.0;
-    else if (safetyMarginToMAWP < 10.0)
-      score -= 10.0;
-
-    return Math.max(0.0, score);
-  }
-
-  /**
-   * Calculates environmental impact score (0-100, higher is better = less impact).
-   *
-   * @return the environmental score from 0 to 100
-   */
-  public double calculateEnvironmentalScore() {
-    double score = 100.0;
-
-    // Deduct points for flaring
-    score -= Math.min(flareGasVolume / 10.0, 40.0); // Up to 400 Nm³ = -40 points
-    score -= Math.min(co2Emissions / 100.0, 30.0); // Up to 3000 kg = -30 points
-    score -= Math.min(flaringDuration / 60.0, 20.0); // Up to 60s = -20 points
-
-    return Math.max(0.0, score);
-  }
-
-  /**
-   * Calculates process performance score (0-100, higher is better).
-   *
-   * @return the process performance score from 0 to 100
-   */
-  public double calculateProcessScore() {
-    double score = 100.0;
-
-    // Deduct points for production loss
-    score -= Math.min(productionLoss / 1000.0, 40.0); // Up to 1000 kg = -40 points
-    score -= Math.min(recoveryTime / 100.0, 30.0); // Up to 100s = -30 points
-    score -= Math.min(steadyStateDeviation, 20.0); // Up to 20% = -20 points
-
-    return Math.max(0.0, score);
-  }
-
-  /**
-   * Calculates overall composite score.
-   *
-   * @return the weighted overall score from 0 to 100
-   */
-  public double calculateOverallScore() {
-    return (calculateSafetyScore() * 0.5 + calculateEnvironmentalScore() * 0.25 + calculateProcessScore() * 0.25);
-  }
+    public double calculateOverallScore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

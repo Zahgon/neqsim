@@ -74,949 +74,687 @@ import neqsim.thermo.system.SystemInterface;
  */
 public class FlexiblePipe extends TwoPortEquipment {
 
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Flexible pipe construction type.
-   */
-  public enum PipeType {
-    /** Unbonded flexible pipe. */
-    UNBONDED("Unbonded"),
-    /** Bonded flexible pipe. */
-    BONDED("Bonded"),
-    /** Hybrid (unbonded with composite armor). */
-    HYBRID_COMPOSITE("Hybrid Composite");
+    /**
+     * Flexible pipe construction type.
+     */
+    public enum PipeType {
 
-    private final String displayName;
+        /**
+         * Unbonded flexible pipe.
+         */
+        UNBONDED("Unbonded"),
+        /**
+         * Bonded flexible pipe.
+         */
+        BONDED("Bonded"),
+        /**
+         * Hybrid (unbonded with composite armor).
+         */
+        HYBRID_COMPOSITE("Hybrid Composite");
 
-    PipeType(String displayName) {
-      this.displayName = displayName;
+        private final String displayName;
+
+        PipeType(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Get display name.
-     *
-     * @return display name
+     * Application type.
      */
-    public String getDisplayName() {
-      return displayName;
-    }
-  }
+    public enum Application {
 
-  /**
-   * Application type.
-   */
-  public enum Application {
-    /** Dynamic riser application. */
-    DYNAMIC_RISER("Dynamic Riser"),
-    /** Static riser application. */
-    STATIC_RISER("Static Riser"),
-    /** Static flowline. */
-    FLOWLINE("Flowline"),
-    /** Jumper connection. */
-    JUMPER("Jumper"),
-    /** Export line. */
-    EXPORT("Export"),
-    /** Injection line. */
-    INJECTION("Injection");
+        /**
+         * Dynamic riser application.
+         */
+        DYNAMIC_RISER("Dynamic Riser"),
+        /**
+         * Static riser application.
+         */
+        STATIC_RISER("Static Riser"),
+        /**
+         * Static flowline.
+         */
+        FLOWLINE("Flowline"),
+        /**
+         * Jumper connection.
+         */
+        JUMPER("Jumper"),
+        /**
+         * Export line.
+         */
+        EXPORT("Export"),
+        /**
+         * Injection line.
+         */
+        INJECTION("Injection");
 
-    private final String displayName;
+        private final String displayName;
 
-    Application(String displayName) {
-      this.displayName = displayName;
+        Application(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Get display name.
-     *
-     * @return display name
+     * Service fluid type.
      */
-    public String getDisplayName() {
-      return displayName;
-    }
-  }
+    public enum ServiceType {
 
-  /**
-   * Service fluid type.
-   */
-  public enum ServiceType {
-    /** Oil service. */
-    OIL("Oil"),
-    /** Gas service. */
-    GAS("Gas"),
-    /** Multiphase (oil, gas, water). */
-    MULTIPHASE("Multiphase"),
-    /** Water injection. */
-    WATER_INJECTION("Water Injection"),
-    /** Gas injection. */
-    GAS_INJECTION("Gas Injection"),
-    /** Gas lift. */
-    GAS_LIFT("Gas Lift"),
-    /** Chemical injection. */
-    CHEMICAL("Chemical");
+        /**
+         * Oil service.
+         */
+        OIL("Oil"),
+        /**
+         * Gas service.
+         */
+        GAS("Gas"),
+        /**
+         * Multiphase (oil, gas, water).
+         */
+        MULTIPHASE("Multiphase"),
+        /**
+         * Water injection.
+         */
+        WATER_INJECTION("Water Injection"),
+        /**
+         * Gas injection.
+         */
+        GAS_INJECTION("Gas Injection"),
+        /**
+         * Gas lift.
+         */
+        GAS_LIFT("Gas Lift"),
+        /**
+         * Chemical injection.
+         */
+        CHEMICAL("Chemical");
 
-    private final String displayName;
+        private final String displayName;
 
-    ServiceType(String displayName) {
-      this.displayName = displayName;
+        ServiceType(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Get display name.
-     *
-     * @return display name
+     * Riser configuration.
      */
-    public String getDisplayName() {
-      return displayName;
+    public enum RiserConfiguration {
+
+        /**
+         * Free hanging catenary.
+         */
+        FREE_HANGING("Free Hanging"),
+        /**
+         * Lazy wave with buoyancy.
+         */
+        LAZY_WAVE("Lazy Wave"),
+        /**
+         * Steep wave with buoyancy.
+         */
+        STEEP_WAVE("Steep Wave"),
+        /**
+         * Lazy S with mid-water arch.
+         */
+        LAZY_S("Lazy S"),
+        /**
+         * Steep S with subsea buoy.
+         */
+        STEEP_S("Steep S"),
+        /**
+         * Pliant wave.
+         */
+        PLIANT_WAVE("Pliant Wave");
+
+        private final String displayName;
+
+        RiserConfiguration(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getDisplayName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  /**
-   * Riser configuration.
-   */
-  public enum RiserConfiguration {
-    /** Free hanging catenary. */
-    FREE_HANGING("Free Hanging"),
-    /** Lazy wave with buoyancy. */
-    LAZY_WAVE("Lazy Wave"),
-    /** Steep wave with buoyancy. */
-    STEEP_WAVE("Steep Wave"),
-    /** Lazy S with mid-water arch. */
-    LAZY_S("Lazy S"),
-    /** Steep S with subsea buoy. */
-    STEEP_S("Steep S"),
-    /** Pliant wave. */
-    PLIANT_WAVE("Pliant Wave");
+    // ============ Configuration ============
+    /**
+     * Pipe type.
+     */
+    private PipeType pipeType = PipeType.UNBONDED;
 
-    private final String displayName;
+    /**
+     * Application type.
+     */
+    private Application application = Application.DYNAMIC_RISER;
 
-    RiserConfiguration(String displayName) {
-      this.displayName = displayName;
+    /**
+     * Service type.
+     */
+    private ServiceType serviceType = ServiceType.MULTIPHASE;
+
+    /**
+     * Riser configuration.
+     */
+    private RiserConfiguration riserConfiguration = RiserConfiguration.LAZY_WAVE;
+
+    // ============ Dimensions ============
+    /**
+     * Inner diameter in inches.
+     */
+    private double innerDiameterInches = 8.0;
+
+    /**
+     * Outer diameter in mm.
+     */
+    private double outerDiameterMm = 280.0;
+
+    /**
+     * Length in meters.
+     */
+    private double length = 1500.0;
+
+    // ============ Design Parameters ============
+    /**
+     * Design pressure in bara.
+     */
+    private double designPressure = 350.0;
+
+    /**
+     * Design temperature in Celsius.
+     */
+    private double designTemperature = 100.0;
+
+    /**
+     * Minimum design temperature in Celsius.
+     */
+    private double minDesignTemperature = -30.0;
+
+    /**
+     * Water depth in meters.
+     */
+    private double waterDepth = 450.0;
+
+    // ============ Service Conditions ============
+    /**
+     * H2S content in %.
+     */
+    private double h2sContentPercent = 0.0;
+
+    /**
+     * CO2 content in %.
+     */
+    private double co2ContentPercent = 0.0;
+
+    /**
+     * Whether sour service.
+     */
+    private boolean sourService = false;
+
+    /**
+     * Maximum sand content in ppmw.
+     */
+    private double sandContentPpmw = 50.0;
+
+    // ============ Layer Configuration ============
+    /**
+     * Whether has carcass.
+     */
+    private boolean hasCarcass = true;
+
+    /**
+     * Carcass material.
+     */
+    private String carcassMaterial = "316L";
+
+    /**
+     * Internal sheath material.
+     */
+    private String internalSheathMaterial = "PVDF";
+
+    /**
+     * Whether has pressure armor.
+     */
+    private boolean hasPressureArmor = true;
+
+    /**
+     * Pressure armor material.
+     */
+    private String pressureArmorMaterial = "Carbon Steel";
+
+    /**
+     * Number of tensile armor layers.
+     */
+    private int tensileArmorLayers = 2;
+
+    /**
+     * Tensile armor material.
+     */
+    private String tensileArmorMaterial = "Carbon Steel";
+
+    /**
+     * Outer sheath material.
+     */
+    private String outerSheathMaterial = "HDPE";
+
+    // ============ End Fittings ============
+    /**
+     * End fitting type.
+     */
+    private String endFittingType = "Integrated";
+
+    /**
+     * End fitting flange rating.
+     */
+    private String endFittingFlangeRating = "API 6BX";
+
+    // ============ Bend Stiffener ============
+    /**
+     * Whether has bend stiffener.
+     */
+    private boolean hasBendStiffener = true;
+
+    /**
+     * Bend stiffener length in meters.
+     */
+    private double bendStiffenerLength = 8.0;
+
+    // ============ Mechanical Properties ============
+    /**
+     * Minimum bend radius in meters.
+     */
+    private double minimumBendRadius = 2.5;
+
+    /**
+     * Storage minimum bend radius in meters.
+     */
+    private double storageBendRadius = 3.5;
+
+    /**
+     * Maximum tension capacity in kN.
+     */
+    private double maxTensionKN = 1500.0;
+
+    /**
+     * Burst pressure in bara.
+     */
+    private double burstPressure = 700.0;
+
+    /**
+     * Collapse pressure in bara.
+     */
+    private double collapsePressure = 200.0;
+
+    // ============ Weight ============
+    /**
+     * Dry weight per meter in kg/m.
+     */
+    private double dryWeightPerMeter = 120.0;
+
+    /**
+     * Flooded weight per meter in kg/m.
+     */
+    private double floodedWeightPerMeter = 140.0;
+
+    /**
+     * Submerged weight per meter in kg/m.
+     */
+    private double submergedWeightPerMeter = 85.0;
+
+    /**
+     * Mechanical design instance.
+     */
+    private FlexiblePipeMechanicalDesign mechanicalDesign;
+
+    /**
+     * Default constructor.
+     */
+    public FlexiblePipe() {
+        super("Flexible Pipe");
     }
 
     /**
-     * Get display name.
+     * Constructor with name.
      *
-     * @return display name
+     * @param name equipment name
      */
-    public String getDisplayName() {
-      return displayName;
-    }
-  }
-
-  // ============ Configuration ============
-  /** Pipe type. */
-  private PipeType pipeType = PipeType.UNBONDED;
-
-  /** Application type. */
-  private Application application = Application.DYNAMIC_RISER;
-
-  /** Service type. */
-  private ServiceType serviceType = ServiceType.MULTIPHASE;
-
-  /** Riser configuration. */
-  private RiserConfiguration riserConfiguration = RiserConfiguration.LAZY_WAVE;
-
-  // ============ Dimensions ============
-  /** Inner diameter in inches. */
-  private double innerDiameterInches = 8.0;
-
-  /** Outer diameter in mm. */
-  private double outerDiameterMm = 280.0;
-
-  /** Length in meters. */
-  private double length = 1500.0;
-
-  // ============ Design Parameters ============
-  /** Design pressure in bara. */
-  private double designPressure = 350.0;
-
-  /** Design temperature in Celsius. */
-  private double designTemperature = 100.0;
-
-  /** Minimum design temperature in Celsius. */
-  private double minDesignTemperature = -30.0;
-
-  /** Water depth in meters. */
-  private double waterDepth = 450.0;
-
-  // ============ Service Conditions ============
-  /** H2S content in %. */
-  private double h2sContentPercent = 0.0;
-
-  /** CO2 content in %. */
-  private double co2ContentPercent = 0.0;
-
-  /** Whether sour service. */
-  private boolean sourService = false;
-
-  /** Maximum sand content in ppmw. */
-  private double sandContentPpmw = 50.0;
-
-  // ============ Layer Configuration ============
-  /** Whether has carcass. */
-  private boolean hasCarcass = true;
-
-  /** Carcass material. */
-  private String carcassMaterial = "316L";
-
-  /** Internal sheath material. */
-  private String internalSheathMaterial = "PVDF";
-
-  /** Whether has pressure armor. */
-  private boolean hasPressureArmor = true;
-
-  /** Pressure armor material. */
-  private String pressureArmorMaterial = "Carbon Steel";
-
-  /** Number of tensile armor layers. */
-  private int tensileArmorLayers = 2;
-
-  /** Tensile armor material. */
-  private String tensileArmorMaterial = "Carbon Steel";
-
-  /** Outer sheath material. */
-  private String outerSheathMaterial = "HDPE";
-
-  // ============ End Fittings ============
-  /** End fitting type. */
-  private String endFittingType = "Integrated";
-
-  /** End fitting flange rating. */
-  private String endFittingFlangeRating = "API 6BX";
-
-  // ============ Bend Stiffener ============
-  /** Whether has bend stiffener. */
-  private boolean hasBendStiffener = true;
-
-  /** Bend stiffener length in meters. */
-  private double bendStiffenerLength = 8.0;
-
-  // ============ Mechanical Properties ============
-  /** Minimum bend radius in meters. */
-  private double minimumBendRadius = 2.5;
-
-  /** Storage minimum bend radius in meters. */
-  private double storageBendRadius = 3.5;
-
-  /** Maximum tension capacity in kN. */
-  private double maxTensionKN = 1500.0;
-
-  /** Burst pressure in bara. */
-  private double burstPressure = 700.0;
-
-  /** Collapse pressure in bara. */
-  private double collapsePressure = 200.0;
-
-  // ============ Weight ============
-  /** Dry weight per meter in kg/m. */
-  private double dryWeightPerMeter = 120.0;
-
-  /** Flooded weight per meter in kg/m. */
-  private double floodedWeightPerMeter = 140.0;
-
-  /** Submerged weight per meter in kg/m. */
-  private double submergedWeightPerMeter = 85.0;
-
-  /** Mechanical design instance. */
-  private FlexiblePipeMechanicalDesign mechanicalDesign;
-
-  /**
-   * Default constructor.
-   */
-  public FlexiblePipe() {
-    super("Flexible Pipe");
-  }
-
-  /**
-   * Constructor with name.
-   *
-   * @param name equipment name
-   */
-  public FlexiblePipe(String name) {
-    super(name);
-  }
-
-  /**
-   * Constructor with name and inlet stream.
-   *
-   * @param name equipment name
-   * @param inStream inlet stream
-   */
-  public FlexiblePipe(String name, StreamInterface inStream) {
-    super(name, inStream);
-  }
-
-  /**
-   * Create dynamic riser configuration.
-   *
-   * @param name riser name
-   * @param inStream inlet stream
-   * @param configuration riser configuration
-   * @return configured flexible pipe
-   */
-  public static FlexiblePipe createDynamicRiser(String name, StreamInterface inStream,
-      RiserConfiguration configuration) {
-    FlexiblePipe riser = new FlexiblePipe(name, inStream);
-    riser.setApplication(Application.DYNAMIC_RISER);
-    riser.setRiserConfiguration(configuration);
-    riser.setHasBendStiffener(true);
-    return riser;
-  }
-
-  /**
-   * Create static flowline.
-   *
-   * @param name flowline name
-   * @param inStream inlet stream
-   * @param lengthMeters length in meters
-   * @return configured flexible pipe
-   */
-  public static FlexiblePipe createStaticFlowline(String name, StreamInterface inStream, double lengthMeters) {
-    FlexiblePipe flowline = new FlexiblePipe(name, inStream);
-    flowline.setApplication(Application.FLOWLINE);
-    flowline.setLength(lengthMeters);
-    flowline.setHasBendStiffener(false);
-    return flowline;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    if (inStream == null) {
-      return;
+    public FlexiblePipe(String name) {
+        super(name);
     }
 
-    // Clone inlet fluid
-    SystemInterface outFluid = inStream.getFluid().clone();
-
-    // Calculate pressure drop
-    double pressureDrop = calculatePressureDrop();
-    double outPressure = outFluid.getPressure() - pressureDrop;
-    if (outPressure > 0) {
-      outFluid.setPressure(outPressure);
+    /**
+     * Constructor with name and inlet stream.
+     *
+     * @param name equipment name
+     * @param inStream inlet stream
+     */
+    public FlexiblePipe(String name, StreamInterface inStream) {
+        super(name, inStream);
     }
 
-    // Set outlet
-    outStream.setFluid(outFluid);
-
-    // Update sour service flag based on H2S
-    sourService = h2sContentPercent > 0.05; // Sour if > 0.05% H2S
-
-    setCalculationIdentifier(id);
-  }
-
-  /**
-   * Calculate pressure drop through flexible pipe.
-   *
-   * @return pressure drop in bar
-   */
-  private double calculatePressureDrop() {
-    double frictionDrop = 0.0;
-
-    if (inStream != null && inStream.getFluid() != null) {
-      SystemInterface fluid = inStream.getFluid();
-      double density = fluid.getDensity("kg/m3");
-      double viscosity = fluid.getViscosity("kg/msec");
-
-      // Get flow rate
-      double massFlow = inStream.getFlowRate("kg/sec");
-      double innerDiameter = innerDiameterInches * 0.0254; // Convert to meters
-      double area = Math.PI * innerDiameter * innerDiameter / 4.0;
-      double velocity = massFlow / (density * area);
-
-      // Reynolds number
-      double reynolds = density * velocity * innerDiameter / viscosity;
-
-      // Roughness factor (flexible pipe has higher roughness than steel)
-      double roughness = 0.0001; // meters, typical for carcass
-
-      // Friction factor using Colebrook-White (simplified)
-      double frictionFactor;
-      if (reynolds < 2300) {
-        frictionFactor = 64 / reynolds;
-      } else {
-        // Explicit approximation of Colebrook-White
-        double A = (roughness / innerDiameter) / 3.7 + 5.74 / Math.pow(reynolds, 0.9);
-        frictionFactor = 0.25 / Math.pow(Math.log10(A), 2);
-      }
-
-      // Darcy-Weisbach pressure drop
-      frictionDrop = frictionFactor * (length / innerDiameter) * (density * velocity * velocity / 2) / 100000; // Convert
-      // Pa
-      // to
-      // bar
-
-      // Add elevation change for risers
-      if (application == Application.DYNAMIC_RISER || application == Application.STATIC_RISER) {
-        // Approximate hydrostatic component
-        double elevationDrop = density * 9.81 * waterDepth / 100000; // bar
-        frictionDrop += elevationDrop;
-      }
-
-      // End fitting losses
-      double endFittingDrop = 0.1; // bar
-      frictionDrop += 2 * endFittingDrop;
+    public static FlexiblePipe createDynamicRiser(String name, StreamInterface inStream, RiserConfiguration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return Math.max(frictionDrop, 0.1);
-  }
-
-  /**
-   * Check if suitable for sour service.
-   *
-   * @return true if suitable for sour service
-   */
-  public boolean isSuitableForSourService() {
-    // Check material compatibility
-    if (sourService || h2sContentPercent > 0.05) {
-      // Carcass must be suitable
-      if (!"316L".equals(carcassMaterial) && !"Duplex".equals(carcassMaterial)) {
-        return false;
-      }
-      // Internal sheath must be suitable
-      if (!"PVDF".equals(internalSheathMaterial) && !"PA11".equals(internalSheathMaterial)) {
-        return false;
-      }
+    public static FlexiblePipe createStaticFlowline(String name, StreamInterface inStream, double lengthMeters) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return true;
-  }
 
-  /**
-   * Get mechanical design.
-   *
-   * @return mechanical design instance
-   */
-  @Override
-  public FlexiblePipeMechanicalDesign getMechanicalDesign() {
-    if (mechanicalDesign == null) {
-      mechanicalDesign = new FlexiblePipeMechanicalDesign(this);
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return mechanicalDesign;
-  }
 
-  /**
-   * Initialize mechanical design.
-   */
-  @Override
-  public void initMechanicalDesign() {
-    mechanicalDesign = new FlexiblePipeMechanicalDesign(this);
-  }
+    /**
+     * Calculate pressure drop through flexible pipe.
+     *
+     * @return pressure drop in bar
+     */
+    private double calculatePressureDrop() {
+        double frictionDrop = 0.0;
+        if (inStream != null && inStream.getFluid() != null) {
+            SystemInterface fluid = inStream.getFluid();
+            double density = fluid.getDensity("kg/m3");
+            double viscosity = fluid.getViscosity("kg/msec");
+            // Get flow rate
+            double massFlow = inStream.getFlowRate("kg/sec");
+            // Convert to meters
+            double innerDiameter = innerDiameterInches * 0.0254;
+            double area = Math.PI * innerDiameter * innerDiameter / 4.0;
+            double velocity = massFlow / (density * area);
+            // Reynolds number
+            double reynolds = density * velocity * innerDiameter / viscosity;
+            // Roughness factor (flexible pipe has higher roughness than steel)
+            // meters, typical for carcass
+            double roughness = 0.0001;
+            // Friction factor using Colebrook-White (simplified)
+            double frictionFactor;
+            if (reynolds < 2300) {
+                frictionFactor = 64 / reynolds;
+            } else {
+                // Explicit approximation of Colebrook-White
+                double A = (roughness / innerDiameter) / 3.7 + 5.74 / Math.pow(reynolds, 0.9);
+                frictionFactor = 0.25 / Math.pow(Math.log10(A), 2);
+            }
+            // Darcy-Weisbach pressure drop
+            // Convert
+            frictionDrop = frictionFactor * (length / innerDiameter) * (density * velocity * velocity / 2) / 100000;
+            // Pa
+            // to
+            // bar
+            // Add elevation change for risers
+            if (application == Application.DYNAMIC_RISER || application == Application.STATIC_RISER) {
+                // Approximate hydrostatic component
+                // bar
+                double elevationDrop = density * 9.81 * waterDepth / 100000;
+                frictionDrop += elevationDrop;
+            }
+            // End fitting losses
+            // bar
+            double endFittingDrop = 0.1;
+            frictionDrop += 2 * endFittingDrop;
+        }
+        return Math.max(frictionDrop, 0.1);
+    }
 
-  // ============ Getters and Setters ============
+    public boolean isSuitableForSourService() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get pipe type.
-   *
-   * @return pipe type
-   */
-  public PipeType getPipeType() {
-    return pipeType;
-  }
+    @Override
+    public FlexiblePipeMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set pipe type.
-   *
-   * @param pipeType pipe type
-   */
-  public void setPipeType(PipeType pipeType) {
-    this.pipeType = pipeType;
-  }
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get application.
-   *
-   * @return application
-   */
-  public Application getApplication() {
-    return application;
-  }
+    // ============ Getters and Setters ============
+    public PipeType getPipeType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set application.
-   *
-   * @param application application type
-   */
-  public void setApplication(Application application) {
-    this.application = application;
-  }
+    public void setPipeType(PipeType pipeType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get service type.
-   *
-   * @return service type
-   */
-  public ServiceType getServiceType() {
-    return serviceType;
-  }
+    public Application getApplication() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set service type.
-   *
-   * @param serviceType service type
-   */
-  public void setServiceType(ServiceType serviceType) {
-    this.serviceType = serviceType;
-  }
+    public void setApplication(Application application) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get riser configuration.
-   *
-   * @return riser configuration
-   */
-  public RiserConfiguration getRiserConfiguration() {
-    return riserConfiguration;
-  }
+    public ServiceType getServiceType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set riser configuration.
-   *
-   * @param riserConfiguration riser configuration
-   */
-  public void setRiserConfiguration(RiserConfiguration riserConfiguration) {
-    this.riserConfiguration = riserConfiguration;
-  }
+    public void setServiceType(ServiceType serviceType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get inner diameter.
-   *
-   * @return inner diameter in inches
-   */
-  public double getInnerDiameterInches() {
-    return innerDiameterInches;
-  }
+    public RiserConfiguration getRiserConfiguration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set inner diameter.
-   *
-   * @param innerDiameterInches inner diameter in inches
-   */
-  public void setInnerDiameterInches(double innerDiameterInches) {
-    this.innerDiameterInches = innerDiameterInches;
-  }
+    public void setRiserConfiguration(RiserConfiguration riserConfiguration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get outer diameter.
-   *
-   * @return outer diameter in mm
-   */
-  public double getOuterDiameterMm() {
-    return outerDiameterMm;
-  }
+    public double getInnerDiameterInches() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set outer diameter.
-   *
-   * @param outerDiameterMm outer diameter in mm
-   */
-  public void setOuterDiameterMm(double outerDiameterMm) {
-    this.outerDiameterMm = outerDiameterMm;
-  }
+    public void setInnerDiameterInches(double innerDiameterInches) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get length.
-   *
-   * @return length in meters
-   */
-  public double getLength() {
-    return length;
-  }
+    public double getOuterDiameterMm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set length.
-   *
-   * @param length length in meters
-   */
-  public void setLength(double length) {
-    this.length = length;
-  }
+    public void setOuterDiameterMm(double outerDiameterMm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get design pressure.
-   *
-   * @return design pressure in bara
-   */
-  public double getDesignPressure() {
-    return designPressure;
-  }
+    public double getLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design pressure.
-   *
-   * @param designPressure design pressure in bara
-   */
-  public void setDesignPressure(double designPressure) {
-    this.designPressure = designPressure;
-  }
+    public void setLength(double length) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get design temperature.
-   *
-   * @return design temperature in Celsius
-   */
-  public double getDesignTemperature() {
-    return designTemperature;
-  }
+    public double getDesignPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design temperature.
-   *
-   * @param designTemperature design temperature in Celsius
-   */
-  public void setDesignTemperature(double designTemperature) {
-    this.designTemperature = designTemperature;
-  }
+    public void setDesignPressure(double designPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get water depth.
-   *
-   * @return water depth in meters
-   */
-  public double getWaterDepth() {
-    return waterDepth;
-  }
+    public double getDesignTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set water depth.
-   *
-   * @param waterDepth water depth in meters
-   */
-  public void setWaterDepth(double waterDepth) {
-    this.waterDepth = waterDepth;
-  }
+    public void setDesignTemperature(double designTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get H2S content.
-   *
-   * @return H2S content in %
-   */
-  public double getH2sContentPercent() {
-    return h2sContentPercent;
-  }
+    public double getWaterDepth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set H2S content.
-   *
-   * @param h2sContentPercent H2S content in %
-   */
-  public void setH2SContent(double h2sContentPercent) {
-    this.h2sContentPercent = h2sContentPercent;
-    this.sourService = h2sContentPercent > 0.05;
-  }
+    public void setWaterDepth(double waterDepth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get CO2 content.
-   *
-   * @return CO2 content in %
-   */
-  public double getCo2ContentPercent() {
-    return co2ContentPercent;
-  }
+    public double getH2sContentPercent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set CO2 content.
-   *
-   * @param co2ContentPercent CO2 content in %
-   */
-  public void setCO2Content(double co2ContentPercent) {
-    this.co2ContentPercent = co2ContentPercent;
-  }
+    public void setH2SContent(double h2sContentPercent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if sour service.
-   *
-   * @return true if sour service
-   */
-  public boolean isSourService() {
-    return sourService;
-  }
+    public double getCo2ContentPercent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if has carcass.
-   *
-   * @return true if has carcass
-   */
-  public boolean hasCarcass() {
-    return hasCarcass;
-  }
+    public void setCO2Content(double co2ContentPercent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether has carcass.
-   *
-   * @param hasCarcass true to include carcass
-   */
-  public void setHasCarcass(boolean hasCarcass) {
-    this.hasCarcass = hasCarcass;
-  }
+    public boolean isSourService() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get carcass material.
-   *
-   * @return carcass material
-   */
-  public String getCarcassMaterial() {
-    return carcassMaterial;
-  }
+    public boolean hasCarcass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set carcass material.
-   *
-   * @param carcassMaterial carcass material (316L, Duplex, etc.)
-   */
-  public void setCarcassMaterial(String carcassMaterial) {
-    this.carcassMaterial = carcassMaterial;
-  }
+    public void setHasCarcass(boolean hasCarcass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get internal sheath material.
-   *
-   * @return internal sheath material
-   */
-  public String getInternalSheathMaterial() {
-    return internalSheathMaterial;
-  }
+    public String getCarcassMaterial() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set internal sheath material.
-   *
-   * @param internalSheathMaterial internal sheath material (PVDF, PA11, etc.)
-   */
-  public void setInternalSheathMaterial(String internalSheathMaterial) {
-    this.internalSheathMaterial = internalSheathMaterial;
-  }
+    public void setCarcassMaterial(String carcassMaterial) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get tensile armor layers.
-   *
-   * @return number of tensile armor layers
-   */
-  public int getTensileArmorLayers() {
-    return tensileArmorLayers;
-  }
+    public String getInternalSheathMaterial() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set tensile armor layers.
-   *
-   * @param tensileArmorLayers number of layers
-   */
-  public void setTensileArmorLayers(int tensileArmorLayers) {
-    this.tensileArmorLayers = tensileArmorLayers;
-  }
+    public void setInternalSheathMaterial(String internalSheathMaterial) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get minimum bend radius.
-   *
-   * @return minimum bend radius in meters
-   */
-  public double getMinimumBendRadius() {
-    return minimumBendRadius;
-  }
+    public int getTensileArmorLayers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set minimum bend radius.
-   *
-   * @param minimumBendRadius minimum bend radius in meters
-   */
-  public void setMinimumBendRadius(double minimumBendRadius) {
-    this.minimumBendRadius = minimumBendRadius;
-  }
+    public void setTensileArmorLayers(int tensileArmorLayers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get maximum tension capacity.
-   *
-   * @return maximum tension in kN
-   */
-  public double getMaxTensionKN() {
-    return maxTensionKN;
-  }
+    public double getMinimumBendRadius() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set maximum tension capacity.
-   *
-   * @param maxTensionKN maximum tension in kN
-   */
-  public void setMaxTensionKN(double maxTensionKN) {
-    this.maxTensionKN = maxTensionKN;
-  }
+    public void setMinimumBendRadius(double minimumBendRadius) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get burst pressure.
-   *
-   * @return burst pressure in bara
-   */
-  public double getBurstPressure() {
-    return burstPressure;
-  }
+    public double getMaxTensionKN() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set burst pressure.
-   *
-   * @param burstPressure burst pressure in bara
-   */
-  public void setBurstPressure(double burstPressure) {
-    this.burstPressure = burstPressure;
-  }
+    public void setMaxTensionKN(double maxTensionKN) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get collapse pressure.
-   *
-   * @return collapse pressure in bara
-   */
-  public double getCollapsePressure() {
-    return collapsePressure;
-  }
+    public double getBurstPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set collapse pressure.
-   *
-   * @param collapsePressure collapse pressure in bara
-   */
-  public void setCollapsePressure(double collapsePressure) {
-    this.collapsePressure = collapsePressure;
-  }
+    public void setBurstPressure(double burstPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get dry weight per meter.
-   *
-   * @return dry weight in kg/m
-   */
-  public double getDryWeightPerMeter() {
-    return dryWeightPerMeter;
-  }
+    public double getCollapsePressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set dry weight per meter.
-   *
-   * @param dryWeightPerMeter dry weight in kg/m
-   */
-  public void setDryWeightPerMeter(double dryWeightPerMeter) {
-    this.dryWeightPerMeter = dryWeightPerMeter;
-  }
+    public void setCollapsePressure(double collapsePressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get submerged weight per meter.
-   *
-   * @return submerged weight in kg/m
-   */
-  public double getSubmergedWeightPerMeter() {
-    return submergedWeightPerMeter;
-  }
+    public double getDryWeightPerMeter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set submerged weight per meter.
-   *
-   * @param submergedWeightPerMeter submerged weight in kg/m
-   */
-  public void setSubmergedWeightPerMeter(double submergedWeightPerMeter) {
-    this.submergedWeightPerMeter = submergedWeightPerMeter;
-  }
+    public void setDryWeightPerMeter(double dryWeightPerMeter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if has bend stiffener.
-   *
-   * @return true if has bend stiffener
-   */
-  public boolean hasBendStiffener() {
-    return hasBendStiffener;
-  }
+    public double getSubmergedWeightPerMeter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether has bend stiffener.
-   *
-   * @param hasBendStiffener true to include bend stiffener
-   */
-  public void setHasBendStiffener(boolean hasBendStiffener) {
-    this.hasBendStiffener = hasBendStiffener;
-  }
+    public void setSubmergedWeightPerMeter(double submergedWeightPerMeter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get bend stiffener length.
-   *
-   * @return bend stiffener length in meters
-   */
-  public double getBendStiffenerLength() {
-    return bendStiffenerLength;
-  }
+    public boolean hasBendStiffener() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set bend stiffener length.
-   *
-   * @param bendStiffenerLength bend stiffener length in meters
-   */
-  public void setBendStiffenerLength(double bendStiffenerLength) {
-    this.bendStiffenerLength = bendStiffenerLength;
-  }
+    public void setHasBendStiffener(boolean hasBendStiffener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get end fitting type.
-   *
-   * @return end fitting type
-   */
-  public String getEndFittingType() {
-    return endFittingType;
-  }
+    public double getBendStiffenerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set end fitting type.
-   *
-   * @param endFittingType end fitting type (Integrated, Reattachable)
-   */
-  public void setEndFittingType(String endFittingType) {
-    this.endFittingType = endFittingType;
-  }
+    public void setBendStiffenerLength(double bendStiffenerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get end fitting flange rating.
-   *
-   * @return flange rating
-   */
-  public String getEndFittingFlangeRating() {
-    return endFittingFlangeRating;
-  }
+    public String getEndFittingType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set end fitting flange rating.
-   *
-   * @param endFittingFlangeRating flange rating (API 6BX, etc.)
-   */
-  public void setEndFittingFlangeRating(String endFittingFlangeRating) {
-    this.endFittingFlangeRating = endFittingFlangeRating;
-  }
+    public void setEndFittingType(String endFittingType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if has pressure armor.
-   *
-   * @return true if has pressure armor
-   */
-  public boolean hasPressureArmor() {
-    return hasPressureArmor;
-  }
+    public String getEndFittingFlangeRating() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether has pressure armor.
-   *
-   * @param hasPressureArmor true to include pressure armor
-   */
-  public void setHasPressureArmor(boolean hasPressureArmor) {
-    this.hasPressureArmor = hasPressureArmor;
-  }
+    public void setEndFittingFlangeRating(String endFittingFlangeRating) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get minimum design temperature.
-   *
-   * @return minimum design temperature in Celsius
-   */
-  public double getMinDesignTemperature() {
-    return minDesignTemperature;
-  }
+    public boolean hasPressureArmor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set minimum design temperature.
-   *
-   * @param minDesignTemperature minimum design temperature in Celsius
-   */
-  public void setMinDesignTemperature(double minDesignTemperature) {
-    this.minDesignTemperature = minDesignTemperature;
-  }
+    public void setHasPressureArmor(boolean hasPressureArmor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMinDesignTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinDesignTemperature(double minDesignTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

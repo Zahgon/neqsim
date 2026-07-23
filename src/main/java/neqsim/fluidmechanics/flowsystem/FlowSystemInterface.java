@@ -3,7 +3,6 @@
  *
  * Created on 11. desember 2000, 17:17
  */
-
 package neqsim.fluidmechanics.flowsystem;
 
 import java.util.UUID;
@@ -21,306 +20,280 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public interface FlowSystemInterface {
-  /**
-   * init.
-   */
-  public void init();
 
-  /**
-   * setNodes.
-   */
-  public void setNodes();
+    /**
+     * init.
+     */
+    public void init();
 
-  /**
-   * solveTransient.
-   *
-   * @param type a int
-   */
-  public default void solveTransient(int type) {
-    solveTransient(type, UUID.randomUUID());
-  }
+    /**
+     * setNodes.
+     */
+    public void setNodes();
 
-  /**
-   * solveTransient.
-   *
-   * @param type a int
-   * @param id Calculation identifier
-   */
-  public void solveTransient(int type, UUID id);
+    public default void solveTransient(int type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getTimeSeries.
-   *
-   * @return a {@link neqsim.fluidmechanics.util.timeseries.TimeSeries} object
-   */
-  public TimeSeries getTimeSeries();
+    /**
+     * solveTransient.
+     *
+     * @param type a int
+     * @param id Calculation identifier
+     */
+    public void solveTransient(int type, UUID id);
 
-  /**
-   * getDisplay.
-   *
-   * @return a
-   * {@link neqsim.fluidmechanics.util.fluidmechanicsvisualization.flowsystemvisualization.FlowSystemVisualizationInterface}
-   * object
-   */
-  public FlowSystemVisualizationInterface getDisplay();
+    /**
+     * getTimeSeries.
+     *
+     * @return a {@link neqsim.fluidmechanics.util.timeseries.TimeSeries} object
+     */
+    public TimeSeries getTimeSeries();
 
-  /**
-   * getSolver.
-   *
-   * @return a {@link neqsim.fluidmechanics.flowsolver.FlowSolverInterface} object
-   */
-  public FlowSolverInterface getSolver();
+    /**
+     * getDisplay.
+     *
+     * @return a
+     * {@link neqsim.fluidmechanics.util.fluidmechanicsvisualization.flowsystemvisualization.FlowSystemVisualizationInterface}
+     * object
+     */
+    public FlowSystemVisualizationInterface getDisplay();
 
-  /**
-   * getInletTemperature.
-   *
-   * @return a double
-   */
-  public double getInletTemperature();
+    /**
+     * getSolver.
+     *
+     * @return a {@link neqsim.fluidmechanics.flowsolver.FlowSolverInterface} object
+     */
+    public FlowSolverInterface getSolver();
 
-  /**
-   * getInletPressure.
-   *
-   * @return a double
-   */
-  public double getInletPressure();
+    /**
+     * getInletTemperature.
+     *
+     * @return a double
+     */
+    public double getInletTemperature();
 
-  /**
-   * setNumberOfLegs.
-   *
-   * @param numberOfLegs a int
-   */
-  public void setNumberOfLegs(int numberOfLegs);
+    /**
+     * getInletPressure.
+     *
+     * @return a double
+     */
+    public double getInletPressure();
 
-  /**
-   * getNumberOfLegs.
-   *
-   * @return a int
-   */
-  public int getNumberOfLegs();
+    /**
+     * setNumberOfLegs.
+     *
+     * @param numberOfLegs a int
+     */
+    public void setNumberOfLegs(int numberOfLegs);
 
-  /**
-   * setNumberOfNodesInLeg.
-   *
-   * @param numberOfNodesInLeg a int
-   */
-  public void setNumberOfNodesInLeg(int numberOfNodesInLeg);
+    /**
+     * getNumberOfLegs.
+     *
+     * @return a int
+     */
+    public int getNumberOfLegs();
 
-  /**
-   * getNumberOfNodesInLeg.
-   *
-   * @param i a int
-   * @return a int
-   */
-  public int getNumberOfNodesInLeg(int i);
+    /**
+     * setNumberOfNodesInLeg.
+     *
+     * @param numberOfNodesInLeg a int
+     */
+    public void setNumberOfNodesInLeg(int numberOfNodesInLeg);
 
-  /**
-   * setLegHeights.
-   *
-   * @param legHeights an array of type double
-   */
-  public void setLegHeights(double[] legHeights);
+    /**
+     * getNumberOfNodesInLeg.
+     *
+     * @param i a int
+     * @return a int
+     */
+    public int getNumberOfNodesInLeg(int i);
 
-  /**
-   * getLegHeights.
-   *
-   * @return an array of type double
-   */
-  public double[] getLegHeights();
+    /**
+     * setLegHeights.
+     *
+     * @param legHeights an array of type double
+     */
+    public void setLegHeights(double[] legHeights);
 
-  /**
-   * setLegPositions.
-   *
-   * @param legPositions an array of type double
-   */
-  public void setLegPositions(double[] legPositions);
+    /**
+     * getLegHeights.
+     *
+     * @return an array of type double
+     */
+    public double[] getLegHeights();
 
-  /**
-   * createSystem.
-   */
-  public void createSystem();
+    /**
+     * setLegPositions.
+     *
+     * @param legPositions an array of type double
+     */
+    public void setLegPositions(double[] legPositions);
 
-  /**
-   * getNode.
-   *
-   * @param i a int
-   * @return a {@link neqsim.fluidmechanics.flownode.FlowNodeInterface} object
-   */
-  public FlowNodeInterface getNode(int i);
+    /**
+     * createSystem.
+     */
+    public void createSystem();
 
-  /**
-   * getSystemLength.
-   *
-   * @return a double
-   */
-  public double getSystemLength();
+    /**
+     * getNode.
+     *
+     * @param i a int
+     * @return a {@link neqsim.fluidmechanics.flownode.FlowNodeInterface} object
+     */
+    public FlowNodeInterface getNode(int i);
 
-  /**
-   * setLegOuterHeatTransferCoefficients.
-   *
-   * @param coefs an array of type double
-   */
-  public void setLegOuterHeatTransferCoefficients(double[] coefs);
+    /**
+     * getSystemLength.
+     *
+     * @return a double
+     */
+    public double getSystemLength();
 
-  /**
-   * setLegWallHeatTransferCoefficients.
-   *
-   * @param coefs an array of type double
-   */
-  public void setLegWallHeatTransferCoefficients(double[] coefs);
+    /**
+     * setLegOuterHeatTransferCoefficients.
+     *
+     * @param coefs an array of type double
+     */
+    public void setLegOuterHeatTransferCoefficients(double[] coefs);
 
-  /**
-   * setEquipmentGeometry.
-   *
-   * @param equipmentGeometry an array of {@link neqsim.fluidmechanics.geometrydefinitions.GeometryDefinitionInterface}
-   * objects
-   */
-  public void setEquipmentGeometry(GeometryDefinitionInterface[] equipmentGeometry);
+    /**
+     * setLegWallHeatTransferCoefficients.
+     *
+     * @param coefs an array of type double
+     */
+    public void setLegWallHeatTransferCoefficients(double[] coefs);
 
-  /**
-   * getTotalNumberOfNodes.
-   *
-   * @return a int
-   */
-  public int getTotalNumberOfNodes();
+    /**
+     * setEquipmentGeometry.
+     *
+     * @param equipmentGeometry an array of {@link neqsim.fluidmechanics.geometrydefinitions.GeometryDefinitionInterface}
+     * objects
+     */
+    public void setEquipmentGeometry(GeometryDefinitionInterface[] equipmentGeometry);
 
-  /**
-   * calcFluxes.
-   */
-  public void calcFluxes();
+    /**
+     * getTotalNumberOfNodes.
+     *
+     * @return a int
+     */
+    public int getTotalNumberOfNodes();
 
-  /**
-   * setEndPressure.
-   *
-   * @param inletPressure a double
-   */
-  public void setEndPressure(double inletPressure);
+    /**
+     * calcFluxes.
+     */
+    public void calcFluxes();
 
-  /**
-   * setInletThermoSystem.
-   *
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public void setInletThermoSystem(SystemInterface thermoSystem);
+    /**
+     * setEndPressure.
+     *
+     * @param inletPressure a double
+     */
+    public void setEndPressure(double inletPressure);
 
-  /**
-   * solveSteadyState.
-   *
-   * @param type a int 1: just mass, 2: mass and energy, 3: mass, energy and energy impulse and components
-   */
-  public default void solveSteadyState(int type) {
-    solveSteadyState(type, UUID.randomUUID());
-  }
+    /**
+     * setInletThermoSystem.
+     *
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public void setInletThermoSystem(SystemInterface thermoSystem);
 
-  /**
-   * solveSteadyState.
-   *
-   * @param type a int 1: just mass, 2: mass and energy, 3: mass, energy and energy impulse and components
-   * @param id Calculation identifier
-   */
-  public void solveSteadyState(int type, UUID id);
+    public default void solveSteadyState(int type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getFlowNodes.
-   *
-   * @return an array of {@link neqsim.fluidmechanics.flownode.FlowNodeInterface} objects
-   */
-  public FlowNodeInterface[] getFlowNodes();
+    /**
+     * solveSteadyState.
+     *
+     * @param type a int 1: just mass, 2: mass and energy, 3: mass, energy and energy impulse and components
+     * @param id Calculation identifier
+     */
+    public void solveSteadyState(int type, UUID id);
 
-  /**
-   * print.
-   */
-  public void print();
+    /**
+     * getFlowNodes.
+     *
+     * @return an array of {@link neqsim.fluidmechanics.flownode.FlowNodeInterface} objects
+     */
+    public FlowNodeInterface[] getFlowNodes();
 
-  /**
-   * setLegOuterTemperatures.
-   *
-   * @param temps an array of type double
-   */
-  public void setLegOuterTemperatures(double[] temps);
+    /**
+     * print.
+     */
+    public void print();
 
-  /**
-   * getTotalMolarMassTransferRate.
-   *
-   * @param component a int
-   * @return a double
-   */
-  public double getTotalMolarMassTransferRate(int component);
+    /**
+     * setLegOuterTemperatures.
+     *
+     * @param temps an array of type double
+     */
+    public void setLegOuterTemperatures(double[] temps);
 
-  /**
-   * getTotalMolarMassTransferRate.
-   *
-   * @param component a int
-   * @param lastNode a int
-   * @return a double
-   */
-  public double getTotalMolarMassTransferRate(int component, int lastNode);
+    /**
+     * getTotalMolarMassTransferRate.
+     *
+     * @param component a int
+     * @return a double
+     */
+    public double getTotalMolarMassTransferRate(int component);
 
-  /**
-   * getTotalPressureDrop.
-   *
-   * @return a double
-   */
-  public double getTotalPressureDrop();
+    /**
+     * getTotalMolarMassTransferRate.
+     *
+     * @param component a int
+     * @param lastNode a int
+     * @return a double
+     */
+    public double getTotalMolarMassTransferRate(int component, int lastNode);
 
-  /**
-   * getTotalPressureDrop.
-   *
-   * @param lastNode a int
-   * @return a double
-   */
-  public double getTotalPressureDrop(int lastNode);
+    /**
+     * getTotalPressureDrop.
+     *
+     * @return a double
+     */
+    public double getTotalPressureDrop();
 
-  /**
-   * setInitialFlowPattern.
-   *
-   * @param flowPattern a {@link java.lang.String} object
-   */
-  public void setInitialFlowPattern(String flowPattern);
+    /**
+     * getTotalPressureDrop.
+     *
+     * @param lastNode a int
+     * @return a double
+     */
+    public double getTotalPressureDrop(int lastNode);
 
-  /**
-   * setFlowPattern.
-   *
-   * @param flowPattern a {@link java.lang.String} object
-   */
-  public void setFlowPattern(String flowPattern);
+    /**
+     * setInitialFlowPattern.
+     *
+     * @param flowPattern a {@link java.lang.String} object
+     */
+    public void setInitialFlowPattern(String flowPattern);
 
-  /**
-   * setEquilibriumMassTransfer.
-   *
-   * @param test a boolean
-   */
-  public void setEquilibriumMassTransfer(boolean test);
+    /**
+     * setFlowPattern.
+     *
+     * @param flowPattern a {@link java.lang.String} object
+     */
+    public void setFlowPattern(String flowPattern);
 
-  /**
-   * setEquilibriumHeatTransfer.
-   *
-   * @param test a boolean
-   */
-  public void setEquilibriumHeatTransfer(boolean test);
+    /**
+     * setEquilibriumMassTransfer.
+     *
+     * @param test a boolean
+     */
+    public void setEquilibriumMassTransfer(boolean test);
 
-  /**
-   * Set the advection scheme for compositional tracking.
-   *
-   * <p>
-   * Different schemes offer trade-offs between accuracy and stability. Higher-order schemes reduce numerical dispersion
-   * but may require smaller time steps. TVD schemes provide a good balance by using flux limiters to prevent
-   * oscillations.
-   * </p>
-   *
-   * @param scheme the advection scheme to use
-   * @see neqsim.fluidmechanics.flowsolver.AdvectionScheme
-   */
-  public default void setAdvectionScheme(neqsim.fluidmechanics.flowsolver.AdvectionScheme scheme) {
-    // Default implementation - subclasses should override
-  }
+    /**
+     * setEquilibriumHeatTransfer.
+     *
+     * @param test a boolean
+     */
+    public void setEquilibriumHeatTransfer(boolean test);
 
-  /**
-   * Get the current advection scheme for compositional tracking.
-   *
-   * @return the current advection scheme
-   */
-  public default neqsim.fluidmechanics.flowsolver.AdvectionScheme getAdvectionScheme() {
-    return neqsim.fluidmechanics.flowsolver.AdvectionScheme.FIRST_ORDER_UPWIND;
-  }
+    public default void setAdvectionScheme(neqsim.fluidmechanics.flowsolver.AdvectionScheme scheme) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public default neqsim.fluidmechanics.flowsolver.AdvectionScheme getAdvectionScheme() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -37,50 +37,21 @@ package neqsim.process.mechanicaldesign.valve;
  */
 public class QuickOpeningCharacteristic implements ValveCharacteristic {
 
-  private static final long serialVersionUID = 1000L;
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Default constructor.
-   */
-  public QuickOpeningCharacteristic() {
-  }
+    /**
+     * Default constructor.
+     */
+    public QuickOpeningCharacteristic() {
+    }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Calculates the actual Kv based on quick opening characteristic.
-   * </p>
-   */
-  @Override
-  public double getActualKv(double Kv, double percentOpening) {
-    return Kv * getOpeningFactor(percentOpening);
-  }
+    @Override
+    public double getActualKv(double Kv, double percentOpening) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Returns the opening factor for quick opening characteristic using the formula:
-   * </p>
-   *
-   * <pre>
-   * factor = sqrt(x)
-   * </pre>
-   *
-   * <p>
-   * where x is the fractional opening (0 to 1).
-   * </p>
-   */
-  @Override
-  public double getOpeningFactor(double percentOpening) {
-    // Clamp to valid range
-    double opening = Math.max(0.0, Math.min(100.0, percentOpening));
-
-    // Convert to fractional opening (0 to 1)
-    double x = opening / 100.0;
-
-    // Quick opening formula: sqrt(x)
-    return Math.sqrt(x);
-  }
+    @Override
+    public double getOpeningFactor(double percentOpening) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -7,106 +7,65 @@ package neqsim.pvtsimulation.regression;
  * @version 1.0
  */
 public class RegressionParameterConfig {
-  private RegressionParameter parameter;
-  private double lowerBound;
-  private double upperBound;
-  private double initialGuess;
-  private double optimizedValue = Double.NaN;
 
-  /**
-   * Create a regression parameter configuration.
-   *
-   * @param parameter the parameter type
-   * @param lowerBound lower bound
-   * @param upperBound upper bound
-   * @param initialGuess initial guess
-   */
-  public RegressionParameterConfig(RegressionParameter parameter, double lowerBound, double upperBound,
-      double initialGuess) {
-    this.parameter = parameter;
-    this.lowerBound = lowerBound;
-    this.upperBound = upperBound;
-    this.initialGuess = initialGuess;
-  }
+    private RegressionParameter parameter;
 
-  /**
-   * Get the parameter type.
-   *
-   * @return parameter type
-   */
-  public RegressionParameter getParameter() {
-    return parameter;
-  }
+    private double lowerBound;
 
-  /**
-   * Get the lower bound.
-   *
-   * @return lower bound
-   */
-  public double getLowerBound() {
-    return lowerBound;
-  }
+    private double upperBound;
 
-  /**
-   * Set the lower bound.
-   *
-   * @param lowerBound lower bound
-   */
-  public void setLowerBound(double lowerBound) {
-    this.lowerBound = lowerBound;
-  }
+    private double initialGuess;
 
-  /**
-   * Get the upper bound.
-   *
-   * @return upper bound
-   */
-  public double getUpperBound() {
-    return upperBound;
-  }
+    private double optimizedValue = Double.NaN;
 
-  /**
-   * Set the upper bound.
-   *
-   * @param upperBound upper bound
-   */
-  public void setUpperBound(double upperBound) {
-    this.upperBound = upperBound;
-  }
+    /**
+     * Create a regression parameter configuration.
+     *
+     * @param parameter the parameter type
+     * @param lowerBound lower bound
+     * @param upperBound upper bound
+     * @param initialGuess initial guess
+     */
+    public RegressionParameterConfig(RegressionParameter parameter, double lowerBound, double upperBound, double initialGuess) {
+        this.parameter = parameter;
+        this.lowerBound = lowerBound;
+        this.upperBound = upperBound;
+        this.initialGuess = initialGuess;
+    }
 
-  /**
-   * Get the initial guess.
-   *
-   * @return initial guess
-   */
-  public double getInitialGuess() {
-    return initialGuess;
-  }
+    public RegressionParameter getParameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the initial guess.
-   *
-   * @param initialGuess initial guess
-   */
-  public void setInitialGuess(double initialGuess) {
-    this.initialGuess = initialGuess;
-  }
+    public double getLowerBound() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the optimized value after regression.
-   *
-   * @return optimized value
-   */
-  public double getOptimizedValue() {
-    return optimizedValue;
-  }
+    public void setLowerBound(double lowerBound) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the optimized value.
-   *
-   * @param optimizedValue optimized value
-   */
-  public void setOptimizedValue(double optimizedValue) {
-    this.optimizedValue = optimizedValue;
-  }
+    public double getUpperBound() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setUpperBound(double upperBound) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInitialGuess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setInitialGuess(double initialGuess) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOptimizedValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOptimizedValue(double optimizedValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

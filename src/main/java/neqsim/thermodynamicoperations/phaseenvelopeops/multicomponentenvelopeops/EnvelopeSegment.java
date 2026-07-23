@@ -1,7 +1,6 @@
 /*
  * EnvelopeSegment.java
  */
-
 package neqsim.thermodynamicoperations.phaseenvelopeops.multicomponentenvelopeops;
 
 import java.io.Serializable;
@@ -25,116 +24,92 @@ import java.io.Serializable;
  * @version 1.0
  */
 public final class EnvelopeSegment implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1L;
 
-  /**
-   * Which side of the envelope this segment belongs to.
-   */
-  public enum PhaseType {
-    /** Dew curve (liquid fraction ~ 0). */
-    DEW,
-    /** Bubble curve (vapor fraction ~ 0). */
-    BUBBLE
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1L;
 
-  private final PhaseType phaseType;
-  private final double[] temperatures;
-  private final double[] pressures;
-  private final double[] enthalpies;
-  private final double[] densities;
-  private final double[] entropies;
+    /**
+     * Which side of the envelope this segment belongs to.
+     */
+    public enum PhaseType {
 
-  /**
-   * Construct an immutable segment.
-   *
-   * @param phaseType dew or bubble
-   * @param temperatures temperatures in Kelvin (length &ge; 1, no NaN)
-   * @param pressures pressures in bara (same length as temperatures)
-   * @param enthalpies enthalpies in kJ/kg (same length, may be all-zero if not tracked)
-   * @param densities densities in kg/m3 (same length, may be all-zero if not tracked)
-   * @param entropies entropies in kJ/kg/K (same length, may be all-zero if not tracked)
-   */
-  public EnvelopeSegment(PhaseType phaseType, double[] temperatures, double[] pressures, double[] enthalpies,
-      double[] densities, double[] entropies) {
-    if (phaseType == null) {
-      throw new IllegalArgumentException("phaseType must not be null");
+        /**
+         * Dew curve (liquid fraction ~ 0).
+         */
+        DEW,
+        /**
+         * Bubble curve (vapor fraction ~ 0).
+         */
+        BUBBLE
     }
-    if (temperatures == null || pressures == null) {
-      throw new IllegalArgumentException("temperatures and pressures must not be null");
+
+    private final PhaseType phaseType;
+
+    private final double[] temperatures;
+
+    private final double[] pressures;
+
+    private final double[] enthalpies;
+
+    private final double[] densities;
+
+    private final double[] entropies;
+
+    /**
+     * Construct an immutable segment.
+     *
+     * @param phaseType dew or bubble
+     * @param temperatures temperatures in Kelvin (length &ge; 1, no NaN)
+     * @param pressures pressures in bara (same length as temperatures)
+     * @param enthalpies enthalpies in kJ/kg (same length, may be all-zero if not tracked)
+     * @param densities densities in kg/m3 (same length, may be all-zero if not tracked)
+     * @param entropies entropies in kJ/kg/K (same length, may be all-zero if not tracked)
+     */
+    public EnvelopeSegment(PhaseType phaseType, double[] temperatures, double[] pressures, double[] enthalpies, double[] densities, double[] entropies) {
+        if (phaseType == null) {
+            throw new IllegalArgumentException("phaseType must not be null");
+        }
+        if (temperatures == null || pressures == null) {
+            throw new IllegalArgumentException("temperatures and pressures must not be null");
+        }
+        if (temperatures.length != pressures.length) {
+            throw new IllegalArgumentException("temperatures and pressures must have equal length: " + temperatures.length + " vs " + pressures.length);
+        }
+        this.phaseType = phaseType;
+        this.temperatures = temperatures.clone();
+        this.pressures = pressures.clone();
+        this.enthalpies = enthalpies == null ? new double[temperatures.length] : enthalpies.clone();
+        this.densities = densities == null ? new double[temperatures.length] : densities.clone();
+        this.entropies = entropies == null ? new double[temperatures.length] : entropies.clone();
     }
-    if (temperatures.length != pressures.length) {
-      throw new IllegalArgumentException(
-          "temperatures and pressures must have equal length: " + temperatures.length + " vs " + pressures.length);
+
+    public PhaseType getPhaseType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.phaseType = phaseType;
-    this.temperatures = temperatures.clone();
-    this.pressures = pressures.clone();
-    this.enthalpies = enthalpies == null ? new double[temperatures.length] : enthalpies.clone();
-    this.densities = densities == null ? new double[temperatures.length] : densities.clone();
-    this.entropies = entropies == null ? new double[temperatures.length] : entropies.clone();
-  }
 
-  /**
-   * Segment phase type.
-   *
-   * @return DEW or BUBBLE
-   */
-  public PhaseType getPhaseType() {
-    return phaseType;
-  }
+    public int size() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Number of points in this segment.
-   *
-   * @return length of the arrays
-   */
-  public int size() {
-    return temperatures.length;
-  }
+    public double[] getTemperatures() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Temperatures along this segment.
-   *
-   * @return defensive copy of the temperature array, in Kelvin
-   */
-  public double[] getTemperatures() {
-    return temperatures.clone();
-  }
+    public double[] getPressures() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Pressures along this segment.
-   *
-   * @return defensive copy of the pressure array, in bara
-   */
-  public double[] getPressures() {
-    return pressures.clone();
-  }
+    public double[] getEnthalpies() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Mass enthalpies along this segment.
-   *
-   * @return defensive copy of the enthalpy array, in kJ/kg
-   */
-  public double[] getEnthalpies() {
-    return enthalpies.clone();
-  }
+    public double[] getDensities() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Mass densities along this segment.
-   *
-   * @return defensive copy of the density array, in kg/m3
-   */
-  public double[] getDensities() {
-    return densities.clone();
-  }
-
-  /**
-   * Mass entropies along this segment.
-   *
-   * @return defensive copy of the entropy array, in kJ/kg/K
-   */
-  public double[] getEntropies() {
-    return entropies.clone();
-  }
+    public double[] getEntropies() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

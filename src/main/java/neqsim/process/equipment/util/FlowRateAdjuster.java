@@ -19,155 +19,96 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public class FlowRateAdjuster extends TwoPortEquipment {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(FlowRateAdjuster.class);
 
-  String name = "Flow Rate Adjuster";
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  public double desiredGasFlow;
-  public double desiredOilFlow;
-  public double desiredWaterFlow;
-  private String unit;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(FlowRateAdjuster.class);
 
-  ProcessEquipmentInterface adjustedEquipment = null;
-  ProcessEquipmentInterface targetEquipment = null;
+    String name = "Flow Rate Adjuster";
 
-  String adjustedVariable = "";
-  String adjustedVariableUnit = "";
-  double maxAdjustedValue = 1e10;
-  double minAdjustedValue = -1e10;
-  String targetVariable = "";
-  String targetPhase = "";
-  String targetComponent = "";
+    public double desiredGasFlow;
 
-  double targetValue = 0.0;
-  String targetUnit = "";
-  private double tolerance = 1e-6;
-  double inputValue = 0.0;
-  double oldInputValue = 0.0;
-  private double error = 1e6;
-  private double oldError = 1.0e6;
+    public double desiredOilFlow;
 
-  int iterations = 0;
-  private boolean activateWhenLess = false;
-  Stream waterStream;
-  double waterDensity;
+    public double desiredWaterFlow;
 
-  /**
-   * Constructor for FlowRateAdjuster.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public FlowRateAdjuster(String name) {
-    super(name);
-  }
+    private String unit;
 
-  /**
-   * Constructor for FlowRateAdjuster.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public FlowRateAdjuster(String name, StreamInterface inStream) {
-    super(name, inStream);
-  }
+    ProcessEquipmentInterface adjustedEquipment = null;
 
-  /**
-   * setAdjustedVariable.
-   *
-   * @param desiredGasFlow a {@link java.lang.Double} object
-   * @param desiredOilFlow a {@link java.lang.Double} object
-   * @param desiredWaterFlow a {@link java.lang.Double} object
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setAdjustedFlowRates(Double desiredGasFlow, Double desiredOilFlow, Double desiredWaterFlow, String unit) {
-    this.desiredGasFlow = desiredGasFlow;
-    this.desiredOilFlow = desiredOilFlow;
-    this.desiredWaterFlow = desiredWaterFlow;
-    this.unit = unit;
-  }
+    ProcessEquipmentInterface targetEquipment = null;
 
-  /**
-   * setAdjustedVariable.
-   *
-   * @param desiredGasFlow a {@link java.lang.Double} object
-   * @param desiredOilFlow a {@link java.lang.Double} object
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setAdjustedFlowRates(Double desiredGasFlow, Double desiredOilFlow, String unit) {
-    this.setAdjustedFlowRates(desiredGasFlow, desiredOilFlow, 0.0, unit);
-  }
+    String adjustedVariable = "";
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    SystemInterface adjustedFluid = inStream.getFluid();
-    ThermodynamicOperations thermoOps = new ThermodynamicOperations(adjustedFluid);
-    try {
-      thermoOps.TPflash();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
+    String adjustedVariableUnit = "";
+
+    double maxAdjustedValue = 1e10;
+
+    double minAdjustedValue = -1e10;
+
+    String targetVariable = "";
+
+    String targetPhase = "";
+
+    String targetComponent = "";
+
+    double targetValue = 0.0;
+
+    String targetUnit = "";
+
+    private double tolerance = 1e-6;
+
+    double inputValue = 0.0;
+
+    double oldInputValue = 0.0;
+
+    private double error = 1e6;
+
+    private double oldError = 1.0e6;
+
+    int iterations = 0;
+
+    private boolean activateWhenLess = false;
+
+    Stream waterStream;
+
+    double waterDensity;
+
+    /**
+     * Constructor for FlowRateAdjuster.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public FlowRateAdjuster(String name) {
+        super(name);
     }
 
-    SystemInterface gasFluid = adjustedFluid.phaseToSystem(0).clone();
-    SystemInterface oilFluid = adjustedFluid.phaseToSystem(1).clone();
-
-    double temperature = inStream.getTemperature("C");
-    double pressure = inStream.getPressure("bara");
-
-    if (desiredWaterFlow > 0.0) {
-      SystemInterface waterFluid = adjustedFluid.phaseToSystem(2).clone();
-      waterFluid.initPhysicalProperties();
-      waterDensity = waterFluid.getDensity("kg/m3");
-
-      waterStream = new Stream("Water Stream", waterFluid);
-      waterStream.setTemperature(temperature, "C");
-      waterStream.setPressure(pressure, "bara");
-    }
-    gasFluid.initPhysicalProperties();
-    oilFluid.initPhysicalProperties();
-
-    double oilDensity = oilFluid.getDensity("kg/m3");
-
-    Stream gasStream = new Stream("Gas Stream", gasFluid);
-    gasStream.setTemperature(temperature, "C");
-    gasStream.setPressure(pressure, "bara");
-
-    Stream oilStream = new Stream("Oil Stream", oilFluid);
-    oilStream.setTemperature(temperature, "C");
-    oilStream.setPressure(pressure, "bara");
-
-    if (unit.equals("Sm3/hr")) {
-      gasStream.setFlowRate(desiredGasFlow, unit);
-      oilStream.setFlowRate(desiredOilFlow * oilDensity, "kg/hr");
-      if (desiredWaterFlow > 0.0) {
-        waterStream.setFlowRate(desiredWaterFlow * waterDensity, "kg/hr");
-      }
-    } else {
-      gasStream.setFlowRate(desiredGasFlow, unit);
-      oilStream.setFlowRate(desiredOilFlow, unit);
-      if (desiredWaterFlow > 0.0) {
-        waterStream.setFlowRate(desiredWaterFlow, unit);
-      }
-    }
-    gasStream.run();
-    oilStream.run();
-    if (desiredWaterFlow > 0.0) {
-      waterStream.run();
+    /**
+     * Constructor for FlowRateAdjuster.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public FlowRateAdjuster(String name, StreamInterface inStream) {
+        super(name, inStream);
     }
 
-    Mixer wellStramMixer = new StaticMixer("Stream mixer");
-    wellStramMixer.addStream(gasStream);
-    wellStramMixer.addStream(oilStream);
-    if (desiredWaterFlow > 0.0) {
-      wellStramMixer.addStream(waterStream);
+    public void setAdjustedFlowRates(Double desiredGasFlow, Double desiredOilFlow, Double desiredWaterFlow, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    wellStramMixer.run();
 
-    outStream.setThermoSystem(wellStramMixer.getOutletStream().getFluid());
-    outStream.run();
-    outStream.setCalculationIdentifier(id);
-  }
+    public void setAdjustedFlowRates(Double desiredGasFlow, Double desiredOilFlow, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

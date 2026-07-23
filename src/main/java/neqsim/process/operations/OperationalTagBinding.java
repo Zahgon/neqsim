@@ -17,259 +17,168 @@ import neqsim.process.measurementdevice.InstrumentTagRole;
  * @version 1.0
  */
 public final class OperationalTagBinding implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final String logicalTag;
-  private final String historianTag;
-  private final String pidReference;
-  private final String automationAddress;
-  private final String unit;
-  private final InstrumentTagRole role;
-  private final String description;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Creates a binding from a builder.
-   *
-   * @param builder builder containing validated binding fields
-   */
-  private OperationalTagBinding(Builder builder) {
-    logicalTag = requireText(builder.logicalTag, "logicalTag");
-    historianTag = clean(builder.historianTag);
-    pidReference = clean(builder.pidReference);
-    automationAddress = clean(builder.automationAddress);
-    unit = clean(builder.unit);
-    role = builder.role == null ? InstrumentTagRole.VIRTUAL : builder.role;
-    description = clean(builder.description);
-  }
-
-  /**
-   * Starts a builder for a new operational tag binding.
-   *
-   * @param logicalTag stable logical tag name used in public workflows and reports
-   * @return builder instance
-   */
-  public static Builder builder(String logicalTag) {
-    return new Builder(logicalTag);
-  }
-
-  /**
-   * Returns the logical tag name.
-   *
-   * @return public logical tag name
-   */
-  public String getLogicalTag() {
-    return logicalTag;
-  }
-
-  /**
-   * Returns the private historian tag name, if configured.
-   *
-   * @return historian tag or empty string
-   */
-  public String getHistorianTag() {
-    return historianTag;
-  }
-
-  /**
-   * Returns the source P&amp;ID or document reference for this tag.
-   *
-   * @return P&amp;ID reference or empty string
-   */
-  public String getPidReference() {
-    return pidReference;
-  }
-
-  /**
-   * Returns the NeqSim automation address, if configured.
-   *
-   * @return automation address or empty string
-   */
-  public String getAutomationAddress() {
-    return automationAddress;
-  }
-
-  /**
-   * Returns the engineering unit used by this binding.
-   *
-   * @return unit string or empty string for the model default
-   */
-  public String getUnit() {
-    return unit;
-  }
-
-  /**
-   * Returns the tag role for field-data integration.
-   *
-   * @return input, benchmark, or virtual role
-   */
-  public InstrumentTagRole getRole() {
-    return role;
-  }
-
-  /**
-   * Returns a human-readable description.
-   *
-   * @return description or empty string
-   */
-  public String getDescription() {
-    return description;
-  }
-
-  /**
-   * Checks whether a historian tag is configured.
-   *
-   * @return true when the binding has a historian tag
-   */
-  public boolean hasHistorianTag() {
-    return !historianTag.isEmpty();
-  }
-
-  /**
-   * Checks whether a NeqSim automation address is configured.
-   *
-   * @return true when the binding has an automation address
-   */
-  public boolean hasAutomationAddress() {
-    return !automationAddress.isEmpty();
-  }
-
-  /**
-   * Cleans nullable text to a trimmed non-null value.
-   *
-   * @param text text to clean
-   * @return trimmed text or empty string
-   */
-  private static String clean(String text) {
-    return text == null ? "" : text.trim();
-  }
-
-  /**
-   * Requires a non-empty text value.
-   *
-   * @param text text to validate
-   * @param fieldName field name used in error messages
-   * @return trimmed text
-   * @throws IllegalArgumentException if the text is null or empty
-   */
-  private static String requireText(String text, String fieldName) {
-    String value = clean(text);
-    if (value.isEmpty()) {
-      throw new IllegalArgumentException(fieldName + " must not be empty");
-    }
-    return value;
-  }
-
-  /** Builder for {@link OperationalTagBinding}. */
-  public static final class Builder {
     private final String logicalTag;
-    private String historianTag = "";
-    private String pidReference = "";
-    private String automationAddress = "";
-    private String unit = "";
-    private InstrumentTagRole role = InstrumentTagRole.VIRTUAL;
-    private String description = "";
+
+    private final String historianTag;
+
+    private final String pidReference;
+
+    private final String automationAddress;
+
+    private final String unit;
+
+    private final InstrumentTagRole role;
+
+    private final String description;
 
     /**
-     * Creates a builder.
+     * Creates a binding from a builder.
      *
-     * @param logicalTag stable logical tag name
+     * @param builder builder containing validated binding fields
      */
-    private Builder(String logicalTag) {
-      this.logicalTag = logicalTag;
+    private OperationalTagBinding(Builder builder) {
+        logicalTag = requireText(builder.logicalTag, "logicalTag");
+        historianTag = clean(builder.historianTag);
+        pidReference = clean(builder.pidReference);
+        automationAddress = clean(builder.automationAddress);
+        unit = clean(builder.unit);
+        role = builder.role == null ? InstrumentTagRole.VIRTUAL : builder.role;
+        description = clean(builder.description);
     }
 
-    /**
-     * Sets the historian tag used by the plant-data source.
-     *
-     * @param historianTag historian tag name, or empty when unavailable
-     * @return this builder
-     */
-    public Builder historianTag(String historianTag) {
-      this.historianTag = historianTag;
-      return this;
+    public static Builder builder(String logicalTag) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the P&amp;ID or document reference.
-     *
-     * @param pidReference source reference such as a symbol tag or line identifier
-     * @return this builder
-     */
-    public Builder pidReference(String pidReference) {
-      this.pidReference = pidReference;
-      return this;
+    public String getLogicalTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the NeqSim automation address.
-     *
-     * @param automationAddress address such as {@code "Valve.percentValveOpening"}
-     * @return this builder
-     */
-    public Builder automationAddress(String automationAddress) {
-      this.automationAddress = automationAddress;
-      return this;
+    public String getHistorianTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the engineering unit.
-     *
-     * @param unit unit string accepted by the target NeqSim variable
-     * @return this builder
-     */
-    public Builder unit(String unit) {
-      this.unit = unit;
-      return this;
+    public String getPidReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the integration role.
-     *
-     * @param role input, benchmark, or virtual role
-     * @return this builder
-     */
-    public Builder role(InstrumentTagRole role) {
-      this.role = role;
-      return this;
+    public String getAutomationAddress() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public InstrumentTagRole getRole() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasHistorianTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasAutomationAddress() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Sets a human-readable description.
+     * Cleans nullable text to a trimmed non-null value.
      *
-     * @param description binding description
-     * @return this builder
+     * @param text text to clean
+     * @return trimmed text or empty string
      */
-    public Builder description(String description) {
-      this.description = description;
-      return this;
+    private static String clean(String text) {
+        return text == null ? "" : text.trim();
     }
 
     /**
-     * Builds the immutable binding.
+     * Requires a non-empty text value.
      *
-     * @return operational tag binding
+     * @param text text to validate
+     * @param fieldName field name used in error messages
+     * @return trimmed text
+     * @throws IllegalArgumentException if the text is null or empty
      */
-    public OperationalTagBinding build() {
-      return new OperationalTagBinding(this);
+    private static String requireText(String text, String fieldName) {
+        String value = clean(text);
+        if (value.isEmpty()) {
+            throw new IllegalArgumentException(fieldName + " must not be empty");
+        }
+        return value;
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
-    }
-    if (!(obj instanceof OperationalTagBinding)) {
-      return false;
-    }
-    OperationalTagBinding other = (OperationalTagBinding) obj;
-    return logicalTag.equals(other.logicalTag);
-  }
+    /**
+     * Builder for {@link OperationalTagBinding}.
+     */
+    public static final class Builder {
 
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode() {
-    return Objects.hash(logicalTag);
-  }
+        private final String logicalTag;
+
+        private String historianTag = "";
+
+        private String pidReference = "";
+
+        private String automationAddress = "";
+
+        private String unit = "";
+
+        private InstrumentTagRole role = InstrumentTagRole.VIRTUAL;
+
+        private String description = "";
+
+        /**
+         * Creates a builder.
+         *
+         * @param logicalTag stable logical tag name
+         */
+        private Builder(String logicalTag) {
+            this.logicalTag = logicalTag;
+        }
+
+        public Builder historianTag(String historianTag) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder pidReference(String pidReference) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder automationAddress(String automationAddress) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder unit(String unit) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder role(InstrumentTagRole role) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder description(String description) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public OperationalTagBinding build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

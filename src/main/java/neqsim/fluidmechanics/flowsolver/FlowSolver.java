@@ -3,7 +3,6 @@
  *
  * Created on 17. januar 2001, 20:58
  */
-
 package neqsim.fluidmechanics.flowsolver;
 
 /**
@@ -13,54 +12,55 @@ package neqsim.fluidmechanics.flowsolver;
  * @version $Id: $Id
  */
 public abstract class FlowSolver implements FlowSolverInterface, java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  protected int numberOfVelocityNodes = 0;
-  protected int numberOfNodes;
-  protected boolean dynamic = false;
-  protected double timeStep = 100;
-  protected int solverType = 0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for FlowSolver.
-   */
-  public FlowSolver() {
-  }
+    protected int numberOfVelocityNodes = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void solve() {
-  }
+    protected int numberOfNodes;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setDynamic(boolean ans) {
-    dynamic = ans;
-  }
+    protected boolean dynamic = false;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setSolverType(int type) {
-    solverType = type;
-  }
+    protected double timeStep = 100;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setTimeStep(double timeStep) {
-    this.timeStep = timeStep;
-  }
+    protected int solverType = 0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setBoundarySpecificationType(int type) {
-    if (type == 0) {
-      numberOfVelocityNodes = numberOfNodes - 2;
+    /**
+     * Constructor for FlowSolver.
+     */
+    public FlowSolver() {
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void solveTDMA() {
-  }
+    @Override
+    public void solve() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setDynamic(boolean ans) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setSolverType(int type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setTimeStep(double timeStep) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setBoundarySpecificationType(int type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void solveTDMA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

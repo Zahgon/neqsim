@@ -13,232 +13,165 @@ import neqsim.thermo.util.referenceequations.Ammonia2023;
  * @author esol
  */
 public class PhaseAmmoniaEos extends PhaseEos {
-  private static final long serialVersionUID = 1000L;
 
-  private transient Ammonia2023 ammoniaUtil = new Ammonia2023(this);
+    private static final long serialVersionUID = 1000L;
 
-  private double enthalpy;
-  private double entropy;
-  private double gibbsEnergy;
-  private double Cp;
-  private double Cv;
-  private double internalEnergy;
-  private double JTcoef;
-  private double kappa;
-  private double W;
-  private transient doubleW[] a0;
-  private transient doubleW[][] ar;
+    private transient Ammonia2023 ammoniaUtil = new Ammonia2023(this);
 
-  /**
-   * Constructor for PhaseAmmoniaEos.
-   */
-  public PhaseAmmoniaEos() {
-    thermoPropertyModelName = "Ammonia Reference Eos";
-  }
+    private double enthalpy;
 
-  /** {@inheritDoc} */
-  @Override
-  public PhaseAmmoniaEos clone() {
-    PhaseAmmoniaEos cloned = null;
-    try {
-      cloned = (PhaseAmmoniaEos) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    private double entropy;
+
+    private double gibbsEnergy;
+
+    private double Cp;
+
+    private double Cv;
+
+    private double internalEnergy;
+
+    private double JTcoef;
+
+    private double kappa;
+
+    private double W;
+
+    private transient doubleW[] a0;
+
+    private transient doubleW[][] ar;
+
+    /**
+     * Constructor for PhaseAmmoniaEos.
+     */
+    public PhaseAmmoniaEos() {
+        thermoPropertyModelName = "Ammonia Reference Eos";
     }
-    return cloned;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
-    super.addComponent(name, molesInPhase, compNumber);
-    componentArray[compNumber] = new ComponentAmmoniaEos(name, moles, molesInPhase, compNumber);
-  }
+    @Override
+    public PhaseAmmoniaEos clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void init(double totalNumberOfMoles, int numberOfComponents, int initType, PhaseType pt, double beta) {
-    setType(pt);
-    ammoniaUtil.setPhase(this);
-    double[] props = ammoniaUtil.properties();
-    pressure = props[0] / 100.0; // convert from kPa to bar
-    Z = props[1];
-    internalEnergy = props[6];
-    enthalpy = props[7];
-    entropy = props[8];
-    Cv = props[9];
-    Cp = props[10];
-    W = props[11];
-    gibbsEnergy = props[12];
-    JTcoef = props[13];
-    kappa = props[14];
-    a0 = ammoniaUtil.getAlpha0();
-    ar = ammoniaUtil.getAlphaRes();
-    super.init(totalNumberOfMoles, numberOfComponents, initType, pt, beta);
-    pressure = props[0] / 100.0;
-    Z = props[1];
-    setType(pt);
-  }
+    @Override
+    public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getGibbsEnergy() {
-    return gibbsEnergy * numberOfMolesInPhase;
-  }
+    @Override
+    public void init(double totalNumberOfMoles, int numberOfComponents, int initType, PhaseType pt, double beta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getJouleThomsonCoefficient() {
-    return JTcoef * 100.0; // convert from K/kPa to K/bar
-  }
+    @Override
+    public double getGibbsEnergy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getEnthalpy() {
-    return enthalpy * numberOfMolesInPhase;
-  }
+    @Override
+    public double getJouleThomsonCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getEntropy() {
-    return entropy * numberOfMolesInPhase;
-  }
+    @Override
+    public double getEnthalpy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getInternalEnergy() {
-    return internalEnergy * numberOfMolesInPhase;
-  }
+    @Override
+    public double getEntropy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getCp() {
-    return Cp * numberOfMolesInPhase;
-  }
+    @Override
+    public double getInternalEnergy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getCv() {
-    return Cv * numberOfMolesInPhase;
-  }
+    @Override
+    public double getCp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getViscosity() {
-    ammoniaUtil.setPhase(this);
-    return ammoniaUtil.getViscosity();
-  }
+    @Override
+    public double getCv() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getThermalConductivity() {
-    ammoniaUtil.setPhase(this);
-    return ammoniaUtil.getThermalConductivity();
-  }
+    @Override
+    public double getViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double molarVolume(double pressure, double temperature, double A, double B, PhaseType pt) {
-    // The base EOS implementation expects molar volume in units of m^3/bar·mol
-    // (i.e. actual molar volume multiplied by 1e5) since pressures are handled
-    // in bar. The reference ammonia model calculates density directly in kg/m3,
-    // so convert the density back to this expanded molar volume representation
-    // to maintain consistency with the rest of the framework.
-    return getMolarMass() / getDensity() * 1.0e5;
-  }
+    @Override
+    public double getThermalConductivity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcPressure() {
-    return pressure;
-  }
+    @Override
+    public double molarVolume(double pressure, double temperature, double A, double B, PhaseType pt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcPressuredV() {
-    return 0.0;
-  }
+    @Override
+    public double calcPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdN(int i) {
-    return ((ComponentEosInterface) getComponent(i)).dFdN(this, this.getNumberOfComponents(), temperature, pressure);
-  }
+    @Override
+    public double calcPressuredV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdNdN(int i, int j) {
-    return ((ComponentEosInterface) getComponent(i)).dFdNdN(j, this, this.getNumberOfComponents(), temperature,
-        pressure);
-  }
+    @Override
+    public double dFdN(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdNdV(int i) {
-    return ((ComponentEosInterface) getComponent(i)).dFdNdV(this, this.getNumberOfComponents(), temperature, pressure);
-  }
+    @Override
+    public double dFdNdN(int i, int j) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double dFdNdT(int i) {
-    return ((ComponentEosInterface) getComponent(i)).dFdNdT(this, this.getNumberOfComponents(), temperature, pressure);
-  }
+    @Override
+    public double dFdNdV(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getDensity() {
-    ammoniaUtil.setPhase(this);
-    return ammoniaUtil.getDensity();
-  }
+    @Override
+    public double dFdNdT(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getAlpha0.
-   *
-   * @return an array of {@link org.netlib.util.doubleW} objects
-   */
-  public doubleW[] getAlpha0() {
-    return a0;
-  }
+    @Override
+    public double getDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getAlphares.
-   *
-   * @return an array of {@link org.netlib.util.doubleW} objects
-   */
-  public doubleW[][] getAlphares() {
-    return ar;
-  }
+    public doubleW[] getAlpha0() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getHresTP.
-   *
-   * @return a double
-   */
-  @Override
-  public double getHresTP() {
-    return numberOfMolesInPhase * R * temperature * (ar[1][0].val + ar[0][1].val);
-  }
+    public doubleW[][] getAlphares() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getdPdTVn() {
-    return (getNumberOfMolesInPhase() / getVolume()) * R;
-  }
+    @Override
+    public double getHresTP() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getSoundSpeed() {
-    return W;
-  }
+    @Override
+    public double getdPdTVn() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Return the isothermal compressibility in 1/Pa as evaluated by the
-   * {@link neqsim.thermo.util.referenceequations.Ammonia2023} helper.
-   *
-   * @return isothermal compressibility (1/Pa)
-   */
-  @Override
-  public double getIsothermalCompressibility() {
-    return kappa;
-  }
+    @Override
+    public double getSoundSpeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getIsothermalCompressibility() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

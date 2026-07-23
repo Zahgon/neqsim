@@ -21,120 +21,70 @@ import java.io.Serializable;
  * @version 1.0
  */
 public class ProbitModel implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final double a;
-  private final double b;
-  private final double n;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Construct a probit model with constants Y = a + b · ln(D^n) ≡ a + b·n·ln(D). Many sources publish (a, b) with n
-   * already absorbed; in that case set n = 1.
-   *
-   * @param a probit intercept
-   * @param b probit slope
-   * @param n dose exponent (use 1 if (a,b) already include it)
-   */
-  public ProbitModel(double a, double b, double n) {
-    this.a = a;
-    this.b = b;
-    this.n = n;
-  }
+    private final double a;
 
-  /**
-   * Compute the probit Y for a given dose.
-   *
-   * @param dose dose value (units depend on hazard)
-   * @return probit value Y
-   */
-  public double probit(double dose) {
-    if (dose <= 0.0) {
-      return Double.NEGATIVE_INFINITY;
+    private final double b;
+
+    private final double n;
+
+    /**
+     * Construct a probit model with constants Y = a + b · ln(D^n) ≡ a + b·n·ln(D). Many sources publish (a, b) with n
+     * already absorbed; in that case set n = 1.
+     *
+     * @param a probit intercept
+     * @param b probit slope
+     * @param n dose exponent (use 1 if (a,b) already include it)
+     */
+    public ProbitModel(double a, double b, double n) {
+        this.a = a;
+        this.b = b;
+        this.n = n;
     }
-    return a + b * n * Math.log(dose);
-  }
 
-  /**
-   * Convert probit Y to fatality / injury fraction P (0..1).
-   *
-   * @param Y probit value
-   * @return probability in [0, 1]
-   */
-  public double probability(double Y) {
-    if (Double.isInfinite(Y) && Y < 0.0) {
-      return 0.0;
+    public double probit(double dose) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return 0.5 * (1.0 + erf((Y - 5.0) / Math.sqrt(2.0)));
-  }
 
-  /**
-   * Direct dose → probability shortcut.
-   *
-   * @param dose hazard-specific dose
-   * @return probability in [0, 1]
-   */
-  public double probabilityFromDose(double dose) {
-    return probability(probit(dose));
-  }
+    public double probability(double Y) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Abramowitz & Stegun 7.1.26 erf approximation
-  private static double erf(double x) {
-    double sign = x < 0.0 ? -1.0 : 1.0;
-    x = Math.abs(x);
-    double t = 1.0 / (1.0 + 0.3275911 * x);
-    double y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t
-        * Math.exp(-x * x);
-    return sign * y;
-  }
+    public double probabilityFromDose(double dose) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // ------------------------------------------------------------------
-  // Library of common probit constants (CCPS Yellow Book, Table 5.16)
-  // ------------------------------------------------------------------
+    // Abramowitz & Stegun 7.1.26 erf approximation
+    private static double erf(double x) {
+        double sign = x < 0.0 ? -1.0 : 1.0;
+        x = Math.abs(x);
+        double t = 1.0 / (1.0 + 0.3275911 * x);
+        double y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+        return sign * y;
+    }
 
-  /**
-   * Toxic-fatality probit for H₂S (TNO Green Book): Y = -31.42 + 3.008·ln(C^1.43·t), C in ppm, t in min.
-   *
-   * @return ProbitModel for H₂S fatality
-   */
-  public static ProbitModel h2sFatality() {
-    return new ProbitModel(-31.42, 3.008, 1.43);
-  }
+    // ------------------------------------------------------------------
+    // Library of common probit constants (CCPS Yellow Book, Table 5.16)
+    // ------------------------------------------------------------------
+    public static ProbitModel h2sFatality() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Toxic-fatality probit for chlorine (Eisenberg): Y = -17.10 + 1.69·ln(C^2.75·t), C in ppm, t in min.
-   *
-   * @return ProbitModel for chlorine fatality
-   */
-  public static ProbitModel chlorineFatality() {
-    return new ProbitModel(-17.10, 1.69, 2.75);
-  }
+    public static ProbitModel chlorineFatality() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Toxic-fatality probit for ammonia (TNO Green Book).
-   *
-   * @return ProbitModel for ammonia fatality
-   */
-  public static ProbitModel ammoniaFatality() {
-    return new ProbitModel(-35.9, 1.85, 2.0);
-  }
+    public static ProbitModel ammoniaFatality() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Thermal radiation fatality probit for unprotected skin (Eisenberg): Y = -14.9 + 2.56·ln(t·I^(4/3)/10⁴), t in s, I
-   * in W/m².
-   *
-   * @return ProbitModel for thermal radiation fatality
-   */
-  public static ProbitModel thermalFatality() {
-    // Use n = 1 with dose = t · I^(4/3) / 1e4
-    return new ProbitModel(-14.9, 2.56, 1.0);
-  }
+    public static ProbitModel thermalFatality() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Lung-haemorrhage fatality probit for blast overpressure (Eisenberg): Y = -77.1 + 6.91·ln(ΔP), ΔP in Pa.
-   *
-   * @return ProbitModel for blast lung damage fatality
-   */
-  public static ProbitModel blastLungFatality() {
-    return new ProbitModel(-77.1, 6.91, 1.0);
-  }
+    public static ProbitModel blastLungFatality() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -28,235 +28,151 @@ import neqsim.process.equipment.compressor.DriverType;
  * @version 1.0
  */
 public class CompressorElectricalDesign extends ElectricalDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  // === Auxiliary loads ===
-  private double lubeOilPumpKW;
-  private double lubeOilHeaterKW;
-  private double sealGasSystemKW;
-  private double coolingFanKW;
-  private double instrumentationKW = 3.0;
-  private double totalAuxiliaryKW;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // === Compressor-specific settings ===
-  private boolean hasLubeOilSystem = true;
-  private boolean hasSealGasSystem = false;
-  private boolean hasAirCooling = false;
+    // === Auxiliary loads ===
+    private double lubeOilPumpKW;
 
-  /**
-   * Constructor for CompressorElectricalDesign.
-   *
-   * @param processEquipment the compressor equipment
-   */
-  public CompressorElectricalDesign(ProcessEquipmentInterface processEquipment) {
-    super(processEquipment);
-    readCompressorSettings();
-  }
+    private double lubeOilHeaterKW;
 
-  /**
-   * Read compressor-specific settings like driver type and VFD configuration.
-   */
-  private void readCompressorSettings() {
-    if (!(getProcessEquipment() instanceof Compressor)) {
-      return;
-    }
-    Compressor comp = (Compressor) getProcessEquipment();
+    private double sealGasSystemKW;
 
-    // Check if compressor uses electric motor with VFD
-    if (comp.getDriver() != null) {
-      if (comp.getDriver().getDriverType() == DriverType.VFD_MOTOR) {
-        setUseVFD(true);
-      }
-    }
-  }
+    private double coolingFanKW;
 
-  /** {@inheritDoc} */
-  @Override
-  protected double getProcessShaftPowerKW() {
-    if (getProcessEquipment() instanceof Compressor) {
-      Compressor comp = (Compressor) getProcessEquipment();
-      return comp.getPower("kW");
-    }
-    return getShaftPowerKW();
-  }
+    private double instrumentationKW = 3.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void readDesignSpecifications() {
-    // Set voltage based on power level (common practice)
-    double power = getProcessShaftPowerKW();
-    if (power > 5000) {
-      setRatedVoltageV(11000);
-    } else if (power > 200) {
-      setRatedVoltageV(6600);
-    } else if (power > 75) {
-      setRatedVoltageV(690);
-    } else {
-      setRatedVoltageV(400);
-    }
-  }
+    private double totalAuxiliaryKW;
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    super.calcDesign();
-    calculateAuxiliaryLoads();
-  }
+    // === Compressor-specific settings ===
+    private boolean hasLubeOilSystem = true;
 
-  /**
-   * Calculate auxiliary electrical loads for the compressor package.
-   */
-  private void calculateAuxiliaryLoads() {
-    double mainPowerKW = getShaftPowerKW();
-    if (mainPowerKW <= 0) {
-      return;
+    private boolean hasSealGasSystem = false;
+
+    private boolean hasAirCooling = false;
+
+    /**
+     * Constructor for CompressorElectricalDesign.
+     *
+     * @param processEquipment the compressor equipment
+     */
+    public CompressorElectricalDesign(ProcessEquipmentInterface processEquipment) {
+        super(processEquipment);
+        readCompressorSettings();
     }
 
-    // Lube oil system
-    if (hasLubeOilSystem) {
-      lubeOilPumpKW = Math.max(1.5, mainPowerKW * 0.02);
-      lubeOilHeaterKW = Math.max(2.0, mainPowerKW * 0.01);
+    /**
+     * Read compressor-specific settings like driver type and VFD configuration.
+     */
+    private void readCompressorSettings() {
+        if (!(getProcessEquipment() instanceof Compressor)) {
+            return;
+        }
+        Compressor comp = (Compressor) getProcessEquipment();
+        // Check if compressor uses electric motor with VFD
+        if (comp.getDriver() != null) {
+            if (comp.getDriver().getDriverType() == DriverType.VFD_MOTOR) {
+                setUseVFD(true);
+            }
+        }
     }
 
-    // Seal gas system
-    if (hasSealGasSystem) {
-      sealGasSystemKW = Math.max(2.0, mainPowerKW * 0.015);
+    @Override
+    protected double getProcessShaftPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Cooling fans
-    if (hasAirCooling) {
-      coolingFanKW = Math.max(5.0, mainPowerKW * 0.05);
+    @Override
+    public void readDesignSpecifications() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    totalAuxiliaryKW = lubeOilPumpKW + lubeOilHeaterKW + sealGasSystemKW + coolingFanKW + instrumentationKW;
-  }
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the total connected load including auxiliaries.
-   *
-   * @return total connected load in kW
-   */
-  public double getTotalConnectedLoadKW() {
-    return getElectricalInputKW() + totalAuxiliaryKW;
-  }
+    /**
+     * Calculate auxiliary electrical loads for the compressor package.
+     */
+    private void calculateAuxiliaryLoads() {
+        double mainPowerKW = getShaftPowerKW();
+        if (mainPowerKW <= 0) {
+            return;
+        }
+        // Lube oil system
+        if (hasLubeOilSystem) {
+            lubeOilPumpKW = Math.max(1.5, mainPowerKW * 0.02);
+            lubeOilHeaterKW = Math.max(2.0, mainPowerKW * 0.01);
+        }
+        // Seal gas system
+        if (hasSealGasSystem) {
+            sealGasSystemKW = Math.max(2.0, mainPowerKW * 0.015);
+        }
+        // Cooling fans
+        if (hasAirCooling) {
+            coolingFanKW = Math.max(5.0, mainPowerKW * 0.05);
+        }
+        totalAuxiliaryKW = lubeOilPumpKW + lubeOilHeaterKW + sealGasSystemKW + coolingFanKW + instrumentationKW;
+    }
 
-  // === Getters and Setters ===
+    public double getTotalConnectedLoadKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get lube oil pump power in kW.
-   *
-   * @return lube oil pump power in kW
-   */
-  public double getLubeOilPumpKW() {
-    return lubeOilPumpKW;
-  }
+    // === Getters and Setters ===
+    public double getLubeOilPumpKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get lube oil heater power in kW.
-   *
-   * @return lube oil heater power in kW
-   */
-  public double getLubeOilHeaterKW() {
-    return lubeOilHeaterKW;
-  }
+    public double getLubeOilHeaterKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get seal gas system power in kW.
-   *
-   * @return seal gas system power in kW
-   */
-  public double getSealGasSystemKW() {
-    return sealGasSystemKW;
-  }
+    public double getSealGasSystemKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get cooling fan power in kW.
-   *
-   * @return cooling fan power in kW
-   */
-  public double getCoolingFanKW() {
-    return coolingFanKW;
-  }
+    public double getCoolingFanKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get instrumentation power in kW.
-   *
-   * @return instrumentation power in kW
-   */
-  public double getInstrumentationKW() {
-    return instrumentationKW;
-  }
+    public double getInstrumentationKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set instrumentation power in kW.
-   *
-   * @param instrumentationKW instrumentation power in kW
-   */
-  public void setInstrumentationKW(double instrumentationKW) {
-    this.instrumentationKW = instrumentationKW;
-  }
+    public void setInstrumentationKW(double instrumentationKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get total auxiliary power in kW.
-   *
-   * @return total auxiliary power in kW
-   */
-  public double getTotalAuxiliaryKW() {
-    return totalAuxiliaryKW;
-  }
+    public double getTotalAuxiliaryKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if lube oil system is included.
-   *
-   * @return true if lube oil system is included
-   */
-  public boolean isHasLubeOilSystem() {
-    return hasLubeOilSystem;
-  }
+    public boolean isHasLubeOilSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether lube oil system is included.
-   *
-   * @param hasLubeOilSystem true to include lube oil system
-   */
-  public void setHasLubeOilSystem(boolean hasLubeOilSystem) {
-    this.hasLubeOilSystem = hasLubeOilSystem;
-  }
+    public void setHasLubeOilSystem(boolean hasLubeOilSystem) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if seal gas system is included.
-   *
-   * @return true if seal gas system is included
-   */
-  public boolean isHasSealGasSystem() {
-    return hasSealGasSystem;
-  }
+    public boolean isHasSealGasSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether seal gas system is included.
-   *
-   * @param hasSealGasSystem true to include seal gas system
-   */
-  public void setHasSealGasSystem(boolean hasSealGasSystem) {
-    this.hasSealGasSystem = hasSealGasSystem;
-  }
+    public void setHasSealGasSystem(boolean hasSealGasSystem) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if air cooling is included.
-   *
-   * @return true if air cooling is included
-   */
-  public boolean isHasAirCooling() {
-    return hasAirCooling;
-  }
+    public boolean isHasAirCooling() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether air cooling is included.
-   *
-   * @param hasAirCooling true to include air cooling
-   */
-  public void setHasAirCooling(boolean hasAirCooling) {
-    this.hasAirCooling = hasAirCooling;
-  }
+    public void setHasAirCooling(boolean hasAirCooling) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

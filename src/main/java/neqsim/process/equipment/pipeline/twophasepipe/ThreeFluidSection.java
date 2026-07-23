@@ -34,571 +34,458 @@ package neqsim.process.equipment.pipeline.twophasepipe;
  */
 public class ThreeFluidSection extends TwoFluidSection {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  // Water phase properties
-  private double waterHoldup; // α_w (0-1)
-  private double waterVelocity; // m/s
-  private double waterDensity; // kg/m³
-  private double waterViscosity; // Pa·s
-  private double waterEnthalpy; // J/kg
+    // Water phase properties
+    // α_w (0-1)
+    private double waterHoldup;
 
-  // Oil phase properties (renamed from "liquid" for clarity)
-  private double oilHoldup; // α_o (0-1)
-  private double oilVelocity; // m/s
-  private double oilDensity; // kg/m³
-  private double oilViscosity; // Pa·s
-  private double oilEnthalpy; // J/kg
+    // m/s
+    private double waterVelocity;
 
-  // Additional conservative variables (per unit length)
-  private double waterMassPerLength; // α_w ρ_w A (kg/m)
-  private double waterMomentumPerLength; // α_w ρ_w u_w A (kg/s)
-  private double oilMassPerLength; // α_o ρ_o A (kg/m)
-  private double oilMomentumPerLength; // α_o ρ_o u_o A (kg/s)
+    // kg/m³
+    private double waterDensity;
 
-  // Interfacial properties
-  private double gasOilSurfaceTension; // N/m
-  private double oilWaterSurfaceTension; // N/m
-  private double gasWaterSurfaceTension; // N/m
+    // Pa·s
+    private double waterViscosity;
 
-  // Three-layer geometry
-  private double waterLevel; // m (height of water layer)
-  private double oilLevel; // m (height of oil layer)
-  private double waterArea; // m²
-  private double oilArea; // m²
-  private double waterWettedPerimeter; // m
-  private double oilWettedPerimeter; // m
-  private double gasOilInterfacialWidth; // m
-  private double oilWaterInterfacialWidth; // m
+    // J/kg
+    private double waterEnthalpy;
 
-  // Water cut
-  private double waterCut; // water volume fraction of total liquid
+    // Oil phase properties (renamed from "liquid" for clarity)
+    // α_o (0-1)
+    private double oilHoldup;
 
-  // Mass transfer rates
-  private double oilEvaporationRate; // kg/(m·s)
-  private double waterEvaporationRate; // kg/(m·s)
+    // m/s
+    private double oilVelocity;
 
-  /**
-   * Default constructor.
-   */
-  public ThreeFluidSection() {
-    initializeWaterPhase();
-  }
+    // kg/m³
+    private double oilDensity;
 
-  /**
-   * Constructor with basic parameters.
-   *
-   * @param position Distance from inlet (m)
-   * @param length Section length (m)
-   * @param diameter Pipe diameter (m)
-   */
-  public ThreeFluidSection(double position, double length, double diameter) {
-    super(position, length, diameter, 0.0);
-    initializeWaterPhase();
-  }
+    // Pa·s
+    private double oilViscosity;
 
-  /**
-   * Constructor with inclination.
-   *
-   * @param position Distance from inlet (m)
-   * @param length Section length (m)
-   * @param diameter Pipe diameter (m)
-   * @param inclination Pipe inclination (radians)
-   */
-  public ThreeFluidSection(double position, double length, double diameter, double inclination) {
-    super(position, length, diameter, inclination);
-    initializeWaterPhase();
-  }
+    // J/kg
+    private double oilEnthalpy;
 
-  /**
-   * Initialize water phase with default values.
-   */
-  private void initializeWaterPhase() {
-    this.waterHoldup = 0.0;
-    this.waterVelocity = 0.0;
-    this.waterDensity = 1000.0; // Water at standard conditions
-    this.waterViscosity = 1e-3; // Pa·s
-    this.waterEnthalpy = 0.0;
+    // Additional conservative variables (per unit length)
+    // α_w ρ_w A (kg/m)
+    private double waterMassPerLength;
 
-    this.oilHoldup = getLiquidHoldup();
-    this.oilVelocity = getLiquidVelocity();
-    this.oilDensity = getLiquidDensity();
-    this.oilViscosity = getLiquidViscosity();
-    this.oilEnthalpy = getLiquidEnthalpy();
+    // α_w ρ_w u_w A (kg/s)
+    private double waterMomentumPerLength;
 
-    this.gasOilSurfaceTension = getSurfaceTension();
-    this.oilWaterSurfaceTension = 0.03; // Typical oil-water value
-    this.gasWaterSurfaceTension = 0.072; // Water-air at 20°C
+    // α_o ρ_o A (kg/m)
+    private double oilMassPerLength;
 
-    this.waterCut = 0.0;
-  }
+    // α_o ρ_o u_o A (kg/s)
+    private double oilMomentumPerLength;
 
-  /**
-   * Set holdups for all three phases. Must sum to 1.0.
-   *
-   * @param gasHoldup Gas holdup (0-1)
-   * @param oilHoldup Oil holdup (0-1)
-   * @param waterHoldup Water holdup (0-1)
-   */
-  public void setHoldups(double gasHoldup, double oilHoldup, double waterHoldup) {
-    double sum = gasHoldup + oilHoldup + waterHoldup;
-    if (Math.abs(sum - 1.0) > 1e-10) {
-      throw new IllegalArgumentException("Holdups must sum to 1.0, got " + sum);
+    // Interfacial properties
+    // N/m
+    private double gasOilSurfaceTension;
+
+    // N/m
+    private double oilWaterSurfaceTension;
+
+    // N/m
+    private double gasWaterSurfaceTension;
+
+    // Three-layer geometry
+    // m (height of water layer)
+    private double waterLevel;
+
+    // m (height of oil layer)
+    private double oilLevel;
+
+    // m²
+    private double waterArea;
+
+    // m²
+    private double oilArea;
+
+    // m
+    private double waterWettedPerimeter;
+
+    // m
+    private double oilWettedPerimeter;
+
+    // m
+    private double gasOilInterfacialWidth;
+
+    // m
+    private double oilWaterInterfacialWidth;
+
+    // Water cut
+    // water volume fraction of total liquid
+    private double waterCut;
+
+    // Mass transfer rates
+    // kg/(m·s)
+    private double oilEvaporationRate;
+
+    // kg/(m·s)
+    private double waterEvaporationRate;
+
+    /**
+     * Default constructor.
+     */
+    public ThreeFluidSection() {
+        initializeWaterPhase();
     }
 
-    setGasHoldup(gasHoldup);
-    this.oilHoldup = oilHoldup;
-    this.waterHoldup = waterHoldup;
-
-    // Update parent liquid holdup
-    setLiquidHoldup(oilHoldup + waterHoldup);
-
-    // Update water cut
-    double totalLiquid = oilHoldup + waterHoldup;
-    if (totalLiquid > 0) {
-      this.waterCut = waterHoldup / totalLiquid;
-    } else {
-      this.waterCut = 0.0;
-    }
-  }
-
-  /**
-   * Update conservative variables from primitive variables.
-   */
-  @Override
-  public void updateConservativeVariables() {
-    super.updateConservativeVariables();
-
-    double area = getArea();
-
-    // Water phase
-    waterMassPerLength = waterHoldup * waterDensity * area;
-    waterMomentumPerLength = waterMassPerLength * waterVelocity;
-
-    // Oil phase
-    oilMassPerLength = oilHoldup * oilDensity * area;
-    oilMomentumPerLength = oilMassPerLength * oilVelocity;
-  }
-
-  /**
-   * Extract primitive variables from conservative variables.
-   */
-  @Override
-  public void extractPrimitiveVariables() {
-    super.extractPrimitiveVariables();
-
-    double area = getArea();
-
-    // Water phase
-    if (waterMassPerLength > 1e-20) {
-      waterHoldup = waterMassPerLength / (waterDensity * area);
-      waterVelocity = waterMomentumPerLength / waterMassPerLength;
-    } else {
-      waterHoldup = 0.0;
-      waterVelocity = 0.0;
+    /**
+     * Constructor with basic parameters.
+     *
+     * @param position Distance from inlet (m)
+     * @param length Section length (m)
+     * @param diameter Pipe diameter (m)
+     */
+    public ThreeFluidSection(double position, double length, double diameter) {
+        super(position, length, diameter, 0.0);
+        initializeWaterPhase();
     }
 
-    // Oil phase
-    if (oilMassPerLength > 1e-20) {
-      oilHoldup = oilMassPerLength / (oilDensity * area);
-      oilVelocity = oilMomentumPerLength / oilMassPerLength;
-    } else {
-      oilHoldup = 0.0;
-      oilVelocity = 0.0;
+    /**
+     * Constructor with inclination.
+     *
+     * @param position Distance from inlet (m)
+     * @param length Section length (m)
+     * @param diameter Pipe diameter (m)
+     * @param inclination Pipe inclination (radians)
+     */
+    public ThreeFluidSection(double position, double length, double diameter, double inclination) {
+        super(position, length, diameter, inclination);
+        initializeWaterPhase();
     }
 
-    // Update total liquid holdup
-    setLiquidHoldup(oilHoldup + waterHoldup);
-
-    // Update water cut
-    double totalLiquid = oilHoldup + waterHoldup;
-    if (totalLiquid > 0) {
-      waterCut = waterHoldup / totalLiquid;
-    }
-  }
-
-  /**
-   * Calculate three-layer stratified geometry.
-   *
-   * <p>
-   * Assumes circular pipe with three stratified layers: water at bottom, oil in middle, gas at top.
-   * </p>
-   */
-  public void updateThreeLayerGeometry() {
-    double d = getDiameter();
-    double r = d / 2.0;
-    double totalArea = getArea();
-
-    // Calculate water layer (bottom)
-    waterArea = waterHoldup * totalArea;
-    if (waterArea > 0 && waterArea < totalArea) {
-      waterLevel = calculateLevelFromArea(waterArea, d);
-      double thetaW = 2.0 * Math.acos(1.0 - 2.0 * waterLevel / d);
-      waterWettedPerimeter = r * thetaW;
-      oilWaterInterfacialWidth = d * Math.sin(thetaW / 2.0);
-    } else {
-      waterLevel = waterArea > 0 ? d : 0;
-      waterWettedPerimeter = waterArea > 0 ? Math.PI * d : 0;
-      oilWaterInterfacialWidth = 0;
+    /**
+     * Initialize water phase with default values.
+     */
+    private void initializeWaterPhase() {
+        this.waterHoldup = 0.0;
+        this.waterVelocity = 0.0;
+        // Water at standard conditions
+        this.waterDensity = 1000.0;
+        // Pa·s
+        this.waterViscosity = 1e-3;
+        this.waterEnthalpy = 0.0;
+        this.oilHoldup = getLiquidHoldup();
+        this.oilVelocity = getLiquidVelocity();
+        this.oilDensity = getLiquidDensity();
+        this.oilViscosity = getLiquidViscosity();
+        this.oilEnthalpy = getLiquidEnthalpy();
+        this.gasOilSurfaceTension = getSurfaceTension();
+        // Typical oil-water value
+        this.oilWaterSurfaceTension = 0.03;
+        // Water-air at 20°C
+        this.gasWaterSurfaceTension = 0.072;
+        this.waterCut = 0.0;
     }
 
-    // Calculate oil layer (middle)
-    oilArea = oilHoldup * totalArea;
-    double combinedLiquidArea = waterArea + oilArea;
-    double combinedLevel;
-    if (combinedLiquidArea > 0 && combinedLiquidArea < totalArea) {
-      combinedLevel = calculateLevelFromArea(combinedLiquidArea, d);
-      oilLevel = combinedLevel - waterLevel;
-
-      double thetaC = 2.0 * Math.acos(1.0 - 2.0 * combinedLevel / d);
-      double combinedWettedPerimeter = r * thetaC;
-      oilWettedPerimeter = combinedWettedPerimeter - waterWettedPerimeter;
-      gasOilInterfacialWidth = d * Math.sin(thetaC / 2.0);
-    } else {
-      oilLevel = oilArea > 0 ? (d - waterLevel) : 0;
-      oilWettedPerimeter = 0;
-      gasOilInterfacialWidth = 0;
-    }
-  }
-
-  /**
-   * Calculate liquid level from cross-sectional area using Newton iteration.
-   *
-   * @param targetArea target cross-sectional area in m²
-   * @param d pipe diameter in meters
-   * @return liquid level height in meters
-   */
-  private double calculateLevelFromArea(double targetArea, double d) {
-    double r = d / 2.0;
-    double totalArea = Math.PI * r * r;
-
-    // Handle edge cases
-    if (targetArea <= 0) {
-      return 0.0;
-    }
-    if (targetArea >= totalArea) {
-      return d;
+    public void setHoldups(double gasHoldup, double oilHoldup, double waterHoldup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Initial guess based on linear approximation
-    double h = d * targetArea / totalArea;
-    h = Math.max(1e-10, Math.min(d - 1e-10, h));
-
-    for (int i = 0; i < 50; i++) {
-      // Clamp h to valid range
-      h = Math.max(1e-10, Math.min(d - 1e-10, h));
-
-      double arg = 1.0 - 2.0 * h / d;
-      arg = Math.max(-0.9999, Math.min(0.9999, arg));
-
-      double theta = 2.0 * Math.acos(arg);
-      double area = r * r * (theta - Math.sin(theta)) / 2.0;
-
-      // Derivative: dA/dh = 2*r*sqrt(h*(d-h))
-      double sqrtTerm = Math.sqrt(Math.max(0.0, h * (d - h)));
-      double dArea_dh = 2.0 * r * sqrtTerm;
-
-      double error = area - targetArea;
-      if (Math.abs(error) < 1e-12 * totalArea) {
-        break;
-      }
-
-      if (dArea_dh > 1e-12) {
-        double correction = error / dArea_dh;
-        // Limit step size to prevent overshooting
-        correction = Math.max(-h * 0.5, Math.min((d - h) * 0.5, correction));
-        h = h - correction;
-      }
+    @Override
+    public void updateConservativeVariables() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return Math.max(0.0, Math.min(d, h));
-  }
-
-  /**
-   * Get total liquid holdup (oil + water).
-   *
-   * @return Total liquid holdup
-   */
-  public double getTotalLiquidHoldup() {
-    return oilHoldup + waterHoldup;
-  }
-
-  /**
-   * Get mixture liquid velocity (flow-weighted average).
-   *
-   * @return Mixture liquid velocity (m/s)
-   */
-  public double getMixtureLiquidVelocity() {
-    double totalLiquidFlow = oilHoldup * oilVelocity + waterHoldup * waterVelocity;
-    double totalLiquidHoldup = oilHoldup + waterHoldup;
-    if (totalLiquidHoldup > 1e-20) {
-      return totalLiquidFlow / totalLiquidHoldup;
+    @Override
+    public void extractPrimitiveVariables() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return 0.0;
-  }
 
-  /**
-   * Get mixture liquid density (holdup-weighted average).
-   *
-   * @return Mixture liquid density (kg/m³)
-   */
-  public double getMixtureLiquidDensity() {
-    double totalLiquidHoldup = oilHoldup + waterHoldup;
-    if (totalLiquidHoldup > 1e-20) {
-      return (oilHoldup * oilDensity + waterHoldup * waterDensity) / totalLiquidHoldup;
+    public void updateThreeLayerGeometry() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return oilDensity;
-  }
 
-  /**
-   * Get mixture liquid viscosity (holdup-weighted average).
-   *
-   * @return Mixture liquid viscosity (Pa·s)
-   */
-  public double getMixtureLiquidViscosity() {
-    double totalLiquidHoldup = oilHoldup + waterHoldup;
-    if (totalLiquidHoldup > 1e-20) {
-      return (oilHoldup * oilViscosity + waterHoldup * waterViscosity) / totalLiquidHoldup;
+    /**
+     * Calculate liquid level from cross-sectional area using Newton iteration.
+     *
+     * @param targetArea target cross-sectional area in m²
+     * @param d pipe diameter in meters
+     * @return liquid level height in meters
+     */
+    private double calculateLevelFromArea(double targetArea, double d) {
+        double r = d / 2.0;
+        double totalArea = Math.PI * r * r;
+        // Handle edge cases
+        if (targetArea <= 0) {
+            return 0.0;
+        }
+        if (targetArea >= totalArea) {
+            return d;
+        }
+        // Initial guess based on linear approximation
+        double h = d * targetArea / totalArea;
+        h = Math.max(1e-10, Math.min(d - 1e-10, h));
+        for (int i = 0; i < 50; i++) {
+            // Clamp h to valid range
+            h = Math.max(1e-10, Math.min(d - 1e-10, h));
+            double arg = 1.0 - 2.0 * h / d;
+            arg = Math.max(-0.9999, Math.min(0.9999, arg));
+            double theta = 2.0 * Math.acos(arg);
+            double area = r * r * (theta - Math.sin(theta)) / 2.0;
+            // Derivative: dA/dh = 2*r*sqrt(h*(d-h))
+            double sqrtTerm = Math.sqrt(Math.max(0.0, h * (d - h)));
+            double dArea_dh = 2.0 * r * sqrtTerm;
+            double error = area - targetArea;
+            if (Math.abs(error) < 1e-12 * totalArea) {
+                break;
+            }
+            if (dArea_dh > 1e-12) {
+                double correction = error / dArea_dh;
+                // Limit step size to prevent overshooting
+                correction = Math.max(-h * 0.5, Math.min((d - h) * 0.5, correction));
+                h = h - correction;
+            }
+        }
+        return Math.max(0.0, Math.min(d, h));
     }
-    return oilViscosity;
-  }
 
-  /**
-   * Create a deep copy of this section.
-   *
-   * @return Cloned section
-   */
-  @Override
-  public ThreeFluidSection clone() {
-    ThreeFluidSection clone = (ThreeFluidSection) super.clone();
-    return clone;
-  }
+    public double getTotalLiquidHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters and setters for water phase
+    public double getMixtureLiquidVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getWaterHoldup() {
-    return waterHoldup;
-  }
+    public double getMixtureLiquidDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setWaterHoldup(double waterHoldup) {
-    this.waterHoldup = waterHoldup;
-  }
+    public double getMixtureLiquidViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getWaterVelocity() {
-    return waterVelocity;
-  }
+    @Override
+    public ThreeFluidSection clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setWaterVelocity(double waterVelocity) {
-    this.waterVelocity = waterVelocity;
-  }
+    // Getters and setters for water phase
+    @Override
+    public double getWaterHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getWaterDensity() {
-    return waterDensity;
-  }
+    @Override
+    public void setWaterHoldup(double waterHoldup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setWaterDensity(double waterDensity) {
-    this.waterDensity = waterDensity;
-  }
+    @Override
+    public double getWaterVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getWaterViscosity() {
-    return waterViscosity;
-  }
+    @Override
+    public void setWaterVelocity(double waterVelocity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setWaterViscosity(double waterViscosity) {
-    this.waterViscosity = waterViscosity;
-  }
+    @Override
+    public double getWaterDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getWaterEnthalpy() {
-    return waterEnthalpy;
-  }
+    @Override
+    public void setWaterDensity(double waterDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setWaterEnthalpy(double waterEnthalpy) {
-    this.waterEnthalpy = waterEnthalpy;
-  }
+    @Override
+    public double getWaterViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters and setters for oil phase
+    @Override
+    public void setWaterViscosity(double waterViscosity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getOilHoldup() {
-    return oilHoldup;
-  }
+    public double getWaterEnthalpy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setOilHoldup(double oilHoldup) {
-    this.oilHoldup = oilHoldup;
-  }
+    public void setWaterEnthalpy(double waterEnthalpy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getOilVelocity() {
-    return oilVelocity;
-  }
+    // Getters and setters for oil phase
+    @Override
+    public double getOilHoldup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setOilVelocity(double oilVelocity) {
-    this.oilVelocity = oilVelocity;
-  }
+    @Override
+    public void setOilHoldup(double oilHoldup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getOilDensity() {
-    return oilDensity;
-  }
+    @Override
+    public double getOilVelocity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setOilDensity(double oilDensity) {
-    this.oilDensity = oilDensity;
-  }
+    @Override
+    public void setOilVelocity(double oilVelocity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getOilViscosity() {
-    return oilViscosity;
-  }
+    @Override
+    public double getOilDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setOilViscosity(double oilViscosity) {
-    this.oilViscosity = oilViscosity;
-  }
+    @Override
+    public void setOilDensity(double oilDensity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getOilEnthalpy() {
-    return oilEnthalpy;
-  }
+    @Override
+    public double getOilViscosity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setOilEnthalpy(double oilEnthalpy) {
-    this.oilEnthalpy = oilEnthalpy;
-  }
+    @Override
+    public void setOilViscosity(double oilViscosity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters and setters for conservative variables
+    public double getOilEnthalpy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getWaterMassPerLength() {
-    return waterMassPerLength;
-  }
+    public void setOilEnthalpy(double oilEnthalpy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setWaterMassPerLength(double waterMassPerLength) {
-    this.waterMassPerLength = waterMassPerLength;
-  }
+    // Getters and setters for conservative variables
+    @Override
+    public double getWaterMassPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getWaterMomentumPerLength() {
-    return waterMomentumPerLength;
-  }
+    @Override
+    public void setWaterMassPerLength(double waterMassPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setWaterMomentumPerLength(double waterMomentumPerLength) {
-    this.waterMomentumPerLength = waterMomentumPerLength;
-  }
+    @Override
+    public double getWaterMomentumPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getOilMassPerLength() {
-    return oilMassPerLength;
-  }
+    @Override
+    public void setWaterMomentumPerLength(double waterMomentumPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setOilMassPerLength(double oilMassPerLength) {
-    this.oilMassPerLength = oilMassPerLength;
-  }
+    @Override
+    public double getOilMassPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getOilMomentumPerLength() {
-    return oilMomentumPerLength;
-  }
+    @Override
+    public void setOilMassPerLength(double oilMassPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setOilMomentumPerLength(double oilMomentumPerLength) {
-    this.oilMomentumPerLength = oilMomentumPerLength;
-  }
+    @Override
+    public double getOilMomentumPerLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters for geometry
+    @Override
+    public void setOilMomentumPerLength(double oilMomentumPerLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getWaterLevel() {
-    return waterLevel;
-  }
+    // Getters for geometry
+    public double getWaterLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getOilLevel() {
-    return oilLevel;
-  }
+    public double getOilLevel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getWaterArea() {
-    return waterArea;
-  }
+    public double getWaterArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getOilArea() {
-    return oilArea;
-  }
+    public double getOilArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getWaterWettedPerimeter() {
-    return waterWettedPerimeter;
-  }
+    public double getWaterWettedPerimeter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getOilWettedPerimeter() {
-    return oilWettedPerimeter;
-  }
+    public double getOilWettedPerimeter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getGasOilInterfacialWidth() {
-    return gasOilInterfacialWidth;
-  }
+    public double getGasOilInterfacialWidth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getOilWaterInterfacialWidth() {
-    return oilWaterInterfacialWidth;
-  }
+    public double getOilWaterInterfacialWidth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters and setters for surface tensions
+    // Getters and setters for surface tensions
+    public double getGasOilSurfaceTension() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getGasOilSurfaceTension() {
-    return gasOilSurfaceTension;
-  }
+    public void setGasOilSurfaceTension(double gasOilSurfaceTension) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setGasOilSurfaceTension(double gasOilSurfaceTension) {
-    this.gasOilSurfaceTension = gasOilSurfaceTension;
-  }
+    public double getOilWaterSurfaceTension() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getOilWaterSurfaceTension() {
-    return oilWaterSurfaceTension;
-  }
+    public void setOilWaterSurfaceTension(double oilWaterSurfaceTension) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setOilWaterSurfaceTension(double oilWaterSurfaceTension) {
-    this.oilWaterSurfaceTension = oilWaterSurfaceTension;
-  }
+    public double getGasWaterSurfaceTension() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getGasWaterSurfaceTension() {
-    return gasWaterSurfaceTension;
-  }
+    public void setGasWaterSurfaceTension(double gasWaterSurfaceTension) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setGasWaterSurfaceTension(double gasWaterSurfaceTension) {
-    this.gasWaterSurfaceTension = gasWaterSurfaceTension;
-  }
+    @Override
+    public double getWaterCut() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public double getWaterCut() {
-    return waterCut;
-  }
+    @Override
+    public void setWaterCut(double waterCut) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void setWaterCut(double waterCut) {
-    this.waterCut = waterCut;
-  }
+    public double getOilEvaporationRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getOilEvaporationRate() {
-    return oilEvaporationRate;
-  }
+    public void setOilEvaporationRate(double oilEvaporationRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setOilEvaporationRate(double oilEvaporationRate) {
-    this.oilEvaporationRate = oilEvaporationRate;
-  }
+    public double getWaterEvaporationRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public double getWaterEvaporationRate() {
-    return waterEvaporationRate;
-  }
-
-  public void setWaterEvaporationRate(double waterEvaporationRate) {
-    this.waterEvaporationRate = waterEvaporationRate;
-  }
+    public void setWaterEvaporationRate(double waterEvaporationRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

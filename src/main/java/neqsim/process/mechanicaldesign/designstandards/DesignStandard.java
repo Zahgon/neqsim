@@ -11,105 +11,64 @@ import neqsim.process.mechanicaldesign.MechanicalDesignMarginResult;
  * @version $Id: $Id
  */
 public class DesignStandard implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  public MechanicalDesign equipment = null;
-  public String standardName = "";
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for DesignStandard.
-   */
-  public DesignStandard() {
-  }
+    public MechanicalDesign equipment = null;
 
-  /**
-   * Constructor for DesignStandard.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
-   */
-  public DesignStandard(String name, MechanicalDesign equipmentInn) {
-    equipment = equipmentInn;
-    standardName = name;
-  }
+    public String standardName = "";
 
-  /**
-   * setDesignStandardName.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public void setDesignStandardName(String name) {
-    setStandardName(name);
-  }
-
-  /**
-   * Getter for the field <code>equipment</code>.
-   *
-   * @return the equipment
-   */
-  public MechanicalDesign getEquipment() {
-    return equipment;
-  }
-
-  /**
-   * Setter for the field <code>equipment</code>.
-   *
-   * @param equipment the equipment to set
-   */
-  public void setEquipment(MechanicalDesign equipment) {
-    this.equipment = equipment;
-  }
-
-  /**
-   * Getter for the field <code>standardName</code>.
-   *
-   * @return the standardName
-   */
-  public String getStandardName() {
-    return standardName;
-  }
-
-  /**
-   * Setter for the field <code>standardName</code>.
-   *
-   * @param standardName the standardName to set
-   */
-  public void setStandardName(String standardName) {
-    this.standardName = standardName;
-  }
-
-  /**
-   * Compute the safety margins for the associated equipment.
-   *
-   * @return margin result or {@link MechanicalDesignMarginResult#EMPTY} if unavailable.
-   */
-  public MechanicalDesignMarginResult computeSafetyMargins() {
-    if (equipment == null) {
-      return MechanicalDesignMarginResult.EMPTY;
+    /**
+     * Constructor for DesignStandard.
+     */
+    public DesignStandard() {
     }
-    return equipment.validateOperatingEnvelope();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode() {
-    return Objects.hash(equipment, standardName);
-  }
+    /**
+     * Constructor for DesignStandard.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
+     */
+    public DesignStandard(String name, MechanicalDesign equipmentInn) {
+        equipment = equipmentInn;
+        standardName = name;
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
+    public void setDesignStandardName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (obj == null) {
-      return false;
+
+    public MechanicalDesign getEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (getClass() != obj.getClass()) {
-      return false;
+
+    public void setEquipment(MechanicalDesign equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    DesignStandard other = (DesignStandard) obj;
-    return Objects.equals(equipment, other.equipment) && Objects.equals(standardName, other.standardName);
-  }
+
+    public String getStandardName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setStandardName(String standardName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public MechanicalDesignMarginResult computeSafetyMargins() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

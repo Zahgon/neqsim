@@ -3,7 +3,6 @@
  *
  * Created on 8. februar 2001, 09:14
  */
-
 package neqsim.statistics.experimentalsamplecreation.samplecreator;
 
 import neqsim.statistics.experimentalequipmentdata.ExperimentalEquipmentData;
@@ -17,42 +16,35 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version $Id: $Id
  */
 public class SampleCreator {
-  protected SystemInterface system;
-  ThermodynamicOperations thermoOps;
-  ExperimentalEquipmentData equipment;
 
-  /**
-   * Constructor for SampleCreator.
-   */
-  public SampleCreator() {
-  }
+    protected SystemInterface system;
 
-  /**
-   * Constructor for SampleCreator.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   * @param thermoOps a {@link neqsim.thermodynamicoperations.ThermodynamicOperations} object
-   */
-  public SampleCreator(SystemInterface system, ThermodynamicOperations thermoOps) {
-    this.system = system;
-    this.thermoOps = thermoOps;
-  }
+    ThermodynamicOperations thermoOps;
 
-  /**
-   * setThermoSystem.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public void setThermoSystem(SystemInterface system) {
-    this.system = system;
-  }
+    ExperimentalEquipmentData equipment;
 
-  /**
-   * setExperimentalEquipment.
-   *
-   * @param equipment a {@link neqsim.statistics.experimentalequipmentdata.ExperimentalEquipmentData} object
-   */
-  public void setExperimentalEquipment(ExperimentalEquipmentData equipment) {
-    this.equipment = equipment;
-  }
+    /**
+     * Constructor for SampleCreator.
+     */
+    public SampleCreator() {
+    }
+
+    /**
+     * Constructor for SampleCreator.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     * @param thermoOps a {@link neqsim.thermodynamicoperations.ThermodynamicOperations} object
+     */
+    public SampleCreator(SystemInterface system, ThermodynamicOperations thermoOps) {
+        this.system = system;
+        this.thermoOps = thermoOps;
+    }
+
+    public void setThermoSystem(SystemInterface system) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setExperimentalEquipment(ExperimentalEquipmentData equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

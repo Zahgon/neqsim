@@ -15,180 +15,105 @@ import java.io.Serializable;
  * @version 1.0
  */
 public final class DevelopmentCaseUncertainty implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final UncertaintyRange resource;
-  private final UncertaintyRange capex;
-  private final UncertaintyRange scheduleMonths;
-  private final UncertaintyRange price;
-  private final UncertaintyRange productionFactor;
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Creates an uncertainty bundle.
-   *
-   * @param resource resource range
-   * @param capex CAPEX range
-   * @param scheduleMonths schedule range in months
-   * @param price price range
-   * @param productionFactor production-factor range
-   */
-  private DevelopmentCaseUncertainty(UncertaintyRange resource, UncertaintyRange capex, UncertaintyRange scheduleMonths,
-      UncertaintyRange price, UncertaintyRange productionFactor) {
-    this.resource = resource;
-    this.capex = capex;
-    this.scheduleMonths = scheduleMonths;
-    this.price = price;
-    this.productionFactor = productionFactor;
-  }
+    private final UncertaintyRange resource;
 
-  /**
-   * Creates an empty deterministic uncertainty bundle.
-   *
-   * @return uncertainty bundle with all values set to zero or one as appropriate
-   */
-  public static DevelopmentCaseUncertainty empty() {
-    return builder().resource(UncertaintyRange.deterministic("Resource", "-", 0.0))
-        .capex(UncertaintyRange.deterministic("CAPEX", "MUSD", 0.0))
-        .scheduleMonths(UncertaintyRange.deterministic("Schedule", "months", 0.0))
-        .price(UncertaintyRange.deterministic("Price", "USD/unit", 0.0))
-        .productionFactor(UncertaintyRange.deterministic("Production factor", "-", 1.0)).build();
-  }
+    private final UncertaintyRange capex;
 
-  /**
-   * Creates a builder.
-   *
-   * @return builder instance
-   */
-  public static Builder builder() {
-    return new Builder();
-  }
+    private final UncertaintyRange scheduleMonths;
 
-  /**
-   * Gets the resource uncertainty.
-   *
-   * @return resource uncertainty range
-   */
-  public UncertaintyRange getResource() {
-    return resource;
-  }
+    private final UncertaintyRange price;
 
-  /**
-   * Gets the CAPEX uncertainty.
-   *
-   * @return CAPEX uncertainty range
-   */
-  public UncertaintyRange getCapex() {
-    return capex;
-  }
-
-  /**
-   * Gets the schedule uncertainty.
-   *
-   * @return schedule uncertainty range in months
-   */
-  public UncertaintyRange getScheduleMonths() {
-    return scheduleMonths;
-  }
-
-  /**
-   * Gets the commodity price uncertainty.
-   *
-   * @return commodity price uncertainty range
-   */
-  public UncertaintyRange getPrice() {
-    return price;
-  }
-
-  /**
-   * Gets the production-factor uncertainty.
-   *
-   * @return production-factor uncertainty range
-   */
-  public UncertaintyRange getProductionFactor() {
-    return productionFactor;
-  }
-
-  /**
-   * Builds a compact text summary.
-   *
-   * @return uncertainty summary text
-   */
-  public String getSummary() {
-    return resource + "; " + capex + "; " + scheduleMonths + "; " + price + "; " + productionFactor;
-  }
-
-  /**
-   * Builder for uncertainty bundles.
-   */
-  public static final class Builder {
-    private UncertaintyRange resource = UncertaintyRange.deterministic("Resource", "-", 0.0);
-    private UncertaintyRange capex = UncertaintyRange.deterministic("CAPEX", "MUSD", 0.0);
-    private UncertaintyRange scheduleMonths = UncertaintyRange.deterministic("Schedule", "months", 0.0);
-    private UncertaintyRange price = UncertaintyRange.deterministic("Price", "USD/unit", 0.0);
-    private UncertaintyRange productionFactor = UncertaintyRange.deterministic("Production factor", "-", 1.0);
+    private final UncertaintyRange productionFactor;
 
     /**
-     * Sets resource uncertainty.
+     * Creates an uncertainty bundle.
      *
-     * @param resource resource uncertainty range
-     * @return this builder
+     * @param resource resource range
+     * @param capex CAPEX range
+     * @param scheduleMonths schedule range in months
+     * @param price price range
+     * @param productionFactor production-factor range
      */
-    public Builder resource(UncertaintyRange resource) {
-      this.resource = resource == null ? this.resource : resource;
-      return this;
+    private DevelopmentCaseUncertainty(UncertaintyRange resource, UncertaintyRange capex, UncertaintyRange scheduleMonths, UncertaintyRange price, UncertaintyRange productionFactor) {
+        this.resource = resource;
+        this.capex = capex;
+        this.scheduleMonths = scheduleMonths;
+        this.price = price;
+        this.productionFactor = productionFactor;
+    }
+
+    public static DevelopmentCaseUncertainty empty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public UncertaintyRange getResource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public UncertaintyRange getCapex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public UncertaintyRange getScheduleMonths() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public UncertaintyRange getPrice() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public UncertaintyRange getProductionFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getSummary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Sets CAPEX uncertainty.
-     *
-     * @param capex CAPEX uncertainty range
-     * @return this builder
+     * Builder for uncertainty bundles.
      */
-    public Builder capex(UncertaintyRange capex) {
-      this.capex = capex == null ? this.capex : capex;
-      return this;
-    }
+    public static final class Builder {
 
-    /**
-     * Sets schedule uncertainty.
-     *
-     * @param scheduleMonths schedule uncertainty range in months
-     * @return this builder
-     */
-    public Builder scheduleMonths(UncertaintyRange scheduleMonths) {
-      this.scheduleMonths = scheduleMonths == null ? this.scheduleMonths : scheduleMonths;
-      return this;
-    }
+        private UncertaintyRange resource = UncertaintyRange.deterministic("Resource", "-", 0.0);
 
-    /**
-     * Sets commodity price uncertainty.
-     *
-     * @param price price uncertainty range
-     * @return this builder
-     */
-    public Builder price(UncertaintyRange price) {
-      this.price = price == null ? this.price : price;
-      return this;
-    }
+        private UncertaintyRange capex = UncertaintyRange.deterministic("CAPEX", "MUSD", 0.0);
 
-    /**
-     * Sets production-factor uncertainty.
-     *
-     * @param productionFactor production-factor uncertainty range
-     * @return this builder
-     */
-    public Builder productionFactor(UncertaintyRange productionFactor) {
-      this.productionFactor = productionFactor == null ? this.productionFactor : productionFactor;
-      return this;
-    }
+        private UncertaintyRange scheduleMonths = UncertaintyRange.deterministic("Schedule", "months", 0.0);
 
-    /**
-     * Builds an immutable uncertainty bundle.
-     *
-     * @return uncertainty bundle
-     */
-    public DevelopmentCaseUncertainty build() {
-      return new DevelopmentCaseUncertainty(resource, capex, scheduleMonths, price, productionFactor);
+        private UncertaintyRange price = UncertaintyRange.deterministic("Price", "USD/unit", 0.0);
+
+        private UncertaintyRange productionFactor = UncertaintyRange.deterministic("Production factor", "-", 1.0);
+
+        public Builder resource(UncertaintyRange resource) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder capex(UncertaintyRange capex) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder scheduleMonths(UncertaintyRange scheduleMonths) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder price(UncertaintyRange price) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder productionFactor(UncertaintyRange productionFactor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public DevelopmentCaseUncertainty build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

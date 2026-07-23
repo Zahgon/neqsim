@@ -33,264 +33,166 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  * @version 1.0
  */
 public class Fermenter extends StirredTankReactor {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(Fermenter.class);
 
-  /** Whether the fermenter is aerobic (requires O2) or anaerobic. */
-  private boolean aerobic = false;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Aeration rate in vvm (volume of air per volume of liquid per minute). */
-  private double aerationRate = 0.0;
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(Fermenter.class);
 
-  /** Oxygen transfer rate in mol O2 / (L * hr). */
-  private double oxygenTransferRate = 0.0;
+    /**
+     * Whether the fermenter is aerobic (requires O2) or anaerobic.
+     */
+    private boolean aerobic = false;
 
-  /** KLa value (volumetric mass transfer coefficient) in 1/hr. */
-  private double kLa = 100.0;
+    /**
+     * Aeration rate in vvm (volume of air per volume of liquid per minute).
+     */
+    private double aerationRate = 0.0;
 
-  /** Target pH for pH-controlled fermentation. NaN if not controlled. */
-  private double targetPH = Double.NaN;
+    /**
+     * Oxygen transfer rate in mol O2 / (L * hr).
+     */
+    private double oxygenTransferRate = 0.0;
 
-  /** Cell mass yield coefficient (g cells / g substrate). */
-  private double cellYield = 0.0;
+    /**
+     * KLa value (volumetric mass transfer coefficient) in 1/hr.
+     */
+    private double kLa = 100.0;
 
-  /** Cell mass maintenance coefficient (g substrate / (g cells * hr)). */
-  private double maintenanceCoefficient = 0.0;
+    /**
+     * Target pH for pH-controlled fermentation. NaN if not controlled.
+     */
+    private double targetPH = Double.NaN;
 
-  /** CO2 evolution rate in mol/(L*hr). Calculated during run. */
-  private double co2EvolutionRate = 0.0;
+    /**
+     * Cell mass yield coefficient (g cells / g substrate).
+     */
+    private double cellYield = 0.0;
 
-  /** Aeration compressor power in kW. Calculated during run. */
-  private double aerationPower = 0.0;
+    /**
+     * Cell mass maintenance coefficient (g substrate / (g cells * hr)).
+     */
+    private double maintenanceCoefficient = 0.0;
 
-  /**
-   * Constructor for Fermenter.
-   *
-   * @param name name of the fermenter
-   */
-  public Fermenter(String name) {
-    super(name);
-    setIsothermal(true);
-    setAgitatorPowerPerVolume(0.5); // typical for fermenters
-  }
+    /**
+     * CO2 evolution rate in mol/(L*hr). Calculated during run.
+     */
+    private double co2EvolutionRate = 0.0;
 
-  /**
-   * Constructor for Fermenter with inlet stream.
-   *
-   * @param name name of the fermenter
-   * @param inletStream inlet feed stream
-   */
-  public Fermenter(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    setIsothermal(true);
-    setAgitatorPowerPerVolume(0.5);
-  }
+    /**
+     * Aeration compressor power in kW. Calculated during run.
+     */
+    private double aerationPower = 0.0;
 
-  /**
-   * Set whether the fermenter operates aerobically.
-   *
-   * @param aerobic true for aerobic, false for anaerobic
-   */
-  public void setAerobic(boolean aerobic) {
-    this.aerobic = aerobic;
-  }
-
-  /**
-   * Check if fermenter is aerobic.
-   *
-   * @return true if aerobic
-   */
-  public boolean isAerobic() {
-    return aerobic;
-  }
-
-  /**
-   * Set the aeration rate for aerobic fermentation.
-   *
-   * @param vvm aeration rate in vvm (volume air / volume liquid / minute)
-   */
-  public void setAerationRate(double vvm) {
-    this.aerationRate = vvm;
-  }
-
-  /**
-   * Get the aeration rate.
-   *
-   * @return aeration rate in vvm
-   */
-  public double getAerationRate() {
-    return aerationRate;
-  }
-
-  /**
-   * Set the volumetric mass transfer coefficient.
-   *
-   * @param kLa mass transfer coefficient in 1/hr
-   */
-  public void setKLa(double kLa) {
-    this.kLa = kLa;
-  }
-
-  /**
-   * Get the KLa value.
-   *
-   * @return KLa in 1/hr
-   */
-  public double getKLa() {
-    return kLa;
-  }
-
-  /**
-   * Set the target pH for the fermentation.
-   *
-   * @param pH target pH value
-   */
-  public void setTargetPH(double pH) {
-    this.targetPH = pH;
-  }
-
-  /**
-   * Get the target pH.
-   *
-   * @return target pH or NaN if not controlled
-   */
-  public double getTargetPH() {
-    return targetPH;
-  }
-
-  /**
-   * Set the cell biomass yield coefficient.
-   *
-   * @param yield g cells produced per g substrate consumed
-   */
-  public void setCellYield(double yield) {
-    this.cellYield = yield;
-  }
-
-  /**
-   * Get the cell yield coefficient.
-   *
-   * @return cell yield
-   */
-  public double getCellYield() {
-    return cellYield;
-  }
-
-  /**
-   * Set the cell maintenance coefficient.
-   *
-   * @param maintenance g substrate consumed per g cells per hr
-   */
-  public void setMaintenanceCoefficient(double maintenance) {
-    this.maintenanceCoefficient = maintenance;
-  }
-
-  /**
-   * Get the maintenance coefficient.
-   *
-   * @return maintenance coefficient
-   */
-  public double getMaintenanceCoefficient() {
-    return maintenanceCoefficient;
-  }
-
-  /**
-   * Get the CO2 evolution rate from the last run.
-   *
-   * @return CO2 evolution rate in mol/(L*hr)
-   */
-  public double getCO2EvolutionRate() {
-    return co2EvolutionRate;
-  }
-
-  /**
-   * Get the aeration compressor power in kW.
-   *
-   * @return aeration power in kW
-   */
-  public double getAerationPower() {
-    return aerationPower;
-  }
-
-  /**
-   * Get the total power requirement (agitator + aeration) in kW.
-   *
-   * @return total power in kW
-   */
-  public double getTotalPower() {
-    return getAgitatorPower() + aerationPower;
-  }
-
-  /**
-   * Calculate the estimated aeration compressor power.
-   *
-   * <p>
-   * Uses a simplified model: Power = Q * rho * g * H, where Q is volumetric air flow rate, rho is air density, g is
-   * gravity, H is liquid height.
-   * </p>
-   *
-   * @return estimated aeration power in kW
-   */
-  private double estimateAerationPower() {
-    if (!aerobic || aerationRate <= 0.0) {
-      return 0.0;
-    }
-    // Simplified: assume 1 kW per vvm per m3 of liquid
-    return aerationRate * getVesselVolume() * 0.5;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    SystemInterface system = inStream.getThermoSystem().clone();
-
-    // Store inlet enthalpy for energy balance
-    system.init(3);
-    double inletEnthalpy = system.getEnthalpy();
-
-    // Apply all reactions to the system
-    for (StoichiometricReaction rxn : getReactions()) {
-      try {
-        rxn.react(system);
-      } catch (Exception ex) {
-        logger.warn("Reaction '{}' failed in fermenter '{}': {}", rxn.getName(), getName(), ex.getMessage());
-      }
+    /**
+     * Constructor for Fermenter.
+     *
+     * @param name name of the fermenter
+     */
+    public Fermenter(String name) {
+        super(name);
+        setIsothermal(true);
+        // typical for fermenters
+        setAgitatorPowerPerVolume(0.5);
     }
 
-    // Set outlet conditions
-    double outPressure = Double.isNaN(getReactorPressure()) ? system.getPressure() - getPressureDrop()
-        : getReactorPressure();
-    system.setPressure(outPressure);
-
-    if (isIsothermal() && !Double.isNaN(getReactorTemperature())) {
-      system.setTemperature(getReactorTemperature());
+    /**
+     * Constructor for Fermenter with inlet stream.
+     *
+     * @param name name of the fermenter
+     * @param inletStream inlet feed stream
+     */
+    public Fermenter(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        setIsothermal(true);
+        setAgitatorPowerPerVolume(0.5);
     }
 
-    // Flash calculation at outlet conditions
-    ThermodynamicOperations ops = new ThermodynamicOperations(system);
-    try {
-      if (isIsothermal()) {
-        ops.TPflash();
-      } else {
-        ops.PHflash(inletEnthalpy, 0);
-      }
-    } catch (Exception ex) {
-      logger.error("Flash calculation failed in fermenter '{}': {}", getName(), ex.getMessage());
+    public void setAerobic(boolean aerobic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    system.init(3);
-    system.initProperties();
+    public boolean isAerobic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Calculate energy balance
-    double outletEnthalpy = system.getEnthalpy();
-    double heatDutyValue = isIsothermal() ? (outletEnthalpy - inletEnthalpy) : 0.0;
+    public void setAerationRate(double vvm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Calculate aeration power
-    aerationPower = estimateAerationPower();
+    public double getAerationRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    outStream.setThermoSystem(system);
-    setCalculationIdentifier(id);
-  }
+    public void setKLa(double kLa) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getKLa() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTargetPH(double pH) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTargetPH() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCellYield(double yield) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCellYield() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaintenanceCoefficient(double maintenance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaintenanceCoefficient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCO2EvolutionRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getAerationPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Calculate the estimated aeration compressor power.
+     *
+     * <p>
+     * Uses a simplified model: Power = Q * rho * g * H, where Q is volumetric air flow rate, rho is air density, g is
+     * gravity, H is liquid height.
+     * </p>
+     *
+     * @return estimated aeration power in kW
+     */
+    private double estimateAerationPower() {
+        if (!aerobic || aerationRate <= 0.0) {
+            return 0.0;
+        }
+        // Simplified: assume 1 kW per vvm per m3 of liquid
+        return aerationRate * getVesselVolume() * 0.5;
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

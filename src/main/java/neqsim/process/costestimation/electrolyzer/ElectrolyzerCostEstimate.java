@@ -44,124 +44,85 @@ import neqsim.process.mechanicaldesign.electrolyzer.ElectrolyzerMechanicalDesign
  * @version 1.0
  */
 public class ElectrolyzerCostEstimate extends UnitCostEstimateBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Reference stack power for the scale-exponent correlation (kW). */
-  private static final double P_REFERENCE_KW = 1000.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Scale exponent (six-tenths rule, somewhat closer to 1 for modular stacks). */
-  private static final double SCALE_EXPONENT = 0.85;
+    /**
+     * Reference stack power for the scale-exponent correlation (kW).
+     */
+    private static final double P_REFERENCE_KW = 1000.0;
 
-  /** Specific CAPEX, USD/kW for the PEM technology, 2024-2025 basis. */
-  private static final double SPECIFIC_CAPEX_PEM = 1250.0;
-  /** Specific CAPEX, USD/kW for the alkaline technology, 2024-2025 basis. */
-  private static final double SPECIFIC_CAPEX_ALKALINE = 800.0;
-  /** Specific CAPEX, USD/kW for the SOEC technology, 2024-2025 basis. */
-  private static final double SPECIFIC_CAPEX_SOEC = 2500.0;
-  /** Specific CAPEX, USD/kW for the AEM technology, 2024-2025 basis. */
-  private static final double SPECIFIC_CAPEX_AEM = 1500.0;
+    /**
+     * Scale exponent (six-tenths rule, somewhat closer to 1 for modular stacks).
+     */
+    private static final double SCALE_EXPONENT = 0.85;
 
-  /** Reference CEPCI used to calibrate the specific-CAPEX values (2024 annual average). */
-  private static final double REFERENCE_CEPCI = 800.0;
+    /**
+     * Specific CAPEX, USD/kW for the PEM technology, 2024-2025 basis.
+     */
+    private static final double SPECIFIC_CAPEX_PEM = 1250.0;
 
-  /** Electrolyzer technology: "PEM", "ALKALINE", "SOEC", or "AEM". */
-  private String technology = "PEM";
+    /**
+     * Specific CAPEX, USD/kW for the alkaline technology, 2024-2025 basis.
+     */
+    private static final double SPECIFIC_CAPEX_ALKALINE = 800.0;
 
-  /** Whether the cost includes balance-of-plant (rectifier, water treatment, gas drying). */
-  private boolean includeBalanceOfPlant = true;
+    /**
+     * Specific CAPEX, USD/kW for the SOEC technology, 2024-2025 basis.
+     */
+    private static final double SPECIFIC_CAPEX_SOEC = 2500.0;
 
-  /**
-   * Construct an electrolyzer cost estimate from a mechanical design.
-   *
-   * @param mechanicalEquipment the electrolyzer mechanical design
-   */
-  public ElectrolyzerCostEstimate(ElectrolyzerMechanicalDesign mechanicalEquipment) {
-    super(mechanicalEquipment);
-    setEquipmentType("electrolyzer");
-  }
+    /**
+     * Specific CAPEX, USD/kW for the AEM technology, 2024-2025 basis.
+     */
+    private static final double SPECIFIC_CAPEX_AEM = 1500.0;
 
-  /**
-   * Set the electrolyzer technology.
-   *
-   * @param technology "PEM", "ALKALINE", "SOEC", or "AEM"
-   */
-  public void setTechnology(String technology) {
-    if (technology == null) {
-      throw new IllegalArgumentException("technology must not be null");
-    }
-    this.technology = technology.toUpperCase();
-  }
+    /**
+     * Reference CEPCI used to calibrate the specific-CAPEX values (2024 annual average).
+     */
+    private static final double REFERENCE_CEPCI = 800.0;
 
-  /**
-   * Get the electrolyzer technology.
-   *
-   * @return technology name
-   */
-  public String getTechnology() {
-    return technology;
-  }
+    /**
+     * Electrolyzer technology: "PEM", "ALKALINE", "SOEC", or "AEM".
+     */
+    private String technology = "PEM";
 
-  /**
-   * Set whether to include balance-of-plant (BOP) costs (rectifier, water treatment, gas drying, controls). When
-   * {@code false} the correlation is reduced by 35%.
-   *
-   * @param include true to include balance of plant
-   */
-  public void setIncludeBalanceOfPlant(boolean include) {
-    this.includeBalanceOfPlant = include;
-  }
+    /**
+     * Whether the cost includes balance-of-plant (rectifier, water treatment, gas drying).
+     */
+    private boolean includeBalanceOfPlant = true;
 
-  /**
-   * Get the specific installed CAPEX (USD/kW) used by this technology selection.
-   *
-   * @return specific CAPEX (USD/kW)
-   */
-  public double getSpecificCapexUsdPerKw() {
-    if ("ALKALINE".equals(technology)) {
-      return SPECIFIC_CAPEX_ALKALINE;
-    } else if ("SOEC".equals(technology)) {
-      return SPECIFIC_CAPEX_SOEC;
-    } else if ("AEM".equals(technology)) {
-      return SPECIFIC_CAPEX_AEM;
-    }
-    return SPECIFIC_CAPEX_PEM;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Cost = stackPowerKW &middot; specificCapex(technology) &middot; (stackPowerKW / P_REFERENCE)^(SCALE_EXPONENT - 1)
-   * &middot; (currentCepci / referenceCepci)
-   * </p>
-   *
-   * <p>
-   * The scale-exponent term shifts the cost from "linear in size" toward six-tenths-rule behaviour. If the stack power
-   * is zero (mechanical design not yet calculated) the method returns 0.
-   * </p>
-   */
-  @Override
-  protected double calcPurchasedEquipmentCost() {
-    if (mechanicalEquipment == null) {
-      return 0.0;
-    }
-    ElectrolyzerMechanicalDesign mech = (ElectrolyzerMechanicalDesign) mechanicalEquipment;
-    double powerKW = mech.getTotalPowerKW();
-    if (powerKW <= 0.0) {
-      return 0.0;
-    }
-    double specific = getSpecificCapexUsdPerKw();
-    double scaleFactor = Math.pow(powerKW / P_REFERENCE_KW, SCALE_EXPONENT - 1.0);
-    double cost = powerKW * specific * scaleFactor;
-
-    // Strip BOP if not requested (~35% of total system cost per IRENA 2022).
-    if (!includeBalanceOfPlant) {
-      cost *= 0.65;
+    /**
+     * Construct an electrolyzer cost estimate from a mechanical design.
+     *
+     * @param mechanicalEquipment the electrolyzer mechanical design
+     */
+    public ElectrolyzerCostEstimate(ElectrolyzerMechanicalDesign mechanicalEquipment) {
+        super(mechanicalEquipment);
+        setEquipmentType("electrolyzer");
     }
 
-    // CEPCI escalation from the 2024 basis.
-    double cepciRatio = getCostCalculator().getCurrentCepci() / REFERENCE_CEPCI;
-    return cost * cepciRatio;
-  }
+    public void setTechnology(String technology) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getTechnology() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setIncludeBalanceOfPlant(boolean include) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSpecificCapexUsdPerKw() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected double calcPurchasedEquipmentCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -39,220 +39,59 @@ import neqsim.util.validation.contracts.ThermodynamicSystemContract;
  * @version 1.0
  */
 public final class SimulationValidator {
-  private SimulationValidator() {
-    // Utility class
-  }
 
-  /**
-   * Validate any NeqSim object before execution.
-   *
-   * <p>
-   * Automatically detects the object type and applies appropriate validation.
-   * </p>
-   *
-   * @param obj object to validate (SystemInterface, StreamInterface, ProcessSystem, etc.)
-   * @return validation result with errors/warnings and remediation hints
-   */
-  public static ValidationResult validate(Object obj) {
-    if (obj == null) {
-      ValidationResult result = new ValidationResult("null");
-      result.addError("input", "Object is null", "Provide a valid NeqSim object");
-      return result;
+    private SimulationValidator() {
+        // Utility class
     }
 
-    if (obj instanceof SystemInterface) {
-      return ThermodynamicSystemContract.getInstance().checkPreconditions((SystemInterface) obj);
+    public static ValidationResult validate(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (obj instanceof StreamInterface) {
-      return StreamContract.getInstance().checkPreconditions((StreamInterface) obj);
+    public static ValidationResult validateOutput(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (obj instanceof Separator) {
-      return SeparatorContract.getInstance().checkPreconditions((Separator) obj);
+    public static ValidationResult validateAndRun(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (obj instanceof ProcessSystem) {
-      return ProcessSystemContract.getInstance().checkPreconditions((ProcessSystem) obj);
+    public static ValidationResult validateAndRun(ProcessSystem processSystem) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (obj instanceof ProcessEquipmentInterface) {
-      return ((ProcessEquipmentInterface) obj).validateSetup();
+    /**
+     * Get remediation advice for an exception.
+     *
+     * @param e the exception
+     * @return remediation string
+     */
+    private static String getExceptionRemediation(Exception e) {
+        // Check for NeqSim exceptions with getRemediation()
+        if (e instanceof neqsim.util.exception.InvalidInputException) {
+            return ((neqsim.util.exception.InvalidInputException) e).getRemediation();
+        }
+        if (e instanceof neqsim.util.exception.TooManyIterationsException) {
+            return ((neqsim.util.exception.TooManyIterationsException) e).getRemediation();
+        }
+        if (e instanceof neqsim.util.exception.IsNaNException) {
+            return ((neqsim.util.exception.IsNaNException) e).getRemediation();
+        }
+        if (e instanceof neqsim.util.exception.InvalidOutputException) {
+            return ((neqsim.util.exception.InvalidOutputException) e).getRemediation();
+        }
+        if (e instanceof neqsim.util.exception.NotInitializedException) {
+            return ((neqsim.util.exception.NotInitializedException) e).getRemediation();
+        }
+        // Generic advice
+        return "Check error message: " + e.getMessage();
     }
 
-    // Unknown type - return empty valid result
-    ValidationResult result = new ValidationResult(obj.getClass().getSimpleName());
-    result.addWarning("type", "No specific validator for " + obj.getClass().getSimpleName(),
-        "Consider using validateSetup() if available");
-    return result;
-  }
-
-  /**
-   * Validate object output after execution.
-   *
-   * <p>
-   * Checks postconditions to ensure the calculation produced valid results.
-   * </p>
-   *
-   * @param obj object to validate (after run() has been called)
-   * @return validation result with any output issues
-   */
-  public static ValidationResult validateOutput(Object obj) {
-    if (obj == null) {
-      ValidationResult result = new ValidationResult("null");
-      result.addError("output", "Object is null", "Ensure object exists after calculation");
-      return result;
+    public static boolean isReady(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (obj instanceof SystemInterface) {
-      return ThermodynamicSystemContract.getInstance().checkPostconditions((SystemInterface) obj);
+    public static String getValidationReport(Object... objects) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    if (obj instanceof StreamInterface) {
-      return StreamContract.getInstance().checkPostconditions((StreamInterface) obj);
-    }
-
-    if (obj instanceof Separator) {
-      return SeparatorContract.getInstance().checkPostconditions((Separator) obj);
-    }
-
-    if (obj instanceof ProcessSystem) {
-      return ProcessSystemContract.getInstance().checkPostconditions((ProcessSystem) obj);
-    }
-
-    // Unknown type
-    return new ValidationResult(obj.getClass().getSimpleName() + " (output)");
-  }
-
-  /**
-   * Validate and run if valid.
-   *
-   * <p>
-   * Convenience method that validates preconditions, runs if valid, then validates output.
-   * </p>
-   *
-   * @param equipment process equipment to validate and run
-   * @return combined validation result (pre + post)
-   */
-  public static ValidationResult validateAndRun(ProcessEquipmentInterface equipment) {
-    ValidationResult preResult = validate(equipment);
-    if (!preResult.isValid()) {
-      return preResult;
-    }
-
-    try {
-      equipment.run();
-    } catch (Exception e) {
-      preResult.addError("execution", "Run failed: " + e.getMessage(), getExceptionRemediation(e));
-      return preResult;
-    }
-
-    ValidationResult postResult = validateOutput(equipment);
-
-    // Merge results
-    for (ValidationResult.ValidationIssue issue : postResult.getIssues()) {
-      if (issue.getSeverity() == ValidationResult.Severity.CRITICAL) {
-        preResult.addError(issue.getCategory(), issue.getMessage(), issue.getRemediation());
-      } else {
-        preResult.addWarning(issue.getCategory(), issue.getMessage(), issue.getRemediation());
-      }
-    }
-
-    return preResult;
-  }
-
-  /**
-   * Validate and run a process system.
-   *
-   * @param processSystem process system to validate and run
-   * @return validation result
-   */
-  public static ValidationResult validateAndRun(ProcessSystem processSystem) {
-    ValidationResult preResult = validate(processSystem);
-    if (!preResult.isValid()) {
-      return preResult;
-    }
-
-    try {
-      processSystem.run();
-    } catch (Exception e) {
-      preResult.addError("execution", "Process run failed: " + e.getMessage(), getExceptionRemediation(e));
-      return preResult;
-    }
-
-    ValidationResult postResult = validateOutput(processSystem);
-    for (ValidationResult.ValidationIssue issue : postResult.getIssues()) {
-      if (issue.getSeverity() == ValidationResult.Severity.CRITICAL) {
-        preResult.addError(issue.getCategory(), issue.getMessage(), issue.getRemediation());
-      } else {
-        preResult.addWarning(issue.getCategory(), issue.getMessage(), issue.getRemediation());
-      }
-    }
-
-    return preResult;
-  }
-
-  /**
-   * Get remediation advice for an exception.
-   *
-   * @param e the exception
-   * @return remediation string
-   */
-  private static String getExceptionRemediation(Exception e) {
-    // Check for NeqSim exceptions with getRemediation()
-    if (e instanceof neqsim.util.exception.InvalidInputException) {
-      return ((neqsim.util.exception.InvalidInputException) e).getRemediation();
-    }
-    if (e instanceof neqsim.util.exception.TooManyIterationsException) {
-      return ((neqsim.util.exception.TooManyIterationsException) e).getRemediation();
-    }
-    if (e instanceof neqsim.util.exception.IsNaNException) {
-      return ((neqsim.util.exception.IsNaNException) e).getRemediation();
-    }
-    if (e instanceof neqsim.util.exception.InvalidOutputException) {
-      return ((neqsim.util.exception.InvalidOutputException) e).getRemediation();
-    }
-    if (e instanceof neqsim.util.exception.NotInitializedException) {
-      return ((neqsim.util.exception.NotInitializedException) e).getRemediation();
-    }
-
-    // Generic advice
-    return "Check error message: " + e.getMessage();
-  }
-
-  /**
-   * Quick check if an object is ready for simulation.
-   *
-   * @param obj object to check
-   * @return true if valid, false otherwise
-   */
-  public static boolean isReady(Object obj) {
-    return validate(obj).isValid();
-  }
-
-  /**
-   * Get a summary report for multiple objects.
-   *
-   * @param objects objects to validate
-   * @return combined report
-   */
-  public static String getValidationReport(Object... objects) {
-    StringBuilder sb = new StringBuilder();
-    sb.append("=== Simulation Validation Report ===\n\n");
-
-    boolean allValid = true;
-    for (Object obj : objects) {
-      ValidationResult result = validate(obj);
-      if (!result.isValid()) {
-        allValid = false;
-      }
-      sb.append(result.getReport()).append("\n");
-    }
-
-    sb.append("=== Overall Status: ");
-    sb.append(allValid ? "READY" : "ISSUES FOUND");
-    sb.append(" ===\n");
-
-    return sb.toString();
-  }
 }

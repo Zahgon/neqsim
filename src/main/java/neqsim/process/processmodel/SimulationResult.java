@@ -33,371 +33,199 @@ import com.google.gson.JsonParser;
  */
 public class SimulationResult {
 
-  /**
-   * Status of the simulation result.
-   */
-  public enum Status {
-    /** Build and/or run completed successfully. */
-    SUCCESS,
-    /** Build or run failed with errors. */
-    ERROR
-  }
-
-  /**
-   * Detailed error information for a specific issue.
-   */
-  public static class ErrorDetail {
-    private final String code;
-    private final String message;
-    private final String unit;
-    private final String remediation;
-
     /**
-     * Creates an error detail.
-     *
-     * @param code error code (e.g., "MISSING_INLET", "FLUID_ERROR")
-     * @param message human-readable error description
-     * @param unit name of the equipment that caused the error (nullable)
-     * @param remediation actionable fix description
+     * Status of the simulation result.
      */
-    public ErrorDetail(String code, String message, String unit, String remediation) {
-      this.code = code;
-      this.message = message;
-      this.unit = unit;
-      this.remediation = remediation;
+    public enum Status {
+
+        /**
+         * Build and/or run completed successfully.
+         */
+        SUCCESS,
+        /**
+         * Build or run failed with errors.
+         */
+        ERROR
     }
 
     /**
-     * Gets the error code.
-     *
-     * @return the error code
+     * Detailed error information for a specific issue.
      */
-    public String getCode() {
-      return code;
+    public static class ErrorDetail {
+
+        private final String code;
+
+        private final String message;
+
+        private final String unit;
+
+        private final String remediation;
+
+        /**
+         * Creates an error detail.
+         *
+         * @param code error code (e.g., "MISSING_INLET", "FLUID_ERROR")
+         * @param message human-readable error description
+         * @param unit name of the equipment that caused the error (nullable)
+         * @param remediation actionable fix description
+         */
+        public ErrorDetail(String code, String message, String unit, String remediation) {
+            this.code = code;
+            this.message = message;
+            this.unit = unit;
+            this.remediation = remediation;
+        }
+
+        public String getCode() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getMessage() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getUnit() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getRemediation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public JsonObject toJsonObject() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    private final Status status;
+
+    private final transient ProcessSystem processSystem;
+
+    private final String reportJson;
+
+    private final List<ErrorDetail> errors;
+
+    private final List<String> warnings;
+
+    private final JsonObject metadata;
+
+    /**
+     * Private constructor — use static factory methods.
+     *
+     * @param status the result status
+     * @param processSystem the built process system (nullable on error)
+     * @param reportJson the simulation report JSON (nullable if not run)
+     * @param errors list of errors
+     * @param warnings list of warnings
+     */
+    private SimulationResult(Status status, ProcessSystem processSystem, String reportJson, List<ErrorDetail> errors, List<String> warnings) {
+        this(status, processSystem, reportJson, errors, warnings, null);
     }
 
     /**
-     * Gets the error message.
+     * Private constructor — use static factory methods.
      *
-     * @return the error message
+     * @param status the result status
+     * @param processSystem the built process system (nullable on error)
+     * @param reportJson the simulation report JSON (nullable if not run)
+     * @param errors list of errors
+     * @param warnings list of warnings
+     * @param metadata optional build metadata from advanced JSON sections
      */
-    public String getMessage() {
-      return message;
+    private SimulationResult(Status status, ProcessSystem processSystem, String reportJson, List<ErrorDetail> errors, List<String> warnings, JsonObject metadata) {
+        this.status = status;
+        this.processSystem = processSystem;
+        this.reportJson = reportJson;
+        this.errors = errors != null ? new ArrayList<>(errors) : new ArrayList<>();
+        this.warnings = warnings != null ? new ArrayList<>(warnings) : new ArrayList<>();
+        this.metadata = copyJsonObject(metadata);
+    }
+
+    public static SimulationResult success(ProcessSystem process, String reportJson, List<String> warnings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static SimulationResult success(ProcessSystem process, String reportJson, List<String> warnings, JsonObject metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static SimulationResult failure(List<ErrorDetail> errors, List<String> warnings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static SimulationResult failure(ProcessSystem process, List<ErrorDetail> errors, List<String> warnings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static SimulationResult error(String code, String message, String remediation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSuccess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Status getStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessSystem getProcessSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getReportJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ErrorDetail> getErrors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public JsonObject getMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets the unit name that caused the error.
+     * Creates a defensive copy of a JSON object.
      *
-     * @return the unit name, or null if not unit-specific
+     * @param object the JSON object to copy, or null
+     * @return copied JSON object, or an empty object when the input is null
      */
-    public String getUnit() {
-      return unit;
-    }
-
-    /**
-     * Gets the remediation advice.
-     *
-     * @return the remediation string
-     */
-    public String getRemediation() {
-      return remediation;
-    }
-
-    /**
-     * Converts this error to a JSON object.
-     *
-     * @return JSON representation
-     */
-    public JsonObject toJsonObject() {
-      JsonObject obj = new JsonObject();
-      obj.addProperty("code", code);
-      obj.addProperty("message", message);
-      if (unit != null) {
-        obj.addProperty("unit", unit);
-      }
-      if (remediation != null) {
-        obj.addProperty("remediation", remediation);
-      }
-      return obj;
+    private static JsonObject copyJsonObject(JsonObject object) {
+        if (object == null) {
+            return new JsonObject();
+        }
+        JsonElement parsed = JsonParser.parseString(object.toString());
+        return parsed.getAsJsonObject();
     }
 
     @Override
     public String toString() {
-      return "[" + code + "] " + message + (unit != null ? " (unit: " + unit + ")" : "")
-          + (remediation != null ? " | Fix: " + remediation : "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
-
-  private final Status status;
-  private final transient ProcessSystem processSystem;
-  private final String reportJson;
-  private final List<ErrorDetail> errors;
-  private final List<String> warnings;
-  private final JsonObject metadata;
-
-  /**
-   * Private constructor — use static factory methods.
-   *
-   * @param status the result status
-   * @param processSystem the built process system (nullable on error)
-   * @param reportJson the simulation report JSON (nullable if not run)
-   * @param errors list of errors
-   * @param warnings list of warnings
-   */
-  private SimulationResult(Status status, ProcessSystem processSystem, String reportJson, List<ErrorDetail> errors,
-      List<String> warnings) {
-    this(status, processSystem, reportJson, errors, warnings, null);
-  }
-
-  /**
-   * Private constructor — use static factory methods.
-   *
-   * @param status the result status
-   * @param processSystem the built process system (nullable on error)
-   * @param reportJson the simulation report JSON (nullable if not run)
-   * @param errors list of errors
-   * @param warnings list of warnings
-   * @param metadata optional build metadata from advanced JSON sections
-   */
-  private SimulationResult(Status status, ProcessSystem processSystem, String reportJson, List<ErrorDetail> errors,
-      List<String> warnings, JsonObject metadata) {
-    this.status = status;
-    this.processSystem = processSystem;
-    this.reportJson = reportJson;
-    this.errors = errors != null ? new ArrayList<>(errors) : new ArrayList<>();
-    this.warnings = warnings != null ? new ArrayList<>(warnings) : new ArrayList<>();
-    this.metadata = copyJsonObject(metadata);
-  }
-
-  /**
-   * Creates a success result.
-   *
-   * @param process the built and optionally run process system
-   * @param reportJson the simulation report JSON (nullable if not run)
-   * @param warnings list of non-fatal warnings
-   * @return the success result
-   */
-  public static SimulationResult success(ProcessSystem process, String reportJson, List<String> warnings) {
-    return new SimulationResult(Status.SUCCESS, process, reportJson, Collections.<ErrorDetail>emptyList(), warnings);
-  }
-
-  /**
-   * Creates a success result with build metadata.
-   *
-   * @param process the built and optionally run process system
-   * @param reportJson the simulation report JSON (nullable if not run)
-   * @param warnings list of non-fatal warnings
-   * @param metadata optional build metadata from advanced JSON sections
-   * @return the success result
-   */
-  public static SimulationResult success(ProcessSystem process, String reportJson, List<String> warnings,
-      JsonObject metadata) {
-    return new SimulationResult(Status.SUCCESS, process, reportJson, Collections.<ErrorDetail>emptyList(), warnings,
-        metadata);
-  }
-
-  /**
-   * Creates a failure result with no process system.
-   *
-   * @param errors the list of errors
-   * @param warnings the list of warnings
-   * @return the failure result
-   */
-  public static SimulationResult failure(List<ErrorDetail> errors, List<String> warnings) {
-    return new SimulationResult(Status.ERROR, null, null, errors, warnings);
-  }
-
-  /**
-   * Creates a failure result with a partially built process system.
-   *
-   * @param process the partially built process system
-   * @param errors the list of errors
-   * @param warnings the list of warnings
-   * @return the failure result
-   */
-  public static SimulationResult failure(ProcessSystem process, List<ErrorDetail> errors, List<String> warnings) {
-    return new SimulationResult(Status.ERROR, process, null, errors, warnings);
-  }
-
-  /**
-   * Creates a single-error failure result.
-   *
-   * @param code error code
-   * @param message error message
-   * @param remediation how to fix
-   * @return the failure result
-   */
-  public static SimulationResult error(String code, String message, String remediation) {
-    List<ErrorDetail> errors = new ArrayList<>();
-    errors.add(new ErrorDetail(code, message, null, remediation));
-    return failure(errors, Collections.<String>emptyList());
-  }
-
-  /**
-   * Returns true if the simulation completed successfully.
-   *
-   * @return true if status is SUCCESS
-   */
-  public boolean isSuccess() {
-    return status == Status.SUCCESS;
-  }
-
-  /**
-   * Returns true if the simulation had errors.
-   *
-   * @return true if status is ERROR
-   */
-  public boolean isError() {
-    return status == Status.ERROR;
-  }
-
-  /**
-   * Gets the result status.
-   *
-   * @return the status
-   */
-  public Status getStatus() {
-    return status;
-  }
-
-  /**
-   * Gets the built ProcessSystem.
-   *
-   * @return the process system, or null if build failed completely
-   */
-  public ProcessSystem getProcessSystem() {
-    return processSystem;
-  }
-
-  /**
-   * Gets the simulation report JSON.
-   *
-   * @return the report JSON string, or null if simulation was not run
-   */
-  public String getReportJson() {
-    return reportJson;
-  }
-
-  /**
-   * Gets the list of errors.
-   *
-   * @return unmodifiable list of errors
-   */
-  public List<ErrorDetail> getErrors() {
-    return Collections.unmodifiableList(errors);
-  }
-
-  /**
-   * Gets the list of warnings.
-   *
-   * @return unmodifiable list of warnings
-   */
-  public List<String> getWarnings() {
-    return Collections.unmodifiableList(warnings);
-  }
-
-  /**
-   * Returns true if there are any warnings.
-   *
-   * @return true if warnings exist
-   */
-  public boolean hasWarnings() {
-    return !warnings.isEmpty();
-  }
-
-  /**
-   * Gets optional metadata captured while building the process.
-   *
-   * <p>
-   * The metadata object is used for advanced JSON process model sections that are not themselves process equipment,
-   * such as advisory equipment design data, data-connection descriptors, and design-capacity application reports. A
-   * defensive copy is returned so callers cannot mutate the result object.
-   * </p>
-   *
-   * @return metadata JSON object, or an empty object when no metadata was captured
-   */
-  public JsonObject getMetadata() {
-    return copyJsonObject(metadata);
-  }
-
-  /**
-   * Returns true if this result contains build metadata.
-   *
-   * @return true when metadata has at least one entry
-   */
-  public boolean hasMetadata() {
-    return metadata != null && metadata.size() > 0;
-  }
-
-  /**
-   * Converts this result to a structured JSON string suitable for web API responses.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    JsonObject root = new JsonObject();
-    root.addProperty("status", status.name().toLowerCase());
-
-    if (processSystem != null) {
-      root.addProperty("processSystemName", processSystem.getName());
-    }
-
-    // Errors
-    if (!errors.isEmpty()) {
-      JsonArray errArray = new JsonArray();
-      for (ErrorDetail err : errors) {
-        errArray.add(err.toJsonObject());
-      }
-      root.add("errors", errArray);
-    }
-
-    // Warnings
-    if (!warnings.isEmpty()) {
-      JsonArray warnArray = new JsonArray();
-      for (String w : warnings) {
-        warnArray.add(w);
-      }
-      root.add("warnings", warnArray);
-    }
-
-    if (hasMetadata()) {
-      root.add("metadata", copyJsonObject(metadata));
-    }
-
-    // Report (embedded as parsed JSON to avoid double-escaping)
-    if (reportJson != null) {
-      try {
-        root.add("report", com.google.gson.JsonParser.parseString(reportJson));
-      } catch (Exception e) {
-        root.addProperty("report", reportJson);
-      }
-    }
-
-    Gson gson = new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create();
-    return gson.toJson(root);
-  }
-
-  /**
-   * Creates a defensive copy of a JSON object.
-   *
-   * @param object the JSON object to copy, or null
-   * @return copied JSON object, or an empty object when the input is null
-   */
-  private static JsonObject copyJsonObject(JsonObject object) {
-    if (object == null) {
-      return new JsonObject();
-    }
-    JsonElement parsed = JsonParser.parseString(object.toString());
-    return parsed.getAsJsonObject();
-  }
-
-  @Override
-  public String toString() {
-    if (isSuccess()) {
-      return "SimulationResult[SUCCESS" + (hasWarnings() ? ", " + warnings.size() + " warnings" : "") + "]";
-    } else {
-      return "SimulationResult[ERROR, " + errors.size() + " errors"
-          + (hasWarnings() ? ", " + warnings.size() + " warnings" : "") + "]";
-    }
-  }
 }

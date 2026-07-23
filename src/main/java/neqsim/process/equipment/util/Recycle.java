@@ -28,1050 +28,533 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class Recycle extends ProcessEquipmentBaseClass implements MixerInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(Recycle.class);
 
-  protected ArrayList<StreamInterface> streams = new ArrayList<StreamInterface>(0);
-  private ArrayList<String> downstreamProperty = new ArrayList<String>(0);
-  protected int numberOfInputStreams = 0;
-  protected StreamInterface mixedStream;
-  StreamInterface lastIterationStream = null;
-  private StreamInterface outletStream = null;
-  private int priority = 100;
-  boolean firstTime = true;
-  int iterations = 0;
-  int maxIterations = 10;
-  private double errorComposition = 1e10;
-  private double errorFlow = 1e10;
-  private double errorTemperature = 1e10;
-  private double errorPressure = 1e10;
-  private double flowTolerance = 1e-2;
-  private double compositionTolerance = 1e-2;
-  private double temperatureTolerance = 1e-2;
-  private double pressureTolerance = 1e-2;
-
-  private double minimumFlow = 1e-20;
-
-  // Acceleration method settings
-  private AccelerationMethod accelerationMethod = AccelerationMethod.DIRECT_SUBSTITUTION;
-
-  // Wegstein acceleration fields
-  /** Minimum bound for Wegstein q-factor to prevent divergence. */
-  private double wegsteinQMin = -5.0;
-  /** Maximum bound for Wegstein q-factor to prevent divergence. */
-  private double wegsteinQMax = 0.0;
-  /** Delay iterations before applying Wegstein (allows system to stabilize). */
-  private int wegsteinDelayIterations = 2;
-  /** Previous iteration input values for Wegstein slope calculation. */
-  private double[] previousInputValues = null;
-  /** Previous iteration output values for Wegstein slope calculation. */
-  private double[] previousOutputValues = null;
-  /** Current Wegstein q-factor values per variable. */
-  private double[] wegsteinQFactors = null;
-
-  // Broyden acceleration
-  /** Broyden accelerator instance for multi-variable acceleration. */
-  private transient BroydenAccelerator broydenAccelerator = null;
-
-  /**
-   * Constructor for Recycle.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public Recycle(String name) {
-    super(name);
-  }
-
-  /**
-   * Setter for the field <code>compositionTolerance</code>.
-   *
-   * @param compositionTolerance a double
-   */
-  public void setCompositionTolerance(double compositionTolerance) {
-    this.compositionTolerance = compositionTolerance;
-  }
-
-  /**
-   * Getter for the field <code>compositionTolerance</code>.
-   *
-   * @return a double
-   */
-  public double getCompositionTolerance() {
-    return this.compositionTolerance;
-  }
-
-  /**
-   * Setter for the field <code>temperatureTolerance</code>.
-   *
-   * @param temperatureTolerance a double in % error
-   */
-  public void setTemperatureTolerance(double temperatureTolerance) {
-    this.temperatureTolerance = temperatureTolerance;
-  }
-
-  /**
-   * Getter for the field <code>temperatureTolerance</code>.
-   *
-   * @return a double
-   */
-  public double getTemperatureTolerance() {
-    return this.temperatureTolerance;
-  }
-
-  /**
-   * Setter for the field <code>flowTolerance</code>.
-   *
-   * @param flowTolerance a double
-   */
-  public void setFlowTolerance(double flowTolerance) {
-    this.flowTolerance = flowTolerance;
-  }
-
-  /**
-   * Getter for the field <code>flowTolerance</code>.
-   *
-   * @return a double
-   */
-  public double getFlowTolerance() {
-    return this.flowTolerance;
-  }
-
-  /**
-   * Setter for the pressure convergence tolerance.
-   *
-   * @param pressureTolerance relative pressure tolerance used to decide recycle convergence
-   */
-  public void setPressureTolerance(double pressureTolerance) {
-    this.pressureTolerance = pressureTolerance;
-  }
-
-  /**
-   * Getter for the pressure convergence tolerance.
-   *
-   * @return relative pressure tolerance used to decide recycle convergence
-   */
-  public double getPressureTolerance() {
-    return this.pressureTolerance;
-  }
-
-  /**
-   * Setter for the maximum number of recycle iterations.
-   *
-   * @param maxIterations maximum number of recycle iterations before validation flags the recycle
-   */
-  public void setMaxIterations(int maxIterations) {
-    this.maxIterations = maxIterations;
-  }
-
-  /**
-   * Getter for the maximum number of recycle iterations.
-   *
-   * @return maximum number of recycle iterations before validation flags the recycle
-   */
-  public int getMaxIterations() {
-    return this.maxIterations;
-  }
-
-  /**
-   * resetIterations.
-   */
-  public void resetIterations() {
-    iterations = 0;
-    resetAccelerationState();
-  }
-
-  /**
-   * Gets the current iteration count.
-   *
-   * @return number of iterations performed since last reset
-   */
-  public int getIterations() {
-    return iterations;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getThermoSystem() {
-    return mixedStream.getThermoSystem();
-  }
-
-  /**
-   * Setter for the field <code>downstreamProperty</code>.
-   *
-   * @param property a {@link java.util.ArrayList} object
-   */
-  public void setDownstreamProperty(ArrayList<String> property) {
-    this.downstreamProperty = property;
-  }
-
-  /**
-   * Setter for the field <code>downstreamProperty</code>.
-   *
-   * @param property a {@link java.lang.String} object
-   */
-  public void setDownstreamProperty(String property) {
-    downstreamProperty.add(property);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void replaceStream(int i, StreamInterface newStream) {
-    streams.set(i, newStream);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void addStream(StreamInterface newStream) {
-    streams.add(newStream);
-
-    if (numberOfInputStreams == 0) {
-      mixedStream = streams.get(0).clone(this.getName() + " mixed stream");
-      // mixedStream.getThermoSystem().setNumberOfPhases(2);
-      // mixedStream.getThermoSystem().init(0);
-      // mixedStream.getThermoSystem().init(3);
-    }
-    mixedStream.setEmptyThermoSystem(streams.get(0).getThermoSystem());
-    numberOfInputStreams++;
-    lastIterationStream = mixedStream.clone(this.getName() + " last iteration stream");
-  }
-
-  /**
-   * getStream.
-   *
-   * @param i a int
-   * @return a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamInterface getStream(int i) {
-    return streams.get(i);
-  }
-
-  /**
-   * mixStream.
-   */
-  public void mixStream() {
-    int index = 0;
-    // String compName = new String();
-
-    for (int k = 1; k < streams.size(); k++) {
-      for (int i = 0; i < streams.get(k).getThermoSystem().getPhase(0).getNumberOfComponents(); i++) {
-        boolean gotComponent = false;
-        String componentName = streams.get(k).getThermoSystem().getPhase(0).getComponent(i).getName();
-        // logger.info("adding: " + componentName);
-        // int numberOfPhases = streams.get(k).getThermoSystem().getNumberOfPhases();
-
-        double moles = streams.get(k).getThermoSystem().getPhase(0).getComponent(i).getNumberOfmoles();
-        // logger.info("moles: " + moles + " " +
-        // mixedStream.getThermoSystem().getPhase(0).getNumberOfComponents());
-        for (int p = 0; p < mixedStream.getThermoSystem().getPhase(0).getNumberOfComponents(); p++) {
-          if (mixedStream.getThermoSystem().getPhase(0).getComponent(p).getName().equals(componentName)) {
-            gotComponent = true;
-            index = mixedStream.getThermoSystem().getPhase(0).getComponent(p).getComponentNumber();
-            break;
-          }
-        }
-
-        if (gotComponent) {
-          mixedStream.getThermoSystem().addComponent(index, moles);
-        } else {
-          mixedStream.getThermoSystem().addComponent(componentName, moles);
-        }
-      }
-    }
-    // mixedStream.getThermoSystem().init_x_y();
-    // mixedStream.getThermoSystem().initBeta();
-    // mixedStream.getThermoSystem().init(2);
-  }
-
-  /**
-   * guessTemperature.
-   *
-   * @return a double
-   */
-  public double guessTemperature() {
-    double gtemp = 0;
-    for (int k = 0; k < streams.size(); k++) {
-      gtemp += streams.get(k).getThermoSystem().getTemperature() * streams.get(k).getThermoSystem().getNumberOfMoles()
-          / mixedStream.getThermoSystem().getNumberOfMoles();
-    }
-    return gtemp;
-  }
-
-  /**
-   * calcMixStreamEnthalpy.
-   *
-   * @return a double
-   */
-  public double calcMixStreamEnthalpy() {
-    double enthalpy = 0;
-    for (int k = 0; k < streams.size(); k++) {
-      streams.get(k).getThermoSystem().init(3);
-      enthalpy += streams.get(k).getThermoSystem().getEnthalpy();
-      // logger.info("total enthalpy k : " + ( ((Stream)
-      // streams.get(k)).getThermoSystem()).getEnthalpy());
-    }
-    // logger.info("total enthalpy of streams: " + enthalpy);
-    return enthalpy;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @Deprecated
-  public StreamInterface getOutStream() {
-    return mixedStream;
-  }
-
-  /**
-   * initiateDownstreamProperties.
-   *
-   * @param outstream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public void initiateDownstreamProperties(StreamInterface outstream) {
-    lastIterationStream = outstream.clone();
-  }
-
-  /**
-   * setDownstreamProperties.
-   */
-  public void setDownstreamProperties() {
-    if (downstreamProperty.size() > 0) {
-      for (int i = 0; i < downstreamProperty.size(); i++) {
-        if (downstreamProperty.get(i).equals("flow rate")) {
-          mixedStream.setFlowRate(outletStream.getFlowRate("kg/hr"), "kg/hr");
-        }
-      }
-    }
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    iterations++;
-    isActive(true);
-    /*
-     * if(firstTime || iterations>maxIterations) { firstTime=false; return; }
+    /**
+     * Serialization version UID.
      */
-    double enthalpy = 0.0;
-    SystemInterface thermoSystem2 = streams.get(0).getThermoSystem().clone();
-    if (numberOfInputStreams == 1 && thermoSystem2.getFlowRate("kg/hr") < minimumFlow) {
-      isActive(false);
-      mixedStream.setThermoSystem(thermoSystem2);
-      setErrorCompositon(0.0);
-      setErrorFlow(flowBalanceCheck());
-      setErrorTemperature(temperatureBalanceCheck());
-      setErrorPressure(pressureBalanceCheck());
-      outletStream.setThermoSystem(mixedStream.getThermoSystem());
-      outletStream.setCalculationIdentifier(id);
-      return;
-    }
-    mixedStream.setThermoSystem(thermoSystem2);
-    ThermodynamicOperations testOps = new ThermodynamicOperations(thermoSystem2);
-    if (streams.size() > 1) {
-      mixedStream.getThermoSystem().setNumberOfPhases(2);
-      mixedStream.getThermoSystem().reInitPhaseType();
-      mixedStream.getThermoSystem().init(0);
+    private static final long serialVersionUID = 1000;
 
-      mixStream();
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(Recycle.class);
 
-      if (mixedStream.getFlowRate("kg/hr") < minimumFlow) {
-        isActive(false);
-        mixedStream.setThermoSystem(thermoSystem2);
-        setErrorCompositon(0.0);
-        setErrorFlow(flowBalanceCheck());
-        setErrorTemperature(temperatureBalanceCheck());
-        setErrorPressure(pressureBalanceCheck());
-        outletStream.setThermoSystem(mixedStream.getThermoSystem());
-        outletStream.setCalculationIdentifier(id);
-        return;
-      }
+    protected ArrayList<StreamInterface> streams = new ArrayList<StreamInterface>(0);
 
-      setDownstreamProperties();
-      try {
-        enthalpy = calcMixStreamEnthalpy();
-      } catch (Exception ex) {
-        logger.error(ex.getMessage(), ex);
-        return;
-      }
-      // logger.info("temp guess " + guessTemperature());
-      mixedStream.getThermoSystem().setTemperature(guessTemperature());
-      testOps.PHflash(enthalpy, 0);
-      // logger.info("filan temp " + mixedStream.getTemperature());
-    } else {
-      setDownstreamProperties();
-      testOps.TPflash();
-    }
-    mixedStream.setCalculationIdentifier(id);
+    private ArrayList<String> downstreamProperty = new ArrayList<String>(0);
 
-    // Apply convergence acceleration if enabled and past delay period
-    if (accelerationMethod == AccelerationMethod.WEGSTEIN && iterations > wegsteinDelayIterations
-        && lastIterationStream != null) {
-      applyWegsteinToStream();
-    } else if (accelerationMethod == AccelerationMethod.BROYDEN && lastIterationStream != null) {
-      applyBroydenToStream();
-    }
+    protected int numberOfInputStreams = 0;
 
-    setErrorCompositon(compositionBalanceCheck());
-    setErrorFlow(flowBalanceCheck());
-    setErrorTemperature(temperatureBalanceCheck());
-    setErrorPressure(pressureBalanceCheck());
-    lastIterationStream = mixedStream.clone();
-    outletStream.setThermoSystem(mixedStream.getThermoSystem());
-    outletStream.setCalculationIdentifier(id);
+    protected StreamInterface mixedStream;
 
-    // logger.info("enthalpy: " +
-    // mixedStream.getThermoSystem().getEnthalpy());
-    // logger.info("enthalpy: " + enthalpy);
-    // logger.info("temperature: " +
-    // mixedStream.getThermoSystem().getTemperature());
+    StreamInterface lastIterationStream = null;
 
-    // logger.info("beta " + mixedStream.getThermoSystem().getBeta());
-    // outStream.setThermoSystem(mixedStream.getThermoSystem());
-    setCalculationIdentifier(id);
-  }
+    private StreamInterface outletStream = null;
 
-  /**
-   * massBalanceCheck.
-   *
-   * @return a double
-   */
-  public double flowBalanceCheck() {
-    double abs_sum_errorFlow = 0.0;
-    if (mixedStream.getFlowRate("kg/sec") < 1.0) {
-      abs_sum_errorFlow += Math.abs(mixedStream.getFlowRate("kg/sec") - lastIterationStream.getFlowRate("kg/sec"));
-    } else {
-      abs_sum_errorFlow += Math.abs(mixedStream.getFlowRate("kg/sec") - lastIterationStream.getFlowRate("kg/sec"))
-          / mixedStream.getFlowRate("kg/sec") * 100.0;
-    }
-    return abs_sum_errorFlow;
-  }
+    private int priority = 100;
 
-  /**
-   * compositionBalanceCheck.
-   *
-   * @return a double
-   */
-  public double compositionBalanceCheck() {
-    if (lastIterationStream.getFluid().getNumberOfComponents() != mixedStream.getFluid().getNumberOfComponents()) {
-      return 10.0;
+    boolean firstTime = true;
+
+    int iterations = 0;
+
+    int maxIterations = 10;
+
+    private double errorComposition = 1e10;
+
+    private double errorFlow = 1e10;
+
+    private double errorTemperature = 1e10;
+
+    private double errorPressure = 1e10;
+
+    private double flowTolerance = 1e-2;
+
+    private double compositionTolerance = 1e-2;
+
+    private double temperatureTolerance = 1e-2;
+
+    private double pressureTolerance = 1e-2;
+
+    private double minimumFlow = 1e-20;
+
+    // Acceleration method settings
+    private AccelerationMethod accelerationMethod = AccelerationMethod.DIRECT_SUBSTITUTION;
+
+    // Wegstein acceleration fields
+    /**
+     * Minimum bound for Wegstein q-factor to prevent divergence.
+     */
+    private double wegsteinQMin = -5.0;
+
+    /**
+     * Maximum bound for Wegstein q-factor to prevent divergence.
+     */
+    private double wegsteinQMax = 0.0;
+
+    /**
+     * Delay iterations before applying Wegstein (allows system to stabilize).
+     */
+    private int wegsteinDelayIterations = 2;
+
+    /**
+     * Previous iteration input values for Wegstein slope calculation.
+     */
+    private double[] previousInputValues = null;
+
+    /**
+     * Previous iteration output values for Wegstein slope calculation.
+     */
+    private double[] previousOutputValues = null;
+
+    /**
+     * Current Wegstein q-factor values per variable.
+     */
+    private double[] wegsteinQFactors = null;
+
+    // Broyden acceleration
+    /**
+     * Broyden accelerator instance for multi-variable acceleration.
+     */
+    private transient BroydenAccelerator broydenAccelerator = null;
+
+    /**
+     * Constructor for Recycle.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public Recycle(String name) {
+        super(name);
     }
 
-    double abs_sum_error = 0.0;
-    for (int i = 0; i < mixedStream.getThermoSystem().getPhase(0).getNumberOfComponents(); i++) {
-      abs_sum_error += Math.abs(mixedStream.getThermoSystem().getPhase(0).getComponent(i).getx()
-          - lastIterationStream.getThermoSystem().getPhase(0).getComponent(i).getx());
+    public void setCompositionTolerance(double compositionTolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return abs_sum_error;
-  }
-
-  /**
-   * temperatureBalanceCheck.
-   *
-   * @return a double
-   */
-  public double temperatureBalanceCheck() {
-    double error = 0.0;
-    for (int i = 0; i < mixedStream.getThermoSystem().getNumberOfPhases(); i++) {
-      error += Math.abs((mixedStream.getThermoSystem().getPhase(i).getTemperature()
-          - lastIterationStream.getThermoSystem().getPhase(i).getTemperature())
-          / lastIterationStream.getThermoSystem().getPhase(i).getTemperature()) * 100.0;
-    }
-    return error;
-  }
-
-  /**
-   * pressureBalanceCheck.
-   *
-   * @return a double
-   */
-  public double pressureBalanceCheck() {
-    double error = 0.0;
-    for (int i = 0; i < mixedStream.getThermoSystem().getNumberOfPhases(); i++) {
-      error += Math.abs((mixedStream.getThermoSystem().getPhase(i).getPressure()
-          - lastIterationStream.getThermoSystem().getPhase(i).getPressure())
-          / lastIterationStream.getThermoSystem().getPhase(i).getPressure()) * 100.0;
-    }
-    return error;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setPressure(double pres) {
-    for (int k = 0; k < streams.size(); k++) {
-      streams.get(k).getThermoSystem().setPressure(pres);
-    }
-    mixedStream.getThermoSystem().setPressure(pres);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setTemperature(double temp) {
-    for (int k = 0; k < streams.size(); k++) {
-      streams.get(k).getThermoSystem().setTemperature(temp);
-    }
-    mixedStream.getThermoSystem().setTemperature(temp);
-  }
-
-  /**
-   * Setter for the tolerance fields. Set tolerances to tolerance input.
-   *
-   * @param tolerance the tolerance to set
-   */
-  public void setTolerance(double tolerance) {
-    this.flowTolerance = tolerance;
-    this.temperatureTolerance = tolerance;
-    this.compositionTolerance = tolerance;
-    this.pressureTolerance = tolerance;
-  }
-
-  /**
-   * Gets the current acceleration method used for convergence.
-   *
-   * @return the acceleration method
-   */
-  public AccelerationMethod getAccelerationMethod() {
-    return accelerationMethod;
-  }
-
-  /**
-   * Sets the acceleration method for convergence.
-   *
-   * @param method the acceleration method to use
-   */
-  public void setAccelerationMethod(AccelerationMethod method) {
-    this.accelerationMethod = method;
-    // Reset acceleration state when method changes
-    resetAccelerationState();
-  }
-
-  /**
-   * Gets the minimum bound for Wegstein q-factor.
-   *
-   * @return the minimum q-factor
-   */
-  public double getWegsteinQMin() {
-    return wegsteinQMin;
-  }
-
-  /**
-   * Sets the minimum bound for Wegstein q-factor. Default is -5.0. More negative values allow stronger acceleration but
-   * risk instability.
-   *
-   * @param qMin the minimum q-factor
-   */
-  public void setWegsteinQMin(double qMin) {
-    this.wegsteinQMin = qMin;
-  }
-
-  /**
-   * Gets the maximum bound for Wegstein q-factor.
-   *
-   * @return the maximum q-factor
-   */
-  public double getWegsteinQMax() {
-    return wegsteinQMax;
-  }
-
-  /**
-   * Sets the maximum bound for Wegstein q-factor. Default is 0.0 (no acceleration beyond direct substitution). Positive
-   * values can help with oscillating systems.
-   *
-   * @param qMax the maximum q-factor
-   */
-  public void setWegsteinQMax(double qMax) {
-    this.wegsteinQMax = qMax;
-  }
-
-  /**
-   * Gets the number of delay iterations before Wegstein acceleration is applied.
-   *
-   * @return the delay iterations
-   */
-  public int getWegsteinDelayIterations() {
-    return wegsteinDelayIterations;
-  }
-
-  /**
-   * Sets the number of delay iterations before Wegstein acceleration is applied. This allows the system to stabilize
-   * before acceleration. Default is 2.
-   *
-   * @param delayIterations number of iterations to delay
-   */
-  public void setWegsteinDelayIterations(int delayIterations) {
-    this.wegsteinDelayIterations = delayIterations;
-  }
-
-  /**
-   * Gets the current Wegstein q-factors for each variable.
-   *
-   * @return array of q-factors, or null if not yet calculated
-   */
-  public double[] getWegsteinQFactors() {
-    return wegsteinQFactors != null ? wegsteinQFactors.clone() : null;
-  }
-
-  /**
-   * Resets the acceleration state for a new convergence cycle.
-   */
-  public void resetAccelerationState() {
-    previousInputValues = null;
-    previousOutputValues = null;
-    wegsteinQFactors = null;
-    if (broydenAccelerator != null) {
-      broydenAccelerator.reset();
-    }
-  }
-
-  /**
-   * Gets the Broyden accelerator instance, creating one if needed.
-   *
-   * @return the Broyden accelerator
-   */
-  public BroydenAccelerator getBroydenAccelerator() {
-    if (broydenAccelerator == null) {
-      broydenAccelerator = new BroydenAccelerator();
-    }
-    return broydenAccelerator;
-  }
-
-  /**
-   * Extracts the current tear stream values as an array. The array contains: [temperature, pressure, total_flow,
-   * mole_fractions...]
-   *
-   * @param stream the stream to extract values from
-   * @return array of stream property values
-   */
-  private double[] extractStreamValues(StreamInterface stream) {
-    SystemInterface fluid = stream.getThermoSystem();
-    int numComponents = fluid.getPhase(0).getNumberOfComponents();
-    double[] values = new double[3 + numComponents]; // T, P, flow, + compositions
-
-    values[0] = fluid.getTemperature();
-    values[1] = fluid.getPressure();
-    values[2] = fluid.getFlowRate("mole/sec");
-
-    for (int i = 0; i < numComponents; i++) {
-      values[3 + i] = fluid.getPhase(0).getComponent(i).getx();
-    }
-    return values;
-  }
-
-  /**
-   * Applies Wegstein acceleration to calculate accelerated values.
-   *
-   * <p>
-   * The Wegstein method uses the formula: x_{n+1} = q * g(x_n) + (1-q) * x_n where q = s / (s - 1) and s is the slope
-   * estimate.
-   *
-   * <p>
-   * The q-factor is bounded to prevent divergence: - q between qMin and qMax (typically -5 to 0) - q = 0 corresponds to
-   * direct substitution - Negative q provides acceleration for monotonic convergence
-   *
-   * @param currentInput the input values for current iteration (x_n)
-   * @param currentOutput the output values from current iteration (g(x_n))
-   * @return accelerated values for next iteration input
-   */
-  private double[] applyWegsteinAcceleration(double[] currentInput, double[] currentOutput) {
-    int n = currentInput.length;
-    double[] acceleratedValues = new double[n];
-
-    // Initialize q-factors array if needed
-    if (wegsteinQFactors == null) {
-      wegsteinQFactors = new double[n];
+    public double getCompositionTolerance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Check if we have previous values for slope calculation
-    if (previousInputValues == null || previousOutputValues == null || previousInputValues.length != n) {
-      // First iteration with Wegstein - use direct substitution
-      wegsteinQFactors = new double[n]; // all zeros = direct substitution
-      return currentOutput.clone();
+    public void setTemperatureTolerance(double temperatureTolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Calculate Wegstein acceleration for each variable
-    for (int i = 0; i < n; i++) {
-      double deltaInput = currentInput[i] - previousInputValues[i];
-      double deltaOutput = currentOutput[i] - previousOutputValues[i];
-
-      // Calculate slope s = (g(x_n) - g(x_{n-1})) / (x_n - x_{n-1})
-      double slope;
-      if (Math.abs(deltaInput) > 1e-15) {
-        slope = deltaOutput / deltaInput;
-      } else {
-        slope = 0.0; // No change, use direct substitution
-      }
-
-      // Calculate q-factor: q = s / (s - 1)
-      double q;
-      if (Math.abs(slope - 1.0) > 1e-10) {
-        q = slope / (slope - 1.0);
-      } else {
-        // slope ≈ 1 means diverging, use minimum q for maximum damping
-        q = wegsteinQMin;
-      }
-
-      // Bound the q-factor to prevent divergence
-      q = Math.max(wegsteinQMin, Math.min(wegsteinQMax, q));
-      wegsteinQFactors[i] = q;
-
-      // Apply Wegstein formula: x_{n+1} = q * g(x_n) + (1-q) * x_n
-      acceleratedValues[i] = q * currentOutput[i] + (1.0 - q) * currentInput[i];
+    public double getTemperatureTolerance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return acceleratedValues;
-  }
+    public void setFlowTolerance(double flowTolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Applies accelerated values to the mixed stream.
-   *
-   * @param values array containing [temperature, pressure, flow, mole_fractions...]
-   */
-  private void applyStreamValues(double[] values) {
-    SystemInterface fluid = mixedStream.getThermoSystem();
-    int numComponents = fluid.getPhase(0).getNumberOfComponents();
+    public double getFlowTolerance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Only apply composition changes - T, P, and flow are handled elsewhere
-    // This is because the recycle primarily needs to converge on composition
-    if (values.length >= 3 + numComponents) {
-      double[] newFractions = new double[numComponents];
-      double sum = 0.0;
-      for (int i = 0; i < numComponents; i++) {
-        newFractions[i] = Math.max(0.0, values[3 + i]); // Ensure non-negative
-        sum += newFractions[i];
-      }
+    public void setPressureTolerance(double pressureTolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      // Normalize to ensure sum = 1
-      if (sum > 1e-15) {
+    public double getPressureTolerance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxIterations(int maxIterations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getMaxIterations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void resetIterations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getIterations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public SystemInterface getThermoSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDownstreamProperty(ArrayList<String> property) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDownstreamProperty(String property) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void replaceStream(int i, StreamInterface newStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addStream(StreamInterface newStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamInterface getStream(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void mixStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double guessTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double calcMixStreamEnthalpy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Deprecated
+    public StreamInterface getOutStream() {
+        return mixedStream;
+    }
+
+    public void initiateDownstreamProperties(StreamInterface outstream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDownstreamProperties() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double flowBalanceCheck() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double compositionBalanceCheck() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double temperatureBalanceCheck() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double pressureBalanceCheck() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setPressure(double pres) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setTemperature(double temp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTolerance(double tolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public AccelerationMethod getAccelerationMethod() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setAccelerationMethod(AccelerationMethod method) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWegsteinQMin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWegsteinQMin(double qMin) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWegsteinQMax() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWegsteinQMax(double qMax) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getWegsteinDelayIterations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWegsteinDelayIterations(int delayIterations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getWegsteinQFactors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void resetAccelerationState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public BroydenAccelerator getBroydenAccelerator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Extracts the current tear stream values as an array. The array contains: [temperature, pressure, total_flow,
+     * mole_fractions...]
+     *
+     * @param stream the stream to extract values from
+     * @return array of stream property values
+     */
+    private double[] extractStreamValues(StreamInterface stream) {
+        SystemInterface fluid = stream.getThermoSystem();
+        int numComponents = fluid.getPhase(0).getNumberOfComponents();
+        // T, P, flow, + compositions
+        double[] values = new double[3 + numComponents];
+        values[0] = fluid.getTemperature();
+        values[1] = fluid.getPressure();
+        values[2] = fluid.getFlowRate("mole/sec");
         for (int i = 0; i < numComponents; i++) {
-          fluid.getPhase(0).getComponent(i).setx(newFractions[i] / sum);
-          fluid.getPhase(1).getComponent(i).setx(newFractions[i] / sum);
+            values[3 + i] = fluid.getPhase(0).getComponent(i).getx();
         }
-      }
-    }
-  }
-
-  /**
-   * Applies Wegstein acceleration to the mixed stream using previous iteration data. This method is called during run()
-   * when Wegstein acceleration is enabled.
-   */
-  private void applyWegsteinToStream() {
-    // Extract current input (from lastIterationStream) and output (from mixedStream)
-    double[] currentInput = extractStreamValues(lastIterationStream);
-    double[] currentOutput = extractStreamValues(mixedStream);
-
-    // Apply Wegstein acceleration
-    double[] accelerated = applyWegsteinAcceleration(currentInput, currentOutput);
-
-    // Apply accelerated values to stream
-    applyStreamValues(accelerated);
-
-    // Store current values for next iteration
-    previousInputValues = currentInput;
-    previousOutputValues = currentOutput;
-  }
-
-  /**
-   * Applies Broyden's quasi-Newton acceleration to the mixed stream. This method is called during run() when Broyden
-   * acceleration is enabled.
-   */
-  private void applyBroydenToStream() {
-    // Extract current input (from lastIterationStream) and output (from mixedStream)
-    double[] currentInput = extractStreamValues(lastIterationStream);
-    double[] currentOutput = extractStreamValues(mixedStream);
-
-    // Get or create Broyden accelerator
-    BroydenAccelerator accelerator = getBroydenAccelerator();
-
-    // Apply Broyden acceleration
-    double[] accelerated = accelerator.accelerate(currentInput, currentOutput);
-
-    // Apply accelerated values to stream
-    applyStreamValues(accelerated);
-  }
-
-  /**
-   * Setter for the field <code>errorTemperature</code>.
-   *
-   * @param errorTemperature the errorTemperature to set
-   */
-  public void setErrorTemperature(double errorTemperature) {
-    this.errorTemperature = errorTemperature;
-  }
-
-  /**
-   * Setter for the field <code>errorPressure</code>.
-   *
-   * @param errorPressure the errorPressure to set
-   */
-  public void setErrorPressure(double errorPressure) {
-    this.errorPressure = errorPressure;
-  }
-
-  /**
-   * Setter for the field <code>errorFlow</code>.
-   *
-   * @param errorFlow the error to set
-   */
-  public void setErrorFlow(double errorFlow) {
-    this.errorFlow = errorFlow;
-  }
-
-  /**
-   * Getter for the field <code>errorFlow</code>.
-   *
-   * @return a double
-   */
-  public double getErrorFlow() {
-    return errorFlow;
-  }
-
-  /**
-   * Getter for the field <code>errorTemperature</code>.
-   *
-   * @return a double
-   */
-  public double getErrorTemperature() {
-    return errorTemperature;
-  }
-
-  /**
-   * Getter for the field <code>errorPressure</code>.
-   *
-   * @return a double
-   */
-  public double getErrorPressure() {
-    return errorPressure;
-  }
-
-  /**
-   * Setter for the field <code>errorComposition</code>.
-   *
-   * @param errorComposition the error to set
-   */
-  public void setErrorCompositon(double errorComposition) {
-    this.errorComposition = errorComposition;
-  }
-
-  /**
-   * Getter for the field <code>errorComposition</code>.
-   *
-   * @return a double
-   */
-  public double getErrorComposition() {
-    return errorComposition;
-  }
-
-  /**
-   * Getter for the field <code>priority</code>.
-   *
-   * @return a int
-   */
-  public int getPriority() {
-    return priority;
-  }
-
-  /**
-   * Setter for the field <code>priority</code>.
-   *
-   * @param priority a int
-   */
-  public void setPriority(int priority) {
-    this.priority = priority;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean solved() {
-    if (getOutletStream().getFlowRate("kg/hr") < 1e-20 && lastIterationStream.getFlowRate("kg/hr") < 1e-20
-        && iterations > 1) {
-      return true;
+        return values;
     }
 
-    if (Math.abs(this.errorComposition) < compositionTolerance && Math.abs(this.errorFlow) < flowTolerance
-        && Math.abs(this.errorTemperature) < temperatureTolerance && Math.abs(this.errorPressure) < pressureTolerance
-        && iterations > 1) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  /**
-   * Getter for the field <code>downstreamProperty</code>.
-   *
-   * @return a {@link java.util.ArrayList} object
-   */
-  public ArrayList<String> getDownstreamProperty() {
-    return downstreamProperty;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getOutletStream() {
-    return outletStream;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Returns the tear (recycle) streams fed into this recycle unit via {@link #addStream(StreamInterface)}. Exposing
-   * them through the standard inlet accessor lets topology walkers (DOT/Graphviz export, JSON DTO export, DEXPI,
-   * auto-instrumentation) trace the recycle loop instead of rendering the recycle unit as an isolated node.
-   * </p>
-   */
-  @Override
-  public List<StreamInterface> getInletStreams() {
-    return Collections.unmodifiableList(streams);
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Returns the converged recycle outlet stream so the recycle loop closes back to its downstream consumer in topology
-   * graphs. Falls back to the internal mixed stream when no explicit outlet stream has been assigned via
-   * {@link #setOutletStream(StreamInterface)}.
-   * </p>
-   */
-  @Override
-  public List<StreamInterface> getOutletStreams() {
-    if (outletStream != null) {
-      return Collections.singletonList(outletStream);
-    }
-    if (mixedStream != null) {
-      return Collections.singletonList(mixedStream);
-    }
-    return Collections.emptyList();
-  }
-
-  /**
-   * Setter for the field <code>outletStream</code>.
-   *
-   * @param outletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public void setOutletStream(StreamInterface outletStream) {
-    this.outletStream = outletStream;
-    lastIterationStream = this.outletStream.clone();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMassBalance(String unit) {
-    double inletFlow = 0.0;
-    for (int i = 0; i < numberOfInputStreams; i++) {
-      inletFlow += streams.get(i).getThermoSystem().getFlowRate(unit);
-    }
-    return getOutletStream().getThermoSystem().getFlowRate(unit) - inletFlow;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void removeInputStream(int i) {
-    streams.remove(i);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMinimumFlow() {
-    return minimumFlow;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setMinimumFlow(double minimumFlow) {
-    this.minimumFlow = minimumFlow;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson() {
-    return new GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(new RecycleResponse(this));
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson(ReportConfig cfg) {
-    if (cfg != null && cfg.getDetailLevel(getName()) == DetailLevel.HIDE) {
-      return null;
-    }
-    RecycleResponse res = new RecycleResponse(this);
-    res.applyConfig(cfg);
-    return new GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(res);
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Validates the recycle setup before execution. Checks that:
-   * <ul>
-   * <li>Equipment has a valid name</li>
-   * <li>At least one input stream is connected</li>
-   * <li>Outlet stream is set</li>
-   * <li>Tolerance values are positive</li>
-   * </ul>
-   *
-   * @return validation result with errors and warnings
-   */
-  @Override
-  public neqsim.util.validation.ValidationResult validateSetup() {
-    neqsim.util.validation.ValidationResult result = new neqsim.util.validation.ValidationResult(getName());
-
-    // Check: Equipment has a valid name
-    if (getName() == null || getName().trim().isEmpty()) {
-      result.addError("equipment", "Recycle has no name",
-          "Set recycle name in constructor: new Recycle(\"MyRecycle\")");
+    /**
+     * Applies Wegstein acceleration to calculate accelerated values.
+     *
+     * <p>
+     * The Wegstein method uses the formula: x_{n+1} = q * g(x_n) + (1-q) * x_n where q = s / (s - 1) and s is the slope
+     * estimate.
+     *
+     * <p>
+     * The q-factor is bounded to prevent divergence: - q between qMin and qMax (typically -5 to 0) - q = 0 corresponds to
+     * direct substitution - Negative q provides acceleration for monotonic convergence
+     *
+     * @param currentInput the input values for current iteration (x_n)
+     * @param currentOutput the output values from current iteration (g(x_n))
+     * @return accelerated values for next iteration input
+     */
+    private double[] applyWegsteinAcceleration(double[] currentInput, double[] currentOutput) {
+        int n = currentInput.length;
+        double[] acceleratedValues = new double[n];
+        // Initialize q-factors array if needed
+        if (wegsteinQFactors == null) {
+            wegsteinQFactors = new double[n];
+        }
+        // Check if we have previous values for slope calculation
+        if (previousInputValues == null || previousOutputValues == null || previousInputValues.length != n) {
+            // First iteration with Wegstein - use direct substitution
+            // all zeros = direct substitution
+            wegsteinQFactors = new double[n];
+            return currentOutput.clone();
+        }
+        // Calculate Wegstein acceleration for each variable
+        for (int i = 0; i < n; i++) {
+            double deltaInput = currentInput[i] - previousInputValues[i];
+            double deltaOutput = currentOutput[i] - previousOutputValues[i];
+            // Calculate slope s = (g(x_n) - g(x_{n-1})) / (x_n - x_{n-1})
+            double slope;
+            if (Math.abs(deltaInput) > 1e-15) {
+                slope = deltaOutput / deltaInput;
+            } else {
+                // No change, use direct substitution
+                slope = 0.0;
+            }
+            // Calculate q-factor: q = s / (s - 1)
+            double q;
+            if (Math.abs(slope - 1.0) > 1e-10) {
+                q = slope / (slope - 1.0);
+            } else {
+                // slope ≈ 1 means diverging, use minimum q for maximum damping
+                q = wegsteinQMin;
+            }
+            // Bound the q-factor to prevent divergence
+            q = Math.max(wegsteinQMin, Math.min(wegsteinQMax, q));
+            wegsteinQFactors[i] = q;
+            // Apply Wegstein formula: x_{n+1} = q * g(x_n) + (1-q) * x_n
+            acceleratedValues[i] = q * currentOutput[i] + (1.0 - q) * currentInput[i];
+        }
+        return acceleratedValues;
     }
 
-    // Check: At least one input stream is connected
-    if (numberOfInputStreams == 0 || streams.isEmpty()) {
-      result.addError("stream", "No input streams connected", "Add input stream: recycle.addStream(stream)");
+    /**
+     * Applies accelerated values to the mixed stream.
+     *
+     * @param values array containing [temperature, pressure, flow, mole_fractions...]
+     */
+    private void applyStreamValues(double[] values) {
+        SystemInterface fluid = mixedStream.getThermoSystem();
+        int numComponents = fluid.getPhase(0).getNumberOfComponents();
+        // Only apply composition changes - T, P, and flow are handled elsewhere
+        // This is because the recycle primarily needs to converge on composition
+        if (values.length >= 3 + numComponents) {
+            double[] newFractions = new double[numComponents];
+            double sum = 0.0;
+            for (int i = 0; i < numComponents; i++) {
+                // Ensure non-negative
+                newFractions[i] = Math.max(0.0, values[3 + i]);
+                sum += newFractions[i];
+            }
+            // Normalize to ensure sum = 1
+            if (sum > 1e-15) {
+                for (int i = 0; i < numComponents; i++) {
+                    fluid.getPhase(0).getComponent(i).setx(newFractions[i] / sum);
+                    fluid.getPhase(1).getComponent(i).setx(newFractions[i] / sum);
+                }
+            }
+        }
     }
 
-    // Check: Outlet stream is set
-    if (outletStream == null) {
-      result.addWarning("stream", "Outlet stream not set", "Set outlet stream: recycle.setOutletStream(stream)");
+    /**
+     * Applies Wegstein acceleration to the mixed stream using previous iteration data. This method is called during run()
+     * when Wegstein acceleration is enabled.
+     */
+    private void applyWegsteinToStream() {
+        // Extract current input (from lastIterationStream) and output (from mixedStream)
+        double[] currentInput = extractStreamValues(lastIterationStream);
+        double[] currentOutput = extractStreamValues(mixedStream);
+        // Apply Wegstein acceleration
+        double[] accelerated = applyWegsteinAcceleration(currentInput, currentOutput);
+        // Apply accelerated values to stream
+        applyStreamValues(accelerated);
+        // Store current values for next iteration
+        previousInputValues = currentInput;
+        previousOutputValues = currentOutput;
     }
 
-    // Check: Mixed stream is initialized
-    if (mixedStream == null) {
-      result.addWarning("stream", "Mixed stream not initialized", "Ensure streams are added before running");
+    /**
+     * Applies Broyden's quasi-Newton acceleration to the mixed stream. This method is called during run() when Broyden
+     * acceleration is enabled.
+     */
+    private void applyBroydenToStream() {
+        // Extract current input (from lastIterationStream) and output (from mixedStream)
+        double[] currentInput = extractStreamValues(lastIterationStream);
+        double[] currentOutput = extractStreamValues(mixedStream);
+        // Get or create Broyden accelerator
+        BroydenAccelerator accelerator = getBroydenAccelerator();
+        // Apply Broyden acceleration
+        double[] accelerated = accelerator.accelerate(currentInput, currentOutput);
+        // Apply accelerated values to stream
+        applyStreamValues(accelerated);
     }
 
-    // Check: Tolerance values are positive
-    if (flowTolerance <= 0) {
-      result.addError("tolerance", "Flow tolerance must be positive: " + flowTolerance,
-          "Set positive tolerance: recycle.setFlowTolerance(1e-2)");
+    public void setErrorTemperature(double errorTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (compositionTolerance <= 0) {
-      result.addError("tolerance", "Composition tolerance must be positive: " + compositionTolerance,
-          "Set positive tolerance: recycle.setCompositionTolerance(1e-2)");
+    public void setErrorPressure(double errorPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (temperatureTolerance <= 0) {
-      result.addError("tolerance", "Temperature tolerance must be positive: " + temperatureTolerance,
-          "Set positive tolerance: recycle.setTemperatureTolerance(1e-2)");
+    public void setErrorFlow(double errorFlow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (pressureTolerance <= 0) {
-      result.addError("tolerance", "Pressure tolerance must be positive: " + pressureTolerance,
-          "Set positive tolerance: recycle.setPressureTolerance(1e-2)");
+    public double getErrorFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Check: Max iterations is reasonable
-    if (maxIterations <= 0) {
-      result.addError("iterations", "Max iterations must be positive: " + maxIterations,
-          "Set positive max iterations: recycle.setMaxIterations(10)");
+    public double getErrorTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return result;
-  }
+    public double getErrorPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setErrorCompositon(double errorComposition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getErrorComposition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getPriority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPriority(int priority) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean solved() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ArrayList<String> getDownstreamProperty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StreamInterface getOutletStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<StreamInterface> getInletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<StreamInterface> getOutletStreams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOutletStream(StreamInterface outletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMassBalance(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void removeInputStream(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMinimumFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setMinimumFlow(double minimumFlow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson(ReportConfig cfg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public neqsim.util.validation.ValidationResult validateSetup() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

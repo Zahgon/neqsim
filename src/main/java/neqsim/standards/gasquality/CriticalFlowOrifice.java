@@ -32,143 +32,94 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class CriticalFlowOrifice implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1L;
 
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(CriticalFlowOrifice.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1L;
 
-  /** Throat (orifice/hole) area in m2. */
-  private double throatArea = 1.0e-4;
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(CriticalFlowOrifice.class);
 
-  /** Upstream stagnation pressure in Pa absolute. */
-  private double upstreamPressure = 5.0e6;
+    /**
+     * Throat (orifice/hole) area in m2.
+     */
+    private double throatArea = 1.0e-4;
 
-  /** Upstream density in kg/m3. */
-  private double upstreamDensity = 50.0;
+    /**
+     * Upstream stagnation pressure in Pa absolute.
+     */
+    private double upstreamPressure = 5.0e6;
 
-  /** Isentropic exponent k = Cp/Cv. */
-  private double isentropicExponent = 1.3;
+    /**
+     * Upstream density in kg/m3.
+     */
+    private double upstreamDensity = 50.0;
 
-  /** Discharge coefficient. */
-  private double dischargeCoefficient = 0.85;
+    /**
+     * Isentropic exponent k = Cp/Cv.
+     */
+    private double isentropicExponent = 1.3;
 
-  // ====================== Results ======================
-  private double criticalPressureRatio = 0.0;
-  private double criticalExpansionFactor = 0.0;
-  private double criticalMassFlow = 0.0;
-  private boolean choked = false;
+    /**
+     * Discharge coefficient.
+     */
+    private double dischargeCoefficient = 0.85;
 
-  /**
-   * Default constructor for CriticalFlowOrifice.
-   */
-  public CriticalFlowOrifice() {
-  }
+    // ====================== Results ======================
+    private double criticalPressureRatio = 0.0;
 
-  /**
-   * Sets the restriction geometry and discharge coefficient.
-   *
-   * @param throatAreaM2 throat (hole/orifice) area in m2 (must be &gt; 0)
-   * @param cd discharge coefficient (typically 0.62-0.85, must be &gt; 0)
-   */
-  public void setGeometry(double throatAreaM2, double cd) {
-    this.throatArea = throatAreaM2;
-    this.dischargeCoefficient = cd;
-  }
+    private double criticalExpansionFactor = 0.0;
 
-  /**
-   * Sets the upstream stagnation conditions.
-   *
-   * @param upstreamPressurePa upstream stagnation pressure in Pa absolute (must be &gt; 0)
-   * @param upstreamDensityKgM3 upstream density in kg/m3 (must be &gt; 0)
-   * @param isentropicExp isentropic exponent k = Cp/Cv (must be &gt; 1)
-   */
-  public void setUpstreamConditions(double upstreamPressurePa, double upstreamDensityKgM3, double isentropicExp) {
-    this.upstreamPressure = upstreamPressurePa;
-    this.upstreamDensity = upstreamDensityKgM3;
-    this.isentropicExponent = isentropicExp;
-  }
+    private double criticalMassFlow = 0.0;
 
-  /**
-   * Computes the critical (choked) pressure ratio for the given isentropic exponent.
-   *
-   * @param k isentropic exponent (must be &gt; 1)
-   * @return critical downstream-to-upstream pressure ratio (dimensionless)
-   */
-  public static double criticalPressureRatio(double k) {
-    return Math.pow(2.0 / (k + 1.0), k / (k - 1.0));
-  }
+    private boolean choked = false;
 
-  /**
-   * Returns whether the flow is choked for the given upstream and downstream pressures.
-   *
-   * @param p1 upstream pressure in Pa absolute (must be &gt; 0)
-   * @param p2 downstream pressure in Pa absolute (must be &ge; 0)
-   * @param k isentropic exponent (must be &gt; 1)
-   * @return true if the flow is sonic (choked)
-   */
-  public static boolean isChoked(double p1, double p2, double k) {
-    return (p2 / p1) <= criticalPressureRatio(k);
-  }
+    /**
+     * Default constructor for CriticalFlowOrifice.
+     */
+    public CriticalFlowOrifice() {
+    }
 
-  /**
-   * Runs the critical mass flow calculation. The flow is assumed choked (downstream pressure at or below the critical
-   * ratio); use {@link #isChoked(double, double, double)} to confirm the regime for a specific downstream pressure.
-   */
-  public void calcCriticalFlow() {
-    criticalPressureRatio = criticalPressureRatio(isentropicExponent);
-    double k = isentropicExponent;
-    criticalExpansionFactor = Math.sqrt(k * Math.pow(2.0 / (k + 1.0), (k + 1.0) / (k - 1.0)));
-    criticalMassFlow = dischargeCoefficient * throatArea
-        * Math.sqrt(k * upstreamDensity * upstreamPressure * Math.pow(2.0 / (k + 1.0), (k + 1.0) / (k - 1.0)));
-    choked = true;
+    public void setGeometry(double throatAreaM2, double cd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    logger.debug("Critical-flow orifice: rc={}, Ycr={}, W={} kg/s", criticalPressureRatio, criticalExpansionFactor,
-        criticalMassFlow);
-  }
+    public void setUpstreamConditions(double upstreamPressurePa, double upstreamDensityKgM3, double isentropicExp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the critical pressure ratio used in the calculation.
-   *
-   * @return critical pressure ratio (dimensionless)
-   */
-  public double getCriticalPressureRatio() {
-    return criticalPressureRatio;
-  }
+    public static double criticalPressureRatio(double k) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the critical expansion factor.
-   *
-   * @return critical expansion factor (dimensionless)
-   */
-  public double getCriticalExpansionFactor() {
-    return criticalExpansionFactor;
-  }
+    public static boolean isChoked(double p1, double p2, double k) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the critical (choked) mass flow rate.
-   *
-   * @return critical mass flow rate in kg/s
-   */
-  public double getCriticalMassFlow() {
-    return criticalMassFlow;
-  }
+    public void calcCriticalFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether the calculated condition is choked.
-   *
-   * @return true if the flow is choked
-   */
-  public boolean isFlowChoked() {
-    return choked;
-  }
+    public double getCriticalPressureRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serializes the calculation results to a pretty-printed JSON string.
-   *
-   * @return JSON representation of the results
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public double getCriticalExpansionFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCriticalMassFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isFlowChoked() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

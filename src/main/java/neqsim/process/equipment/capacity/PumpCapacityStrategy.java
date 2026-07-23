@@ -26,235 +26,106 @@ import neqsim.process.equipment.pump.PumpInterface;
  */
 public class PumpCapacityStrategy implements EquipmentCapacityStrategy {
 
-  /** Default minimum NPSH margin (m). */
-  public static final double DEFAULT_MIN_NPSH_MARGIN = 1.0;
+    /**
+     * Default minimum NPSH margin (m).
+     */
+    public static final double DEFAULT_MIN_NPSH_MARGIN = 1.0;
 
-  /** Default maximum power overload factor. */
-  public static final double DEFAULT_MAX_POWER_FACTOR = 1.1;
+    /**
+     * Default maximum power overload factor.
+     */
+    public static final double DEFAULT_MAX_POWER_FACTOR = 1.1;
 
-  private double minNpshMargin = DEFAULT_MIN_NPSH_MARGIN;
-  private double maxPowerFactor = DEFAULT_MAX_POWER_FACTOR;
+    private double minNpshMargin = DEFAULT_MIN_NPSH_MARGIN;
 
-  /**
-   * Default constructor.
-   */
-  public PumpCapacityStrategy() {
-  }
+    private double maxPowerFactor = DEFAULT_MAX_POWER_FACTOR;
 
-  /**
-   * Constructor with custom constraints.
-   *
-   * @param minNpshMargin minimum NPSH margin in meters
-   * @param maxPowerFactor maximum power factor (1.1 = 110% of rated)
-   */
-  public PumpCapacityStrategy(double minNpshMargin, double maxPowerFactor) {
-    this.minNpshMargin = minNpshMargin;
-    this.maxPowerFactor = maxPowerFactor;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean supports(ProcessEquipmentInterface equipment) {
-    return equipment instanceof Pump || equipment instanceof PumpInterface;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public int getPriority() {
-    return 10;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String getName() {
-    return "PumpCapacityStrategy";
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Class<? extends ProcessEquipmentInterface> getEquipmentClass() {
-    return Pump.class;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double evaluateCapacity(ProcessEquipmentInterface equipment) {
-    if (!(equipment instanceof Pump)) {
-      return 0.0;
+    /**
+     * Default constructor.
+     */
+    public PumpCapacityStrategy() {
     }
 
-    Pump pump = (Pump) equipment;
-
-    // Check if pump implements CapacityConstrainedEquipment
-    if (pump instanceof CapacityConstrainedEquipment) {
-      return pump.getMaxUtilization();
+    /**
+     * Constructor with custom constraints.
+     *
+     * @param minNpshMargin minimum NPSH margin in meters
+     * @param maxPowerFactor maximum power factor (1.1 = 110% of rated)
+     */
+    public PumpCapacityStrategy(double minNpshMargin, double maxPowerFactor) {
+        this.minNpshMargin = minNpshMargin;
+        this.maxPowerFactor = maxPowerFactor;
     }
 
-    // Use power utilization as primary capacity indicator
-    double power = pump.getPower("kW");
-    double maxPower = pump.getCapacityMax();
-
-    if (maxPower > 0 && power > 0) {
-      return power / maxPower;
+    @Override
+    public boolean supports(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return 0.0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double evaluateMaxCapacity(ProcessEquipmentInterface equipment) {
-    if (!(equipment instanceof Pump)) {
-      return 0.0;
+    @Override
+    public int getPriority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return ((Pump) equipment).getCapacityMax();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, CapacityConstraint> getConstraints(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = new HashMap<>();
-
-    if (!(equipment instanceof Pump)) {
-      return constraints;
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Pump pump = (Pump) equipment;
-
-    // Power constraint
-    double maxPower = pump.getCapacityMax();
-
-    if (maxPower > 0) {
-      CapacityConstraint powerConstraint = new CapacityConstraint("power").setDesignValue(maxPower)
-          .setMaxValue(maxPower * maxPowerFactor).setUnit("kW").setSeverity(CapacityConstraint.ConstraintSeverity.HARD)
-          .setWarningThreshold(0.9).setValueSupplier(() -> pump.getPower("kW"));
-      constraints.put("power", powerConstraint);
+    @Override
+    public Class<? extends ProcessEquipmentInterface> getEquipmentClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // NPSH margin constraint
-    double npshAvailable = pump.getNPSHAvailable();
-    double npshRequired = pump.getNPSHRequired();
-    double npshMargin = npshAvailable - npshRequired;
-    if (npshAvailable > 0 && npshRequired > 0) {
-      CapacityConstraint npshConstraint = new CapacityConstraint("npshMargin").setDesignValue(minNpshMargin)
-          .setMinValue(minNpshMargin).setUnit("m").setSeverity(CapacityConstraint.ConstraintSeverity.HARD)
-          .setValueSupplier(() -> pump.getNPSHAvailable() - pump.getNPSHRequired());
-      constraints.put("npshMargin", npshConstraint);
+    @Override
+    public double evaluateCapacity(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Flow rate constraint (using minimum flow as lower limit)
-    double minFlow = pump.getMinimumFlow();
-    if (minFlow > 0 && pump.getInletStream() != null && pump.getInletStream().getThermoSystem() != null) {
-      CapacityConstraint flowConstraint = new CapacityConstraint("flowRate").setMinValue(minFlow).setUnit("m3/hr")
-          .setSeverity(CapacityConstraint.ConstraintSeverity.SOFT)
-          .setValueSupplier(() -> pump.getInletStream().getFlowRate("m3/hr"));
-      constraints.put("flowRate", flowConstraint);
+    @Override
+    public double evaluateMaxCapacity(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return constraints;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public List<CapacityConstraint> getViolations(ProcessEquipmentInterface equipment) {
-    List<CapacityConstraint> violations = new ArrayList<>();
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-
-    for (CapacityConstraint constraint : constraints.values()) {
-      if (constraint.isViolated()) {
-        violations.add(constraint);
-      }
+    @Override
+    public Map<String, CapacityConstraint> getConstraints(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return violations;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public CapacityConstraint getBottleneckConstraint(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-
-    CapacityConstraint bottleneck = null;
-    double maxUtil = 0.0;
-
-    for (CapacityConstraint constraint : constraints.values()) {
-      double util = constraint.getUtilization();
-      if (!Double.isNaN(util) && util > maxUtil) {
-        maxUtil = util;
-        bottleneck = constraint;
-      }
+    @Override
+    public List<CapacityConstraint> getViolations(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return bottleneck;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isWithinHardLimits(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-
-    for (CapacityConstraint constraint : constraints.values()) {
-      if (constraint.getSeverity() == CapacityConstraint.ConstraintSeverity.HARD
-          || constraint.getSeverity() == CapacityConstraint.ConstraintSeverity.CRITICAL) {
-        if (constraint.isHardLimitExceeded()) {
-          return false;
-        }
-      }
+    @Override
+    public CapacityConstraint getBottleneckConstraint(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return true;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isWithinSoftLimits(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-
-    for (CapacityConstraint constraint : constraints.values()) {
-      if (constraint.getUtilization() > 1.0) {
-        return false;
-      }
+    @Override
+    public boolean isWithinHardLimits(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return true;
-  }
+    @Override
+    public boolean isWithinSoftLimits(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters and setters
+    // Getters and setters
+    public double getMinNpshMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the minimum NPSH margin.
-   *
-   * @return minimum NPSH margin in meters
-   */
-  public double getMinNpshMargin() {
-    return minNpshMargin;
-  }
+    public void setMinNpshMargin(double minNpshMargin) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the minimum NPSH margin.
-   *
-   * @param minNpshMargin minimum NPSH margin in meters
-   */
-  public void setMinNpshMargin(double minNpshMargin) {
-    this.minNpshMargin = minNpshMargin;
-  }
+    public double getMaxPowerFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the maximum power factor.
-   *
-   * @return maximum power factor
-   */
-  public double getMaxPowerFactor() {
-    return maxPowerFactor;
-  }
-
-  /**
-   * Sets the maximum power factor.
-   *
-   * @param maxPowerFactor maximum power factor
-   */
-  public void setMaxPowerFactor(double maxPowerFactor) {
-    this.maxPowerFactor = maxPowerFactor;
-  }
+    public void setMaxPowerFactor(double maxPowerFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

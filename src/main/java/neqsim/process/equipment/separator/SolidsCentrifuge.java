@@ -24,52 +24,47 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public class SolidsCentrifuge extends SolidsSeparator {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** G-force (relative centrifugal force). */
-  private double gForce = 3000.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Constructor for SolidsCentrifuge.
-   *
-   * @param name name of the centrifuge
-   */
-  public SolidsCentrifuge(String name) {
-    super(name);
-    this.equipmentType = "SolidsCentrifuge";
-    setSpecificEnergy(5.0);
-    setMoistureContent(0.40);
-  }
+    /**
+     * G-force (relative centrifugal force).
+     */
+    private double gForce = 3000.0;
 
-  /**
-   * Constructor for SolidsCentrifuge with inlet stream.
-   *
-   * @param name name of the centrifuge
-   * @param inletStream the feed stream
-   */
-  public SolidsCentrifuge(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    this.equipmentType = "SolidsCentrifuge";
-    setSpecificEnergy(5.0);
-    setMoistureContent(0.40);
-  }
+    /**
+     * Constructor for SolidsCentrifuge.
+     *
+     * @param name name of the centrifuge
+     */
+    public SolidsCentrifuge(String name) {
+        super(name);
+        this.equipmentType = "SolidsCentrifuge";
+        setSpecificEnergy(5.0);
+        setMoistureContent(0.40);
+    }
 
-  /**
-   * Set the relative centrifugal force (G-force).
-   *
-   * @param gForce G-force value
-   */
-  public void setGForce(double gForce) {
-    this.gForce = gForce;
-  }
+    /**
+     * Constructor for SolidsCentrifuge with inlet stream.
+     *
+     * @param name name of the centrifuge
+     * @param inletStream the feed stream
+     */
+    public SolidsCentrifuge(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        this.equipmentType = "SolidsCentrifuge";
+        setSpecificEnergy(5.0);
+        setMoistureContent(0.40);
+    }
 
-  /**
-   * Get the G-force.
-   *
-   * @return G-force value
-   */
-  public double getGForce() {
-    return gForce;
-  }
+    public void setGForce(double gForce) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getGForce() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

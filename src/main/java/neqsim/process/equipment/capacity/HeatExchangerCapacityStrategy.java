@@ -25,228 +25,106 @@ import neqsim.process.equipment.heatexchanger.MultiStreamHeatExchanger2;
  */
 public class HeatExchangerCapacityStrategy implements EquipmentCapacityStrategy {
 
-  /** Default minimum approach temperature (°C). */
-  public static final double DEFAULT_MIN_APPROACH_TEMP = 5.0;
+    /**
+     * Default minimum approach temperature (°C).
+     */
+    public static final double DEFAULT_MIN_APPROACH_TEMP = 5.0;
 
-  /** Default maximum duty ratio (fraction of design). */
-  public static final double DEFAULT_MAX_DUTY_RATIO = 1.1;
+    /**
+     * Default maximum duty ratio (fraction of design).
+     */
+    public static final double DEFAULT_MAX_DUTY_RATIO = 1.1;
 
-  private double minApproachTemp = DEFAULT_MIN_APPROACH_TEMP;
-  private double maxDutyRatio = DEFAULT_MAX_DUTY_RATIO;
+    private double minApproachTemp = DEFAULT_MIN_APPROACH_TEMP;
 
-  /**
-   * Default constructor.
-   */
-  public HeatExchangerCapacityStrategy() {
-  }
+    private double maxDutyRatio = DEFAULT_MAX_DUTY_RATIO;
 
-  /**
-   * Constructor with custom constraints.
-   *
-   * @param minApproachTemp minimum approach temperature in Celsius
-   * @param maxDutyRatio maximum duty ratio
-   */
-  public HeatExchangerCapacityStrategy(double minApproachTemp, double maxDutyRatio) {
-    this.minApproachTemp = minApproachTemp;
-    this.maxDutyRatio = maxDutyRatio;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean supports(ProcessEquipmentInterface equipment) {
-    return equipment instanceof Heater || equipment instanceof MultiStreamHeatExchanger2;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public int getPriority() {
-    return 10;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String getName() {
-    return "HeatExchangerCapacityStrategy";
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Class<? extends ProcessEquipmentInterface> getEquipmentClass() {
-    return Heater.class;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double evaluateCapacity(ProcessEquipmentInterface equipment) {
-    if (equipment instanceof Heater) {
-      Heater heater = (Heater) equipment;
-      double duty = Math.abs(heater.getDuty());
-      double maxDuty = heater.getMaxDesignDuty();
-      if (maxDuty > 0 && duty > 0) {
-        return duty / maxDuty;
-      }
-    } else if (equipment instanceof MultiStreamHeatExchanger2) {
-      MultiStreamHeatExchanger2 hx = (MultiStreamHeatExchanger2) equipment;
-      double duty = Math.abs(hx.energyDiff());
-      double maxDuty = hx.getCapacityMax();
-      if (maxDuty > 0 && duty > 0) {
-        return duty / maxDuty;
-      }
+    /**
+     * Default constructor.
+     */
+    public HeatExchangerCapacityStrategy() {
     }
 
-    return 0.0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double evaluateMaxCapacity(ProcessEquipmentInterface equipment) {
-    if (equipment instanceof Heater) {
-      return ((Heater) equipment).getMaxDesignDuty();
-    } else if (equipment instanceof MultiStreamHeatExchanger2) {
-      return ((MultiStreamHeatExchanger2) equipment).getCapacityMax();
-    }
-    return 0.0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, CapacityConstraint> getConstraints(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = new HashMap<>();
-
-    if (equipment instanceof Heater) {
-      Heater heater = (Heater) equipment;
-
-      // Duty constraint
-      double maxDuty = heater.getMaxDesignDuty();
-
-      if (maxDuty > 0) {
-        CapacityConstraint dutyConstraint = new CapacityConstraint("duty").setDesignValue(maxDuty)
-            .setMaxValue(maxDuty * maxDutyRatio).setUnit("W").setSeverity(CapacityConstraint.ConstraintSeverity.SOFT)
-            .setWarningThreshold(0.9).setValueSupplier(() -> Math.abs(heater.getDuty()));
-        constraints.put("duty", dutyConstraint);
-      }
-
-      // Outlet temperature constraint (for temperature-controlled heaters)
-      if (heater.getOutletStream() != null && heater.getOutletStream().getThermoSystem() != null) {
-        CapacityConstraint tempConstraint = new CapacityConstraint("outletTemperature").setUnit("C")
-            .setSeverity(CapacityConstraint.ConstraintSeverity.SOFT)
-            .setValueSupplier(() -> heater.getOutletStream().getTemperature("C"));
-        constraints.put("outletTemperature", tempConstraint);
-      }
-    } else if (equipment instanceof MultiStreamHeatExchanger2) {
-      MultiStreamHeatExchanger2 hx = (MultiStreamHeatExchanger2) equipment;
-
-      // Duty constraint
-      double maxDuty = hx.getCapacityMax();
-
-      if (maxDuty > 0) {
-        CapacityConstraint dutyConstraint = new CapacityConstraint("duty").setDesignValue(maxDuty)
-            .setMaxValue(maxDuty * maxDutyRatio).setUnit("W").setSeverity(CapacityConstraint.ConstraintSeverity.SOFT)
-            .setWarningThreshold(0.9).setValueSupplier(() -> Math.abs(hx.energyDiff()));
-        constraints.put("duty", dutyConstraint);
-      }
+    /**
+     * Constructor with custom constraints.
+     *
+     * @param minApproachTemp minimum approach temperature in Celsius
+     * @param maxDutyRatio maximum duty ratio
+     */
+    public HeatExchangerCapacityStrategy(double minApproachTemp, double maxDutyRatio) {
+        this.minApproachTemp = minApproachTemp;
+        this.maxDutyRatio = maxDutyRatio;
     }
 
-    return constraints;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public List<CapacityConstraint> getViolations(ProcessEquipmentInterface equipment) {
-    List<CapacityConstraint> violations = new ArrayList<>();
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-
-    for (CapacityConstraint constraint : constraints.values()) {
-      if (constraint.isViolated()) {
-        violations.add(constraint);
-      }
+    @Override
+    public boolean supports(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return violations;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public CapacityConstraint getBottleneckConstraint(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-
-    CapacityConstraint bottleneck = null;
-    double maxUtil = 0.0;
-
-    for (CapacityConstraint constraint : constraints.values()) {
-      double util = constraint.getUtilization();
-      if (!Double.isNaN(util) && util > maxUtil) {
-        maxUtil = util;
-        bottleneck = constraint;
-      }
+    @Override
+    public int getPriority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return bottleneck;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isWithinHardLimits(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-
-    for (CapacityConstraint constraint : constraints.values()) {
-      if (constraint.isHardLimitExceeded()) {
-        return false;
-      }
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return true;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isWithinSoftLimits(ProcessEquipmentInterface equipment) {
-    Map<String, CapacityConstraint> constraints = getConstraints(equipment);
-
-    for (CapacityConstraint constraint : constraints.values()) {
-      if (constraint.getUtilization() > 1.0) {
-        return false;
-      }
+    @Override
+    public Class<? extends ProcessEquipmentInterface> getEquipmentClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return true;
-  }
+    @Override
+    public double evaluateCapacity(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Getters and setters
+    @Override
+    public double evaluateMaxCapacity(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the minimum approach temperature.
-   *
-   * @return minimum approach temperature in Celsius
-   */
-  public double getMinApproachTemp() {
-    return minApproachTemp;
-  }
+    @Override
+    public Map<String, CapacityConstraint> getConstraints(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the minimum approach temperature.
-   *
-   * @param minApproachTemp minimum approach temperature in Celsius
-   */
-  public void setMinApproachTemp(double minApproachTemp) {
-    this.minApproachTemp = minApproachTemp;
-  }
+    @Override
+    public List<CapacityConstraint> getViolations(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the maximum duty ratio.
-   *
-   * @return maximum duty ratio
-   */
-  public double getMaxDutyRatio() {
-    return maxDutyRatio;
-  }
+    @Override
+    public CapacityConstraint getBottleneckConstraint(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the maximum duty ratio.
-   *
-   * @param maxDutyRatio maximum duty ratio
-   */
-  public void setMaxDutyRatio(double maxDutyRatio) {
-    this.maxDutyRatio = maxDutyRatio;
-  }
+    @Override
+    public boolean isWithinHardLimits(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isWithinSoftLimits(ProcessEquipmentInterface equipment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // Getters and setters
+    public double getMinApproachTemp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinApproachTemp(double minApproachTemp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxDutyRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxDutyRatio(double maxDutyRatio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -26,58 +26,55 @@ import neqsim.process.logic.LogicAction;
  */
 public class EnergizeESDValveAction implements LogicAction {
 
-  private final ESDValve valve;
-  private final double targetOpening;
-  private boolean executed = false;
+    private final ESDValve valve;
 
-  /**
-   * Creates an action to energize and open an ESD valve.
-   *
-   * @param valve The ESD valve to energize and open
-   * @param targetOpening The target valve opening percentage (0-100)
-   */
-  public EnergizeESDValveAction(ESDValve valve, double targetOpening) {
-    if (valve == null) {
-      throw new IllegalArgumentException("Valve cannot be null");
+    private final double targetOpening;
+
+    private boolean executed = false;
+
+    /**
+     * Creates an action to energize and open an ESD valve.
+     *
+     * @param valve The ESD valve to energize and open
+     * @param targetOpening The target valve opening percentage (0-100)
+     */
+    public EnergizeESDValveAction(ESDValve valve, double targetOpening) {
+        if (valve == null) {
+            throw new IllegalArgumentException("Valve cannot be null");
+        }
+        if (targetOpening < 0.0 || targetOpening > 100.0) {
+            throw new IllegalArgumentException("Target opening must be between 0 and 100");
+        }
+        this.valve = valve;
+        this.targetOpening = targetOpening;
     }
-    if (targetOpening < 0.0 || targetOpening > 100.0) {
-      throw new IllegalArgumentException("Target opening must be between 0 and 100");
+
+    /**
+     * Creates an action to energize and fully open an ESD valve.
+     *
+     * @param valve The ESD valve to energize and open
+     */
+    public EnergizeESDValveAction(ESDValve valve) {
+        this(valve, 100.0);
     }
-    this.valve = valve;
-    this.targetOpening = targetOpening;
-  }
 
-  /**
-   * Creates an action to energize and fully open an ESD valve.
-   *
-   * @param valve The ESD valve to energize and open
-   */
-  public EnergizeESDValveAction(ESDValve valve) {
-    this(valve, 100.0);
-  }
-
-  @Override
-  public void execute() {
-    if (!executed) {
-      valve.energize(); // Energize to allow opening
-      valve.setPercentValveOpening(targetOpening); // Set target opening
-      executed = true;
+    @Override
+    public void execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public String getDescription() {
-    return String.format("Energize and open ESD valve %s to %.1f%%", valve.getName(), targetOpening);
-  }
+    @Override
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean isComplete() {
-    // Consider complete when executed, energized, and valve is within 5% of target
-    return executed && valve.isEnergized() && Math.abs(valve.getPercentValveOpening() - targetOpening) < 5.0;
-  }
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getTargetName() {
-    return valve.getName();
-  }
+    @Override
+    public String getTargetName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

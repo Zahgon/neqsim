@@ -15,89 +15,66 @@ import neqsim.util.exception.InvalidInputException;
  * @version $Id: $Id
  */
 public class ScalePotentialCheckStream extends Stream {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(ScalePotentialCheckStream.class);
 
-  protected SystemInterface reactiveThermoSystem;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for ScalePotentialCheckStream.
-   *
-   * @param name name of unit operation
-   */
-  public ScalePotentialCheckStream(String name) {
-    super(name);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(ScalePotentialCheckStream.class);
 
-  /**
-   * Constructor for ScalePotentialCheckStream.
-   *
-   * @param name name of stream
-   * @param stream input stream
-   */
-  public ScalePotentialCheckStream(String name, StreamInterface stream) {
-    super(name, stream);
-  }
+    protected SystemInterface reactiveThermoSystem;
 
-  /**
-   * Constructor for ScalePotentialCheckStream.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public ScalePotentialCheckStream(String name, SystemInterface thermoSystem) {
-    super(name, thermoSystem);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public ScalePotentialCheckStream clone() {
-    ScalePotentialCheckStream clonedSystem = null;
-    try {
-      clonedSystem = (ScalePotentialCheckStream) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
-    }
-    return clonedSystem;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public ScalePotentialCheckStream clone(String name) {
-    if (this.getName() == name) {
-      throw new RuntimeException(new InvalidInputException(this, "clone", "name", "- Same name as in original object"));
-    }
-    ScalePotentialCheckStream s = this.clone();
-    s.setName(name);
-    return s;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    logger.info("start flashing stream... " + streamNumber);
-    if (stream != null) {
-      thermoSystem = this.stream.getThermoSystem().clone();
-    }
-    if (stream != null) {
-      reactiveThermoSystem = this.stream.getThermoSystem().setModel("Electrolyte-CPA-EOS-statoil");
+    /**
+     * Constructor for ScalePotentialCheckStream.
+     *
+     * @param name name of unit operation
+     */
+    public ScalePotentialCheckStream(String name) {
+        super(name);
     }
 
-    ThermodynamicOperations thermoOps = new ThermodynamicOperations(reactiveThermoSystem);
-    thermoOps.TPflash();
-    reactiveThermoSystem.init(3);
+    /**
+     * Constructor for ScalePotentialCheckStream.
+     *
+     * @param name name of stream
+     * @param stream input stream
+     */
+    public ScalePotentialCheckStream(String name, StreamInterface stream) {
+        super(name, stream);
+    }
 
-    logger.info("number of phases: " + reactiveThermoSystem.getNumberOfPhases());
-    logger.info("beta: " + reactiveThermoSystem.getBeta());
-    setCalculationIdentifier(id);
-  }
+    /**
+     * Constructor for ScalePotentialCheckStream.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param thermoSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public ScalePotentialCheckStream(String name, SystemInterface thermoSystem) {
+        super(name, thermoSystem);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    reactiveThermoSystem.display(name);
-  }
+    @Override
+    public ScalePotentialCheckStream clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ScalePotentialCheckStream clone(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,38 +19,32 @@ package neqsim.fluidmechanics.flownode;
  * @version 1.0
  */
 public enum InterfacialAreaModel {
-  /**
-   * Geometric model based on flow pattern geometry. Calculates interfacial area from physical dimensions.
-   */
-  GEOMETRIC("Geometric"),
 
-  /**
-   * Empirical correlation model from literature.
-   */
-  EMPIRICAL_CORRELATION("Empirical Correlation"),
+    /**
+     * Geometric model based on flow pattern geometry. Calculates interfacial area from physical dimensions.
+     */
+    GEOMETRIC("Geometric"),
+    /**
+     * Empirical correlation model from literature.
+     */
+    EMPIRICAL_CORRELATION("Empirical Correlation"),
+    /**
+     * User-defined interfacial area.
+     */
+    USER_DEFINED("User Defined");
 
-  /**
-   * User-defined interfacial area.
-   */
-  USER_DEFINED("User Defined");
+    private final String name;
 
-  private final String name;
+    InterfacialAreaModel(String name) {
+        this.name = name;
+    }
 
-  InterfacialAreaModel(String name) {
-    this.name = name;
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the display name of this model.
-   *
-   * @return the model name
-   */
-  public String getName() {
-    return name;
-  }
-
-  @Override
-  public String toString() {
-    return name;
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -24,305 +24,189 @@ package neqsim.process.util.reconciliation;
  */
 public class ReconciliationVariable implements java.io.Serializable {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  /** Variable name (user-defined identifier). */
-  private String name;
+    /**
+     * Variable name (user-defined identifier).
+     */
+    private String name;
 
-  /** Raw measured value from plant instrumentation. */
-  private double measuredValue;
+    /**
+     * Raw measured value from plant instrumentation.
+     */
+    private double measuredValue;
 
-  /** Measurement uncertainty as standard deviation (sigma). */
-  private double uncertainty;
+    /**
+     * Measurement uncertainty as standard deviation (sigma).
+     */
+    private double uncertainty;
 
-  /** Reconciled (adjusted) value after WLS solution. Set by the engine. */
-  private double reconciledValue;
+    /**
+     * Reconciled (adjusted) value after WLS solution. Set by the engine.
+     */
+    private double reconciledValue;
 
-  /** Model-predicted value from process simulation. Optional. */
-  private double modelValue;
+    /**
+     * Model-predicted value from process simulation. Optional.
+     */
+    private double modelValue;
 
-  /** Whether a model value has been set. */
-  private boolean hasModelValue;
+    /**
+     * Whether a model value has been set.
+     */
+    private boolean hasModelValue;
 
-  /** Engineering unit string (e.g., "kg/hr", "bara", "C"). */
-  private String unit = "";
+    /**
+     * Engineering unit string (e.g., "kg/hr", "bara", "C").
+     */
+    private String unit = "";
 
-  /**
-   * Optional link to the equipment name in {@code ProcessSystem} that this variable measures.
-   */
-  private String equipmentName = "";
+    /**
+     * Optional link to the equipment name in {@code ProcessSystem} that this variable measures.
+     */
+    private String equipmentName = "";
 
-  /**
-   * Optional property name on the equipment (e.g., "massFlowRate", "temperature", "pressure").
-   */
-  private String propertyName = "";
+    /**
+     * Optional property name on the equipment (e.g., "massFlowRate", "temperature", "pressure").
+     */
+    private String propertyName = "";
 
-  /** Normalized residual after reconciliation (set by engine). */
-  private double normalizedResidual;
+    /**
+     * Normalized residual after reconciliation (set by engine).
+     */
+    private double normalizedResidual;
 
-  /** Whether this variable was flagged as a gross error. */
-  private boolean grossError;
+    /**
+     * Whether this variable was flagged as a gross error.
+     */
+    private boolean grossError;
 
-  /**
-   * Creates a reconciliation variable with name, measured value, and uncertainty.
-   *
-   * @param name variable identifier, must be unique within the engine
-   * @param measuredValue raw plant measurement
-   * @param uncertainty measurement standard deviation (sigma), must be positive
-   * @throws IllegalArgumentException if uncertainty is not positive
-   */
-  public ReconciliationVariable(String name, double measuredValue, double uncertainty) {
-    if (uncertainty <= 0.0) {
-      throw new IllegalArgumentException("Uncertainty must be positive, got: " + uncertainty);
+    /**
+     * Creates a reconciliation variable with name, measured value, and uncertainty.
+     *
+     * @param name variable identifier, must be unique within the engine
+     * @param measuredValue raw plant measurement
+     * @param uncertainty measurement standard deviation (sigma), must be positive
+     * @throws IllegalArgumentException if uncertainty is not positive
+     */
+    public ReconciliationVariable(String name, double measuredValue, double uncertainty) {
+        if (uncertainty <= 0.0) {
+            throw new IllegalArgumentException("Uncertainty must be positive, got: " + uncertainty);
+        }
+        this.name = name;
+        this.measuredValue = measuredValue;
+        this.uncertainty = uncertainty;
+        // default: unchanged
+        this.reconciledValue = measuredValue;
+        this.hasModelValue = false;
     }
-    this.name = name;
-    this.measuredValue = measuredValue;
-    this.uncertainty = uncertainty;
-    this.reconciledValue = measuredValue; // default: unchanged
-    this.hasModelValue = false;
-  }
 
-  /**
-   * Creates a reconciliation variable linked to a specific equipment property.
-   *
-   * @param name variable identifier
-   * @param equipmentName name of equipment in the ProcessSystem
-   * @param propertyName property measured (e.g., "massFlowRate")
-   * @param measuredValue raw plant measurement
-   * @param uncertainty measurement standard deviation (sigma), must be positive
-   * @throws IllegalArgumentException if uncertainty is not positive
-   */
-  public ReconciliationVariable(String name, String equipmentName, String propertyName, double measuredValue,
-      double uncertainty) {
-    this(name, measuredValue, uncertainty);
-    this.equipmentName = equipmentName;
-    this.propertyName = propertyName;
-  }
-
-  /**
-   * Returns the variable name.
-   *
-   * @return the name
-   */
-  public String getName() {
-    return name;
-  }
-
-  /**
-   * Sets the variable name.
-   *
-   * @param name the name to set
-   */
-  public void setName(String name) {
-    this.name = name;
-  }
-
-  /**
-   * Returns the raw measured value from the plant.
-   *
-   * @return measured value in engineering units
-   */
-  public double getMeasuredValue() {
-    return measuredValue;
-  }
-
-  /**
-   * Sets the raw measured value from the plant.
-   *
-   * @param measuredValue the measurement reading
-   */
-  public void setMeasuredValue(double measuredValue) {
-    this.measuredValue = measuredValue;
-  }
-
-  /**
-   * Returns the measurement uncertainty (standard deviation).
-   *
-   * @return sigma in engineering units
-   */
-  public double getUncertainty() {
-    return uncertainty;
-  }
-
-  /**
-   * Sets the measurement uncertainty (standard deviation).
-   *
-   * @param uncertainty sigma, must be positive
-   * @throws IllegalArgumentException if uncertainty is not positive
-   */
-  public void setUncertainty(double uncertainty) {
-    if (uncertainty <= 0.0) {
-      throw new IllegalArgumentException("Uncertainty must be positive, got: " + uncertainty);
+    /**
+     * Creates a reconciliation variable linked to a specific equipment property.
+     *
+     * @param name variable identifier
+     * @param equipmentName name of equipment in the ProcessSystem
+     * @param propertyName property measured (e.g., "massFlowRate")
+     * @param measuredValue raw plant measurement
+     * @param uncertainty measurement standard deviation (sigma), must be positive
+     * @throws IllegalArgumentException if uncertainty is not positive
+     */
+    public ReconciliationVariable(String name, String equipmentName, String propertyName, double measuredValue, double uncertainty) {
+        this(name, measuredValue, uncertainty);
+        this.equipmentName = equipmentName;
+        this.propertyName = propertyName;
     }
-    this.uncertainty = uncertainty;
-  }
 
-  /**
-   * Returns the reconciled value after the WLS solve.
-   *
-   * @return adjusted value satisfying balance constraints
-   */
-  public double getReconciledValue() {
-    return reconciledValue;
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the reconciled value. Called by {@link DataReconciliationEngine}.
-   *
-   * @param reconciledValue the adjusted value
-   */
-  public void setReconciledValue(double reconciledValue) {
-    this.reconciledValue = reconciledValue;
-  }
+    public void setName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the adjustment: reconciled minus measured.
-   *
-   * @return reconciledValue - measuredValue
-   */
-  public double getAdjustment() {
-    return reconciledValue - measuredValue;
-  }
+    public double getMeasuredValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the model-predicted value from process simulation.
-   *
-   * @return model value, or NaN if not set
-   */
-  public double getModelValue() {
-    return hasModelValue ? modelValue : Double.NaN;
-  }
+    public void setMeasuredValue(double measuredValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the model-predicted value from process simulation.
-   *
-   * @param modelValue the simulation prediction
-   */
-  public void setModelValue(double modelValue) {
-    this.modelValue = modelValue;
-    this.hasModelValue = true;
-  }
+    public double getUncertainty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether a model value has been set.
-   *
-   * @return true if setModelValue was called
-   */
-  public boolean hasModelValue() {
-    return hasModelValue;
-  }
+    public void setUncertainty(double uncertainty) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the engineering unit string.
-   *
-   * @return unit string (e.g., "kg/hr")
-   */
-  public String getUnit() {
-    return unit;
-  }
+    public double getReconciledValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the engineering unit string.
-   *
-   * @param unit the unit to set
-   * @return this variable for chaining
-   */
-  public ReconciliationVariable setUnit(String unit) {
-    this.unit = unit;
-    return this;
-  }
+    public void setReconciledValue(double reconciledValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the linked equipment name.
-   *
-   * @return equipment name, or empty string if not linked
-   */
-  public String getEquipmentName() {
-    return equipmentName;
-  }
+    public double getAdjustment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the linked equipment name.
-   *
-   * @param equipmentName the equipment name in ProcessSystem
-   * @return this variable for chaining
-   */
-  public ReconciliationVariable setEquipmentName(String equipmentName) {
-    this.equipmentName = equipmentName;
-    return this;
-  }
+    public double getModelValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the linked property name.
-   *
-   * @return property name, or empty string if not linked
-   */
-  public String getPropertyName() {
-    return propertyName;
-  }
+    public void setModelValue(double modelValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the linked property name.
-   *
-   * @param propertyName the property name (e.g., "massFlowRate")
-   * @return this variable for chaining
-   */
-  public ReconciliationVariable setPropertyName(String propertyName) {
-    this.propertyName = propertyName;
-    return this;
-  }
+    public boolean hasModelValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the normalized residual after reconciliation.
-   *
-   * <p>
-   * Computed as {@code (reconciledValue - measuredValue) / adjustedSigma} where {@code adjustedSigma} accounts for the
-   * constraint correction covariance. Used for gross error detection.
-   * </p>
-   *
-   * @return normalized residual (dimensionless)
-   */
-  public double getNormalizedResidual() {
-    return normalizedResidual;
-  }
+    public String getUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the normalized residual. Called by {@link DataReconciliationEngine}.
-   *
-   * @param normalizedResidual the computed normalized residual
-   */
-  public void setNormalizedResidual(double normalizedResidual) {
-    this.normalizedResidual = normalizedResidual;
-  }
+    public ReconciliationVariable setUnit(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether this variable was flagged as a gross error.
-   *
-   * @return true if the normalized residual exceeds the gross error threshold
-   */
-  public boolean isGrossError() {
-    return grossError;
-  }
+    public String getEquipmentName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the gross error flag. Called by {@link DataReconciliationEngine}.
-   *
-   * @param grossError true if flagged
-   */
-  public void setGrossError(boolean grossError) {
-    this.grossError = grossError;
-  }
+    public ReconciliationVariable setEquipmentName(String equipmentName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a summary string.
-   *
-   * @return human-readable representation of this variable
-   */
-  @Override
-  public String toString() {
-    String unitStr = unit.isEmpty() ? "" : " " + unit;
-    String flag = grossError ? " [GROSS ERROR]" : "";
-    return String.format("%s: meas=%.4f%s, rec=%.4f%s, adj=%.4f, |r|=%.3f%s", name, measuredValue, unitStr,
-        reconciledValue, unitStr, getAdjustment(), Math.abs(normalizedResidual), flag);
-  }
+    public String getPropertyName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReconciliationVariable setPropertyName(String propertyName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getNormalizedResidual() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setNormalizedResidual(double normalizedResidual) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isGrossError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setGrossError(boolean grossError) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -9,27 +9,25 @@ import neqsim.process.mechanicaldesign.MechanicalDesign;
  * @version $Id: $Id
  */
 public class ValveDesignStandard extends DesignStandard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  public double valveCvMax = 1.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Getter for the field <code>valveCvMax</code>.
-   *
-   * @return a double
-   */
-  public double getValveCvMax() {
-    return valveCvMax;
-  }
+    public double valveCvMax = 1.0;
 
-  /**
-   * Constructor for ValveDesignStandard.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
-   */
-  public ValveDesignStandard(String name, MechanicalDesign equipmentInn) {
-    super(name, equipmentInn);
-  }
+    public double getValveCvMax() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Constructor for ValveDesignStandard.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
+     */
+    public ValveDesignStandard(String name, MechanicalDesign equipmentInn) {
+        super(name, equipmentInn);
+    }
 }

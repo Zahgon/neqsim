@@ -17,69 +17,47 @@ import neqsim.process.mechanicaldesign.reactor.ReactorMechanicalDesign;
  * @version 1.0
  */
 public class ReactorCostEstimate extends UnitCostEstimateBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
 
-  /** Typical loaded catalyst purchase cost in USD per kg for screening estimates. */
-  private double catalystCostUSDPerKg = 8.0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001L;
 
-  /**
-   * Fraction of vessel cost added for distributors, support grids, nozzles, and instrumentation.
-   */
-  private double internalsFraction = 0.45;
+    /**
+     * Typical loaded catalyst purchase cost in USD per kg for screening estimates.
+     */
+    private double catalystCostUSDPerKg = 8.0;
 
-  /** Fixed distributor/support allowance per catalyst bed in USD. */
-  private double bedAllowanceUSD = 25000.0;
+    /**
+     * Fraction of vessel cost added for distributors, support grids, nozzles, and instrumentation.
+     */
+    private double internalsFraction = 0.45;
 
-  /**
-   * Constructor for ReactorCostEstimate.
-   *
-   * @param mechanicalEquipment the reactor mechanical design
-   */
-  public ReactorCostEstimate(ReactorMechanicalDesign mechanicalEquipment) {
-    super(mechanicalEquipment);
-    setEquipmentType("reactor");
-  }
+    /**
+     * Fixed distributor/support allowance per catalyst bed in USD.
+     */
+    private double bedAllowanceUSD = 25000.0;
 
-  /**
-   * Set catalyst cost for screening estimates.
-   *
-   * @param catalystCostUSDPerKg catalyst cost in USD/kg, negative values are clamped to zero
-   */
-  public void setCatalystCostUSDPerKg(double catalystCostUSDPerKg) {
-    this.catalystCostUSDPerKg = Math.max(0.0, catalystCostUSDPerKg);
-  }
-
-  /**
-   * Set the reactor internals allowance fraction.
-   *
-   * @param internalsFraction fraction of vessel cost, negative values are clamped to zero
-   */
-  public void setInternalsFraction(double internalsFraction) {
-    this.internalsFraction = Math.max(0.0, internalsFraction);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  protected double calcPurchasedEquipmentCost() {
-    if (!(mechanicalEquipment instanceof ReactorMechanicalDesign)) {
-      return super.calcPurchasedEquipmentCost();
+    /**
+     * Constructor for ReactorCostEstimate.
+     *
+     * @param mechanicalEquipment the reactor mechanical design
+     */
+    public ReactorCostEstimate(ReactorMechanicalDesign mechanicalEquipment) {
+        super(mechanicalEquipment);
+        setEquipmentType("reactor");
     }
 
-    ReactorMechanicalDesign reactorDesign = (ReactorMechanicalDesign) mechanicalEquipment;
-    double volume = 0.0;
-    if (reactorDesign.getVesselDiameter() > 0.0 && reactorDesign.getVesselLength() > 0.0) {
-      volume = Math.PI * Math.pow(reactorDesign.getVesselDiameter() / 2.0, 2.0) * reactorDesign.getVesselLength();
+    public void setCatalystCostUSDPerKg(double catalystCostUSDPerKg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    double vesselCost = getCostCalculator().calcVerticalVesselCostByVolume(volume);
-    double pressureFactor = CostEstimationCalculator
-        .getPressureFactor(Math.max(reactorDesign.getDesignPressureBara() - 1.01325, 0.0));
-    double catalystCost = reactorDesign.getCatalystMass() * catalystCostUSDPerKg;
-    double internalsCost = vesselCost * internalsFraction
-        + Math.max(reactorDesign.getNumberOfBeds(), 1) * bedAllowanceUSD;
-    double fallbackCost = reactorDesign.getTotalEquippedWeight() * 20.0;
+    public void setInternalsFraction(double internalsFraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return Math.max(vesselCost * pressureFactor + catalystCost + internalsCost, fallbackCost);
-  }
+    @Override
+    protected double calcPurchasedEquipmentCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

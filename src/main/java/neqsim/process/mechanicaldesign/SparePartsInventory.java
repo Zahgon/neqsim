@@ -36,268 +36,152 @@ import neqsim.process.processmodel.ProcessSystem;
  * @version 1.0
  */
 public class SparePartsInventory implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** The process system to analyze. */
-  private ProcessSystem processSystem;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Generated spare parts list. */
-  private List<SparePartEntry> entries = new ArrayList<SparePartEntry>();
+    /**
+     * The process system to analyze.
+     */
+    private ProcessSystem processSystem;
 
-  /** Standard spare parts mapped by equipment type keyword. */
-  private static final Map<String, List<SparePartTemplate>> SPARE_TEMPLATES;
+    /**
+     * Generated spare parts list.
+     */
+    private List<SparePartEntry> entries = new ArrayList<SparePartEntry>();
 
-  static {
-    Map<String, List<SparePartTemplate>> m = new LinkedHashMap<String, List<SparePartTemplate>>();
+    /**
+     * Standard spare parts mapped by equipment type keyword.
+     */
+    private static final Map<String, List<SparePartTemplate>> SPARE_TEMPLATES;
 
-    m.put("compressor",
-        Arrays.asList(new SparePartTemplate("Mechanical seal set", 2, "Critical", 12),
-            new SparePartTemplate("Bearing set (radial + thrust)", 1, "Critical", 16),
-            new SparePartTemplate("Coupling element", 1, "Major", 12),
-            new SparePartTemplate("Vibration probe set", 2, "Minor", 4),
-            new SparePartTemplate("Lube oil filter element", 6, "Minor", 2)));
+    static {
+        Map<String, List<SparePartTemplate>> m = new LinkedHashMap<String, List<SparePartTemplate>>();
+        m.put("compressor", Arrays.asList(new SparePartTemplate("Mechanical seal set", 2, "Critical", 12), new SparePartTemplate("Bearing set (radial + thrust)", 1, "Critical", 16), new SparePartTemplate("Coupling element", 1, "Major", 12), new SparePartTemplate("Vibration probe set", 2, "Minor", 4), new SparePartTemplate("Lube oil filter element", 6, "Minor", 2)));
+        m.put("pump", Arrays.asList(new SparePartTemplate("Mechanical seal set", 2, "Critical", 10), new SparePartTemplate("Impeller", 1, "Major", 20), new SparePartTemplate("Bearing set", 2, "Major", 8), new SparePartTemplate("Wear ring set", 2, "Minor", 8)));
+        m.put("valve", Arrays.asList(new SparePartTemplate("Actuator diaphragm", 1, "Critical", 8), new SparePartTemplate("Seat ring set", 1, "Major", 6), new SparePartTemplate("Stem packing set", 2, "Minor", 4), new SparePartTemplate("Positioner module", 1, "Minor", 6)));
+        m.put("heatexchanger", Arrays.asList(new SparePartTemplate("Gasket set (plate HX)", 2, "Critical", 6), new SparePartTemplate("Tube bundle", 1, "Major", 26), new SparePartTemplate("Expansion joint (shell)", 1, "Minor", 16)));
+        m.put("heater", Arrays.asList(new SparePartTemplate("Gasket set", 2, "Minor", 4), new SparePartTemplate("Temperature sensor", 2, "Minor", 2)));
+        m.put("cooler", Arrays.asList(new SparePartTemplate("Gasket set", 2, "Minor", 4), new SparePartTemplate("Temperature sensor", 2, "Minor", 2)));
+        m.put("separator", Arrays.asList(new SparePartTemplate("Level transmitter", 1, "Critical", 4), new SparePartTemplate("PSV set (spare)", 1, "Critical", 10), new SparePartTemplate("Demister pad / vane pack", 1, "Major", 12), new SparePartTemplate("Gasket set (manway)", 2, "Minor", 4)));
+        m.put("column", Arrays.asList(new SparePartTemplate("Tray section (spare)", 2, "Major", 20), new SparePartTemplate("Packing element batch", 1, "Major", 16), new SparePartTemplate("Level transmitter", 2, "Critical", 4), new SparePartTemplate("PSV set (spare)", 1, "Critical", 10)));
+        m.put("stream", Collections.<SparePartTemplate>emptyList());
+        SPARE_TEMPLATES = Collections.unmodifiableMap(m);
+    }
 
-    m.put("pump",
-        Arrays.asList(new SparePartTemplate("Mechanical seal set", 2, "Critical", 10),
-            new SparePartTemplate("Impeller", 1, "Major", 20), new SparePartTemplate("Bearing set", 2, "Major", 8),
-            new SparePartTemplate("Wear ring set", 2, "Minor", 8)));
+    /**
+     * Creates a spare parts inventory generator.
+     *
+     * @param processSystem the process system to analyze
+     */
+    public SparePartsInventory(ProcessSystem processSystem) {
+        this.processSystem = processSystem;
+    }
 
-    m.put("valve", Arrays.asList(new SparePartTemplate("Actuator diaphragm", 1, "Critical", 8),
-        new SparePartTemplate("Seat ring set", 1, "Major", 6), new SparePartTemplate("Stem packing set", 2, "Minor", 4),
-        new SparePartTemplate("Positioner module", 1, "Minor", 6)));
+    public void generateInventory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    m.put("heatexchanger",
-        Arrays.asList(new SparePartTemplate("Gasket set (plate HX)", 2, "Critical", 6),
-            new SparePartTemplate("Tube bundle", 1, "Major", 26),
-            new SparePartTemplate("Expansion joint (shell)", 1, "Minor", 16)));
+    public List<SparePartEntry> getEntries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    m.put("heater", Arrays.asList(new SparePartTemplate("Gasket set", 2, "Minor", 4),
-        new SparePartTemplate("Temperature sensor", 2, "Minor", 2)));
+    public List<SparePartEntry> getEntriesByCriticality(String criticality) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    m.put("cooler", Arrays.asList(new SparePartTemplate("Gasket set", 2, "Minor", 4),
-        new SparePartTemplate("Temperature sensor", 2, "Minor", 2)));
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    m.put("separator",
-        Arrays.asList(new SparePartTemplate("Level transmitter", 1, "Critical", 4),
-            new SparePartTemplate("PSV set (spare)", 1, "Critical", 10),
-            new SparePartTemplate("Demister pad / vane pack", 1, "Major", 12),
-            new SparePartTemplate("Gasket set (manway)", 2, "Minor", 4)));
+    /**
+     * A single spare part entry.
+     *
+     * @author esol
+     * @version 1.0
+     */
+    public static class SparePartEntry implements Serializable {
 
-    m.put("column",
-        Arrays.asList(new SparePartTemplate("Tray section (spare)", 2, "Major", 20),
-            new SparePartTemplate("Packing element batch", 1, "Major", 16),
-            new SparePartTemplate("Level transmitter", 2, "Critical", 4),
-            new SparePartTemplate("PSV set (spare)", 1, "Critical", 10)));
+        private static final long serialVersionUID = 1000L;
 
-    m.put("stream", Collections.<SparePartTemplate>emptyList());
+        private String equipmentName;
 
-    SPARE_TEMPLATES = Collections.unmodifiableMap(m);
-  }
+        private String equipmentType;
 
-  /**
-   * Creates a spare parts inventory generator.
-   *
-   * @param processSystem the process system to analyze
-   */
-  public SparePartsInventory(ProcessSystem processSystem) {
-    this.processSystem = processSystem;
-  }
+        private String partName;
 
-  /**
-   * Generates the spare parts inventory by walking all equipment.
-   */
-  public void generateInventory() {
-    entries.clear();
-    for (int i = 0; i < processSystem.getUnitOperations().size(); i++) {
-      ProcessEquipmentInterface equip = processSystem.getUnitOperations().get(i);
-      String className = equip.getClass().getSimpleName().toLowerCase();
+        private int quantity;
 
-      for (Map.Entry<String, List<SparePartTemplate>> tmplEntry : SPARE_TEMPLATES.entrySet()) {
-        if (className.contains(tmplEntry.getKey())) {
-          for (SparePartTemplate tmpl : tmplEntry.getValue()) {
-            entries.add(new SparePartEntry(equip.getName(), className, tmpl.partName, tmpl.quantity, tmpl.criticality,
-                tmpl.leadTimeWeeks));
-          }
-          break; // first match only
+        private String criticality;
+
+        private int leadTimeWeeks;
+
+        /**
+         * Creates a spare part entry.
+         *
+         * @param equipmentName the equipment this spare is for
+         * @param equipmentType type keyword
+         * @param partName description of the spare part
+         * @param quantity recommended stock quantity
+         * @param criticality criticality level (Critical, Major, Minor)
+         * @param leadTimeWeeks procurement lead time in weeks
+         */
+        public SparePartEntry(String equipmentName, String equipmentType, String partName, int quantity, String criticality, int leadTimeWeeks) {
+            this.equipmentName = equipmentName;
+            this.equipmentType = equipmentType;
+            this.partName = partName;
+            this.quantity = quantity;
+            this.criticality = criticality;
+            this.leadTimeWeeks = leadTimeWeeks;
         }
-      }
-    }
-  }
 
-  /**
-   * Gets the generated spare parts entries.
-   *
-   * @return list of spare part entries
-   */
-  public List<SparePartEntry> getEntries() {
-    return new ArrayList<SparePartEntry>(entries);
-  }
+        public String getEquipmentName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  /**
-   * Gets entries filtered by criticality level.
-   *
-   * @param criticality criticality level ("Critical", "Major", or "Minor")
-   * @return filtered list of entries
-   */
-  public List<SparePartEntry> getEntriesByCriticality(String criticality) {
-    List<SparePartEntry> filtered = new ArrayList<SparePartEntry>();
-    for (SparePartEntry e : entries) {
-      if (e.getCriticality().equalsIgnoreCase(criticality)) {
-        filtered.add(e);
-      }
-    }
-    return filtered;
-  }
+        public String getEquipmentType() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  /**
-   * Exports the spare parts inventory to JSON.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    JsonObject root = new JsonObject();
-    root.addProperty("totalEntries", entries.size());
+        public String getPartName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    int critical = 0;
-    int major = 0;
-    int minor = 0;
-    for (SparePartEntry e : entries) {
-      if ("Critical".equalsIgnoreCase(e.getCriticality())) {
-        critical++;
-      } else if ("Major".equalsIgnoreCase(e.getCriticality())) {
-        major++;
-      } else {
-        minor++;
-      }
-    }
-    JsonObject summary = new JsonObject();
-    summary.addProperty("critical", critical);
-    summary.addProperty("major", major);
-    summary.addProperty("minor", minor);
-    root.add("summary", summary);
+        public int getQuantity() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    JsonArray arr = new JsonArray();
-    for (SparePartEntry e : entries) {
-      JsonObject o = new JsonObject();
-      o.addProperty("equipment", e.getEquipmentName());
-      o.addProperty("equipmentType", e.getEquipmentType());
-      o.addProperty("partName", e.getPartName());
-      o.addProperty("quantity", e.getQuantity());
-      o.addProperty("criticality", e.getCriticality());
-      o.addProperty("leadTimeWeeks", e.getLeadTimeWeeks());
-      arr.add(o);
-    }
-    root.add("spareParts", arr);
+        public String getCriticality() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(root);
-  }
-
-  /**
-   * A single spare part entry.
-   *
-   * @author esol
-   * @version 1.0
-   */
-  public static class SparePartEntry implements Serializable {
-    private static final long serialVersionUID = 1000L;
-    private String equipmentName;
-    private String equipmentType;
-    private String partName;
-    private int quantity;
-    private String criticality;
-    private int leadTimeWeeks;
-
-    /**
-     * Creates a spare part entry.
-     *
-     * @param equipmentName the equipment this spare is for
-     * @param equipmentType type keyword
-     * @param partName description of the spare part
-     * @param quantity recommended stock quantity
-     * @param criticality criticality level (Critical, Major, Minor)
-     * @param leadTimeWeeks procurement lead time in weeks
-     */
-    public SparePartEntry(String equipmentName, String equipmentType, String partName, int quantity, String criticality,
-        int leadTimeWeeks) {
-      this.equipmentName = equipmentName;
-      this.equipmentType = equipmentType;
-      this.partName = partName;
-      this.quantity = quantity;
-      this.criticality = criticality;
-      this.leadTimeWeeks = leadTimeWeeks;
+        public int getLeadTimeWeeks() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Gets the equipment name.
-     *
-     * @return equipment name
+     * Template for a spare part associated with an equipment type.
      */
-    public String getEquipmentName() {
-      return equipmentName;
-    }
+    private static class SparePartTemplate implements Serializable {
 
-    /**
-     * Gets the equipment type.
-     *
-     * @return equipment type keyword
-     */
-    public String getEquipmentType() {
-      return equipmentType;
-    }
+        private static final long serialVersionUID = 1000L;
 
-    /**
-     * Gets the part name.
-     *
-     * @return spare part description
-     */
-    public String getPartName() {
-      return partName;
-    }
+        final String partName;
 
-    /**
-     * Gets the recommended quantity.
-     *
-     * @return stock quantity
-     */
-    public int getQuantity() {
-      return quantity;
-    }
+        final int quantity;
 
-    /**
-     * Gets the criticality level.
-     *
-     * @return criticality string
-     */
-    public String getCriticality() {
-      return criticality;
-    }
+        final String criticality;
 
-    /**
-     * Gets the procurement lead time.
-     *
-     * @return lead time in weeks
-     */
-    public int getLeadTimeWeeks() {
-      return leadTimeWeeks;
-    }
-  }
+        final int leadTimeWeeks;
 
-  /**
-   * Template for a spare part associated with an equipment type.
-   */
-  private static class SparePartTemplate implements Serializable {
-    private static final long serialVersionUID = 1000L;
-    final String partName;
-    final int quantity;
-    final String criticality;
-    final int leadTimeWeeks;
-
-    SparePartTemplate(String partName, int quantity, String criticality, int leadTimeWeeks) {
-      this.partName = partName;
-      this.quantity = quantity;
-      this.criticality = criticality;
-      this.leadTimeWeeks = leadTimeWeeks;
+        SparePartTemplate(String partName, int quantity, String criticality, int leadTimeWeeks) {
+            this.partName = partName;
+            this.quantity = quantity;
+            this.criticality = criticality;
+            this.leadTimeWeeks = leadTimeWeeks;
+        }
     }
-  }
 }

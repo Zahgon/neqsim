@@ -92,391 +92,289 @@ import neqsim.process.mechanicaldesign.MechanicalDesign;
  * @version 1.0
  */
 public class HydrogenPipelineDesign extends MechanicalDesign {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Outer diameter [m]. */
-  private double outerDiameter = 0.508;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Design pressure [bara]. */
-  private double designPressure = 100.0;
+    /**
+     * Outer diameter [m].
+     */
+    private double outerDiameter = 0.508;
 
-  /** Design temperature [C]. */
-  private double designTemperature = 60.0;
+    /**
+     * Design pressure [bara].
+     */
+    private double designPressure = 100.0;
 
-  /** Material grade per API 5L. */
-  private String materialGrade = "X52";
+    /**
+     * Design temperature [C].
+     */
+    private double designTemperature = 60.0;
 
-  /** SMYS of selected material [MPa]. */
-  private double smys = 358.0;
+    /**
+     * Material grade per API 5L.
+     */
+    private String materialGrade = "X52";
 
-  /** SMTS of selected material [MPa]. */
-  private double smts = 455.0;
+    /**
+     * SMYS of selected material [MPa].
+     */
+    private double smys = 358.0;
 
-  /** Hydrogen mole fraction in transported gas [0-1]. */
-  private double hydrogenMoleFraction = 1.0;
+    /**
+     * SMTS of selected material [MPa].
+     */
+    private double smts = 455.0;
 
-  /** Design factor per ASME B31.12 (lower than natural gas). */
-  private double designFactor = 0.50;
+    /**
+     * Hydrogen mole fraction in transported gas [0-1].
+     */
+    private double hydrogenMoleFraction = 1.0;
 
-  /** Joint factor (1.0 for seamless or SAW). */
-  private double jointFactor = 1.0;
+    /**
+     * Design factor per ASME B31.12 (lower than natural gas).
+     */
+    private double designFactor = 0.50;
 
-  /** Temperature derating factor. */
-  private double temperatureDeratingFactor = 1.0;
+    /**
+     * Joint factor (1.0 for seamless or SAW).
+     */
+    private double jointFactor = 1.0;
 
-  /** Hydrogen derating factor based on material grade. */
-  private double hydrogenDeratingFactor = 1.0;
+    /**
+     * Temperature derating factor.
+     */
+    private double temperatureDeratingFactor = 1.0;
 
-  /** Corrosion allowance [mm]. */
-  private double corrosionAllowance = 1.0;
+    /**
+     * Hydrogen derating factor based on material grade.
+     */
+    private double hydrogenDeratingFactor = 1.0;
 
-  /** Required wall thickness [mm]. */
-  private double requiredWallThickness = 0.0;
+    /**
+     * Corrosion allowance [mm].
+     */
+    private double corrosionAllowance = 1.0;
 
-  /** Pipeline length [m]. */
-  private double pipelineLength = 50000.0;
+    /**
+     * Required wall thickness [mm].
+     */
+    private double requiredWallThickness = 0.0;
 
-  /** Water depth for subsea pipelines [m], 0 for onshore. */
-  private double waterDepth = 0.0;
+    /**
+     * Pipeline length [m].
+     */
+    private double pipelineLength = 50000.0;
 
-  /** Calculated hydrogen permeation rate [mol/(m2 s)]. */
-  private double permeationRate = 0.0;
+    /**
+     * Water depth for subsea pipelines [m], 0 for onshore.
+     */
+    private double waterDepth = 0.0;
 
-  /** Whether the material is compatible with hydrogen. */
-  private boolean materialCompatible = true;
+    /**
+     * Calculated hydrogen permeation rate [mol/(m2 s)].
+     */
+    private double permeationRate = 0.0;
 
-  /** Maximum hardness for hydrogen service per ASME B31.12 [HRC]. */
-  private static final double MAX_HARDNESS_HRC = 22.0;
+    /**
+     * Whether the material is compatible with hydrogen.
+     */
+    private boolean materialCompatible = true;
 
-  /** Maximum SMYS for hydrogen service per ASME B31.12 [MPa]. */
-  private static final double MAX_SMYS_H2_MPA = 480.0;
+    /**
+     * Maximum hardness for hydrogen service per ASME B31.12 [HRC].
+     */
+    private static final double MAX_HARDNESS_HRC = 22.0;
 
-  /**
-   * Constructor for HydrogenPipelineDesign.
-   *
-   * @param equipment the pipeline equipment
-   */
-  public HydrogenPipelineDesign(ProcessEquipmentInterface equipment) {
-    super(equipment);
-  }
+    /**
+     * Maximum SMYS for hydrogen service per ASME B31.12 [MPa].
+     */
+    private static final double MAX_SMYS_H2_MPA = 480.0;
 
-  /** {@inheritDoc} */
-  @Override
-  public void calcDesign() {
-    // 1. Look up material properties
-    updateMaterialProperties();
-
-    // 2. Calculate hydrogen derating factor
-    hydrogenDeratingFactor = calculateHydrogenDeratingFactor(materialGrade);
-
-    // 3. Check material compatibility
-    materialCompatible = checkMaterialCompatibility();
-
-    // 4. Calculate wall thickness per ASME B31.12 / Barlow's formula
-    double designPressurePa = designPressure * 1.0e5;
-    double outerDiameterMm = outerDiameter * 1000.0;
-    double smysPa = smys * 1.0e6;
-
-    // t = P * D / (2 * S * F * E * T * Hf)
-    double effectiveStress = smysPa * designFactor * jointFactor * temperatureDeratingFactor * hydrogenDeratingFactor;
-
-    double tMinMm = 0.0;
-    if (effectiveStress > 0.0) {
-      tMinMm = (designPressurePa * outerDiameterMm) / (2.0 * effectiveStress);
+    /**
+     * Constructor for HydrogenPipelineDesign.
+     *
+     * @param equipment the pipeline equipment
+     */
+    public HydrogenPipelineDesign(ProcessEquipmentInterface equipment) {
+        super(equipment);
     }
 
-    // Add corrosion allowance
-    requiredWallThickness = tMinMm + corrosionAllowance;
-
-    // 5. Set on parent class
-    setWallThickness(requiredWallThickness / 1000.0);
-
-    // 6. Calculate hydrogen permeation
-    permeationRate = calculatePermeationRate();
-  }
-
-  /**
-   * Look up material SMYS/SMTS based on grade.
-   */
-  private void updateMaterialProperties() {
-    if ("X42".equals(materialGrade)) {
-      smys = 290.0;
-      smts = 414.0;
-    } else if ("X52".equals(materialGrade)) {
-      smys = 358.0;
-      smts = 455.0;
-    } else if ("X60".equals(materialGrade)) {
-      smys = 414.0;
-      smts = 517.0;
-    } else if ("X65".equals(materialGrade)) {
-      smys = 448.0;
-      smts = 531.0;
-    } else if ("X70".equals(materialGrade)) {
-      smys = 483.0;
-      smts = 565.0;
+    @Override
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Calculate hydrogen derating factor per ASME B31.12 Table IX-5A.
-   *
-   * <p>
-   * Higher strength steels are more susceptible to hydrogen embrittlement.
-   * </p>
-   *
-   * @param grade material grade
-   * @return derating factor [0-1]
-   */
-  private double calculateHydrogenDeratingFactor(String grade) {
-    double h2Frac = hydrogenMoleFraction;
-    if (h2Frac < 0.1) {
-      return 1.0;
+    /**
+     * Look up material SMYS/SMTS based on grade.
+     */
+    private void updateMaterialProperties() {
+        if ("X42".equals(materialGrade)) {
+            smys = 290.0;
+            smts = 414.0;
+        } else if ("X52".equals(materialGrade)) {
+            smys = 358.0;
+            smts = 455.0;
+        } else if ("X60".equals(materialGrade)) {
+            smys = 414.0;
+            smts = 517.0;
+        } else if ("X65".equals(materialGrade)) {
+            smys = 448.0;
+            smts = 531.0;
+        } else if ("X70".equals(materialGrade)) {
+            smys = 483.0;
+            smts = 565.0;
+        }
     }
-    double baseFactor;
-    if ("X42".equals(grade)) {
-      baseFactor = 1.0;
-    } else if ("X52".equals(grade)) {
-      baseFactor = 0.95;
-    } else if ("X60".equals(grade)) {
-      baseFactor = 0.90;
-    } else if ("X65".equals(grade)) {
-      baseFactor = 0.85;
-    } else if ("X70".equals(grade)) {
-      baseFactor = 0.80;
-    } else {
-      baseFactor = 0.75;
+
+    /**
+     * Calculate hydrogen derating factor per ASME B31.12 Table IX-5A.
+     *
+     * <p>
+     * Higher strength steels are more susceptible to hydrogen embrittlement.
+     * </p>
+     *
+     * @param grade material grade
+     * @return derating factor [0-1]
+     */
+    private double calculateHydrogenDeratingFactor(String grade) {
+        double h2Frac = hydrogenMoleFraction;
+        if (h2Frac < 0.1) {
+            return 1.0;
+        }
+        double baseFactor;
+        if ("X42".equals(grade)) {
+            baseFactor = 1.0;
+        } else if ("X52".equals(grade)) {
+            baseFactor = 0.95;
+        } else if ("X60".equals(grade)) {
+            baseFactor = 0.90;
+        } else if ("X65".equals(grade)) {
+            baseFactor = 0.85;
+        } else if ("X70".equals(grade)) {
+            baseFactor = 0.80;
+        } else {
+            baseFactor = 0.75;
+        }
+        // Linear interpolation with hydrogen content
+        return 1.0 - h2Frac * (1.0 - baseFactor);
     }
-    // Linear interpolation with hydrogen content
-    return 1.0 - h2Frac * (1.0 - baseFactor);
-  }
 
-  /**
-   * Check material compatibility with hydrogen service.
-   *
-   * @return true if material is compatible
-   */
-  private boolean checkMaterialCompatibility() {
-    // ASME B31.12: max SMYS 480 MPa for hydrogen service
-    if (smys > MAX_SMYS_H2_MPA) {
-      return false;
+    /**
+     * Check material compatibility with hydrogen service.
+     *
+     * @return true if material is compatible
+     */
+    private boolean checkMaterialCompatibility() {
+        // ASME B31.12: max SMYS 480 MPa for hydrogen service
+        if (smys > MAX_SMYS_H2_MPA) {
+            return false;
+        }
+        // Check derating factor (if below 0.80 material is not recommended)
+        if (hydrogenDeratingFactor < 0.80) {
+            return false;
+        }
+        return true;
     }
-    // Check derating factor (if below 0.80 material is not recommended)
-    if (hydrogenDeratingFactor < 0.80) {
-      return false;
+
+    /**
+     * Calculate hydrogen permeation rate through pipe wall.
+     *
+     * <p>
+     * Based on Sieverts' law: J = Phi * sqrt(P) / t, where Phi is the permeability coefficient.
+     * </p>
+     *
+     * @return permeation rate [mol/(m2 s)]
+     */
+    private double calculatePermeationRate() {
+        if (requiredWallThickness <= 0.0) {
+            return 0.0;
+        }
+        // Permeability of H2 through carbon steel at ~60C [mol m / (m2 s sqrt(Pa))]
+        double phi = 2.0e-11;
+        double pressurePa = designPressure * 1.0e5;
+        double thicknessM = requiredWallThickness / 1000.0;
+        return phi * Math.sqrt(pressurePa) * hydrogenMoleFraction / thicknessM;
     }
-    return true;
-  }
 
-  /**
-   * Calculate hydrogen permeation rate through pipe wall.
-   *
-   * <p>
-   * Based on Sieverts' law: J = Phi * sqrt(P) / t, where Phi is the permeability coefficient.
-   * </p>
-   *
-   * @return permeation rate [mol/(m2 s)]
-   */
-  private double calculatePermeationRate() {
-    if (requiredWallThickness <= 0.0) {
-      return 0.0;
+    public double getRequiredWallThickness() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // Permeability of H2 through carbon steel at ~60C [mol m / (m2 s sqrt(Pa))]
-    double phi = 2.0e-11;
-    double pressurePa = designPressure * 1.0e5;
-    double thicknessM = requiredWallThickness / 1000.0;
-    return phi * Math.sqrt(pressurePa) * hydrogenMoleFraction / thicknessM;
-  }
 
-  /**
-   * Get required wall thickness [mm].
-   *
-   * @return required wall thickness including corrosion allowance [mm]
-   */
-  public double getRequiredWallThickness() {
-    return requiredWallThickness;
-  }
+    public double getHydrogenDeratingFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get hydrogen derating factor.
-   *
-   * @return derating factor [0-1]
-   */
-  public double getHydrogenDeratingFactor() {
-    return hydrogenDeratingFactor;
-  }
+    public boolean isMaterialCompatible() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if material is compatible with hydrogen service.
-   *
-   * @return true if compatible
-   */
-  public boolean isMaterialCompatible() {
-    return materialCompatible;
-  }
+    public double getPermeationRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get hydrogen permeation rate.
-   *
-   * @return permeation rate [mol/(m2 s)]
-   */
-  public double getPermeationRate() {
-    return permeationRate;
-  }
+    @Override
+    public void setOuterDiameter(double od) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set outer diameter [m].
-   *
-   * @param od outer diameter [m]
-   */
-  @Override
-  public void setOuterDiameter(double od) {
-    this.outerDiameter = od;
-  }
+    @Override
+    public double getOuterDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get outer diameter [m].
-   *
-   * @return outer diameter [m]
-   */
-  @Override
-  public double getOuterDiameter() {
-    return outerDiameter;
-  }
+    public void setDesignPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design pressure [bara].
-   *
-   * @param pressure design pressure [bara]
-   */
-  public void setDesignPressure(double pressure) {
-    this.designPressure = pressure;
-  }
+    public void setDesignTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design temperature [C].
-   *
-   * @param temperature design temperature [C]
-   */
-  public void setDesignTemperature(double temperature) {
-    this.designTemperature = temperature;
-  }
+    public void setMaterialGrade(String grade) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set material grade per API 5L.
-   *
-   * @param grade material grade (e.g. "X42", "X52", "X65")
-   */
-  public void setMaterialGrade(String grade) {
-    this.materialGrade = grade;
-    updateMaterialProperties();
-  }
+    public String getMaterialGrade() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get material grade.
-   *
-   * @return material grade
-   */
-  public String getMaterialGrade() {
-    return materialGrade;
-  }
+    public void setHydrogenMoleFraction(double fraction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set hydrogen mole fraction [0-1].
-   *
-   * @param fraction hydrogen mole fraction
-   */
-  public void setHydrogenMoleFraction(double fraction) {
-    this.hydrogenMoleFraction = fraction;
-  }
+    public void setDesignFactor(double factor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set design factor per ASME B31.12 (default 0.50 for hydrogen).
-   *
-   * @param factor design factor
-   */
-  public void setDesignFactor(double factor) {
-    this.designFactor = factor;
-  }
+    @Override
+    public void setCorrosionAllowance(double ca) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set corrosion allowance [mm].
-   *
-   * @param ca corrosion allowance [mm]
-   */
-  @Override
-  public void setCorrosionAllowance(double ca) {
-    this.corrosionAllowance = ca;
-  }
+    public void setPipelineLength(double length) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set pipeline length [m].
-   *
-   * @param length pipeline length [m]
-   */
-  public void setPipelineLength(double length) {
-    this.pipelineLength = length;
-  }
+    public double getPipelineLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get pipeline length [m].
-   *
-   * @return pipeline length [m]
-   */
-  public double getPipelineLength() {
-    return pipelineLength;
-  }
+    public void setWaterDepth(double depth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set water depth for subsea pipelines [m].
-   *
-   * @param depth water depth [m], 0 for onshore
-   */
-  public void setWaterDepth(double depth) {
-    this.waterDepth = depth;
-  }
+    public double getSmys() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get SMYS [MPa].
-   *
-   * @return specified minimum yield strength [MPa]
-   */
-  public double getSmys() {
-    return smys;
-  }
+    public double getDesignFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get design factor.
-   *
-   * @return design factor
-   */
-  public double getDesignFactor() {
-    return designFactor;
-  }
-
-  /**
-   * Get design results as a map.
-   *
-   * @return design results
-   */
-  public Map<String, Object> getDesignResults() {
-    Map<String, Object> results = new LinkedHashMap<String, Object>();
-    results.put("materialGrade", materialGrade);
-    results.put("outerDiameter_m", outerDiameter);
-    results.put("outerDiameter_inch", outerDiameter / 0.0254);
-    results.put("requiredWallThickness_mm", requiredWallThickness);
-    results.put("designPressure_bara", designPressure);
-    results.put("designTemperature_C", designTemperature);
-    results.put("SMYS_MPa", smys);
-    results.put("SMTS_MPa", smts);
-    results.put("designFactor", designFactor);
-    results.put("hydrogenDeratingFactor", hydrogenDeratingFactor);
-    results.put("materialCompatible", materialCompatible);
-    results.put("corrosionAllowance_mm", corrosionAllowance);
-    results.put("pipelineLength_m", pipelineLength);
-    results.put("hydrogenMoleFraction", hydrogenMoleFraction);
-    results.put("permeationRate_mol_per_m2s", permeationRate);
-    results.put("designStandard", "ASME B31.12");
-    return results;
-  }
+    public Map<String, Object> getDesignResults() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -23,606 +23,296 @@ import neqsim.process.equipment.ProcessEquipmentInterface;
  * @version 1.0
  */
 public class ElectricalDesign implements java.io.Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** The process equipment this electrical design belongs to. */
-  private ProcessEquipmentInterface processEquipment;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  // === Power requirements (derived from process) ===
-  private double shaftPowerKW;
-  private double electricalInputKW;
-  private double apparentPowerKVA;
-  private double reactivePowerKVAR;
-  private double powerFactor = 0.85;
+    /**
+     * The process equipment this electrical design belongs to.
+     */
+    private ProcessEquipmentInterface processEquipment;
 
-  // === Voltage and frequency ===
-  private double ratedVoltageV = 400.0;
-  private double frequencyHz = 50.0;
-  private int phases = 3;
+    // === Power requirements (derived from process) ===
+    private double shaftPowerKW;
 
-  // === Electrical components ===
-  private ElectricalMotor motor;
-  private VariableFrequencyDrive vfd;
-  private ElectricalCable powerCable;
-  private ElectricalCable controlCable;
-  private Switchgear switchgear;
-  private Transformer transformer;
-  private HazardousAreaClassification hazArea;
+    private double electricalInputKW;
 
-  // === Design margins ===
-  private double motorSizingMargin = 1.10;
-  private double cableDeratingFactor = 1.0;
-  private double diversityFactor = 1.0;
-  private boolean continuousDuty = true;
-  private boolean useVFD = false;
+    private double apparentPowerKVA;
 
-  // === Standards ===
-  private String motorStandard = "IEC";
-  private String cableStandard = "IEC 60502";
-  private String hazAreaStandard = "IECEx";
+    private double reactivePowerKVAR;
 
-  /**
-   * Constructor for ElectricalDesign.
-   *
-   * @param processEquipment the process equipment this design belongs to
-   */
-  public ElectricalDesign(ProcessEquipmentInterface processEquipment) {
-    this.processEquipment = processEquipment;
-    this.motor = new ElectricalMotor();
-    this.powerCable = new ElectricalCable();
-    this.controlCable = new ElectricalCable();
-    this.switchgear = new Switchgear();
-    this.hazArea = new HazardousAreaClassification();
-  }
+    private double powerFactor = 0.85;
 
-  /**
-   * Run the electrical design calculation.
-   *
-   * <p>
-   * Sizes the motor, optional VFD, cables, and switchgear based on the process equipment's shaft power requirement.
-   * </p>
-   */
-  public void calcDesign() {
-    readDesignSpecifications();
-    shaftPowerKW = getProcessShaftPowerKW();
+    // === Voltage and frequency ===
+    private double ratedVoltageV = 400.0;
 
-    if (shaftPowerKW <= 0) {
-      return;
+    private double frequencyHz = 50.0;
+
+    private int phases = 3;
+
+    // === Electrical components ===
+    private ElectricalMotor motor;
+
+    private VariableFrequencyDrive vfd;
+
+    private ElectricalCable powerCable;
+
+    private ElectricalCable controlCable;
+
+    private Switchgear switchgear;
+
+    private Transformer transformer;
+
+    private HazardousAreaClassification hazArea;
+
+    // === Design margins ===
+    private double motorSizingMargin = 1.10;
+
+    private double cableDeratingFactor = 1.0;
+
+    private double diversityFactor = 1.0;
+
+    private boolean continuousDuty = true;
+
+    private boolean useVFD = false;
+
+    // === Standards ===
+    private String motorStandard = "IEC";
+
+    private String cableStandard = "IEC 60502";
+
+    private String hazAreaStandard = "IECEx";
+
+    /**
+     * Constructor for ElectricalDesign.
+     *
+     * @param processEquipment the process equipment this design belongs to
+     */
+    public ElectricalDesign(ProcessEquipmentInterface processEquipment) {
+        this.processEquipment = processEquipment;
+        this.motor = new ElectricalMotor();
+        this.powerCable = new ElectricalCable();
+        this.controlCable = new ElectricalCable();
+        this.switchgear = new Switchgear();
+        this.hazArea = new HazardousAreaClassification();
     }
 
-    // 1. Size motor
-    motor.sizeMotor(shaftPowerKW, motorSizingMargin, motorStandard);
-    motor.setRatedVoltageV(ratedVoltageV);
-    motor.setFrequencyHz(frequencyHz);
-
-    // 2. Size VFD if applicable
-    if (useVFD) {
-      if (vfd == null) {
-        vfd = new VariableFrequencyDrive();
-      }
-      vfd.sizeVFD(motor);
+    public void calcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // 3. Calculate total electrical input
-    double motorEfficiency = motor.getEfficiencyPercent() / 100.0;
-    double motorInput = shaftPowerKW / motorEfficiency;
-    if (useVFD && vfd != null) {
-      electricalInputKW = vfd.getElectricalInputKW(motorInput);
-      powerFactor = vfd.getInputPowerFactor();
-    } else {
-      electricalInputKW = motorInput;
-      powerFactor = motor.getPowerFactorFL();
+    public void readDesignSpecifications() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // 4. Calculate apparent and reactive power
-    if (powerFactor > 0) {
-      apparentPowerKVA = electricalInputKW / powerFactor;
-      reactivePowerKVAR = apparentPowerKVA * Math.sin(Math.acos(powerFactor));
+    protected double getProcessShaftPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // 5. Size power cable
-    double fullLoadCurrent = getFullLoadCurrentA();
-    powerCable.sizeCable(fullLoadCurrent, ratedVoltageV, powerCable.getLengthM(), "Tray", 40.0);
-
-    // 6. Size switchgear
-    switchgear.sizeSwitchgear(fullLoadCurrent, motor.getRatedPowerKW(), ratedVoltageV, useVFD);
-  }
-
-  /**
-   * Read design specifications from data sources.
-   *
-   * <p>
-   * Subclasses can override to load equipment-specific electrical specifications.
-   * </p>
-   */
-  public void readDesignSpecifications() {
-  }
-
-  /**
-   * Get shaft power from the process equipment.
-   *
-   * <p>
-   * Default returns the manually set shaftPowerKW value. Equipment-specific subclasses should override this to read
-   * from the process equipment directly.
-   * </p>
-   *
-   * @return shaft power in kW
-   */
-  protected double getProcessShaftPowerKW() {
-    return shaftPowerKW;
-  }
-
-  /**
-   * Calculate the full-load current in amperes.
-   *
-   * @return full-load current in A
-   */
-  public double getFullLoadCurrentA() {
-    if (ratedVoltageV <= 0 || powerFactor <= 0) {
-      return 0.0;
+    public double getFullLoadCurrentA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (phases == 3) {
-      return (electricalInputKW * 1000.0) / (Math.sqrt(3) * ratedVoltageV * powerFactor);
-    } else {
-      return (electricalInputKW * 1000.0) / (ratedVoltageV * powerFactor);
+
+    public double getStartingCurrentA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Calculate the starting current in amperes.
-   *
-   * @return starting current in A
-   */
-  public double getStartingCurrentA() {
-    if (useVFD) {
-      return getFullLoadCurrentA() * 1.0;
+    public double getTotalElectricalLossesKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return getFullLoadCurrentA() * motor.getLockedRotorCurrentMultiplier();
-  }
 
-  /**
-   * Get total electrical losses (motor + VFD) in kW.
-   *
-   * @return total electrical losses in kW
-   */
-  public double getTotalElectricalLossesKW() {
-    return electricalInputKW - shaftPowerKW;
-  }
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serialize the electrical design to JSON.
-   *
-   * @return JSON string with all electrical design data
-   */
-  public String toJson() {
-    ElectricalDesignResponse response = new ElectricalDesignResponse(this);
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create()
-        .toJson(JsonParser.parseString(response.toJson()));
-  }
+    // === Getters and Setters ===
+    public ProcessEquipmentInterface getProcessEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // === Getters and Setters ===
+    public double getShaftPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the process equipment.
-   *
-   * @return the process equipment
-   */
-  public ProcessEquipmentInterface getProcessEquipment() {
-    return processEquipment;
-  }
+    public void setShaftPowerKW(double shaftPowerKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get shaft power in kW.
-   *
-   * @return shaft power in kW
-   */
-  public double getShaftPowerKW() {
-    return shaftPowerKW;
-  }
+    public double getElectricalInputKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set shaft power in kW.
-   *
-   * @param shaftPowerKW shaft power in kW
-   */
-  public void setShaftPowerKW(double shaftPowerKW) {
-    this.shaftPowerKW = shaftPowerKW;
-  }
+    public void setElectricalInputKW(double electricalInputKW) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get electrical input power in kW.
-   *
-   * @return electrical input power in kW
-   */
-  public double getElectricalInputKW() {
-    return electricalInputKW;
-  }
+    public double getApparentPowerKVA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set electrical input power in kW.
-   *
-   * @param electricalInputKW electrical input power in kW
-   */
-  public void setElectricalInputKW(double electricalInputKW) {
-    this.electricalInputKW = electricalInputKW;
-  }
+    public void setApparentPowerKVA(double apparentPowerKVA) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get apparent power in kVA.
-   *
-   * @return apparent power in kVA
-   */
-  public double getApparentPowerKVA() {
-    return apparentPowerKVA;
-  }
+    public double getReactivePowerKVAR() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set apparent power in kVA.
-   *
-   * @param apparentPowerKVA apparent power in kVA
-   */
-  public void setApparentPowerKVA(double apparentPowerKVA) {
-    this.apparentPowerKVA = apparentPowerKVA;
-  }
+    public void setReactivePowerKVAR(double reactivePowerKVAR) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get reactive power in kVAR.
-   *
-   * @return reactive power in kVAR
-   */
-  public double getReactivePowerKVAR() {
-    return reactivePowerKVAR;
-  }
+    public double getPowerFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set reactive power in kVAR.
-   *
-   * @param reactivePowerKVAR reactive power in kVAR
-   */
-  public void setReactivePowerKVAR(double reactivePowerKVAR) {
-    this.reactivePowerKVAR = reactivePowerKVAR;
-  }
+    public void setPowerFactor(double powerFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the power factor (cos phi).
-   *
-   * @return power factor
-   */
-  public double getPowerFactor() {
-    return powerFactor;
-  }
+    public double getRatedVoltageV() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the power factor (cos phi).
-   *
-   * @param powerFactor power factor
-   */
-  public void setPowerFactor(double powerFactor) {
-    this.powerFactor = powerFactor;
-  }
+    public void setRatedVoltageV(double ratedVoltageV) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get rated voltage in volts.
-   *
-   * @return rated voltage in V
-   */
-  public double getRatedVoltageV() {
-    return ratedVoltageV;
-  }
+    public double getFrequencyHz() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set rated voltage in volts.
-   *
-   * @param ratedVoltageV rated voltage in V
-   */
-  public void setRatedVoltageV(double ratedVoltageV) {
-    this.ratedVoltageV = ratedVoltageV;
-  }
+    public void setFrequencyHz(double frequencyHz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get supply frequency in Hz.
-   *
-   * @return frequency in Hz
-   */
-  public double getFrequencyHz() {
-    return frequencyHz;
-  }
+    public int getPhases() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set supply frequency in Hz.
-   *
-   * @param frequencyHz frequency in Hz
-   */
-  public void setFrequencyHz(double frequencyHz) {
-    this.frequencyHz = frequencyHz;
-  }
+    public void setPhases(int phases) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get number of phases.
-   *
-   * @return number of phases (1 or 3)
-   */
-  public int getPhases() {
-    return phases;
-  }
+    public ElectricalMotor getMotor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set number of phases.
-   *
-   * @param phases number of phases (1 or 3)
-   */
-  public void setPhases(int phases) {
-    this.phases = phases;
-  }
+    public void setMotor(ElectricalMotor motor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the electrical motor.
-   *
-   * @return the motor
-   */
-  public ElectricalMotor getMotor() {
-    return motor;
-  }
+    public VariableFrequencyDrive getVfd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the electrical motor.
-   *
-   * @param motor the motor
-   */
-  public void setMotor(ElectricalMotor motor) {
-    this.motor = motor;
-  }
+    public void setVfd(VariableFrequencyDrive vfd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the variable frequency drive.
-   *
-   * @return the VFD, or null if not used
-   */
-  public VariableFrequencyDrive getVfd() {
-    return vfd;
-  }
+    public ElectricalCable getPowerCable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the variable frequency drive.
-   *
-   * @param vfd the VFD
-   */
-  public void setVfd(VariableFrequencyDrive vfd) {
-    this.vfd = vfd;
-  }
+    public void setPowerCable(ElectricalCable powerCable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the power cable.
-   *
-   * @return the power cable
-   */
-  public ElectricalCable getPowerCable() {
-    return powerCable;
-  }
+    public ElectricalCable getControlCable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the power cable.
-   *
-   * @param powerCable the power cable
-   */
-  public void setPowerCable(ElectricalCable powerCable) {
-    this.powerCable = powerCable;
-  }
+    public void setControlCable(ElectricalCable controlCable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the control cable.
-   *
-   * @return the control cable
-   */
-  public ElectricalCable getControlCable() {
-    return controlCable;
-  }
+    public Switchgear getSwitchgear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the control cable.
-   *
-   * @param controlCable the control cable
-   */
-  public void setControlCable(ElectricalCable controlCable) {
-    this.controlCable = controlCable;
-  }
+    public void setSwitchgear(Switchgear switchgear) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the switchgear.
-   *
-   * @return the switchgear
-   */
-  public Switchgear getSwitchgear() {
-    return switchgear;
-  }
+    public Transformer getTransformer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the switchgear.
-   *
-   * @param switchgear the switchgear
-   */
-  public void setSwitchgear(Switchgear switchgear) {
-    this.switchgear = switchgear;
-  }
+    public void setTransformer(Transformer transformer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the transformer.
-   *
-   * @return the transformer, or null if not applicable
-   */
-  public Transformer getTransformer() {
-    return transformer;
-  }
+    public HazardousAreaClassification getHazArea() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the transformer.
-   *
-   * @param transformer the transformer
-   */
-  public void setTransformer(Transformer transformer) {
-    this.transformer = transformer;
-  }
+    public void setHazArea(HazardousAreaClassification hazArea) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the hazardous area classification.
-   *
-   * @return hazardous area classification
-   */
-  public HazardousAreaClassification getHazArea() {
-    return hazArea;
-  }
+    public double getMotorSizingMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the hazardous area classification.
-   *
-   * @param hazArea hazardous area classification
-   */
-  public void setHazArea(HazardousAreaClassification hazArea) {
-    this.hazArea = hazArea;
-  }
+    public void setMotorSizingMargin(double motorSizingMargin) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the motor sizing margin.
-   *
-   * @return motor sizing margin (e.g. 1.10 for 10%)
-   */
-  public double getMotorSizingMargin() {
-    return motorSizingMargin;
-  }
+    public double getCableDeratingFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the motor sizing margin.
-   *
-   * @param motorSizingMargin motor sizing margin (e.g. 1.10 for 10%)
-   */
-  public void setMotorSizingMargin(double motorSizingMargin) {
-    this.motorSizingMargin = motorSizingMargin;
-  }
+    public void setCableDeratingFactor(double cableDeratingFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the cable derating factor.
-   *
-   * @return cable derating factor
-   */
-  public double getCableDeratingFactor() {
-    return cableDeratingFactor;
-  }
+    public double getDiversityFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the cable derating factor.
-   *
-   * @param cableDeratingFactor cable derating factor
-   */
-  public void setCableDeratingFactor(double cableDeratingFactor) {
-    this.cableDeratingFactor = cableDeratingFactor;
-  }
+    public void setDiversityFactor(double diversityFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the diversity factor for load list contribution.
-   *
-   * @return diversity factor (0-1)
-   */
-  public double getDiversityFactor() {
-    return diversityFactor;
-  }
+    public boolean isContinuousDuty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the diversity factor for load list contribution.
-   *
-   * @param diversityFactor diversity factor (0-1)
-   */
-  public void setDiversityFactor(double diversityFactor) {
-    this.diversityFactor = diversityFactor;
-  }
+    public void setContinuousDuty(boolean continuousDuty) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if equipment is continuous duty.
-   *
-   * @return true if continuous duty (S1)
-   */
-  public boolean isContinuousDuty() {
-    return continuousDuty;
-  }
+    public boolean isUseVFD() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set continuous duty flag.
-   *
-   * @param continuousDuty true for continuous duty (S1)
-   */
-  public void setContinuousDuty(boolean continuousDuty) {
-    this.continuousDuty = continuousDuty;
-  }
+    public void setUseVFD(boolean useVFD) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if VFD is used.
-   *
-   * @return true if VFD is used
-   */
-  public boolean isUseVFD() {
-    return useVFD;
-  }
+    public String getMotorStandard() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set whether VFD is used.
-   *
-   * @param useVFD true to use VFD
-   */
-  public void setUseVFD(boolean useVFD) {
-    this.useVFD = useVFD;
-  }
+    public void setMotorStandard(String motorStandard) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the motor standard.
-   *
-   * @return motor standard ("IEC" or "NEMA")
-   */
-  public String getMotorStandard() {
-    return motorStandard;
-  }
+    public String getCableStandard() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the motor standard.
-   *
-   * @param motorStandard motor standard ("IEC" or "NEMA")
-   */
-  public void setMotorStandard(String motorStandard) {
-    this.motorStandard = motorStandard;
-  }
+    public void setCableStandard(String cableStandard) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the cable standard.
-   *
-   * @return cable standard
-   */
-  public String getCableStandard() {
-    return cableStandard;
-  }
+    public String getHazAreaStandard() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the cable standard.
-   *
-   * @param cableStandard cable standard
-   */
-  public void setCableStandard(String cableStandard) {
-    this.cableStandard = cableStandard;
-  }
-
-  /**
-   * Get the hazardous area classification standard.
-   *
-   * @return hazardous area standard
-   */
-  public String getHazAreaStandard() {
-    return hazAreaStandard;
-  }
-
-  /**
-   * Set the hazardous area classification standard.
-   *
-   * @param hazAreaStandard hazardous area standard
-   */
-  public void setHazAreaStandard(String hazAreaStandard) {
-    this.hazAreaStandard = hazAreaStandard;
-  }
+    public void setHazAreaStandard(String hazAreaStandard) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

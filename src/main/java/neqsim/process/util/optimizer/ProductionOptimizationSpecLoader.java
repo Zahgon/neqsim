@@ -166,232 +166,268 @@ import neqsim.process.util.optimizer.ProductionOptimizer.SearchMode;
  * @see ProductionOptimizer.OptimizationConfig
  */
 public final class ProductionOptimizationSpecLoader {
-  private ProductionOptimizationSpecLoader() {
-  }
 
-  /**
-   * Parse a YAML/JSON specification file into scenario requests.
-   *
-   * <p>
-   * This method reads a specification file and converts it into a list of {@link ScenarioRequest} objects that can be
-   * executed by {@link ProductionOptimizer}. The file format (YAML or JSON) is auto-detected based on the file
-   * extension.
-   * </p>
-   *
-   * @param specPath path to the YAML (.yaml, .yml) or JSON (.json) specification file
-   * @param processes map of process name (as used in spec) to ProcessSystem instances
-   * @param feeds map of feed stream name (as used in spec) to StreamInterface instances
-   * @param metrics map of metric name (as used in spec) to evaluation functions
-   * @return list of ScenarioRequest objects ready for optimization
-   * @throws IOException if the file cannot be read or parsed
-   * @throws IllegalArgumentException if a referenced process, feed, or metric is not found in the provided maps
-   */
-  public static List<ScenarioRequest> load(Path specPath, Map<String, ProcessSystem> processes,
-      Map<String, StreamInterface> feeds, Map<String, java.util.function.ToDoubleFunction<ProcessSystem>> metrics)
-      throws IOException {
-    ObjectMapper mapper = specPath.toString().endsWith(".yaml") || specPath.toString().endsWith(".yml")
-        ? new ObjectMapper(new YAMLFactory())
-        : new ObjectMapper();
-    String raw = new String(Files.readAllBytes(specPath), StandardCharsets.UTF_8);
-    Spec spec = mapper.readValue(raw, Spec.class);
-
-    List<ScenarioRequest> scenarios = new ArrayList<>();
-    for (ScenarioSpec scenarioSpec : spec.scenarios) {
-      ProcessSystem process = processes.get(scenarioSpec.process);
-      StreamInterface feed = scenarioSpec.feedStream != null ? feeds.get(scenarioSpec.feedStream) : null;
-      if (process == null) {
-        throw new IllegalArgumentException("Missing process mapping for scenario " + scenarioSpec.name);
-      }
-      OptimizationConfig config = new OptimizationConfig(scenarioSpec.lowerBound, scenarioSpec.upperBound)
-          .rateUnit(scenarioSpec.rateUnit).tolerance(scenarioSpec.tolerance).maxIterations(scenarioSpec.maxIterations)
-          .searchMode(SearchMode.valueOf(scenarioSpec.searchMode))
-          .utilizationMarginFraction(scenarioSpec.utilizationMarginFraction)
-          .capacityUncertaintyFraction(scenarioSpec.capacityUncertaintyFraction)
-          .capacityPercentile(scenarioSpec.capacityPercentile).enableCaching(scenarioSpec.enableCaching)
-          .swarmSize(scenarioSpec.swarmSize).inertiaWeight(scenarioSpec.inertiaWeight)
-          .cognitiveWeight(scenarioSpec.cognitiveWeight).socialWeight(scenarioSpec.socialWeight)
-          .columnFsFactorLimit(scenarioSpec.columnFsFactorLimit);
-      List<OptimizationObjective> objectives = new ArrayList<>();
-      if (scenarioSpec.objectives != null) {
-        for (ObjectiveSpec objectiveSpec : scenarioSpec.objectives) {
-          ObjectiveType type = ObjectiveType.valueOf(objectiveSpec.type.toUpperCase());
-          objectives.add(new OptimizationObjective(objectiveSpec.name, requireMetric(metrics, objectiveSpec.metric),
-              objectiveSpec.weight, type));
-        }
-      }
-
-      List<OptimizationConstraint> constraints = new ArrayList<>();
-      if (scenarioSpec.constraints != null) {
-        for (ConstraintSpec constraintSpec : scenarioSpec.constraints) {
-          ConstraintDirection direction = ConstraintDirection.valueOf(constraintSpec.direction);
-          ConstraintSeverity severity = ConstraintSeverity.valueOf(constraintSpec.severity);
-          constraints.add(new OptimizationConstraint(constraintSpec.name, requireMetric(metrics, constraintSpec.metric),
-              constraintSpec.limit, direction, severity, constraintSpec.penaltyWeight, constraintSpec.description));
-        }
-      }
-      if (scenarioSpec.variables != null && !scenarioSpec.variables.isEmpty()) {
-        List<ManipulatedVariable> vars = new ArrayList<>();
-        for (VariableSpec variableSpec : scenarioSpec.variables) {
-          StreamInterface stream = feeds.get(variableSpec.stream);
-          if (stream == null) {
-            throw new IllegalArgumentException("Missing stream mapping for variable: " + variableSpec.name);
-          }
-          vars.add(new ManipulatedVariable(variableSpec.name, variableSpec.lowerBound, variableSpec.upperBound,
-              variableSpec.unit, (proc, value) -> stream.setFlowRate(value,
-                  variableSpec.unit != null ? variableSpec.unit : scenarioSpec.rateUnit)));
-        }
-        scenarios.add(new ScenarioRequest(scenarioSpec.name, process, vars, config, objectives, constraints));
-      } else {
-        if (feed == null) {
-          throw new IllegalArgumentException("Missing feed mapping for scenario " + scenarioSpec.name);
-        }
-        scenarios.add(new ScenarioRequest(scenarioSpec.name, process, feed, config, objectives, constraints));
-      }
+    private ProductionOptimizationSpecLoader() {
     }
-    return scenarios;
-  }
 
-  /**
-   * Looks up a metric function by key, throwing if not found.
-   *
-   * @param metrics the metrics map to search
-   * @param key the metric key to look up
-   * @return the metric evaluation function
-   * @throws IllegalArgumentException if the key is not found
-   */
-  private static java.util.function.ToDoubleFunction<ProcessSystem> requireMetric(
-      Map<String, java.util.function.ToDoubleFunction<ProcessSystem>> metrics, String key) {
-    java.util.function.ToDoubleFunction<ProcessSystem> metric = metrics.get(key);
-    if (metric == null) {
-      throw new IllegalArgumentException("Missing metric mapping for key: " + key);
+    public static List<ScenarioRequest> load(Path specPath, Map<String, ProcessSystem> processes, Map<String, StreamInterface> feeds, Map<String, java.util.function.ToDoubleFunction<ProcessSystem>> metrics) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return metric;
-  }
 
-  /**
-   * Root element of the specification file.
-   *
-   * <p>
-   * Contains a list of scenario specifications to be converted to ScenarioRequest objects.
-   * </p>
-   */
-  private static final class Spec {
-    /** List of scenario specifications. */
-    public List<ScenarioSpec> scenarios = Collections.emptyList();
-  }
+    /**
+     * Looks up a metric function by key, throwing if not found.
+     *
+     * @param metrics the metrics map to search
+     * @param key the metric key to look up
+     * @return the metric evaluation function
+     * @throws IllegalArgumentException if the key is not found
+     */
+    private static java.util.function.ToDoubleFunction<ProcessSystem> requireMetric(Map<String, java.util.function.ToDoubleFunction<ProcessSystem>> metrics, String key) {
+        java.util.function.ToDoubleFunction<ProcessSystem> metric = metrics.get(key);
+        if (metric == null) {
+            throw new IllegalArgumentException("Missing metric mapping for key: " + key);
+        }
+        return metric;
+    }
 
-  /**
-   * Individual scenario configuration from YAML/JSON.
-   *
-   * <p>
-   * Defines all parameters for a single optimization scenario including bounds, objectives, constraints, and algorithm
-   * settings.
-   * </p>
-   */
-  private static final class ScenarioSpec {
-    /** Unique name for the scenario. */
-    public String name;
-    /** Key to look up ProcessSystem in processes map. */
-    public String process;
-    /** Key to look up feed stream in feeds map (for single-variable optimization). */
-    public String feedStream;
-    /** Lower bound for flow rate optimization. */
-    public double lowerBound;
-    /** Upper bound for flow rate optimization. */
-    public double upperBound;
-    /** Unit for flow rate bounds (default: kg/hr). */
-    public String rateUnit = "kg/hr";
-    /** Convergence tolerance for optimization. */
-    public double tolerance = 1e-3;
-    /** Maximum number of iterations. */
-    public int maxIterations = 30;
-    /** Search algorithm to use. */
-    public String searchMode = SearchMode.BINARY_FEASIBILITY.name();
-    /** Margin fraction to apply to equipment utilization limits. */
-    public double utilizationMarginFraction = 0.0;
-    /** Uncertainty fraction for capacity calculations. */
-    public double capacityUncertaintyFraction = 0.0;
-    /** Percentile for capacity calculations (0.5 = P50). */
-    public double capacityPercentile = 0.5;
-    /** Whether to cache evaluation results. */
-    public boolean enableCaching = true;
-    /** Swarm size for particle swarm optimization. */
-    public int swarmSize = 8;
-    /** Inertia weight for PSO. */
-    public double inertiaWeight = 0.6;
-    /** Cognitive weight for PSO. */
-    public double cognitiveWeight = 1.2;
-    /** Social weight for PSO. */
-    public double socialWeight = 1.2;
-    /** Fs factor limit for distillation columns. */
-    public double columnFsFactorLimit = 2.5;
-    /** List of optimization objectives. */
-    public List<ObjectiveSpec> objectives;
-    /** List of optimization constraints. */
-    public List<ConstraintSpec> constraints;
-    /** List of manipulated variables (for multi-variable optimization). */
-    public List<VariableSpec> variables;
-  }
+    /**
+     * Root element of the specification file.
+     *
+     * <p>
+     * Contains a list of scenario specifications to be converted to ScenarioRequest objects.
+     * </p>
+     */
+    private static final class Spec {
 
-  /**
-   * Objective specification in the YAML/JSON file.
-   *
-   * <p>
-   * Defines a single optimization objective with its evaluation metric and weight.
-   * </p>
-   */
-  private static final class ObjectiveSpec {
-    /** Unique name for the objective. */
-    public String name;
-    /** Weight for multi-objective scalarization (default: 1.0). */
-    public double weight = 1.0;
-    /** Optimization direction: MAXIMIZE or MINIMIZE. */
-    public String type = "MAXIMIZE";
-    /** Key to look up the metric function in the metrics map. */
-    public String metric;
-  }
+        /**
+         * List of scenario specifications.
+         */
+        public List<ScenarioSpec> scenarios = Collections.emptyList();
+    }
 
-  /**
-   * Constraint specification in the YAML/JSON file.
-   *
-   * <p>
-   * Defines a single optimization constraint with its limit, direction, and severity.
-   * </p>
-   */
-  private static final class ConstraintSpec {
-    /** Unique name for the constraint. */
-    public String name;
-    /** Constraint limit value. */
-    public double limit;
-    /** Comparison direction: LESS_THAN or GREATER_THAN. */
-    public String direction;
-    /** Constraint severity: HARD or SOFT. */
-    public String severity;
-    /** Penalty weight for soft constraints (default: 0.0). */
-    public double penaltyWeight = 0.0;
-    /** Human-readable description of the constraint. */
-    public String description;
-    /** Key to look up the metric function in the metrics map. */
-    public String metric;
-  }
+    /**
+     * Individual scenario configuration from YAML/JSON.
+     *
+     * <p>
+     * Defines all parameters for a single optimization scenario including bounds, objectives, constraints, and algorithm
+     * settings.
+     * </p>
+     */
+    private static final class ScenarioSpec {
 
-  /**
-   * Variable specification for multi-variable optimization.
-   *
-   * <p>
-   * Defines a single manipulated variable with its bounds and associated stream.
-   * </p>
-   */
-  private static final class VariableSpec {
-    /** Unique name for the variable. */
-    public String name;
-    /** Key to look up the stream in the feeds map. */
-    public String stream;
-    /** Lower bound for the variable. */
-    public double lowerBound;
-    /** Upper bound for the variable. */
-    public double upperBound;
-    /** Unit for the variable (e.g., "kg/hr", "bara"). */
-    public String unit;
-  }
+        /**
+         * Unique name for the scenario.
+         */
+        public String name;
+
+        /**
+         * Key to look up ProcessSystem in processes map.
+         */
+        public String process;
+
+        /**
+         * Key to look up feed stream in feeds map (for single-variable optimization).
+         */
+        public String feedStream;
+
+        /**
+         * Lower bound for flow rate optimization.
+         */
+        public double lowerBound;
+
+        /**
+         * Upper bound for flow rate optimization.
+         */
+        public double upperBound;
+
+        /**
+         * Unit for flow rate bounds (default: kg/hr).
+         */
+        public String rateUnit = "kg/hr";
+
+        /**
+         * Convergence tolerance for optimization.
+         */
+        public double tolerance = 1e-3;
+
+        /**
+         * Maximum number of iterations.
+         */
+        public int maxIterations = 30;
+
+        /**
+         * Search algorithm to use.
+         */
+        public String searchMode = SearchMode.BINARY_FEASIBILITY.name();
+
+        /**
+         * Margin fraction to apply to equipment utilization limits.
+         */
+        public double utilizationMarginFraction = 0.0;
+
+        /**
+         * Uncertainty fraction for capacity calculations.
+         */
+        public double capacityUncertaintyFraction = 0.0;
+
+        /**
+         * Percentile for capacity calculations (0.5 = P50).
+         */
+        public double capacityPercentile = 0.5;
+
+        /**
+         * Whether to cache evaluation results.
+         */
+        public boolean enableCaching = true;
+
+        /**
+         * Swarm size for particle swarm optimization.
+         */
+        public int swarmSize = 8;
+
+        /**
+         * Inertia weight for PSO.
+         */
+        public double inertiaWeight = 0.6;
+
+        /**
+         * Cognitive weight for PSO.
+         */
+        public double cognitiveWeight = 1.2;
+
+        /**
+         * Social weight for PSO.
+         */
+        public double socialWeight = 1.2;
+
+        /**
+         * Fs factor limit for distillation columns.
+         */
+        public double columnFsFactorLimit = 2.5;
+
+        /**
+         * List of optimization objectives.
+         */
+        public List<ObjectiveSpec> objectives;
+
+        /**
+         * List of optimization constraints.
+         */
+        public List<ConstraintSpec> constraints;
+
+        /**
+         * List of manipulated variables (for multi-variable optimization).
+         */
+        public List<VariableSpec> variables;
+    }
+
+    /**
+     * Objective specification in the YAML/JSON file.
+     *
+     * <p>
+     * Defines a single optimization objective with its evaluation metric and weight.
+     * </p>
+     */
+    private static final class ObjectiveSpec {
+
+        /**
+         * Unique name for the objective.
+         */
+        public String name;
+
+        /**
+         * Weight for multi-objective scalarization (default: 1.0).
+         */
+        public double weight = 1.0;
+
+        /**
+         * Optimization direction: MAXIMIZE or MINIMIZE.
+         */
+        public String type = "MAXIMIZE";
+
+        /**
+         * Key to look up the metric function in the metrics map.
+         */
+        public String metric;
+    }
+
+    /**
+     * Constraint specification in the YAML/JSON file.
+     *
+     * <p>
+     * Defines a single optimization constraint with its limit, direction, and severity.
+     * </p>
+     */
+    private static final class ConstraintSpec {
+
+        /**
+         * Unique name for the constraint.
+         */
+        public String name;
+
+        /**
+         * Constraint limit value.
+         */
+        public double limit;
+
+        /**
+         * Comparison direction: LESS_THAN or GREATER_THAN.
+         */
+        public String direction;
+
+        /**
+         * Constraint severity: HARD or SOFT.
+         */
+        public String severity;
+
+        /**
+         * Penalty weight for soft constraints (default: 0.0).
+         */
+        public double penaltyWeight = 0.0;
+
+        /**
+         * Human-readable description of the constraint.
+         */
+        public String description;
+
+        /**
+         * Key to look up the metric function in the metrics map.
+         */
+        public String metric;
+    }
+
+    /**
+     * Variable specification for multi-variable optimization.
+     *
+     * <p>
+     * Defines a single manipulated variable with its bounds and associated stream.
+     * </p>
+     */
+    private static final class VariableSpec {
+
+        /**
+         * Unique name for the variable.
+         */
+        public String name;
+
+        /**
+         * Key to look up the stream in the feeds map.
+         */
+        public String stream;
+
+        /**
+         * Lower bound for the variable.
+         */
+        public double lowerBound;
+
+        /**
+         * Upper bound for the variable.
+         */
+        public double upperBound;
+
+        /**
+         * Unit for the variable (e.g., "kg/hr", "bara").
+         */
+        public String unit;
+    }
 }

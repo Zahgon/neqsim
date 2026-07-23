@@ -15,147 +15,86 @@ import java.util.Map;
  * @version 1.0
  */
 public class CalibrationResult implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final boolean success;
-  private final Map<String, Double> parameters;
-  private final double rmse;
-  private final int iterations;
-  private final int samplesUsed;
-  private final String errorMessage;
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Private constructor - use factory methods.
-   *
-   * @param success whether calibration was successful
-   * @param parameters the calibrated parameters
-   * @param rmse the root mean square error
-   * @param iterations number of iterations used
-   * @param samplesUsed number of samples used
-   * @param errorMessage error message if failed
-   */
-  private CalibrationResult(boolean success, Map<String, Double> parameters, double rmse, int iterations,
-      int samplesUsed, String errorMessage) {
-    this.success = success;
-    this.parameters = parameters != null ? Collections.unmodifiableMap(parameters) : null;
-    this.rmse = rmse;
-    this.iterations = iterations;
-    this.samplesUsed = samplesUsed;
-    this.errorMessage = errorMessage;
-  }
+    private final boolean success;
 
-  /**
-   * Creates a successful calibration result.
-   *
-   * @param parameters the calibrated parameters
-   * @param rmse the root mean square error achieved
-   * @param iterations number of iterations used
-   * @param samplesUsed number of samples used
-   * @return successful calibration result
-   */
-  public static CalibrationResult success(Map<String, Double> parameters, double rmse, int iterations,
-      int samplesUsed) {
-    return new CalibrationResult(true, parameters, rmse, iterations, samplesUsed, null);
-  }
+    private final Map<String, Double> parameters;
 
-  /**
-   * Creates a failed calibration result.
-   *
-   * @param errorMessage description of the failure
-   * @return failed calibration result
-   */
-  public static CalibrationResult failure(String errorMessage) {
-    return new CalibrationResult(false, null, Double.NaN, 0, 0, errorMessage);
-  }
+    private final double rmse;
 
-  /**
-   * Checks if calibration was successful.
-   *
-   * @return true if successful
-   */
-  public boolean isSuccess() {
-    return success;
-  }
+    private final int iterations;
 
-  /**
-   * Alias for isSuccess() for compatibility.
-   *
-   * @return true if successful
-   */
-  public boolean isSuccessful() {
-    return success;
-  }
+    private final int samplesUsed;
 
-  /**
-   * Gets the calibrated parameters.
-   *
-   * @return map of parameter names to values, or null if failed
-   */
-  public Map<String, Double> getParameters() {
-    return parameters;
-  }
+    private final String errorMessage;
 
-  /**
-   * Alias for getParameters() for compatibility.
-   *
-   * @return map of parameter names to values, or null if failed
-   */
-  public Map<String, Double> getCalibratedParameters() {
-    return parameters;
-  }
-
-  /**
-   * Gets the RMSE achieved.
-   *
-   * @return root mean square error
-   */
-  public double getRmse() {
-    return rmse;
-  }
-
-  /**
-   * Gets the number of iterations used.
-   *
-   * @return iteration count
-   */
-  public int getIterations() {
-    return iterations;
-  }
-
-  /**
-   * Gets the number of samples used.
-   *
-   * @return sample count
-   */
-  public int getSamplesUsed() {
-    return samplesUsed;
-  }
-
-  /**
-   * Gets the error message if calibration failed.
-   *
-   * @return error message or null if successful
-   */
-  public String getErrorMessage() {
-    return errorMessage;
-  }
-
-  /**
-   * Alias for getErrorMessage() for compatibility.
-   *
-   * @return error message or null if successful
-   */
-  public String getMessage() {
-    return errorMessage;
-  }
-
-  @Override
-  public String toString() {
-    if (success) {
-      return String.format("CalibrationResult[success, RMSE=%.4f, params=%d, samples=%d]", rmse,
-          parameters != null ? parameters.size() : 0, samplesUsed);
-    } else {
-      return String.format("CalibrationResult[failed: %s]", errorMessage);
+    /**
+     * Private constructor - use factory methods.
+     *
+     * @param success whether calibration was successful
+     * @param parameters the calibrated parameters
+     * @param rmse the root mean square error
+     * @param iterations number of iterations used
+     * @param samplesUsed number of samples used
+     * @param errorMessage error message if failed
+     */
+    private CalibrationResult(boolean success, Map<String, Double> parameters, double rmse, int iterations, int samplesUsed, String errorMessage) {
+        this.success = success;
+        this.parameters = parameters != null ? Collections.unmodifiableMap(parameters) : null;
+        this.rmse = rmse;
+        this.iterations = iterations;
+        this.samplesUsed = samplesUsed;
+        this.errorMessage = errorMessage;
     }
-  }
+
+    public static CalibrationResult success(Map<String, Double> parameters, double rmse, int iterations, int samplesUsed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static CalibrationResult failure(String errorMessage) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSuccess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSuccessful() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> getParameters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Double> getCalibratedParameters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRmse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getIterations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getSamplesUsed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getErrorMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

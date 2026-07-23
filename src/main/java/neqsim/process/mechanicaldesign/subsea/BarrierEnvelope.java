@@ -36,169 +36,75 @@ import java.util.List;
  * @see WellBarrierSchematic
  */
 public class BarrierEnvelope implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  /** Envelope name (e.g., "Primary", "Secondary"). */
-  private final String name;
+    private static final long serialVersionUID = 1000L;
 
-  /** Ordered list of barrier elements forming this envelope. */
-  private final List<BarrierElement> elements;
+    /**
+     * Envelope name (e.g., "Primary", "Secondary").
+     */
+    private final String name;
 
-  /**
-   * Create a barrier envelope.
-   *
-   * @param name envelope name (e.g., "Primary", "Secondary")
-   */
-  public BarrierEnvelope(String name) {
-    this.name = name;
-    this.elements = new ArrayList<BarrierElement>();
-  }
+    /**
+     * Ordered list of barrier elements forming this envelope.
+     */
+    private final List<BarrierElement> elements;
 
-  /**
-   * Add a barrier element to this envelope.
-   *
-   * @param element the barrier element
-   */
-  public void addElement(BarrierElement element) {
-    elements.add(element);
-  }
-
-  /**
-   * Get the envelope name.
-   *
-   * @return envelope name
-   */
-  public String getName() {
-    return name;
-  }
-
-  /**
-   * Get all elements in this envelope (unmodifiable).
-   *
-   * @return list of barrier elements
-   */
-  public List<BarrierElement> getElements() {
-    return Collections.unmodifiableList(elements);
-  }
-
-  /**
-   * Get the number of elements in this envelope.
-   *
-   * @return element count
-   */
-  public int getElementCount() {
-    return elements.size();
-  }
-
-  /**
-   * Get the number of functional (intact or degraded) elements.
-   *
-   * @return count of functional elements
-   */
-  public int getFunctionalElementCount() {
-    int count = 0;
-    for (BarrierElement el : elements) {
-      if (el.isFunctional()) {
-        count++;
-      }
+    /**
+     * Create a barrier envelope.
+     *
+     * @param name envelope name (e.g., "Primary", "Secondary")
+     */
+    public BarrierEnvelope(String name) {
+        this.name = name;
+        this.elements = new ArrayList<BarrierElement>();
     }
-    return count;
-  }
 
-  /**
-   * Get the number of verified elements.
-   *
-   * @return count of verified elements
-   */
-  public int getVerifiedElementCount() {
-    int count = 0;
-    for (BarrierElement el : elements) {
-      if (el.isVerified()) {
-        count++;
-      }
+    public void addElement(BarrierElement element) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return count;
-  }
 
-  /**
-   * Check if this envelope is intact (all elements functional).
-   *
-   * @return true if all elements are functional
-   */
-  public boolean isIntact() {
-    if (elements.isEmpty()) {
-      return false;
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    for (BarrierElement el : elements) {
-      if (!el.isFunctional()) {
-        return false;
-      }
+
+    public List<BarrierElement> getElements() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return true;
-  }
 
-  /**
-   * Check if this envelope has the minimum required elements.
-   *
-   * <p>
-   * Per NORSOK D-010, each envelope must have at least 2 independent elements.
-   * </p>
-   *
-   * @param minElements minimum number of functional elements required
-   * @return true if enough functional elements exist
-   */
-  public boolean meetsMinimum(int minElements) {
-    return getFunctionalElementCount() >= minElements;
-  }
-
-  /**
-   * Check if a specific element type exists in this envelope.
-   *
-   * @param type element type to check for
-   * @return true if at least one element of this type exists
-   */
-  public boolean hasElementType(BarrierElement.ElementType type) {
-    for (BarrierElement el : elements) {
-      if (el.getType() == type) {
-        return true;
-      }
+    public int getElementCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /**
-   * Get all elements of a specific type.
-   *
-   * @param type element type to search for
-   * @return list of matching elements
-   */
-  public List<BarrierElement> getElementsByType(BarrierElement.ElementType type) {
-    List<BarrierElement> result = new ArrayList<BarrierElement>();
-    for (BarrierElement el : elements) {
-      if (el.getType() == type) {
-        result.add(el);
-      }
+    public int getFunctionalElementCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
 
-  /**
-   * Get failed elements in this envelope.
-   *
-   * @return list of failed elements
-   */
-  public List<BarrierElement> getFailedElements() {
-    List<BarrierElement> failed = new ArrayList<BarrierElement>();
-    for (BarrierElement el : elements) {
-      if (el.getStatus() == BarrierElement.Status.FAILED) {
-        failed.add(el);
-      }
+    public int getVerifiedElementCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return failed;
-  }
 
-  @Override
-  public String toString() {
-    return name + " envelope: " + getFunctionalElementCount() + "/" + elements.size() + " functional";
-  }
+    public boolean isIntact() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean meetsMinimum(int minElements) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasElementType(BarrierElement.ElementType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<BarrierElement> getElementsByType(BarrierElement.ElementType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<BarrierElement> getFailedElements() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

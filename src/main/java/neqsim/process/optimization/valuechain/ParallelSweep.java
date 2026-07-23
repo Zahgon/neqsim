@@ -31,105 +31,52 @@ import java.util.concurrent.Future;
  */
 public class ParallelSweep implements Serializable {
 
-  /** Serialization version identifier. */
-  private static final long serialVersionUID = 1000L;
-
-  /** Number of worker threads to use. */
-  private int parallelism = Math.max(1, Runtime.getRuntime().availableProcessors());
-
-  /**
-   * Functional evaluator that scores one decision vector and returns a result object.
-   *
-   * @param <R> the result type produced for each decision vector
-   */
-  public interface SweepEvaluator<R> {
     /**
-     * Scores one decision vector.
-     *
-     * <p>
-     * Implementations must be safe to call concurrently from multiple threads; give each trial its own flowsheet state
-     * (e.g. via {@code ProcessSystem.copy()}).
-     * </p>
-     *
-     * @param input the decision vector to evaluate
-     * @return the result of evaluating the decision vector
+     * Serialization version identifier.
      */
-    R evaluate(double[] input);
-  }
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Creates a parallel sweep using a default thread count equal to the number of available processors.
-   */
-  public ParallelSweep() {
-  }
+    /**
+     * Number of worker threads to use.
+     */
+    private int parallelism = Math.max(1, Runtime.getRuntime().availableProcessors());
 
-  /**
-   * Sets the number of worker threads.
-   *
-   * @param parallelism the number of worker threads (must be positive)
-   * @return this sweep for method chaining
-   */
-  public ParallelSweep setParallelism(int parallelism) {
-    if (parallelism <= 0) {
-      throw new IllegalArgumentException("parallelism must be positive");
-    }
-    this.parallelism = parallelism;
-    return this;
-  }
+    /**
+     * Functional evaluator that scores one decision vector and returns a result object.
+     *
+     * @param <R> the result type produced for each decision vector
+     */
+    public interface SweepEvaluator<R> {
 
-  /**
-   * Gets the configured number of worker threads.
-   *
-   * @return the number of worker threads
-   */
-  public int getParallelism() {
-    return parallelism;
-  }
+        /**
+         * Scores one decision vector.
+         *
+         * <p>
+         * Implementations must be safe to call concurrently from multiple threads; give each trial its own flowsheet state
+         * (e.g. via {@code ProcessSystem.copy()}).
+         * </p>
+         *
+         * @param input the decision vector to evaluate
+         * @return the result of evaluating the decision vector
+         */
+        R evaluate(double[] input);
+    }
 
-  /**
-   * Evaluates all decision vectors in parallel and returns the results in input order.
-   *
-   * @param <R> the result type produced for each decision vector
-   * @param inputs the decision vectors to evaluate (must not be null)
-   * @param evaluator the per-trial evaluator (must not be null and must be thread-safe)
-   * @return a list of results in the same order as {@code inputs}
-   */
-  public <R> List<R> run(List<double[]> inputs, final SweepEvaluator<R> evaluator) {
-    if (inputs == null) {
-      throw new IllegalArgumentException("inputs must not be null");
+    /**
+     * Creates a parallel sweep using a default thread count equal to the number of available processors.
+     */
+    public ParallelSweep() {
     }
-    if (evaluator == null) {
-      throw new IllegalArgumentException("evaluator must not be null");
+
+    public ParallelSweep setParallelism(int parallelism) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    List<R> results = new ArrayList<R>(inputs.size());
-    if (inputs.isEmpty()) {
-      return results;
+
+    public int getParallelism() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    int threads = Math.min(parallelism, inputs.size());
-    ExecutorService pool = Executors.newFixedThreadPool(threads);
-    try {
-      List<Future<R>> futures = new ArrayList<Future<R>>(inputs.size());
-      for (final double[] input : inputs) {
-        futures.add(pool.submit(new Callable<R>() {
-          @Override
-          public R call() {
-            return evaluator.evaluate(input);
-          }
-        }));
-      }
-      for (Future<R> future : futures) {
-        try {
-          results.add(future.get());
-        } catch (InterruptedException ex) {
-          Thread.currentThread().interrupt();
-          throw new RuntimeException("Parallel sweep interrupted", ex);
-        } catch (ExecutionException ex) {
-          throw new RuntimeException("Parallel sweep evaluation failed", ex.getCause());
-        }
-      }
-    } finally {
-      pool.shutdownNow();
+
+    public <R> List<R> run(List<double[]> inputs, final SweepEvaluator<R> evaluator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return results;
-  }
 }

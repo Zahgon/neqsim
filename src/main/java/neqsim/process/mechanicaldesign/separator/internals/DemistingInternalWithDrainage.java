@@ -23,72 +23,59 @@ import org.apache.logging.log4j.Logger;
  * @version 1.0
  */
 public class DemistingInternalWithDrainage extends DemistingInternal {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(DemistingInternalWithDrainage.class);
 
-  /**
-   * Drainage efficiency [0..1]. Fraction of re-entrained liquid captured by the drainage section. Typical values:
-   * 0.3–0.7 depending on drainage design and liquid load.
-   */
-  private double drainageEfficiency = 0.5;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructs a DemistingInternalWithDrainage with default parameters.
-   */
-  public DemistingInternalWithDrainage() {
-    super();
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(DemistingInternalWithDrainage.class);
 
-  /**
-   * Constructs a DemistingInternalWithDrainage with a name.
-   *
-   * @param name the name of this demisting internal
-   */
-  public DemistingInternalWithDrainage(String name) {
-    super(name);
-  }
+    /**
+     * Drainage efficiency [0..1]. Fraction of re-entrained liquid captured by the drainage section. Typical values:
+     * 0.3–0.7 depending on drainage design and liquid load.
+     */
+    private double drainageEfficiency = 0.5;
 
-  /**
-   * Constructs a DemistingInternalWithDrainage with a name and type.
-   *
-   * @param name the name of this demisting internal
-   * @param type the demister type ("wire_mesh", "vane_pack", or "cyclone")
-   */
-  public DemistingInternalWithDrainage(String name, String type) {
-    super(name, type);
-  }
+    /**
+     * Constructs a DemistingInternalWithDrainage with default parameters.
+     */
+    public DemistingInternalWithDrainage() {
+        super();
+    }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Overrides to account for drainage section. The effective carry-over is the pad carry-over reduced by the drainage
-   * efficiency.
-   * </p>
-   */
-  @Override
-  public double calcLiquidCarryOver(double gasVelocity, double maxGasVelocity) {
-    double padCarryOver = super.calcLiquidCarryOver(gasVelocity, maxGasVelocity);
-    return padCarryOver * (1.0 - drainageEfficiency);
-  }
+    /**
+     * Constructs a DemistingInternalWithDrainage with a name.
+     *
+     * @param name the name of this demisting internal
+     */
+    public DemistingInternalWithDrainage(String name) {
+        super(name);
+    }
 
-  /**
-   * Gets the drainage efficiency.
-   *
-   * @return drainage efficiency [0..1]
-   */
-  public double getDrainageEfficiency() {
-    return drainageEfficiency;
-  }
+    /**
+     * Constructs a DemistingInternalWithDrainage with a name and type.
+     *
+     * @param name the name of this demisting internal
+     * @param type the demister type ("wire_mesh", "vane_pack", or "cyclone")
+     */
+    public DemistingInternalWithDrainage(String name, String type) {
+        super(name, type);
+    }
 
-  /**
-   * Sets the drainage efficiency.
-   *
-   * @param drainageEfficiency drainage efficiency [0..1]
-   */
-  public void setDrainageEfficiency(double drainageEfficiency) {
-    this.drainageEfficiency = drainageEfficiency;
-  }
+    @Override
+    public double calcLiquidCarryOver(double gasVelocity, double maxGasVelocity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getDrainageEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDrainageEfficiency(double drainageEfficiency) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

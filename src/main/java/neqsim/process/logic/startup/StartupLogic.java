@@ -52,294 +52,198 @@ import neqsim.process.logic.ProcessLogic;
  * @version 1.0
  */
 public class StartupLogic implements ProcessLogic {
-  private static final long serialVersionUID = 1L;
-  private final String name;
-  private final transient List<LogicCondition> permissives = new ArrayList<>();
-  private final transient List<ActionWithDelay> actions = new ArrayList<>();
 
-  private LogicState state = LogicState.IDLE;
-  private int currentActionIndex = 0;
-  private double elapsedTime = 0.0;
-  private double currentDelay = 0.0;
-  private double permissiveWaitTime = 0.0;
-  private double maxPermissiveWaitTime = 300.0; // 5 minutes default timeout
+    private static final long serialVersionUID = 1L;
 
-  private boolean aborted = false;
-  private String abortReason = "";
+    private final String name;
 
-  /**
-   * Creates a startup logic sequence.
-   *
-   * @param name name of the startup sequence
-   */
-  public StartupLogic(String name) {
-    this.name = name;
-  }
+    private final transient List<LogicCondition> permissives = new ArrayList<>();
 
-  /**
-   * Adds a permissive condition that must be met before startup can proceed.
-   *
-   * <p>
-   * All permissives must be true simultaneously before the first action executes.
-   * </p>
-   *
-   * @param permissive condition to check
-   */
-  public void addPermissive(LogicCondition permissive) {
-    permissives.add(permissive);
-  }
+    private final transient List<ActionWithDelay> actions = new ArrayList<>();
 
-  /**
-   * Adds an action to the startup sequence.
-   *
-   * @param action action to execute
-   * @param delay delay in seconds before executing (relative to previous action completion)
-   */
-  public void addAction(LogicAction action, double delay) {
-    actions.add(new ActionWithDelay(action, delay));
-  }
+    private LogicState state = LogicState.IDLE;
 
-  /**
-   * Sets the maximum time to wait for permissives to be met.
-   *
-   * @param timeout timeout in seconds (default 300s)
-   */
-  public void setPermissiveTimeout(double timeout) {
-    this.maxPermissiveWaitTime = timeout;
-  }
+    private int currentActionIndex = 0;
 
-  @Override
-  public void activate() {
-    if (state == LogicState.IDLE || state == LogicState.COMPLETED || state == LogicState.FAILED) {
-      state = LogicState.WAITING_PERMISSIVES;
-      currentActionIndex = 0;
-      elapsedTime = 0.0;
-      currentDelay = 0.0;
-      permissiveWaitTime = 0.0;
-      aborted = false;
-      abortReason = "";
-    }
-  }
+    private double elapsedTime = 0.0;
 
-  @Override
-  public void deactivate() {
-    if (state != LogicState.IDLE && state != LogicState.COMPLETED) {
-      state = LogicState.PAUSED;
-    }
-  }
+    private double currentDelay = 0.0;
 
-  @Override
-  public boolean reset() {
-    state = LogicState.IDLE;
-    currentActionIndex = 0;
-    elapsedTime = 0.0;
-    currentDelay = 0.0;
-    permissiveWaitTime = 0.0;
-    aborted = false;
-    abortReason = "";
-    return true;
-  }
+    private double permissiveWaitTime = 0.0;
 
-  @Override
-  public void execute(double timeStep) {
-    if (state == LogicState.WAITING_PERMISSIVES) {
-      executePermissiveWait(timeStep);
-    } else if (state == LogicState.RUNNING) {
-      executeActions(timeStep);
-    }
-  }
+    // 5 minutes default timeout
+    private double maxPermissiveWaitTime = 300.0;
 
-  private void executePermissiveWait(double timeStep) {
-    permissiveWaitTime += timeStep;
-    elapsedTime += timeStep;
+    private boolean aborted = false;
 
-    // Update timer conditions
-    for (LogicCondition permissive : permissives) {
-      if (permissive instanceof neqsim.process.logic.condition.TimerCondition) {
-        ((neqsim.process.logic.condition.TimerCondition) permissive).update(timeStep);
-      }
+    private String abortReason = "";
+
+    /**
+     * Creates a startup logic sequence.
+     *
+     * @param name name of the startup sequence
+     */
+    public StartupLogic(String name) {
+        this.name = name;
     }
 
-    // Check if all permissives are met
-    boolean allMet = true;
-    for (LogicCondition permissive : permissives) {
-      if (!permissive.evaluate()) {
-        allMet = false;
-        break;
-      }
+    public void addPermissive(LogicCondition permissive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (allMet) {
-      // All permissives met - proceed to action execution
-      state = LogicState.RUNNING;
-      permissiveWaitTime = 0.0;
-    } else if (permissiveWaitTime >= maxPermissiveWaitTime) {
-      // Timeout waiting for permissives
-      state = LogicState.FAILED;
-      aborted = true;
-      abortReason = "Timeout waiting for permissives";
-    }
-  }
-
-  private void executeActions(double timeStep) {
-    elapsedTime += timeStep;
-
-    // Check if permissives are still met (abort if lost)
-    for (LogicCondition permissive : permissives) {
-      if (!permissive.evaluate()) {
-        state = LogicState.FAILED;
-        aborted = true;
-        abortReason = "Permissive lost: " + permissive.getDescription();
-        return;
-      }
+    public void addAction(LogicAction action, double delay) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Process current action
-    if (currentActionIndex < actions.size()) {
-      ActionWithDelay currentActionWithDelay = actions.get(currentActionIndex);
+    public void setPermissiveTimeout(double timeout) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      // Wait for delay
-      if (currentDelay < currentActionWithDelay.delay) {
-        currentDelay += timeStep;
-        return;
-      }
+    @Override
+    public void activate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      // Execute action
-      currentActionWithDelay.action.execute();
+    @Override
+    public void deactivate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      // Check if action is complete
-      if (currentActionWithDelay.action.isComplete()) {
-        currentActionIndex++;
-        currentDelay = 0.0;
+    @Override
+    public boolean reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        if (currentActionIndex >= actions.size()) {
-          state = LogicState.COMPLETED;
+    @Override
+    public void execute(double timeStep) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void executePermissiveWait(double timeStep) {
+        permissiveWaitTime += timeStep;
+        elapsedTime += timeStep;
+        // Update timer conditions
+        for (LogicCondition permissive : permissives) {
+            if (permissive instanceof neqsim.process.logic.condition.TimerCondition) {
+                ((neqsim.process.logic.condition.TimerCondition) permissive).update(timeStep);
+            }
         }
-      }
-    } else {
-      state = LogicState.COMPLETED;
-    }
-  }
-
-  /**
-   * Checks if startup was aborted.
-   *
-   * @return true if aborted
-   */
-  public boolean isAborted() {
-    return aborted;
-  }
-
-  /**
-   * Gets the reason for abort.
-   *
-   * @return abort reason, or empty string if not aborted
-   */
-  public String getAbortReason() {
-    return abortReason;
-  }
-
-  /**
-   * Gets the time spent waiting for permissives.
-   *
-   * @return wait time in seconds
-   */
-  public double getPermissiveWaitTime() {
-    return permissiveWaitTime;
-  }
-
-  @Override
-  public String getName() {
-    return name;
-  }
-
-  @Override
-  public LogicState getState() {
-    return state;
-  }
-
-  @Override
-  public boolean isActive() {
-    return state == LogicState.RUNNING || state == LogicState.WAITING_PERMISSIVES;
-  }
-
-  @Override
-  public boolean isComplete() {
-    return state == LogicState.COMPLETED;
-  }
-
-  @Override
-  public List<ProcessEquipmentInterface> getTargetEquipment() {
-    return new ArrayList<>();
-  }
-
-  @Override
-  public String getStatusDescription() {
-    StringBuilder sb = new StringBuilder();
-    sb.append(name).append(" - ");
-
-    if (state == LogicState.IDLE) {
-      sb.append("IDLE");
-    } else if (state == LogicState.WAITING_PERMISSIVES) {
-      sb.append(String.format("WAITING FOR PERMISSIVES (%.1fs / %.1fs)", permissiveWaitTime, maxPermissiveWaitTime));
-
-      // Show which permissives are not met
-      sb.append("\n  Permissives:");
-      for (LogicCondition permissive : permissives) {
-        boolean met = permissive.evaluate();
-        sb.append(String.format("\n    %s %s: %s (current: %s)", met ? "✓" : "✗", permissive.getDescription(),
-            met ? "MET" : "NOT MET", permissive.getCurrentValue()));
-      }
-    } else if (state == LogicState.RUNNING) {
-      if (currentActionIndex < actions.size()) {
-        ActionWithDelay current = actions.get(currentActionIndex);
-        sb.append(String.format("RUNNING (Step %d/%d: %s, delay: %.1fs)", currentActionIndex + 1, actions.size(),
-            current.action.getDescription(), Math.max(0, current.delay - currentDelay)));
-      } else {
-        sb.append("RUNNING (finalizing)");
-      }
-    } else if (state == LogicState.COMPLETED) {
-      sb.append(String.format("COMPLETED (%.1fs)", elapsedTime));
-    } else if (state == LogicState.FAILED) {
-      sb.append("FAILED");
-      if (aborted) {
-        sb.append(" - ").append(abortReason);
-      }
-    } else {
-      sb.append(state.toString());
+        // Check if all permissives are met
+        boolean allMet = true;
+        for (LogicCondition permissive : permissives) {
+            if (!permissive.evaluate()) {
+                allMet = false;
+                break;
+            }
+        }
+        if (allMet) {
+            // All permissives met - proceed to action execution
+            state = LogicState.RUNNING;
+            permissiveWaitTime = 0.0;
+        } else if (permissiveWaitTime >= maxPermissiveWaitTime) {
+            // Timeout waiting for permissives
+            state = LogicState.FAILED;
+            aborted = true;
+            abortReason = "Timeout waiting for permissives";
+        }
     }
 
-    return sb.toString();
-  }
-
-  /**
-   * Gets all permissive conditions.
-   *
-   * @return list of permissives
-   */
-  public List<LogicCondition> getPermissives() {
-    return new ArrayList<>(permissives);
-  }
-
-  /**
-   * Gets the number of actions in the sequence.
-   *
-   * @return action count
-   */
-  public int getActionCount() {
-    return actions.size();
-  }
-
-  /**
-   * Internal class to store an action with its delay.
-   */
-  private static class ActionWithDelay {
-    final LogicAction action;
-    final double delay;
-
-    ActionWithDelay(LogicAction action, double delay) {
-      this.action = action;
-      this.delay = delay;
+    private void executeActions(double timeStep) {
+        elapsedTime += timeStep;
+        // Check if permissives are still met (abort if lost)
+        for (LogicCondition permissive : permissives) {
+            if (!permissive.evaluate()) {
+                state = LogicState.FAILED;
+                aborted = true;
+                abortReason = "Permissive lost: " + permissive.getDescription();
+                return;
+            }
+        }
+        // Process current action
+        if (currentActionIndex < actions.size()) {
+            ActionWithDelay currentActionWithDelay = actions.get(currentActionIndex);
+            // Wait for delay
+            if (currentDelay < currentActionWithDelay.delay) {
+                currentDelay += timeStep;
+                return;
+            }
+            // Execute action
+            currentActionWithDelay.action.execute();
+            // Check if action is complete
+            if (currentActionWithDelay.action.isComplete()) {
+                currentActionIndex++;
+                currentDelay = 0.0;
+                if (currentActionIndex >= actions.size()) {
+                    state = LogicState.COMPLETED;
+                }
+            }
+        } else {
+            state = LogicState.COMPLETED;
+        }
     }
-  }
+
+    public boolean isAborted() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getAbortReason() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPermissiveWaitTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public LogicState getState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isComplete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<ProcessEquipmentInterface> getTargetEquipment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getStatusDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<LogicCondition> getPermissives() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getActionCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Internal class to store an action with its delay.
+     */
+    private static class ActionWithDelay {
+
+        final LogicAction action;
+
+        final double delay;
+
+        ActionWithDelay(LogicAction action, double delay) {
+            this.action = action;
+            this.delay = delay;
+        }
+    }
 }

@@ -31,157 +31,105 @@ import neqsim.process.equipment.stream.StreamInterface;
  * @version 1.0
  */
 public class CrudeDesalterCalculator implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  /** Logger for this class. */
-  private static final Logger logger = LogManager.getLogger(CrudeDesalterCalculator.class);
+    private static final long serialVersionUID = 1L;
 
-  // ===== Inputs =====
-  /** Inlet salt content in PTB (pounds of salt per thousand barrels) or mg/kg. */
-  private double inletSaltContent = 50.0;
-  /** Wash-water fraction as a fraction of crude (0-1). */
-  private double washWaterFraction = 0.06;
-  /** Mixing-valve pressure drop in bar. */
-  private double mixingValveDp = 1.5;
-  /** Number of desalting stages (1 or 2). */
-  private int numberOfStages = 1;
-  /** Per-stage water-wash efficiency (0-1). */
-  private double stageEfficiency = 0.9;
-  /** Residual brine volume fraction carried with the oil (0-1). */
-  private double residualBrineVolFraction = 0.003;
+    /**
+     * Logger for this class.
+     */
+    private static final Logger logger = LogManager.getLogger(CrudeDesalterCalculator.class);
 
-  // ===== Results =====
-  /** Effective wash-water fraction after applying stage efficiency. */
-  private double effectiveWashFraction;
-  /** Per-stage dilution factor. */
-  private double stageDilution;
-  /** Outlet salt content in the same units as the inlet. */
-  private double outletSaltContent;
-  /** Overall salt-removal efficiency (0-1). */
-  private double removalEfficiency;
+    // ===== Inputs =====
+    /**
+     * Inlet salt content in PTB (pounds of salt per thousand barrels) or mg/kg.
+     */
+    private double inletSaltContent = 50.0;
 
-  /**
-   * Default constructor for CrudeDesalterCalculator.
-   */
-  public CrudeDesalterCalculator() {
-  }
+    /**
+     * Wash-water fraction as a fraction of crude (0-1).
+     */
+    private double washWaterFraction = 0.06;
 
-  /**
-   * Sets the feed and wash conditions.
-   *
-   * @param inletSaltContentValue inlet salt content in PTB or mg/kg (must be &gt; 0)
-   * @param washWaterFractionValue wash-water fraction of crude (0-1)
-   * @param mixingValveDpBar mixing-valve pressure drop in bar (must be &ge; 0)
-   */
-  public void setFeedConditions(double inletSaltContentValue, double washWaterFractionValue, double mixingValveDpBar) {
-    this.inletSaltContent = inletSaltContentValue;
-    this.washWaterFraction = washWaterFractionValue;
-    this.mixingValveDp = mixingValveDpBar;
-  }
+    /**
+     * Mixing-valve pressure drop in bar.
+     */
+    private double mixingValveDp = 1.5;
 
-  /**
-   * Sets the desalter stage configuration.
-   *
-   * @param numberOfStagesValue number of desalting stages (1 or 2)
-   * @param stageEfficiencyValue per-stage water-wash efficiency (0-1)
-   * @param residualBrineVolFractionValue residual brine volume fraction with the oil (0-1)
-   */
-  public void setStageConfiguration(int numberOfStagesValue, double stageEfficiencyValue,
-      double residualBrineVolFractionValue) {
-    this.numberOfStages = numberOfStagesValue;
-    this.stageEfficiency = stageEfficiencyValue;
-    this.residualBrineVolFraction = residualBrineVolFractionValue;
-  }
+    /**
+     * Number of desalting stages (1 or 2).
+     */
+    private int numberOfStages = 1;
 
-  /**
-   * Populates the feed conditions directly from NeqSim process crude and wash-water streams.
-   *
-   * <p>
-   * Computes the wash-water fraction as the ratio of the wash-water volumetric flow to the crude volumetric flow (both
-   * streams must already have been run/flashed) and seeds the inlet salt content from the supplied measured value. The
-   * mixing-valve pressure drop and stage configuration are left unchanged so they can be configured separately via
-   * {@link #setFeedConditions} and {@link #setStageConfiguration}.
-   * </p>
-   *
-   * @param crudeStream the inlet crude-oil process stream (must not be null and must carry a fluid)
-   * @param washWaterStream the wash-water process stream (must not be null and must carry a fluid)
-   * @param inletSaltContentValue the measured inlet salt content in PTB (pounds of salt per thousand barrels)
-   */
-  public void fromStreams(StreamInterface crudeStream, StreamInterface washWaterStream, double inletSaltContentValue) {
-    if (crudeStream == null || washWaterStream == null) {
-      throw new IllegalArgumentException("crudeStream and washWaterStream cannot be null");
-    }
-    double crudeVolM3PerS = crudeStream.getFluid().getFlowRate("m3/sec");
-    double washVolM3PerS = washWaterStream.getFluid().getFlowRate("m3/sec");
-    this.inletSaltContent = inletSaltContentValue;
-    if (crudeVolM3PerS > 0.0) {
-      this.washWaterFraction = washVolM3PerS / crudeVolM3PerS;
-    }
-    logger.debug("Populated desalter from streams: S_in={} PTB, washWaterFraction={}", this.inletSaltContent,
-        this.washWaterFraction);
-  }
+    /**
+     * Per-stage water-wash efficiency (0-1).
+     */
+    private double stageEfficiency = 0.9;
 
-  /**
-   * Runs the desalter performance screening calculation.
-   */
-  public void calcPerformance() {
-    effectiveWashFraction = washWaterFraction * stageEfficiency;
-    stageDilution = residualBrineVolFraction / (residualBrineVolFraction + effectiveWashFraction);
+    /**
+     * Residual brine volume fraction carried with the oil (0-1).
+     */
+    private double residualBrineVolFraction = 0.003;
 
-    if (numberOfStages >= 2) {
-      outletSaltContent = inletSaltContent * stageDilution * stageDilution;
-    } else {
-      outletSaltContent = inletSaltContent * stageDilution;
+    // ===== Results =====
+    /**
+     * Effective wash-water fraction after applying stage efficiency.
+     */
+    private double effectiveWashFraction;
+
+    /**
+     * Per-stage dilution factor.
+     */
+    private double stageDilution;
+
+    /**
+     * Outlet salt content in the same units as the inlet.
+     */
+    private double outletSaltContent;
+
+    /**
+     * Overall salt-removal efficiency (0-1).
+     */
+    private double removalEfficiency;
+
+    /**
+     * Default constructor for CrudeDesalterCalculator.
+     */
+    public CrudeDesalterCalculator() {
     }
 
-    removalEfficiency = 1.0 - outletSaltContent / Math.max(inletSaltContent, 1.0e-9);
+    public void setFeedConditions(double inletSaltContentValue, double washWaterFractionValue, double mixingValveDpBar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    logger.debug("Desalter: effWash={}, dilution={}, Sout={}, removal={}", effectiveWashFraction, stageDilution,
-        outletSaltContent, removalEfficiency);
-  }
+    public void setStageConfiguration(int numberOfStagesValue, double stageEfficiencyValue, double residualBrineVolFractionValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the effective wash-water fraction.
-   *
-   * @return effective wash-water fraction
-   */
-  public double getEffectiveWashFraction() {
-    return effectiveWashFraction;
-  }
+    public void fromStreams(StreamInterface crudeStream, StreamInterface washWaterStream, double inletSaltContentValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the per-stage dilution factor.
-   *
-   * @return per-stage dilution factor
-   */
-  public double getStageDilution() {
-    return stageDilution;
-  }
+    public void calcPerformance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the outlet salt content.
-   *
-   * @return outlet salt content in the same units as the inlet
-   */
-  public double getOutletSaltContent() {
-    return outletSaltContent;
-  }
+    public double getEffectiveWashFraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the overall salt-removal efficiency.
-   *
-   * @return removal efficiency (0-1)
-   */
-  public double getRemovalEfficiency() {
-    return removalEfficiency;
-  }
+    public double getStageDilution() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serializes the calculation results to a pretty-printed JSON string.
-   *
-   * @return JSON representation of the results
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public double getOutletSaltContent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRemovalEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

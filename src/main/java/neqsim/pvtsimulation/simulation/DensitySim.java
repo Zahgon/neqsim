@@ -18,187 +18,68 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class DensitySim extends BasePVTsimulation {
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(DensitySim.class);
 
-  double[] temperature = null;
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(DensitySim.class);
 
-  double[] pressure = null;
-  private double[] waxFraction = null;
-  private double[] gasDensity;
-  private double[] oilDensity;
-  private double[] aqueousDensity;
+    double[] temperature = null;
 
-  /**
-   * Constructor for DensitySim.
-   *
-   * @param tempSystem a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public DensitySim(SystemInterface tempSystem) {
-    super(tempSystem);
-    temperature = new double[1];
-    pressure = new double[1];
-    temperature[0] = tempSystem.getTemperature();
-    pressure[0] = tempSystem.getPressure();
-  }
+    double[] pressure = null;
 
-  /**
-   * setTemperaturesAndPressures.
-   *
-   * @param temperature an array of type double
-   * @param pressure an array of type double
-   */
-  public void setTemperaturesAndPressures(double[] temperature, double[] pressure) {
-    this.pressure = pressure;
-    this.temperature = temperature;
-    experimentalData = new double[temperature.length][1];
-  }
+    private double[] waxFraction = null;
 
-  /**
-   * runTuning.
-   */
-  public void runTuning() {
-    ArrayList<SampleValue> sampleList = new ArrayList<SampleValue>();
+    private double[] gasDensity;
 
-    try {
-      System.out.println("adding....");
+    private double[] oilDensity;
 
-      for (int i = 0; i < experimentalData[0].length; i++) {
-        ViscosityFunction function = new ViscosityFunction();
-        double[] guess = { 1.0 }; // getThermoSystem().getPhase(0).getComponent(0).getCriticalViscosity()};
-        function.setInitialGuess(guess);
+    private double[] aqueousDensity;
 
-        SystemInterface tempSystem = getThermoSystem(); // getThermoSystem().clone();
-
-        tempSystem.setTemperature(temperature[i]);
-        tempSystem.setPressure(pressure[i]);
-        thermoOps.TPflash();
-        // tempSystem.display();
-        double[] sample1 = { temperature[i] };
-        double viscosity = experimentalData[0][i];
-        double[] standardDeviation1 = { 1.5 };
-        SampleValue sample = new SampleValue(viscosity, viscosity / 50.0, sample1, standardDeviation1);
-        sample.setFunction(function);
-        sample.setThermodynamicSystem(tempSystem);
-        sampleList.add(sample);
-      }
-    } catch (Exception ex) {
-      logger.error("database error", ex);
+    /**
+     * Constructor for DensitySim.
+     *
+     * @param tempSystem a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public DensitySim(SystemInterface tempSystem) {
+        super(tempSystem);
+        temperature = new double[1];
+        pressure = new double[1];
+        temperature[0] = tempSystem.getTemperature();
+        pressure[0] = tempSystem.getPressure();
     }
 
-    SampleSet sampleSet = new SampleSet(sampleList);
-
-    optimizer = new LevenbergMarquardt();
-    optimizer.setMaxNumberOfIterations(20);
-
-    optimizer.setSampleSet(sampleSet);
-    optimizer.solve();
-    runCalc();
-    optimizer.displayCurveFit();
-  }
-
-  /**
-   * runCalc.
-   */
-  public void runCalc() {
-    gasDensity = new double[pressure.length];
-    oilDensity = new double[pressure.length];
-    aqueousDensity = new double[pressure.length];
-    waxFraction = new double[pressure.length];
-
-    for (int i = 0; i < pressure.length; i++) {
-      // thermoOps.setSystem(getThermoSystem());
-      getThermoSystem().setPressure(pressure[i]);
-      getThermoSystem().setTemperature(temperature[i]);
-      thermoOps.TPflash();
-      getThermoSystem().initPhysicalProperties();
-      waxFraction[i] = 0.0;
-
-      if (getThermoSystem().hasPhaseType("gas")) {
-        gasDensity[i] = getThermoSystem().getPhase("gas").getPhysicalProperties().getDensity();
-      }
-      if (getThermoSystem().hasPhaseType("oil")) {
-        oilDensity[i] = getThermoSystem().getPhase("oil").getPhysicalProperties().getDensity();
-      }
-      if (getThermoSystem().hasPhaseType("aqueous")) {
-        aqueousDensity[i] = getThermoSystem().getPhase("aqueous").getPhysicalProperties().getDensity();
-      }
+    public void setTemperaturesAndPressures(double[] temperature, double[] pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * main.
-   *
-   * @param args an array of {@link java.lang.String} objects
-   */
-  @SuppressWarnings("unused")
-  @ExcludeFromJacocoGeneratedReport
-  public static void main(String[] args) {
-    SystemInterface tempSystem = new SystemSrkEos(298.0, 10.0);
-    // tempSystem.addComponent("n-heptane", 6.78);
+    public void runTuning() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // tempSystem.addTBPfraction("C19", 10.13, 270.0 / 1000.0, 0.814);
-    tempSystem.addPlusFraction("C20", 10.62, 100.0 / 1000.0, 0.73);
+    public void runCalc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // tempSystem.getCharacterization().characterisePlusFraction();
-    // tempSystem.getWaxModel().addTBPWax();
-    tempSystem.createDatabase(true);
-    tempSystem.setMixingRule(2);
-    // tempSystem.addSolidComplexPhase("wax");
-    // tempSystem.setMultiphaseWaxCheck(true);
-    // tempSystem.setMultiPhaseCheck(true);
-    tempSystem.init(0);
-    tempSystem.init(1);
+    @SuppressWarnings("unused")
+    @ExcludeFromJacocoGeneratedReport
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    DensitySim sepSim = new DensitySim(tempSystem);
-    double[] temps = { 300.15, 293.15, 283.15, 273.15, 264.15 };
-    double[] pres = { 5, 5, 5, 5.0, 5.0 };
-    sepSim.setTemperaturesAndPressures(temps, pres);
-    sepSim.runCalc();
+    public double[] getWaxFraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    double[][] expData = { { 2e-4, 3e-4, 4e-4, 5e-4, 6e-4 }, };
-    sepSim.setExperimentalData(expData);
-    // sepSim.runTuning();
-    sepSim.runCalc();
-    double a = sepSim.getGasDensity()[0];
-    double a2 = sepSim.getOilDensity()[0];
-    // sepSim.getThermoSystem().display();
-    // sepSim.tuneModel(exptemperatures, exppressures, expwaxFrations);
-  }
+    public double[] getGasDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>waxFraction</code>.
-   *
-   * @return the waxFraction
-   */
-  public double[] getWaxFraction() {
-    return waxFraction;
-  }
+    public double[] getOilDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>gasDensity</code>.
-   *
-   * @return the gasViscosity
-   */
-  public double[] getGasDensity() {
-    return gasDensity;
-  }
-
-  /**
-   * Getter for the field <code>oilDensity</code>.
-   *
-   * @return the oilViscosity
-   */
-  public double[] getOilDensity() {
-    return oilDensity;
-  }
-
-  /**
-   * Getter for the field <code>aqueousDensity</code>.
-   *
-   * @return the aqueousViscosity
-   */
-  public double[] getAqueousDensity() {
-    return aqueousDensity;
-  }
+    public double[] getAqueousDensity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -18,297 +18,150 @@ import neqsim.process.processmodel.ProcessSystem;
  * @version 1.0
  */
 public class SMRHydrogenPlantBuilder extends HydrogenPlantBuilderBase {
-  /** Plant name used in unit names. */
-  private String name = "SMR Hydrogen Plant";
 
-  /** Methane feed rate in mole/sec. */
-  private double methaneFeedMolePerSec = 100.0;
+    /**
+     * Plant name used in unit names.
+     */
+    private String name = "SMR Hydrogen Plant";
 
-  /** Steam-to-carbon molar ratio. */
-  private double steamToCarbonRatio = 3.0;
+    /**
+     * Methane feed rate in mole/sec.
+     */
+    private double methaneFeedMolePerSec = 100.0;
 
-  /** Tube feed temperature in Kelvin. */
-  private double feedTemperatureK = 773.15;
+    /**
+     * Steam-to-carbon molar ratio.
+     */
+    private double steamToCarbonRatio = 3.0;
 
-  /** Reformer pressure in bara. */
-  private double pressureBara = 25.0;
+    /**
+     * Tube feed temperature in Kelvin.
+     */
+    private double feedTemperatureK = 773.15;
 
-  /** Target reformer outlet temperature in Kelvin. */
-  private double reformingTemperatureK = 1123.15;
+    /**
+     * Reformer pressure in bara.
+     */
+    private double pressureBara = 25.0;
 
-  /** Fuel methane fraction relative to process methane feed. */
-  private double fuelToFeedMethaneRatio = 0.25;
+    /**
+     * Target reformer outlet temperature in Kelvin.
+     */
+    private double reformingTemperatureK = 1123.15;
 
-  /** Whether to include PSA purification. */
-  private boolean includePsa = true;
+    /**
+     * Fuel methane fraction relative to process methane feed.
+     */
+    private double fuelToFeedMethaneRatio = 0.25;
 
-  /** PSA cascade configuration. */
-  private PSACascade.CascadeConfiguration psaConfiguration = PSACascade.CascadeConfiguration.BEDS_6;
+    /**
+     * Whether to include PSA purification.
+     */
+    private boolean includePsa = true;
 
-  /** PSA per-bed recovery target. */
-  private double psaPerBedRecoveryTarget = 0.84;
+    /**
+     * PSA cascade configuration.
+     */
+    private PSACascade.CascadeConfiguration psaConfiguration = PSACascade.CascadeConfiguration.BEDS_6;
 
-  /**
-   * Sets plant name.
-   *
-   * @param name plant name
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setName(String name) {
-    if (name == null || name.trim().isEmpty()) {
-      throw new IllegalArgumentException("name cannot be null or empty");
+    /**
+     * PSA per-bed recovery target.
+     */
+    private double psaPerBedRecoveryTarget = 0.84;
+
+    public SMRHydrogenPlantBuilder setName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.name = name;
-    return this;
-  }
 
-  /**
-   * Sets methane feed rate.
-   *
-   * @param methaneFeedMolePerSec methane feed in mole/sec
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setMethaneFeedMolePerSec(double methaneFeedMolePerSec) {
-    validatePositive(methaneFeedMolePerSec, "methaneFeedMolePerSec");
-    this.methaneFeedMolePerSec = methaneFeedMolePerSec;
-    return this;
-  }
-
-  /**
-   * Sets steam-to-carbon ratio.
-   *
-   * @param steamToCarbonRatio steam-to-carbon ratio
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setSteamToCarbonRatio(double steamToCarbonRatio) {
-    validatePositive(steamToCarbonRatio, "steamToCarbonRatio");
-    this.steamToCarbonRatio = steamToCarbonRatio;
-    return this;
-  }
-
-  /**
-   * Sets feed temperature.
-   *
-   * @param feedTemperatureK feed temperature in Kelvin
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setFeedTemperature(double feedTemperatureK) {
-    validatePositive(feedTemperatureK, "feedTemperatureK");
-    this.feedTemperatureK = feedTemperatureK;
-    return this;
-  }
-
-  /**
-   * Sets plant pressure.
-   *
-   * @param pressureBara pressure in bara
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setPressure(double pressureBara) {
-    validatePositive(pressureBara, "pressureBara");
-    this.pressureBara = pressureBara;
-    return this;
-  }
-
-  /**
-   * Sets reformer outlet temperature.
-   *
-   * @param reformingTemperatureK reforming temperature in Kelvin
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setReformingTemperature(double reformingTemperatureK) {
-    validatePositive(reformingTemperatureK, "reformingTemperatureK");
-    this.reformingTemperatureK = reformingTemperatureK;
-    return this;
-  }
-
-  /**
-   * Sets fuel methane fraction relative to process methane feed.
-   *
-   * @param fuelToFeedMethaneRatio fuel ratio
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setFuelToFeedMethaneRatio(double fuelToFeedMethaneRatio) {
-    validatePositive(fuelToFeedMethaneRatio, "fuelToFeedMethaneRatio");
-    this.fuelToFeedMethaneRatio = fuelToFeedMethaneRatio;
-    return this;
-  }
-
-  /**
-   * Sets whether PSA purification is included.
-   *
-   * @param includePsa true to include PSA
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setIncludePsa(boolean includePsa) {
-    this.includePsa = includePsa;
-    return this;
-  }
-
-  /**
-   * Sets PSA cascade configuration.
-   *
-   * @param configuration cascade configuration
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setPsaConfiguration(PSACascade.CascadeConfiguration configuration) {
-    if (configuration == null) {
-      throw new IllegalArgumentException("configuration cannot be null");
+    public SMRHydrogenPlantBuilder setMethaneFeedMolePerSec(double methaneFeedMolePerSec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.psaConfiguration = configuration;
-    return this;
-  }
 
-  /**
-   * Sets the PSA per-bed recovery target.
-   *
-   * @param psaPerBedRecoveryTarget per-bed recovery target in the interval (0, 1]
-   * @return this builder
-   */
-  public SMRHydrogenPlantBuilder setPsaPerBedRecoveryTarget(double psaPerBedRecoveryTarget) {
-    if (!Double.isFinite(psaPerBedRecoveryTarget) || psaPerBedRecoveryTarget <= 0.0 || psaPerBedRecoveryTarget > 1.0) {
-      throw new IllegalArgumentException("psaPerBedRecoveryTarget must be finite and in the interval (0,1]");
+    public SMRHydrogenPlantBuilder setSteamToCarbonRatio(double steamToCarbonRatio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.psaPerBedRecoveryTarget = psaPerBedRecoveryTarget;
-    return this;
-  }
 
-  /**
-   * Gets the configured plant name.
-   *
-   * @return plant name
-   */
-  protected String getPlantName() {
-    return name;
-  }
-
-  /**
-   * Gets methane feed rate.
-   *
-   * @return methane feed in mole/sec
-   */
-  protected double getMethaneFeedMolePerSec() {
-    return methaneFeedMolePerSec;
-  }
-
-  /**
-   * Gets steam-to-carbon ratio.
-   *
-   * @return steam-to-carbon molar ratio
-   */
-  protected double getSteamToCarbonRatio() {
-    return steamToCarbonRatio;
-  }
-
-  /**
-   * Gets feed temperature.
-   *
-   * @return feed temperature in Kelvin
-   */
-  protected double getFeedTemperatureK() {
-    return feedTemperatureK;
-  }
-
-  /**
-   * Gets plant pressure.
-   *
-   * @return pressure in bara
-   */
-  protected double getPressureBara() {
-    return pressureBara;
-  }
-
-  /**
-   * Gets reforming temperature.
-   *
-   * @return reforming temperature in Kelvin
-   */
-  protected double getReformingTemperatureK() {
-    return reformingTemperatureK;
-  }
-
-  /**
-   * Gets methane fuel ratio.
-   *
-   * @return furnace-fuel methane fraction relative to process methane feed
-   */
-  protected double getFuelToFeedMethaneRatio() {
-    return fuelToFeedMethaneRatio;
-  }
-
-  /**
-   * Gets whether PSA purification is included.
-   *
-   * @return true when the builder includes PSA purification
-   */
-  protected boolean isIncludePsa() {
-    return includePsa;
-  }
-
-  /**
-   * Gets PSA cascade configuration.
-   *
-   * @return PSA cascade configuration
-   */
-  protected PSACascade.CascadeConfiguration getPsaConfiguration() {
-    return psaConfiguration;
-  }
-
-  /**
-   * Gets PSA per-bed recovery target.
-   *
-   * @return per-bed recovery target
-   */
-  protected double getPsaPerBedRecoveryTarget() {
-    return psaPerBedRecoveryTarget;
-  }
-
-  /**
-   * Builds the process system.
-   *
-   * @return configured process system
-   */
-  public ProcessSystem build() {
-    ProcessSystem process = new ProcessSystem();
-    Stream feed = createMethaneSteamFeed(name + " feed", methaneFeedMolePerSec, steamToCarbonRatio, feedTemperatureK,
-        pressureBara);
-    Stream fuel = createMethaneFuel(name + " furnace fuel", methaneFeedMolePerSec * fuelToFeedMethaneRatio, 298.15,
-        pressureBara);
-    Stream air = createAir(name + " combustion air", 2.0 * methaneFeedMolePerSec * fuelToFeedMethaneRatio, 298.15,
-        pressureBara);
-
-    ReformerFurnace furnace = new ReformerFurnace(name + " reformer furnace", feed);
-    furnace.setFuelInletStream(fuel);
-    furnace.setAirInletStream(air);
-    furnace.setTargetReformingTemperature(reformingTemperatureK);
-
-    process.add(feed);
-    process.add(fuel);
-    process.add(air);
-    process.add(furnace);
-    process.connect(feed.getName(), furnace.getName());
-    process.connect(fuel.getName(), furnace.getName());
-    process.connect(air.getName(), furnace.getName());
-
-    if (includePsa) {
-      PSACascade psa = new PSACascade(name + " PSA", furnace.getSyngasOutStream());
-      psa.setConfiguration(psaConfiguration);
-      psa.setPerBedRecoveryTarget(psaPerBedRecoveryTarget);
-      process.add(psa);
-      process.connect(furnace.getName(), psa.getName());
+    public SMRHydrogenPlantBuilder setFeedTemperature(double feedTemperatureK) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return process;
-  }
 
-  /**
-   * Validates positive finite values.
-   *
-   * @param value value to validate
-   * @param parameterName parameter name for exception text
-   */
-  private void validatePositive(double value, String parameterName) {
-    if (!Double.isFinite(value) || value <= 0.0) {
-      throw new IllegalArgumentException(parameterName + " must be finite and greater than zero");
+    public SMRHydrogenPlantBuilder setPressure(double pressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public SMRHydrogenPlantBuilder setReformingTemperature(double reformingTemperatureK) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SMRHydrogenPlantBuilder setFuelToFeedMethaneRatio(double fuelToFeedMethaneRatio) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SMRHydrogenPlantBuilder setIncludePsa(boolean includePsa) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SMRHydrogenPlantBuilder setPsaConfiguration(PSACascade.CascadeConfiguration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SMRHydrogenPlantBuilder setPsaPerBedRecoveryTarget(double psaPerBedRecoveryTarget) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected String getPlantName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected double getMethaneFeedMolePerSec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected double getSteamToCarbonRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected double getFeedTemperatureK() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected double getPressureBara() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected double getReformingTemperatureK() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected double getFuelToFeedMethaneRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected boolean isIncludePsa() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected PSACascade.CascadeConfiguration getPsaConfiguration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected double getPsaPerBedRecoveryTarget() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessSystem build() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Validates positive finite values.
+     *
+     * @param value value to validate
+     * @param parameterName parameter name for exception text
+     */
+    private void validatePositive(double value, String parameterName) {
+        if (!Double.isFinite(value) || value <= 0.0) {
+            throw new IllegalArgumentException(parameterName + " must be finite and greater than zero");
+        }
+    }
 }

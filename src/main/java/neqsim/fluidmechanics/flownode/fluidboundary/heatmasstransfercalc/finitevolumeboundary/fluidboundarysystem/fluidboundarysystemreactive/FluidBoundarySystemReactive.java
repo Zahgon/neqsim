@@ -3,7 +3,6 @@
  *
  * Created on 8. august 2001, 13:56
  */
-
 package neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.finitevolumeboundary.fluidboundarysystem.fluidboundarysystemreactive;
 
 import neqsim.fluidmechanics.flownode.FlowNodeInterface;
@@ -24,64 +23,31 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class FluidBoundarySystemReactive extends FluidBoundarySystem {
-  /**
-   * Constructor for FluidBoundarySystemReactive.
-   */
-  public FluidBoundarySystemReactive() {
-  }
 
-  /**
-   * Constructor for FluidBoundarySystemReactive.
-   *
-   * @param boundary a {@link neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.FluidBoundaryInterface}
-   * object
-   */
-  public FluidBoundarySystemReactive(FluidBoundaryInterface boundary) {
-    super(boundary);
-    reactive = true;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void createSystem() {
-    nodes = new FluidBoundaryNodeReactive[numberOfNodes];
-    super.createSystem();
-
-    for (int i = 0; i < numberOfNodes; i++) {
-      nodes[i] = new FluidBoundaryNodeReactive(boundary.getInterphaseSystem());
+    /**
+     * Constructor for FluidBoundarySystemReactive.
+     */
+    public FluidBoundarySystemReactive() {
     }
-    System.out.println("system created...");
-  }
 
-  /**
-   * main.
-   *
-   * @param args an array of {@link java.lang.String} objects
-   */
-  @ExcludeFromJacocoGeneratedReport
-  public static void main(String[] args) {
-    SystemInterface testSystem = new SystemFurstElectrolyteEos(275.3,
-        ThermodynamicConstantsInterface.referencePressure);
-    PipeData pipe1 = new PipeData(10.0, 0.025);
+    /**
+     * Constructor for FluidBoundarySystemReactive.
+     *
+     * @param boundary a {@link neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc.FluidBoundaryInterface}
+     * object
+     */
+    public FluidBoundarySystemReactive(FluidBoundaryInterface boundary) {
+        super(boundary);
+        reactive = true;
+    }
 
-    testSystem.addComponent("methane", 0.061152181, 0);
-    testSystem.addComponent("water", 0.1862204876, 1);
-    testSystem.chemicalReactionInit();
-    testSystem.setMixingRule(2);
-    testSystem.init_x_y();
+    @Override
+    public void createSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    FlowNodeInterface test = new StratifiedFlowNode(testSystem, pipe1);
-    test.setInterphaseModelType(10);
-
-    test.initFlowCalc();
-    test.calcFluxes();
-
-    test.getFluidBoundary().setEnhancementType(0);
-    test.calcFluxes();
-    /*
-     * test.getFluidBoundary().getEnhancementFactor().getNumericInterface(). createSystem();
-     * test.getFluidBoundary().getEnhancementFactor().getNumericInterface().solve(); System.out.println("enhancement " +
-     * test.getFluidBoundary().getEnhancementFactor().getNumericInterface(). getEnhancementFactor(0));
-     **/
-  }
+    @ExcludeFromJacocoGeneratedReport
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

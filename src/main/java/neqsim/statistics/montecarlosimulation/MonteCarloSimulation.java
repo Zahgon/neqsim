@@ -3,7 +3,6 @@
  *
  * Created on 30. januar 2001, 13:06
  */
-
 package neqsim.statistics.montecarlosimulation;
 
 import Jama.Matrix;
@@ -17,73 +16,50 @@ import neqsim.statistics.parameterfitting.StatisticsInterface;
  * @version $Id: $Id
  */
 public class MonteCarloSimulation {
-  StatisticsInterface baseStatClass;
-  StatisticsInterface[] statClasses;
-  double[][] reportMatrix;
-  int numberOfRuns = 50;
 
-  /**
-   * Constructor for MonteCarloSimulation.
-   */
-  public MonteCarloSimulation() {
-  }
+    StatisticsInterface baseStatClass;
 
-  /**
-   * Constructor for MonteCarloSimulation.
-   *
-   * @param baseStatClass a {@link neqsim.statistics.parameterfitting.StatisticsInterface} object
-   */
-  public MonteCarloSimulation(StatisticsInterface baseStatClass) {
-    this.baseStatClass = baseStatClass;
-  }
+    StatisticsInterface[] statClasses;
 
-  /**
-   * Constructor for MonteCarloSimulation.
-   *
-   * @param baseStatClass a {@link neqsim.statistics.parameterfitting.StatisticsBaseClass} object
-   * @param numberOfRuns a int
-   */
-  public MonteCarloSimulation(StatisticsBaseClass baseStatClass, int numberOfRuns) {
-    this.baseStatClass = baseStatClass;
-    this.numberOfRuns = numberOfRuns;
-  }
+    double[][] reportMatrix;
 
-  /**
-   * Setter for the field <code>numberOfRuns</code>.
-   *
-   * @param numberOfRuns a int
-   */
-  public void setNumberOfRuns(int numberOfRuns) {
-    this.numberOfRuns = numberOfRuns;
-  }
+    int numberOfRuns = 50;
 
-  /**
-   * runSimulation.
-   */
-  public void runSimulation() {
-    baseStatClass.init();
-    statClasses = new StatisticsInterface[numberOfRuns];
-    for (int i = 0; i < numberOfRuns; i++) {
-      statClasses[i] = baseStatClass.createNewRandomClass();
-      statClasses[i].solve();
-    }
-    createReportMatrix();
-  }
-
-  /**
-   * createReportMatrix.
-   */
-  public void createReportMatrix() {
-    reportMatrix = new double[10][numberOfRuns];
-    for (int i = 0; i < numberOfRuns; i++) {
-      reportMatrix[0][i] = i;
-
-      for (int j = 0; j < statClasses[0].getSampleSet().getSample(0).getFunction().getNumberOfFittingParams(); j++) {
-        reportMatrix[j + 1][i] = statClasses[i].getSampleSet().getSample(0).getFunction().getFittingParams(j);
-      }
+    /**
+     * Constructor for MonteCarloSimulation.
+     */
+    public MonteCarloSimulation() {
     }
 
-    Matrix report = new Matrix(reportMatrix); // .print(10,2);
-    report.print(10, 17);
-  }
+    /**
+     * Constructor for MonteCarloSimulation.
+     *
+     * @param baseStatClass a {@link neqsim.statistics.parameterfitting.StatisticsInterface} object
+     */
+    public MonteCarloSimulation(StatisticsInterface baseStatClass) {
+        this.baseStatClass = baseStatClass;
+    }
+
+    /**
+     * Constructor for MonteCarloSimulation.
+     *
+     * @param baseStatClass a {@link neqsim.statistics.parameterfitting.StatisticsBaseClass} object
+     * @param numberOfRuns a int
+     */
+    public MonteCarloSimulation(StatisticsBaseClass baseStatClass, int numberOfRuns) {
+        this.baseStatClass = baseStatClass;
+        this.numberOfRuns = numberOfRuns;
+    }
+
+    public void setNumberOfRuns(int numberOfRuns) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void runSimulation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void createReportMatrix() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -13,123 +13,78 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public abstract class onePhaseFlowNode extends FlowNode {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(onePhaseFlowNode.class);
 
-  /**
-   * Constructor for onePhaseFlowNode.
-   */
-  public onePhaseFlowNode() {
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for onePhaseFlowNode.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   */
-  public onePhaseFlowNode(SystemInterface system) {
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(onePhaseFlowNode.class);
 
-  /**
-   * Constructor for onePhaseFlowNode.
-   *
-   * @param system a {@link neqsim.thermo.system.SystemInterface} object
-   * @param pipe a {@link neqsim.fluidmechanics.geometrydefinitions.GeometryDefinitionInterface} object
-   */
-  public onePhaseFlowNode(SystemInterface system, GeometryDefinitionInterface pipe) {
-    super(system, pipe);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public onePhaseFlowNode clone() {
-    onePhaseFlowNode clonedSystem = null;
-    try {
-      clonedSystem = (onePhaseFlowNode) super.clone();
-    } catch (Exception ex) {
-      logger.error(ex.getMessage());
+    /**
+     * Constructor for onePhaseFlowNode.
+     */
+    public onePhaseFlowNode() {
     }
 
-    return clonedSystem;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void increaseMolarRate(double moles) {
-    for (int i = 0; i < getBulkSystem().getPhases()[0].getNumberOfComponents(); i++) {
-      double diff = (getBulkSystem().getPhases()[0].getComponent(i).getx()
-          * (molarFlowRate[0] - getBulkSystem().getPhases()[0].getNumberOfMolesInPhase()));
-      getBulkSystem().addComponent(getBulkSystem().getPhase(0).getComponent(i).getComponentName(), diff);
+    /**
+     * Constructor for onePhaseFlowNode.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     */
+    public onePhaseFlowNode(SystemInterface system) {
     }
-    getBulkSystem().init_x_y();
-    initFlowCalc();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void initFlowCalc() {
-    initBulkSystem();
-    molarFlowRate[0] = getBulkSystem().getPhases()[0].getNumberOfMolesInPhase();
-    massFlowRate[0] = molarFlowRate[0] * getBulkSystem().getPhases()[0].getMolarMass();
-    volumetricFlowRate[0] = massFlowRate[0] / getBulkSystem().getPhases()[0].getPhysicalProperties().getDensity();
-    superficialVelocity[0] = volumetricFlowRate[0] / pipe.getArea();
-    velocity[0] = superficialVelocity[0];
-    this.init();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void updateMolarFlow() {
-    for (int i = 0; i < getBulkSystem().getPhases()[0].getNumberOfComponents(); i++) {
-      double diff = (getBulkSystem().getPhases()[0].getComponent(i).getx()
-          * (molarFlowRate[0] - getBulkSystem().getPhases()[0].getNumberOfMolesInPhase()));
-      getBulkSystem().addComponent(getBulkSystem().getPhase(0).getComponent(i).getComponentName(), diff);
+    /**
+     * Constructor for onePhaseFlowNode.
+     *
+     * @param system a {@link neqsim.thermo.system.SystemInterface} object
+     * @param pipe a {@link neqsim.fluidmechanics.geometrydefinitions.GeometryDefinitionInterface} object
+     */
+    public onePhaseFlowNode(SystemInterface system, GeometryDefinitionInterface pipe) {
+        super(system, pipe);
     }
-    getBulkSystem().init_x_y();
-    getBulkSystem().init(3);
-  }
 
-  // public double initVelocity(){
-  // initBulkSystem();
-  // molarFlowRate[0] = getBulkSystem().getPhases()[0].getNumberOfMolesInPhase();
-  // massFlowRate[0] =
-  // molarFlowRate[0]*getBulkSystem().getPhases()[0].getMolarMass();
-  // volumetricFlowRate[0] =
-  // massFlowRate[0]/getBulkSystem().getPhases()[0].getPhysicalProperties().getDensity();
-  // superficialVelocity[0] = volumetricFlowRate[0]/pipe.getArea();
-  // velocity[0] = superficialVelocity[0];
-  // return velocity[0];
-  // }
-
-  /**
-   * calcReynoldsNumber.
-   *
-   * @return a double
-   */
-  public double calcReynoldsNumber() {
-    reynoldsNumber[0] = getVelocity() * pipe.getDiameter()
-        / getBulkSystem().getPhases()[0].getPhysicalProperties().getKinematicViscosity();
-    return reynoldsNumber[0];
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void init() {
-    super.init();
-    massFlowRate[0] = velocity[0] * getBulkSystem().getPhases()[0].getPhysicalProperties().getDensity()
-        * pipe.getArea();
-    superficialVelocity[0] = velocity[0];
-    molarFlowRate[0] = massFlowRate[0] / getBulkSystem().getPhases()[0].getMolarMass();
-    volumetricFlowRate[0] = superficialVelocity[0] * pipe.getArea();
-    this.updateMolarFlow();
-    calcReynoldsNumber();
-    // System.out.println("specifiedFrictionFactor " +specifiedFrictionFactor[0]);
-    if (specifiedFrictionFactor[0] == null) {
-      wallFrictionFactor[0] = interphaseTransportCoefficient.calcWallFrictionFactor(this);
-    } else {
-      wallFrictionFactor[0] = specifiedFrictionFactor[0];
+    @Override
+    public onePhaseFlowNode clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void increaseMolarRate(double moles) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void initFlowCalc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void updateMolarFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // public double initVelocity(){
+    // initBulkSystem();
+    // molarFlowRate[0] = getBulkSystem().getPhases()[0].getNumberOfMolesInPhase();
+    // massFlowRate[0] =
+    // molarFlowRate[0]*getBulkSystem().getPhases()[0].getMolarMass();
+    // volumetricFlowRate[0] =
+    // massFlowRate[0]/getBulkSystem().getPhases()[0].getPhysicalProperties().getDensity();
+    // superficialVelocity[0] = volumetricFlowRate[0]/pipe.getArea();
+    // velocity[0] = superficialVelocity[0];
+    // return velocity[0];
+    // }
+    public double calcReynoldsNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void init() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

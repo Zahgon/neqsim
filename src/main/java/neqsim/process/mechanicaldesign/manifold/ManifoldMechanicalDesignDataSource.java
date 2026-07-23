@@ -22,207 +22,115 @@ import neqsim.util.database.NeqSimProcessDesignDataBase;
  * @version 1.0
  */
 public class ManifoldMechanicalDesignDataSource implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Logger for this class. */
-  private static final Logger logger = LogManager.getLogger(ManifoldMechanicalDesignDataSource.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /**
-   * Default constructor.
-   */
-  public ManifoldMechanicalDesignDataSource() {
-  }
+    /**
+     * Logger for this class.
+     */
+    private static final Logger logger = LogManager.getLogger(ManifoldMechanicalDesignDataSource.class);
 
-  /**
-   * Load design parameters from database into calculator.
-   *
-   * @param calc the calculator to load parameters into
-   * @param company the company for company-specific standards
-   * @param designCode the design code (ASME-B31.3, DNV-ST-F101, etc.)
-   * @param equipmentType the equipment type (Manifold)
-   */
-  public void loadIntoCalculator(ManifoldMechanicalDesignCalculator calc, String company, String designCode,
-      String equipmentType) {
-    loadCompanyRequirements(calc, company, equipmentType);
-    loadStandardsParameters(calc, designCode, equipmentType);
-  }
-
-  /**
-   * Load company-specific requirements from TechnicalRequirements_Process.
-   *
-   * @param calc the calculator to load parameters into
-   * @param company the company name
-   * @param equipmentType the equipment type
-   */
-  public void loadCompanyRequirements(ManifoldMechanicalDesignCalculator calc, String company, String equipmentType) {
-    if (company == null || company.isEmpty()) {
-      return;
+    /**
+     * Default constructor.
+     */
+    public ManifoldMechanicalDesignDataSource() {
     }
 
-    try (NeqSimProcessDesignDataBase database = new NeqSimProcessDesignDataBase()) {
-      String sql = "SELECT SPECIFICATION, MINVALUE, MAXVALUE, UNIT " + "FROM TechnicalRequirements_Process "
-          + "WHERE COMPANY = '" + company + "' AND EQUIPMENTTYPE = '" + equipmentType + "'";
+    public void loadIntoCalculator(ManifoldMechanicalDesignCalculator calc, String company, String designCode, String equipmentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      try (ResultSet rs = database.getResultSet(sql)) {
-        while (rs.next()) {
-          String specName = rs.getString("SPECIFICATION");
-          double maxValue = rs.getDouble("MAXVALUE");
+    public void loadCompanyRequirements(ManifoldMechanicalDesignCalculator calc, String company, String equipmentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          applyCompanyParameter(calc, specName, maxValue, null);
+    public void loadStandardsParameters(ManifoldMechanicalDesignCalculator calc, String designCode, String equipmentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void loadASMEParameters(ManifoldMechanicalDesignCalculator calc, String equipmentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void loadDNVParameters(ManifoldMechanicalDesignCalculator calc, String equipmentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Apply company-specific parameter to calculator.
+     *
+     * @param calc the calculator
+     * @param paramName parameter name
+     * @param numValue numeric value
+     * @param textValue text value
+     */
+    private void applyCompanyParameter(ManifoldMechanicalDesignCalculator calc, String paramName, double numValue, String textValue) {
+        if (paramName == null) {
+            return;
         }
-      }
-    } catch (Exception ex) {
-      logger.warn("Could not load company requirements for {}: {}", company, ex.getMessage());
-    }
-  }
-
-  /**
-   * Load standards-specific parameters.
-   *
-   * @param calc the calculator to load parameters into
-   * @param designCode the design code
-   * @param equipmentType the equipment type
-   */
-  public void loadStandardsParameters(ManifoldMechanicalDesignCalculator calc, String designCode,
-      String equipmentType) {
-    if (designCode == null || designCode.isEmpty()) {
-      return;
-    }
-
-    if (designCode.contains("DNV") || designCode.contains("F101")) {
-      loadDNVParameters(calc, equipmentType);
-    } else if (designCode.contains("ASME") || designCode.contains("B31")) {
-      loadASMEParameters(calc, equipmentType);
-    }
-  }
-
-  /**
-   * Load ASME B31.3 parameters from asme_standards table.
-   *
-   * @param calc the calculator
-   * @param equipmentType the equipment type
-   */
-  public void loadASMEParameters(ManifoldMechanicalDesignCalculator calc, String equipmentType) {
-    try (NeqSimProcessDesignDataBase database = new NeqSimProcessDesignDataBase()) {
-      String sql = "SELECT SPECIFICATION, MINVALUE, MAXVALUE, UNIT, DESCRIPTION " + "FROM asme_standards "
-          + "WHERE (EQUIPMENTTYPE = 'Manifold' OR EQUIPMENTTYPE = 'TopsidePiping')";
-
-      try (ResultSet rs = database.getResultSet(sql)) {
-        while (rs.next()) {
-          String spec = rs.getString("SPECIFICATION");
-          double minVal = rs.getDouble("MINVALUE");
-          double maxVal = rs.getDouble("MAXVALUE");
-
-          applyASMEParameter(calc, spec, minVal, maxVal);
+        switch(paramName) {
+            case "DesignFactor":
+                calc.setDesignFactor(numValue);
+                break;
+            case "CorrosionAllowance":
+                // mm to m
+                calc.setCorrosionAllowance(numValue / 1000.0);
+                break;
+            case "JointEfficiency":
+                calc.setJointEfficiency(numValue);
+                break;
+            case "ErosionalCFactor":
+                calc.setErosionalCFactor(numValue);
+                break;
+            case "SafetyClassFactor":
+                calc.setSafetyClassFactor(numValue);
+                break;
+            default:
+                // Unknown parameter - ignore
+                break;
         }
-      }
-    } catch (Exception ex) {
-      logger.warn("Could not load ASME parameters: {}", ex.getMessage());
     }
-  }
 
-  /**
-   * Load DNV-ST-F101 parameters from dnv_iso_en_standards table.
-   *
-   * @param calc the calculator
-   * @param equipmentType the equipment type
-   */
-  public void loadDNVParameters(ManifoldMechanicalDesignCalculator calc, String equipmentType) {
-    try (NeqSimProcessDesignDataBase database = new NeqSimProcessDesignDataBase()) {
-      String sql = "SELECT SPECIFICATION, MINVALUE, MAXVALUE, UNIT, DESCRIPTION " + "FROM dnv_iso_en_standards "
-          + "WHERE STANDARD_CODE = 'DNV-ST-F101' " + "AND (EQUIPMENTTYPE = 'Manifold' OR EQUIPMENTTYPE = 'Pipeline' "
-          + "OR EQUIPMENTTYPE = 'SubseaEquipment')";
-
-      try (ResultSet rs = database.getResultSet(sql)) {
-        while (rs.next()) {
-          String spec = rs.getString("SPECIFICATION");
-          double minVal = rs.getDouble("MINVALUE");
-          double maxVal = rs.getDouble("MAXVALUE");
-
-          applyDNVParameter(calc, spec, minVal, maxVal);
+    /**
+     * Apply ASME B31.3 parameter to calculator.
+     *
+     * @param calc the calculator
+     * @param spec specification name
+     * @param minVal minimum value
+     * @param maxVal maximum value
+     */
+    private void applyASMEParameter(ManifoldMechanicalDesignCalculator calc, String spec, double minVal, double maxVal) {
+        if (spec == null) {
+            return;
         }
-      }
-    } catch (Exception ex) {
-      logger.warn("Could not load DNV parameters: {}", ex.getMessage());
-    }
-  }
-
-  /**
-   * Apply company-specific parameter to calculator.
-   *
-   * @param calc the calculator
-   * @param paramName parameter name
-   * @param numValue numeric value
-   * @param textValue text value
-   */
-  private void applyCompanyParameter(ManifoldMechanicalDesignCalculator calc, String paramName, double numValue,
-      String textValue) {
-    if (paramName == null) {
-      return;
+        if (spec.contains("JointEfficiency")) {
+            calc.setJointEfficiency(maxVal);
+        } else if (spec.contains("CorrosionAllowance")) {
+            calc.setCorrosionAllowance(maxVal / 1000.0);
+        }
     }
 
-    switch (paramName) {
-    case "DesignFactor":
-      calc.setDesignFactor(numValue);
-      break;
-    case "CorrosionAllowance":
-      calc.setCorrosionAllowance(numValue / 1000.0); // mm to m
-      break;
-    case "JointEfficiency":
-      calc.setJointEfficiency(numValue);
-      break;
-    case "ErosionalCFactor":
-      calc.setErosionalCFactor(numValue);
-      break;
-    case "SafetyClassFactor":
-      calc.setSafetyClassFactor(numValue);
-      break;
-    default:
-      // Unknown parameter - ignore
-      break;
+    /**
+     * Apply DNV-ST-F101 parameter to calculator.
+     *
+     * @param calc the calculator
+     * @param spec specification name
+     * @param minVal minimum value
+     * @param maxVal maximum value
+     */
+    private void applyDNVParameter(ManifoldMechanicalDesignCalculator calc, String spec, double minVal, double maxVal) {
+        if (spec == null) {
+            return;
+        }
+        if (spec.contains("SafetyClassFactor")) {
+            calc.setSafetyClassFactor(maxVal);
+        } else if (spec.contains("CorrosionAllowance")) {
+            calc.setCorrosionAllowance(maxVal / 1000.0);
+        } else if (spec.contains("UsageFactor")) {
+            calc.setDesignFactor(maxVal);
+        }
     }
-  }
-
-  /**
-   * Apply ASME B31.3 parameter to calculator.
-   *
-   * @param calc the calculator
-   * @param spec specification name
-   * @param minVal minimum value
-   * @param maxVal maximum value
-   */
-  private void applyASMEParameter(ManifoldMechanicalDesignCalculator calc, String spec, double minVal, double maxVal) {
-    if (spec == null) {
-      return;
-    }
-
-    if (spec.contains("JointEfficiency")) {
-      calc.setJointEfficiency(maxVal);
-    } else if (spec.contains("CorrosionAllowance")) {
-      calc.setCorrosionAllowance(maxVal / 1000.0);
-    }
-  }
-
-  /**
-   * Apply DNV-ST-F101 parameter to calculator.
-   *
-   * @param calc the calculator
-   * @param spec specification name
-   * @param minVal minimum value
-   * @param maxVal maximum value
-   */
-  private void applyDNVParameter(ManifoldMechanicalDesignCalculator calc, String spec, double minVal, double maxVal) {
-    if (spec == null) {
-      return;
-    }
-
-    if (spec.contains("SafetyClassFactor")) {
-      calc.setSafetyClassFactor(maxVal);
-    } else if (spec.contains("CorrosionAllowance")) {
-      calc.setCorrosionAllowance(maxVal / 1000.0);
-    } else if (spec.contains("UsageFactor")) {
-      calc.setDesignFactor(maxVal);
-    }
-  }
 }

@@ -22,321 +22,229 @@ import neqsim.process.mechanicaldesign.MechanicalDesign;
  * @version 1.0
  */
 public class ProcessDesignStandard extends DesignStandard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Default design pressure margin (10% above max operating). */
-  public static final double DEFAULT_DESIGN_PRESSURE_MARGIN = 1.10;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Default design temperature margin in Celsius. */
-  public static final double DEFAULT_DESIGN_TEMPERATURE_MARGIN_C = 25.0;
+    /**
+     * Default design pressure margin (10% above max operating).
+     */
+    public static final double DEFAULT_DESIGN_PRESSURE_MARGIN = 1.10;
 
-  /** Default minimum design temperature for carbon steel in Celsius. */
-  public static final double DEFAULT_MIN_DESIGN_TEMPERATURE_C = -29.0;
+    /**
+     * Default design temperature margin in Celsius.
+     */
+    public static final double DEFAULT_DESIGN_TEMPERATURE_MARGIN_C = 25.0;
 
-  /** Default flow safety factor. */
-  public static final double DEFAULT_FLOW_SAFETY_FACTOR = 1.10;
+    /**
+     * Default minimum design temperature for carbon steel in Celsius.
+     */
+    public static final double DEFAULT_MIN_DESIGN_TEMPERATURE_C = -29.0;
 
-  /** Default duty margin for heat exchangers. */
-  public static final double DEFAULT_DUTY_MARGIN = 1.10;
+    /**
+     * Default flow safety factor.
+     */
+    public static final double DEFAULT_FLOW_SAFETY_FACTOR = 1.10;
 
-  /** Default area margin for heat exchangers. */
-  public static final double DEFAULT_AREA_MARGIN = 1.15;
+    /**
+     * Default duty margin for heat exchangers.
+     */
+    public static final double DEFAULT_DUTY_MARGIN = 1.10;
 
-  /** Design pressure margin factor. */
-  private double designPressureMargin = DEFAULT_DESIGN_PRESSURE_MARGIN;
+    /**
+     * Default area margin for heat exchangers.
+     */
+    public static final double DEFAULT_AREA_MARGIN = 1.15;
 
-  /** Design temperature margin in Celsius. */
-  private double designTemperatureMarginC = DEFAULT_DESIGN_TEMPERATURE_MARGIN_C;
+    /**
+     * Design pressure margin factor.
+     */
+    private double designPressureMargin = DEFAULT_DESIGN_PRESSURE_MARGIN;
 
-  /** Minimum design temperature in Celsius. */
-  private double minDesignTemperatureC = DEFAULT_MIN_DESIGN_TEMPERATURE_C;
+    /**
+     * Design temperature margin in Celsius.
+     */
+    private double designTemperatureMarginC = DEFAULT_DESIGN_TEMPERATURE_MARGIN_C;
 
-  /** Flow safety factor for volumetric design. */
-  private double flowSafetyFactor = DEFAULT_FLOW_SAFETY_FACTOR;
+    /**
+     * Minimum design temperature in Celsius.
+     */
+    private double minDesignTemperatureC = DEFAULT_MIN_DESIGN_TEMPERATURE_C;
 
-  /** Duty margin for heat transfer equipment. */
-  private double dutyMargin = DEFAULT_DUTY_MARGIN;
+    /**
+     * Flow safety factor for volumetric design.
+     */
+    private double flowSafetyFactor = DEFAULT_FLOW_SAFETY_FACTOR;
 
-  /** Area margin for heat transfer equipment. */
-  private double areaMargin = DEFAULT_AREA_MARGIN;
+    /**
+     * Duty margin for heat transfer equipment.
+     */
+    private double dutyMargin = DEFAULT_DUTY_MARGIN;
 
-  /** Equipment type this standard applies to. */
-  private String equipmentType = "";
+    /**
+     * Area margin for heat transfer equipment.
+     */
+    private double areaMargin = DEFAULT_AREA_MARGIN;
 
-  /**
-   * Constructs a ProcessDesignStandard with default values.
-   */
-  public ProcessDesignStandard() {
-  }
+    /**
+     * Equipment type this standard applies to.
+     */
+    private String equipmentType = "";
 
-  /**
-   * Constructs a ProcessDesignStandard for the specified mechanical design.
-   *
-   * @param mechanicalDesign the mechanical design to apply standards to
-   */
-  public ProcessDesignStandard(MechanicalDesign mechanicalDesign) {
-    super("ProcessDesignStandard", mechanicalDesign);
-    loadDesignStandard();
-  }
-
-  /**
-   * Constructs a ProcessDesignStandard for specific equipment type.
-   *
-   * @param equipmentType the type of equipment (e.g., "Separator", "HeatExchanger")
-   * @param mechanicalDesign the mechanical design to apply standards to
-   */
-  public ProcessDesignStandard(String equipmentType, MechanicalDesign mechanicalDesign) {
-    super("ProcessDesignStandard", mechanicalDesign);
-    this.equipmentType = equipmentType;
-    loadDesignStandard();
-  }
-
-  /**
-   * Gets the mechanical design associated with this standard.
-   *
-   * @return the mechanical design
-   */
-  public MechanicalDesign getMechanicalDesign() {
-    return equipment;
-  }
-
-  /**
-   * Loads design standards from database based on equipment type.
-   */
-  private void loadDesignStandard() {
-    if (getMechanicalDesign() == null) {
-      return;
+    /**
+     * Constructs a ProcessDesignStandard with default values.
+     */
+    public ProcessDesignStandard() {
     }
 
-    if (equipmentType.isEmpty() && getMechanicalDesign().getProcessEquipment() != null) {
-      equipmentType = getMechanicalDesign().getProcessEquipment().getClass().getSimpleName();
+    /**
+     * Constructs a ProcessDesignStandard for the specified mechanical design.
+     *
+     * @param mechanicalDesign the mechanical design to apply standards to
+     */
+    public ProcessDesignStandard(MechanicalDesign mechanicalDesign) {
+        super("ProcessDesignStandard", mechanicalDesign);
+        loadDesignStandard();
     }
 
-    // Load from TechnicalRequirements_Process table
-    try (
-        neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase();
-        java.sql.ResultSet dataSet = database
-            .getResultSet("SELECT * FROM technicalrequirements_process WHERE " + "EQUIPMENTTYPE='" + equipmentType
-                + "' AND Company='" + getMechanicalDesign().getCompanySpecificDesignStandards() + "'")) {
+    /**
+     * Constructs a ProcessDesignStandard for specific equipment type.
+     *
+     * @param equipmentType the type of equipment (e.g., "Separator", "HeatExchanger")
+     * @param mechanicalDesign the mechanical design to apply standards to
+     */
+    public ProcessDesignStandard(String equipmentType, MechanicalDesign mechanicalDesign) {
+        super("ProcessDesignStandard", mechanicalDesign);
+        this.equipmentType = equipmentType;
+        loadDesignStandard();
+    }
 
-      while (dataSet.next()) {
-        String spec = dataSet.getString("SPECIFICATION");
-        double minVal = dataSet.getDouble("MINVALUE");
-        double maxVal = dataSet.getDouble("MAXVALUE");
-        double value = (minVal + maxVal) / 2.0; // Use average of range
+    public MechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        if (spec.equalsIgnoreCase("DesignPressureMargin")) {
-          this.designPressureMargin = value;
-        } else if (spec.equalsIgnoreCase("DesignTemperatureMargin")) {
-          this.designTemperatureMarginC = value;
-        } else if (spec.equalsIgnoreCase("MinDesignTemperature")) {
-          this.minDesignTemperatureC = value;
-        } else if (spec.equalsIgnoreCase("FlowDesignFactor") || spec.equalsIgnoreCase("VolumetricDesignFactor")) {
-          this.flowSafetyFactor = value;
-        } else if (spec.equalsIgnoreCase("DesignDutyMargin") || spec.equalsIgnoreCase("DutyMargin")) {
-          this.dutyMargin = value;
-        } else if (spec.equalsIgnoreCase("AreaMargin")) {
-          this.areaMargin = value;
+    /**
+     * Loads design standards from database based on equipment type.
+     */
+    private void loadDesignStandard() {
+        if (getMechanicalDesign() == null) {
+            return;
         }
-      }
-    } catch (Exception ex) {
-      // Use default values if database lookup fails
+        if (equipmentType.isEmpty() && getMechanicalDesign().getProcessEquipment() != null) {
+            equipmentType = getMechanicalDesign().getProcessEquipment().getClass().getSimpleName();
+        }
+        // Load from TechnicalRequirements_Process table
+        try (neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase();
+            java.sql.ResultSet dataSet = database.getResultSet("SELECT * FROM technicalrequirements_process WHERE " + "EQUIPMENTTYPE='" + equipmentType + "' AND Company='" + getMechanicalDesign().getCompanySpecificDesignStandards() + "'")) {
+            while (dataSet.next()) {
+                String spec = dataSet.getString("SPECIFICATION");
+                double minVal = dataSet.getDouble("MINVALUE");
+                double maxVal = dataSet.getDouble("MAXVALUE");
+                // Use average of range
+                double value = (minVal + maxVal) / 2.0;
+                if (spec.equalsIgnoreCase("DesignPressureMargin")) {
+                    this.designPressureMargin = value;
+                } else if (spec.equalsIgnoreCase("DesignTemperatureMargin")) {
+                    this.designTemperatureMarginC = value;
+                } else if (spec.equalsIgnoreCase("MinDesignTemperature")) {
+                    this.minDesignTemperatureC = value;
+                } else if (spec.equalsIgnoreCase("FlowDesignFactor") || spec.equalsIgnoreCase("VolumetricDesignFactor")) {
+                    this.flowSafetyFactor = value;
+                } else if (spec.equalsIgnoreCase("DesignDutyMargin") || spec.equalsIgnoreCase("DutyMargin")) {
+                    this.dutyMargin = value;
+                } else if (spec.equalsIgnoreCase("AreaMargin")) {
+                    this.areaMargin = value;
+                }
+            }
+        } catch (Exception ex) {
+            // Use default values if database lookup fails
+        }
     }
-  }
 
-  /**
-   * Calculates design pressure from maximum operating pressure.
-   *
-   * @param maxOperatingPressure maximum operating pressure in bar
-   * @return design pressure in bar
-   */
-  public double calculateDesignPressure(double maxOperatingPressure) {
-    return maxOperatingPressure * designPressureMargin;
-  }
+    public double calculateDesignPressure(double maxOperatingPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculates design temperature from maximum operating temperature.
-   *
-   * @param maxOperatingTemperatureC maximum operating temperature in Celsius
-   * @return design temperature in Celsius
-   */
-  public double calculateDesignTemperature(double maxOperatingTemperatureC) {
-    return maxOperatingTemperatureC + designTemperatureMarginC;
-  }
+    public double calculateDesignTemperature(double maxOperatingTemperatureC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculates minimum design temperature considering material limits.
-   *
-   * @param minOperatingTemperatureC minimum operating temperature in Celsius
-   * @return minimum design temperature in Celsius
-   */
-  public double calculateMinDesignTemperature(double minOperatingTemperatureC) {
-    // For carbon steel, typically limited to -29°C unless impact tested
-    // Return the lower of (min operating - margin) or material limit
-    double calcMin = minOperatingTemperatureC - 10.0; // 10°C margin below min operating
-    return Math.max(calcMin, minDesignTemperatureC);
-  }
+    public double calculateMinDesignTemperature(double minOperatingTemperatureC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculates design flow rate from normal flow.
-   *
-   * @param normalFlowRate normal operating flow rate
-   * @return design flow rate with safety factor applied
-   */
-  public double calculateDesignFlowRate(double normalFlowRate) {
-    return normalFlowRate * flowSafetyFactor;
-  }
+    public double calculateDesignFlowRate(double normalFlowRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculates design duty from normal duty.
-   *
-   * @param normalDuty normal operating duty in kW
-   * @return design duty with margin applied
-   */
-  public double calculateDesignDuty(double normalDuty) {
-    return normalDuty * dutyMargin;
-  }
+    public double calculateDesignDuty(double normalDuty) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Calculates required heat transfer area with margin.
-   *
-   * @param calculatedArea calculated required area in m²
-   * @return design area with margin applied
-   */
-  public double calculateDesignArea(double calculatedArea) {
-    return calculatedArea * areaMargin;
-  }
+    public double calculateDesignArea(double calculatedArea) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the design pressure margin factor.
-   *
-   * @return design pressure margin (e.g., 1.10 for 10% margin)
-   */
-  public double getDesignPressureMargin() {
-    return designPressureMargin;
-  }
+    public double getDesignPressureMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the design pressure margin factor.
-   *
-   * @param designPressureMargin margin factor (e.g., 1.10 for 10%)
-   */
-  public void setDesignPressureMargin(double designPressureMargin) {
-    this.designPressureMargin = designPressureMargin;
-  }
+    public void setDesignPressureMargin(double designPressureMargin) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the design temperature margin in Celsius.
-   *
-   * @return temperature margin in Celsius
-   */
-  public double getDesignTemperatureMarginC() {
-    return designTemperatureMarginC;
-  }
+    public double getDesignTemperatureMarginC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the design temperature margin in Celsius.
-   *
-   * @param designTemperatureMarginC temperature margin in Celsius
-   */
-  public void setDesignTemperatureMarginC(double designTemperatureMarginC) {
-    this.designTemperatureMarginC = designTemperatureMarginC;
-  }
+    public void setDesignTemperatureMarginC(double designTemperatureMarginC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the minimum design temperature in Celsius.
-   *
-   * @return minimum design temperature in Celsius
-   */
-  public double getMinDesignTemperatureC() {
-    return minDesignTemperatureC;
-  }
+    public double getMinDesignTemperatureC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the minimum design temperature in Celsius.
-   *
-   * @param minDesignTemperatureC minimum design temperature in Celsius
-   */
-  public void setMinDesignTemperatureC(double minDesignTemperatureC) {
-    this.minDesignTemperatureC = minDesignTemperatureC;
-  }
+    public void setMinDesignTemperatureC(double minDesignTemperatureC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the flow safety factor.
-   *
-   * @return flow safety factor
-   */
-  public double getFlowSafetyFactor() {
-    return flowSafetyFactor;
-  }
+    public double getFlowSafetyFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the flow safety factor.
-   *
-   * @param flowSafetyFactor safety factor for flow design
-   */
-  public void setFlowSafetyFactor(double flowSafetyFactor) {
-    this.flowSafetyFactor = flowSafetyFactor;
-  }
+    public void setFlowSafetyFactor(double flowSafetyFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the duty margin for heat exchangers.
-   *
-   * @return duty margin factor
-   */
-  public double getDutyMargin() {
-    return dutyMargin;
-  }
+    public double getDutyMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the duty margin for heat exchangers.
-   *
-   * @param dutyMargin duty margin factor
-   */
-  public void setDutyMargin(double dutyMargin) {
-    this.dutyMargin = dutyMargin;
-  }
+    public void setDutyMargin(double dutyMargin) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the area margin for heat exchangers.
-   *
-   * @return area margin factor
-   */
-  public double getAreaMargin() {
-    return areaMargin;
-  }
+    public double getAreaMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the area margin for heat exchangers.
-   *
-   * @param areaMargin area margin factor
-   */
-  public void setAreaMargin(double areaMargin) {
-    this.areaMargin = areaMargin;
-  }
+    public void setAreaMargin(double areaMargin) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the equipment type this standard applies to.
-   *
-   * @return equipment type name
-   */
-  public String getEquipmentType() {
-    return equipmentType;
-  }
+    public String getEquipmentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the equipment type this standard applies to.
-   *
-   * @param equipmentType equipment type name
-   */
-  public void setEquipmentType(String equipmentType) {
-    this.equipmentType = equipmentType;
-  }
+    public void setEquipmentType(String equipmentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getStandardName() {
-    return "Process Design Standard";
-  }
+    @Override
+    public String getStandardName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -27,188 +27,109 @@ import java.io.Serializable;
  */
 public class EconomicParameters implements Serializable {
 
-  /** Serialization version identifier. */
-  private static final long serialVersionUID = 1000L;
+    /**
+     * Serialization version identifier.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  /** Sales price of gas in currency per standard cubic metre. */
-  private double gasPriceNokPerSm3 = 3.0;
+    /**
+     * Sales price of gas in currency per standard cubic metre.
+     */
+    private double gasPriceNokPerSm3 = 3.0;
 
-  /** Sales price of oil/condensate in currency per standard cubic metre. */
-  private double oilPriceNokPerSm3 = 4500.0;
+    /**
+     * Sales price of oil/condensate in currency per standard cubic metre.
+     */
+    private double oilPriceNokPerSm3 = 4500.0;
 
-  /** Cost of consumed electrical/shaft energy in currency per kWh. */
-  private double powerCostNokPerKWh = 0.6;
+    /**
+     * Cost of consumed electrical/shaft energy in currency per kWh.
+     */
+    private double powerCostNokPerKWh = 0.6;
 
-  /** Carbon price/tax in currency per tonne of CO<sub>2</sub>. */
-  private double co2TaxNokPerTonne = 1200.0;
+    /**
+     * Carbon price/tax in currency per tonne of CO<sub>2</sub>.
+     */
+    private double co2TaxNokPerTonne = 1200.0;
 
-  /** Carbon intensity of the consumed energy in tonnes CO<sub>2</sub> per MWh. */
-  private double co2IntensityTonnePerMwh = 0.20;
+    /**
+     * Carbon intensity of the consumed energy in tonnes CO<sub>2</sub> per MWh.
+     */
+    private double co2IntensityTonnePerMwh = 0.20;
 
-  /** Annual discount rate used for net-present-value calculations (0.08 = 8%). */
-  private double discountRate = 0.08;
+    /**
+     * Annual discount rate used for net-present-value calculations (0.08 = 8%).
+     */
+    private double discountRate = 0.08;
 
-  /** Currency label used for reporting. */
-  private String currency = "NOK";
+    /**
+     * Currency label used for reporting.
+     */
+    private String currency = "NOK";
 
-  /**
-   * Creates a set of economic parameters with default North-Sea-style values.
-   */
-  public EconomicParameters() {
-  }
+    /**
+     * Creates a set of economic parameters with default North-Sea-style values.
+     */
+    public EconomicParameters() {
+    }
 
-  /**
-   * Sets the gas sales price.
-   *
-   * @param value gas price in currency per Sm3 (must be finite and non-negative)
-   * @return this instance for chaining
-   */
-  public EconomicParameters setGasPrice(double value) {
-    this.gasPriceNokPerSm3 = value;
-    return this;
-  }
+    public EconomicParameters setGasPrice(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the oil/condensate sales price.
-   *
-   * @param value oil price in currency per Sm3 (must be finite and non-negative)
-   * @return this instance for chaining
-   */
-  public EconomicParameters setOilPrice(double value) {
-    this.oilPriceNokPerSm3 = value;
-    return this;
-  }
+    public EconomicParameters setOilPrice(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the cost of consumed energy.
-   *
-   * @param value energy cost in currency per kWh (must be finite and non-negative)
-   * @return this instance for chaining
-   */
-  public EconomicParameters setPowerCost(double value) {
-    this.powerCostNokPerKWh = value;
-    return this;
-  }
+    public EconomicParameters setPowerCost(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the carbon price/tax.
-   *
-   * @param value carbon price in currency per tonne CO2 (must be finite and non-negative)
-   * @return this instance for chaining
-   */
-  public EconomicParameters setCo2Tax(double value) {
-    this.co2TaxNokPerTonne = value;
-    return this;
-  }
+    public EconomicParameters setCo2Tax(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the carbon intensity of the consumed energy.
-   *
-   * @param value carbon intensity in tonnes CO2 per MWh (must be finite and non-negative)
-   * @return this instance for chaining
-   */
-  public EconomicParameters setCo2IntensityTonnePerMWh(double value) {
-    this.co2IntensityTonnePerMwh = value;
-    return this;
-  }
+    public EconomicParameters setCo2IntensityTonnePerMWh(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the annual discount rate.
-   *
-   * @param value annual discount rate as a fraction (0.08 = 8%); must be greater than -1
-   * @return this instance for chaining
-   */
-  public EconomicParameters setDiscountRate(double value) {
-    this.discountRate = value;
-    return this;
-  }
+    public EconomicParameters setDiscountRate(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the reporting currency label.
-   *
-   * @param value the currency label (null is replaced with {@code "NOK"})
-   * @return this instance for chaining
-   */
-  public EconomicParameters setCurrency(String value) {
-    this.currency = value != null ? value : "NOK";
-    return this;
-  }
+    public EconomicParameters setCurrency(String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the gas sales price.
-   *
-   * @return gas price in currency per Sm3
-   */
-  public double getGasPrice() {
-    return gasPriceNokPerSm3;
-  }
+    public double getGasPrice() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the oil/condensate sales price.
-   *
-   * @return oil price in currency per Sm3
-   */
-  public double getOilPrice() {
-    return oilPriceNokPerSm3;
-  }
+    public double getOilPrice() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the cost of consumed energy.
-   *
-   * @return energy cost in currency per kWh
-   */
-  public double getPowerCost() {
-    return powerCostNokPerKWh;
-  }
+    public double getPowerCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the carbon price/tax.
-   *
-   * @return carbon price in currency per tonne CO2
-   */
-  public double getCo2Tax() {
-    return co2TaxNokPerTonne;
-  }
+    public double getCo2Tax() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the carbon intensity of the consumed energy.
-   *
-   * @return carbon intensity in tonnes CO2 per MWh
-   */
-  public double getCo2IntensityTonnePerMWh() {
-    return co2IntensityTonnePerMwh;
-  }
+    public double getCo2IntensityTonnePerMWh() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the annual discount rate.
-   *
-   * @return annual discount rate as a fraction
-   */
-  public double getDiscountRate() {
-    return discountRate;
-  }
+    public double getDiscountRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets the reporting currency label.
-   *
-   * @return the currency label
-   */
-  public String getCurrency() {
-    return currency;
-  }
+    public String getCurrency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Computes the discount factor for a given period.
-   *
-   * <p>
-   * The factor is {@code 1 / (1 + r)^year}, where {@code r} is the annual discount rate. Year 0 returns 1.0 (present
-   * value of money today).
-   * </p>
-   *
-   * @param year the period index in years (0 = present)
-   * @return the discount factor in the range (0, 1]
-   */
-  public double discountFactor(double year) {
-    return 1.0 / Math.pow(1.0 + discountRate, year);
-  }
+    public double discountFactor(double year) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

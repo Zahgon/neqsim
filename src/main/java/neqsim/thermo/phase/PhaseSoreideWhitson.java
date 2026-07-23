@@ -8,71 +8,44 @@ import neqsim.thermo.component.ComponentSoreideWhitson;
  * @author sviat
  */
 public class PhaseSoreideWhitson extends PhasePrEos {
-  private static final long serialVersionUID = 1L;
-  private double salinityConcentration = 0.0;
-  private double salinity = 0.0;
 
-  /**
-   * Constructs a PhaseSoreideWhitson object and initializes EoS parameters.
-   */
-  public PhaseSoreideWhitson() {
-    thermoPropertyModelName = "Soreide-Whitson-PR-EoS";
-  }
+    private static final long serialVersionUID = 1L;
 
-  /** {@inheritDoc} */
-  @Override
-  public PhaseSoreideWhitson clone() {
-    PhaseSoreideWhitson clonedPhase = null;
-    try {
-      clonedPhase = (PhaseSoreideWhitson) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    private double salinityConcentration = 0.0;
+
+    private double salinity = 0.0;
+
+    /**
+     * Constructs a PhaseSoreideWhitson object and initializes EoS parameters.
+     */
+    public PhaseSoreideWhitson() {
+        thermoPropertyModelName = "Soreide-Whitson-PR-EoS";
     }
-    return clonedPhase;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
-    // Always use the SoreideWhitson component for all components
-    componentArray[compNumber] = new ComponentSoreideWhitson(name, moles, molesInPhase, compNumber);
-  }
+    @Override
+    public PhaseSoreideWhitson clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Set salinity for the phase (mol/kg or as used in Soreide-Whitson)
-  /**
-   * Setter for the field <code>salinityConcentration</code>.
-   *
-   * @param salinityConcentration a double
-   */
-  public void setSalinityConcentration(double salinityConcentration) {
-    this.salinityConcentration = salinityConcentration;
-  }
+    @Override
+    public void addComponent(String name, double moles, double molesInPhase, int compNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>salinityConcentration</code>.
-   *
-   * @return a double
-   */
-  public double getSalinityConcentration() {
-    return this.salinityConcentration;
-  }
+    // Set salinity for the phase (mol/kg or as used in Soreide-Whitson)
+    public void setSalinityConcentration(double salinityConcentration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * addSalinity.
-   *
-   * @param salinity a double
-   */
-  public void addSalinity(double salinity) {
-    this.salinity += salinity;
-  }
+    public double getSalinityConcentration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Getter for the field <code>salinity</code>.
-   *
-   * @param salinity a double
-   * @return a double
-   */
-  public double getSalinity(double salinity) {
-    return this.salinity;
-  }
+    public void addSalinity(double salinity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSalinity(double salinity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

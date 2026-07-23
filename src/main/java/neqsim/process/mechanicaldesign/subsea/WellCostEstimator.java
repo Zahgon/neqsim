@@ -70,715 +70,474 @@ import neqsim.process.equipment.subsea.SubseaWell;
  */
 public class WellCostEstimator {
 
-  /**
-   * Well location and tree installation basis for screening cost estimates.
-   */
-  public enum WellLocationType {
-    /** Subsea well with wet tree installed at the seabed. */
-    SUBSEA_WET_TREE,
-    /** Platform or dry-tree well with tree and controls on the host facility. */
-    PLATFORM_DRY_TREE
-  }
+    /**
+     * Well location and tree installation basis for screening cost estimates.
+     */
+    public enum WellLocationType {
 
-  /** Region for cost adjustment — reuses SubseaCostEstimator.Region. */
-  private SubseaCostEstimator.Region region = SubseaCostEstimator.Region.NORWAY;
-
-  /** Well location and tree installation basis. */
-  private WellLocationType wellLocationType = WellLocationType.SUBSEA_WET_TREE;
-
-  // ============ Cost Components (USD) ============
-  /** Drilling rig and services cost. */
-  private double drillingCost = 0.0;
-
-  /** Casing material cost. */
-  private double casingMaterialCost = 0.0;
-
-  /** Cement and cementing services cost. */
-  private double cementCost = 0.0;
-
-  /** Drilling mud / fluids cost. */
-  private double mudCost = 0.0;
-
-  /** Drill bits and downhole tools cost. */
-  private double bitsCost = 0.0;
-
-  /** Completion equipment cost (tubing, packers, screens). */
-  private double completionCost = 0.0;
-
-  /** Wellhead and Xmas tree cost. */
-  private double wellheadCost = 0.0;
-
-  /** Safety valves (DHSV, SCSSV) cost. */
-  private double safetyValveCost = 0.0;
-
-  /** Logging, surveys and evaluation cost. */
-  private double loggingCost = 0.0;
-
-  /** Well testing cost. */
-  private double wellTestCost = 0.0;
-
-  /** Contingency allowance. */
-  private double contingencyCost = 0.0;
-
-  /** Total well cost. */
-  private double totalCost = 0.0;
-
-  // ============ Settings ============
-  /** Contingency percentage (default 15%). */
-  private double contingencyPct = 0.15;
-
-  /** Regional cost factor. */
-  private double regionFactor = 1.0;
-
-  // ============ Rate Assumptions ============
-  /** Rig day rate in USD. */
-  private double rigDayRate = 400000.0;
-
-  /** Casing cost per tonne USD. */
-  private double casingCostPerTonne = 3000.0;
-
-  /** Cement cost per m3 USD. */
-  private double cementCostPerM3 = 2000.0;
-
-  /** Mud cost per m3 USD. */
-  private double mudCostPerM3 = 1500.0;
-
-  /** Completion equipment base cost USD (producer). */
-  private double completionBaseCostProducer = 5500000.0;
-
-  /** Completion equipment base cost USD (injector). */
-  private double completionBaseCostInjector = 4000000.0;
-
-  /** Wellhead and tree base cost USD. */
-  private double wellheadBaseCost = 2500000.0;
-
-  /** Logging base cost per day USD. */
-  private double loggingDayRate = 150000.0;
-
-  /** DHSV cost USD. */
-  private double dhsvCost = 350000.0;
-
-  /** Well test cost per day USD. */
-  private double wellTestDayRate = 250000.0;
-
-  /**
-   * Default constructor.
-   */
-  public WellCostEstimator() {
-    applyRegionFactor();
-  }
-
-  /**
-   * Constructor with region.
-   *
-   * @param region cost estimation region
-   */
-  public WellCostEstimator(SubseaCostEstimator.Region region) {
-    this.region = region;
-    applyRegionFactor();
-  }
-
-  /**
-   * Apply regional cost adjustment factor.
-   *
-   * <p>
-   * Regional factors reflect differences in rig markets, labor costs, logistics, and regulatory requirements.
-   * </p>
-   */
-  private void applyRegionFactor() {
-    switch (region) {
-    case NORWAY:
-      regionFactor = 1.35;
-      break;
-    case UK:
-      regionFactor = 1.20;
-      break;
-    case GOM:
-      regionFactor = 1.0;
-      break;
-    case BRAZIL:
-      regionFactor = 0.90;
-      break;
-    case WEST_AFRICA:
-      regionFactor = 1.10;
-      break;
-    default:
-      regionFactor = 1.0;
-      break;
+        /**
+         * Subsea well with wet tree installed at the seabed.
+         */
+        SUBSEA_WET_TREE,
+        /**
+         * Platform or dry-tree well with tree and controls on the host facility.
+         */
+        PLATFORM_DRY_TREE
     }
 
-    // Adjust base rates by region
-    rigDayRate *= regionFactor;
-    casingCostPerTonne *= regionFactor;
-    cementCostPerM3 *= regionFactor;
-    mudCostPerM3 *= regionFactor;
-    completionBaseCostProducer *= regionFactor;
-    completionBaseCostInjector *= regionFactor;
-    wellheadBaseCost *= regionFactor;
-    loggingDayRate *= regionFactor;
-    dhsvCost *= regionFactor;
-    wellTestDayRate *= regionFactor;
-  }
+    /**
+     * Region for cost adjustment — reuses SubseaCostEstimator.Region.
+     */
+    private SubseaCostEstimator.Region region = SubseaCostEstimator.Region.NORWAY;
 
-  /**
-   * Calculate total well cost.
-   *
-   * @param wellType well type string (OIL_PRODUCER, GAS_PRODUCER, WATER_INJECTOR, etc.)
-   * @param rigType rig type string (SEMI_SUBMERSIBLE, DRILLSHIP, etc.)
-   * @param completionType completion type string
-   * @param measuredDepth measured depth in meters
-   * @param waterDepth water depth in meters
-   * @param drillingDays planned drilling days
-   * @param completionDays planned completion days
-   * @param rigDayRateOverride rig day rate override (0 to use default)
-   * @param hasDHSV whether well has downhole safety valve
-   * @param numberOfCasingStrings number of casing strings
-   */
-  public void calculateWellCost(String wellType, String rigType, String completionType, double measuredDepth,
-      double waterDepth, double drillingDays, double completionDays, double rigDayRateOverride, boolean hasDHSV,
-      int numberOfCasingStrings) {
+    /**
+     * Well location and tree installation basis.
+     */
+    private WellLocationType wellLocationType = WellLocationType.SUBSEA_WET_TREE;
 
-    calculateWellCost(wellType, rigType, completionType, measuredDepth, waterDepth, drillingDays, completionDays,
-        rigDayRateOverride, hasDHSV, numberOfCasingStrings, wellLocationType);
-  }
+    // ============ Cost Components (USD) ============
+    /**
+     * Drilling rig and services cost.
+     */
+    private double drillingCost = 0.0;
 
-  /**
-   * Calculate total well cost with explicit dry/wet tree location basis.
-   *
-   * @param wellType well type string (OIL_PRODUCER, GAS_PRODUCER, WATER_INJECTOR, etc.)
-   * @param rigType rig type string (SEMI_SUBMERSIBLE, DRILLSHIP, PLATFORM_RIG, etc.)
-   * @param completionType completion type string
-   * @param measuredDepth measured depth in meters
-   * @param waterDepth water depth in meters
-   * @param drillingDays planned drilling days
-   * @param completionDays planned completion days
-   * @param rigDayRateOverride rig day rate override in USD/day (0 to use default)
-   * @param hasDHSV whether well has downhole safety valve
-   * @param numberOfCasingStrings number of casing strings
-   * @param locationType well location and tree installation basis
-   */
-  public void calculateWellCost(String wellType, String rigType, String completionType, double measuredDepth,
-      double waterDepth, double drillingDays, double completionDays, double rigDayRateOverride, boolean hasDHSV,
-      int numberOfCasingStrings, WellLocationType locationType) {
+    /**
+     * Casing material cost.
+     */
+    private double casingMaterialCost = 0.0;
 
-    WellLocationType effectiveLocation = locationType == null ? WellLocationType.SUBSEA_WET_TREE : locationType;
-    this.wellLocationType = effectiveLocation;
+    /**
+     * Cement and cementing services cost.
+     */
+    private double cementCost = 0.0;
 
-    double effectiveRigRate = rigDayRateOverride > 0 ? rigDayRateOverride : rigDayRate;
+    /**
+     * Drilling mud / fluids cost.
+     */
+    private double mudCost = 0.0;
 
-    // Adjust rig rate by type
-    effectiveRigRate *= getRigTypeFactor(rigType);
-    effectiveRigRate *= getLocationRigFactor(effectiveLocation);
+    /**
+     * Drill bits and downhole tools cost.
+     */
+    private double bitsCost = 0.0;
 
-    // ---- Drilling Cost ----
-    // Rig time + spread cost during drilling
-    drillingCost = effectiveRigRate * drillingDays;
+    /**
+     * Completion equipment cost (tubing, packers, screens).
+     */
+    private double completionCost = 0.0;
 
-    // ---- Casing Material ----
-    // Estimate casing weight from depth and number of strings
-    double estimatedCasingTonnes = estimateCasingWeight(measuredDepth, numberOfCasingStrings);
-    casingMaterialCost = estimatedCasingTonnes * casingCostPerTonne;
+    /**
+     * Wellhead and Xmas tree cost.
+     */
+    private double wellheadCost = 0.0;
 
-    // ---- Cement ----
-    double estimatedCementVolume = estimateCementVolume(measuredDepth, numberOfCasingStrings);
-    cementCost = estimatedCementVolume * cementCostPerM3;
+    /**
+     * Safety valves (DHSV, SCSSV) cost.
+     */
+    private double safetyValveCost = 0.0;
 
-    // ---- Mud / Drilling Fluids ----
-    double estimatedMudVolume = estimateMudVolume(measuredDepth);
-    mudCost = estimatedMudVolume * mudCostPerM3;
+    /**
+     * Logging, surveys and evaluation cost.
+     */
+    private double loggingCost = 0.0;
 
-    // ---- Bits and Tools ----
-    // Typically 3-5% of drilling cost
-    bitsCost = drillingCost * 0.04;
+    /**
+     * Well testing cost.
+     */
+    private double wellTestCost = 0.0;
 
-    // ---- Completion Cost ----
-    boolean isProducer = "OIL_PRODUCER".equals(wellType) || "GAS_PRODUCER".equals(wellType);
-    double completionBase = isProducer ? completionBaseCostProducer : completionBaseCostInjector;
+    /**
+     * Contingency allowance.
+     */
+    private double contingencyCost = 0.0;
 
-    // Adjust for completion complexity
-    completionBase *= getCompletionTypeFactor(completionType);
-    completionBase *= getLocationCompletionFactor(effectiveLocation);
+    /**
+     * Total well cost.
+     */
+    private double totalCost = 0.0;
 
-    // Rig time during completion
-    completionCost = completionBase + effectiveRigRate * completionDays;
+    // ============ Settings ============
+    /**
+     * Contingency percentage (default 15%).
+     */
+    private double contingencyPct = 0.15;
 
-    // ---- Wellhead and Tree ----
-    wellheadCost = wellheadBaseCost * getTreeLocationFactor(effectiveLocation);
-    // Wet subsea trees carry water-depth installation and connector premiums.
-    if (effectiveLocation == WellLocationType.SUBSEA_WET_TREE && waterDepth > 500) {
-      wellheadCost *= 1.15;
-    }
-    if (effectiveLocation == WellLocationType.SUBSEA_WET_TREE && waterDepth > 1500) {
-      wellheadCost *= 1.20;
-    }
+    /**
+     * Regional cost factor.
+     */
+    private double regionFactor = 1.0;
 
-    // ---- Safety Valves ----
-    safetyValveCost = hasDHSV ? dhsvCost * getLocationSafetyValveFactor(effectiveLocation) : 0.0;
+    // ============ Rate Assumptions ============
+    /**
+     * Rig day rate in USD.
+     */
+    private double rigDayRate = 400000.0;
 
-    // ---- Logging and Testing ----
-    double loggingDays = isProducer ? 5.0 : 3.0;
-    loggingCost = loggingDayRate * loggingDays;
+    /**
+     * Casing cost per tonne USD.
+     */
+    private double casingCostPerTonne = 3000.0;
 
-    double wellTestDays = isProducer ? 3.0 : 1.0;
-    wellTestCost = wellTestDayRate * wellTestDays;
+    /**
+     * Cement cost per m3 USD.
+     */
+    private double cementCostPerM3 = 2000.0;
 
-    // ---- Contingency ----
-    double subtotal = drillingCost + casingMaterialCost + cementCost + mudCost + bitsCost + completionCost
-        + wellheadCost + safetyValveCost + loggingCost + wellTestCost;
-    contingencyCost = subtotal * contingencyPct;
+    /**
+     * Mud cost per m3 USD.
+     */
+    private double mudCostPerM3 = 1500.0;
 
-    // ---- Total ----
-    totalCost = subtotal + contingencyCost;
-  }
+    /**
+     * Completion equipment base cost USD (producer).
+     */
+    private double completionBaseCostProducer = 5500000.0;
 
-  /**
-   * Get rig type cost factor.
-   *
-   * @param rigType rig type string
-   * @return cost factor multiplier
-   */
-  private double getRigTypeFactor(String rigType) {
-    if ("DRILLSHIP".equals(rigType)) {
-      return 1.20;
-    } else if ("SEMI_SUBMERSIBLE".equals(rigType)) {
-    } else if ("JACK_UP".equals(rigType)) {
-      return 0.70;
-    } else if ("PLATFORM_RIG".equals(rigType)) {
-      return 0.60;
-    }
-    return 1.0;
-  }
+    /**
+     * Completion equipment base cost USD (injector).
+     */
+    private double completionBaseCostInjector = 4000000.0;
 
-  /**
-   * Get completion type cost factor.
-   *
-   * @param completionType completion type string
-   * @return cost factor multiplier
-   */
-  private double getCompletionTypeFactor(String completionType) {
-    if ("OPEN_HOLE".equals(completionType)) {
-      return 0.70;
-    } else if ("CASED_PERFORATED".equals(completionType)) {
-    } else if ("GRAVEL_PACK".equals(completionType)) {
-      return 1.30;
-    } else if ("ICD".equals(completionType)) {
-      return 1.25;
-    } else if ("AICD".equals(completionType)) {
-      return 1.45;
-    } else if ("MULTI_ZONE".equals(completionType)) {
-      return 1.80;
-    }
-    return 1.0;
-  }
+    /**
+     * Wellhead and tree base cost USD.
+     */
+    private double wellheadBaseCost = 2500000.0;
 
-  /**
-   * Get rig logistics factor for well location.
-   *
-   * @param locationType well location type
-   * @return cost factor multiplier
-   */
-  private double getLocationRigFactor(WellLocationType locationType) {
-    if (locationType == WellLocationType.PLATFORM_DRY_TREE) {
-      return 0.85;
-    }
-    return 1.0;
-  }
+    /**
+     * Logging base cost per day USD.
+     */
+    private double loggingDayRate = 150000.0;
 
-  /**
-   * Get completion equipment factor for well location.
-   *
-   * @param locationType well location type
-   * @return cost factor multiplier
-   */
-  private double getLocationCompletionFactor(WellLocationType locationType) {
-    if (locationType == WellLocationType.PLATFORM_DRY_TREE) {
-      return 0.90;
-    }
-    return 1.0;
-  }
+    /**
+     * DHSV cost USD.
+     */
+    private double dhsvCost = 350000.0;
 
-  /**
-   * Get tree and wellhead procurement factor for dry versus wet tree basis.
-   *
-   * @param locationType well location type
-   * @return cost factor multiplier
-   */
-  private double getTreeLocationFactor(WellLocationType locationType) {
-    if (locationType == WellLocationType.PLATFORM_DRY_TREE) {
-      return 0.55;
-    }
-    return 1.0;
-  }
+    /**
+     * Well test cost per day USD.
+     */
+    private double wellTestDayRate = 250000.0;
 
-  /**
-   * Get safety valve factor for dry versus wet tree basis.
-   *
-   * @param locationType well location type
-   * @return cost factor multiplier
-   */
-  private double getLocationSafetyValveFactor(WellLocationType locationType) {
-    if (locationType == WellLocationType.PLATFORM_DRY_TREE) {
-      return 0.80;
-    }
-    return 1.0;
-  }
-
-  /**
-   * Estimate casing weight from well depth and string count.
-   *
-   * @param measuredDepth measured depth in meters
-   * @param numberOfStrings number of casing strings
-   * @return estimated weight in tonnes
-   */
-  private double estimateCasingWeight(double measuredDepth, int numberOfStrings) {
-    // Average 100-150 kg/m for a typical multi-string casing program
-    double averageLinearWeight = 80.0 + 20.0 * numberOfStrings; // kg/m
-    return averageLinearWeight * measuredDepth / 1000.0;
-  }
-
-  /**
-   * Estimate cement volume from depth and string count.
-   *
-   * @param measuredDepth measured depth in meters
-   * @param numberOfStrings number of casing strings
-   * @return cement volume in m3
-   */
-  private double estimateCementVolume(double measuredDepth, int numberOfStrings) {
-    // Roughly 0.05 m3 per meter per string (annular volume)
-    return 0.05 * measuredDepth * numberOfStrings / 2.0;
-  }
-
-  /**
-   * Estimate mud volume from depth.
-   *
-   * @param measuredDepth measured depth in meters
-   * @return mud volume in m3
-   */
-  private double estimateMudVolume(double measuredDepth) {
-    // Active volume + losses, typically 100-300 m3
-    return 100.0 + 0.05 * measuredDepth;
-  }
-
-  /**
-   * Get cost breakdown as a nested Map for reporting.
-   *
-   * @return map of cost categories and values
-   */
-  public Map<String, Object> getCostBreakdown() {
-    Map<String, Object> breakdown = new LinkedHashMap<String, Object>();
-
-    Map<String, Object> drilling = new LinkedHashMap<String, Object>();
-    drilling.put("rigCost", drillingCost);
-    drilling.put("casingMaterial", casingMaterialCost);
-    drilling.put("cement", cementCost);
-    drilling.put("mud", mudCost);
-    drilling.put("bitsAndTools", bitsCost);
-    drilling.put("subtotal", drillingCost + casingMaterialCost + cementCost + mudCost + bitsCost);
-    breakdown.put("drilling", drilling);
-
-    Map<String, Object> completion = new LinkedHashMap<String, Object>();
-    completion.put("completionEquipment", completionCost);
-    completion.put("wellhead", wellheadCost);
-    completion.put("safetyValves", safetyValveCost);
-    completion.put("subtotal", completionCost + wellheadCost + safetyValveCost);
-    breakdown.put("completion", completion);
-
-    Map<String, Object> evaluation = new LinkedHashMap<String, Object>();
-    evaluation.put("logging", loggingCost);
-    evaluation.put("wellTest", wellTestCost);
-    evaluation.put("subtotal", loggingCost + wellTestCost);
-    breakdown.put("evaluation", evaluation);
-
-    breakdown.put("contingencyPct", contingencyPct * 100.0);
-    breakdown.put("contingency", contingencyCost);
-    breakdown.put("totalCost", totalCost);
-    breakdown.put("region", region.name());
-    breakdown.put("regionFactor", regionFactor);
-    breakdown.put("wellLocationType", wellLocationType.name());
-
-    return breakdown;
-  }
-
-  /**
-   * Generate bill of materials for a well.
-   *
-   * @param well the SubseaWell to generate BOM for
-   * @return list of BOM items as maps
-   */
-  public List<Map<String, Object>> generateBillOfMaterials(SubseaWell well) {
-    List<Map<String, Object>> bom = new ArrayList<Map<String, Object>>();
-
-    // Conductor casing
-    if (well.getConductorDepth() > 0) {
-      bom.add(createBOMItem("Conductor Casing", String.format("%.0f\" conductor", well.getConductorOD()),
-          "Casing - Conductor", well.getConductorDepth(), "m"));
+    /**
+     * Default constructor.
+     */
+    public WellCostEstimator() {
+        applyRegionFactor();
     }
 
-    // Surface casing
-    if (well.getSurfaceCasingDepth() > 0) {
-      bom.add(createBOMItem("Surface Casing", String.format("%.3f\" surface casing", well.getSurfaceCasingOD()),
-          "Casing - Surface", well.getSurfaceCasingDepth(), "m"));
+    /**
+     * Constructor with region.
+     *
+     * @param region cost estimation region
+     */
+    public WellCostEstimator(SubseaCostEstimator.Region region) {
+        this.region = region;
+        applyRegionFactor();
     }
 
-    // Intermediate casing
-    if (well.getIntermediateCasingDepth() > 0) {
-      bom.add(createBOMItem("Intermediate Casing",
-          String.format("%.3f\" intermediate casing", well.getIntermediateCasingOD()), "Casing - Intermediate",
-          well.getIntermediateCasingDepth(), "m"));
+    /**
+     * Apply regional cost adjustment factor.
+     *
+     * <p>
+     * Regional factors reflect differences in rig markets, labor costs, logistics, and regulatory requirements.
+     * </p>
+     */
+    private void applyRegionFactor() {
+        switch(region) {
+            case NORWAY:
+                regionFactor = 1.35;
+                break;
+            case UK:
+                regionFactor = 1.20;
+                break;
+            case GOM:
+                regionFactor = 1.0;
+                break;
+            case BRAZIL:
+                regionFactor = 0.90;
+                break;
+            case WEST_AFRICA:
+                regionFactor = 1.10;
+                break;
+            default:
+                regionFactor = 1.0;
+                break;
+        }
+        // Adjust base rates by region
+        rigDayRate *= regionFactor;
+        casingCostPerTonne *= regionFactor;
+        cementCostPerM3 *= regionFactor;
+        mudCostPerM3 *= regionFactor;
+        completionBaseCostProducer *= regionFactor;
+        completionBaseCostInjector *= regionFactor;
+        wellheadBaseCost *= regionFactor;
+        loggingDayRate *= regionFactor;
+        dhsvCost *= regionFactor;
+        wellTestDayRate *= regionFactor;
     }
 
-    // Production casing
-    if (well.getProductionCasingDepth() > 0) {
-      bom.add(
-          createBOMItem("Production Casing", String.format("%.3f\" production casing", well.getProductionCasingOD()),
-              "Casing - Production", well.getProductionCasingDepth(), "m"));
+    public void calculateWellCost(String wellType, String rigType, String completionType, double measuredDepth, double waterDepth, double drillingDays, double completionDays, double rigDayRateOverride, boolean hasDHSV, int numberOfCasingStrings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Tubing
-    bom.add(
-        createBOMItem("Production Tubing", String.format("%.1f\" %s tubing", well.getTubingOD(), well.getTubingGrade()),
-            "Tubing", well.getProductionCasingDepth(), "m"));
-
-    // Wellhead
-    bom.add(createBOMItem("Subsea Wellhead", "18-3/4\" wellhead assembly", "Wellhead", 1, "ea"));
-
-    // DHSV
-    if (well.hasDHSV()) {
-      bom.add(createBOMItem("DHSV", "Downhole Safety Valve", "Safety Equipment", 1, "ea"));
+    public void calculateWellCost(String wellType, String rigType, String completionType, double measuredDepth, double waterDepth, double drillingDays, double completionDays, double rigDayRateOverride, boolean hasDHSV, int numberOfCasingStrings, WellLocationType locationType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Cement
-    bom.add(createBOMItem("Cement", "Class G cement + additives", "Consumables", totalCementVolumeFrom(well), "m3"));
-
-    return bom;
-  }
-
-  /**
-   * Create a BOM item.
-   *
-   * @param name item name
-   * @param description item description
-   * @param category item category
-   * @param quantity quantity
-   * @param unit unit of measure
-   * @return map representing the BOM item
-   */
-  private Map<String, Object> createBOMItem(String name, String description, String category, double quantity,
-      String unit) {
-    Map<String, Object> item = new LinkedHashMap<String, Object>();
-    item.put("name", name);
-    item.put("description", description);
-    item.put("category", category);
-    item.put("quantity", quantity);
-    item.put("unit", unit);
-    return item;
-  }
-
-  /**
-   * Estimate total cement volume from well properties.
-   *
-   * @param well the subsea well
-   * @return estimated cement volume in m3
-   */
-  private double totalCementVolumeFrom(SubseaWell well) {
-    double depth = well.getProductionCasingDepth();
-    if (depth <= 0) {
-      depth = 3500.0;
+    /**
+     * Get rig type cost factor.
+     *
+     * @param rigType rig type string
+     * @return cost factor multiplier
+     */
+    private double getRigTypeFactor(String rigType) {
+        if ("DRILLSHIP".equals(rigType)) {
+            return 1.20;
+        } else if ("SEMI_SUBMERSIBLE".equals(rigType)) {
+        } else if ("JACK_UP".equals(rigType)) {
+            return 0.70;
+        } else if ("PLATFORM_RIG".equals(rigType)) {
+            return 0.60;
+        }
+        return 1.0;
     }
-    int strings = well.getNumberOfCasingStrings();
-    return estimateCementVolume(depth, strings);
-  }
 
-  /**
-   * Convert results to JSON string.
-   *
-   * @return JSON representation of cost estimate
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create()
-        .toJson(getCostBreakdown());
-  }
+    /**
+     * Get completion type cost factor.
+     *
+     * @param completionType completion type string
+     * @return cost factor multiplier
+     */
+    private double getCompletionTypeFactor(String completionType) {
+        if ("OPEN_HOLE".equals(completionType)) {
+            return 0.70;
+        } else if ("CASED_PERFORATED".equals(completionType)) {
+        } else if ("GRAVEL_PACK".equals(completionType)) {
+            return 1.30;
+        } else if ("ICD".equals(completionType)) {
+            return 1.25;
+        } else if ("AICD".equals(completionType)) {
+            return 1.45;
+        } else if ("MULTI_ZONE".equals(completionType)) {
+            return 1.80;
+        }
+        return 1.0;
+    }
 
-  // ============ Getters ============
+    /**
+     * Get rig logistics factor for well location.
+     *
+     * @param locationType well location type
+     * @return cost factor multiplier
+     */
+    private double getLocationRigFactor(WellLocationType locationType) {
+        if (locationType == WellLocationType.PLATFORM_DRY_TREE) {
+            return 0.85;
+        }
+        return 1.0;
+    }
 
-  /**
-   * Get total cost.
-   *
-   * @return total well cost in USD
-   */
-  public double getTotalCost() {
-    return totalCost;
-  }
+    /**
+     * Get completion equipment factor for well location.
+     *
+     * @param locationType well location type
+     * @return cost factor multiplier
+     */
+    private double getLocationCompletionFactor(WellLocationType locationType) {
+        if (locationType == WellLocationType.PLATFORM_DRY_TREE) {
+            return 0.90;
+        }
+        return 1.0;
+    }
 
-  /**
-   * Get drilling cost.
-   *
-   * @return drilling cost in USD
-   */
-  public double getDrillingCost() {
-    return drillingCost;
-  }
+    /**
+     * Get tree and wellhead procurement factor for dry versus wet tree basis.
+     *
+     * @param locationType well location type
+     * @return cost factor multiplier
+     */
+    private double getTreeLocationFactor(WellLocationType locationType) {
+        if (locationType == WellLocationType.PLATFORM_DRY_TREE) {
+            return 0.55;
+        }
+        return 1.0;
+    }
 
-  /**
-   * Get completion cost.
-   *
-   * @return completion cost in USD
-   */
-  public double getCompletionCost() {
-    return completionCost;
-  }
+    /**
+     * Get safety valve factor for dry versus wet tree basis.
+     *
+     * @param locationType well location type
+     * @return cost factor multiplier
+     */
+    private double getLocationSafetyValveFactor(WellLocationType locationType) {
+        if (locationType == WellLocationType.PLATFORM_DRY_TREE) {
+            return 0.80;
+        }
+        return 1.0;
+    }
 
-  /**
-   * Get wellhead cost.
-   *
-   * @return wellhead and tree cost in USD
-   */
-  public double getWellheadCost() {
-    return wellheadCost;
-  }
+    /**
+     * Estimate casing weight from well depth and string count.
+     *
+     * @param measuredDepth measured depth in meters
+     * @param numberOfStrings number of casing strings
+     * @return estimated weight in tonnes
+     */
+    private double estimateCasingWeight(double measuredDepth, int numberOfStrings) {
+        // Average 100-150 kg/m for a typical multi-string casing program
+        // kg/m
+        double averageLinearWeight = 80.0 + 20.0 * numberOfStrings;
+        return averageLinearWeight * measuredDepth / 1000.0;
+    }
 
-  /**
-   * Get logging cost.
-   *
-   * @return logging and evaluation cost in USD
-   */
-  public double getLoggingCost() {
-    return loggingCost;
-  }
+    /**
+     * Estimate cement volume from depth and string count.
+     *
+     * @param measuredDepth measured depth in meters
+     * @param numberOfStrings number of casing strings
+     * @return cement volume in m3
+     */
+    private double estimateCementVolume(double measuredDepth, int numberOfStrings) {
+        // Roughly 0.05 m3 per meter per string (annular volume)
+        return 0.05 * measuredDepth * numberOfStrings / 2.0;
+    }
 
-  /**
-   * Get casing material cost.
-   *
-   * @return casing material cost in USD
-   */
-  public double getCasingMaterialCost() {
-    return casingMaterialCost;
-  }
+    /**
+     * Estimate mud volume from depth.
+     *
+     * @param measuredDepth measured depth in meters
+     * @return mud volume in m3
+     */
+    private double estimateMudVolume(double measuredDepth) {
+        // Active volume + losses, typically 100-300 m3
+        return 100.0 + 0.05 * measuredDepth;
+    }
 
-  /**
-   * Get contingency cost.
-   *
-   * @return contingency allowance in USD
-   */
-  public double getContingencyCost() {
-    return contingencyCost;
-  }
+    public Map<String, Object> getCostBreakdown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get contingency percentage.
-   *
-   * @return contingency as a fraction (e.g., 0.15 for 15%)
-   */
-  public double getContingencyPct() {
-    return contingencyPct;
-  }
+    public List<Map<String, Object>> generateBillOfMaterials(SubseaWell well) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get region.
-   *
-   * @return the cost region
-   */
-  public SubseaCostEstimator.Region getRegion() {
-    return region;
-  }
+    /**
+     * Create a BOM item.
+     *
+     * @param name item name
+     * @param description item description
+     * @param category item category
+     * @param quantity quantity
+     * @param unit unit of measure
+     * @return map representing the BOM item
+     */
+    private Map<String, Object> createBOMItem(String name, String description, String category, double quantity, String unit) {
+        Map<String, Object> item = new LinkedHashMap<String, Object>();
+        item.put("name", name);
+        item.put("description", description);
+        item.put("category", category);
+        item.put("quantity", quantity);
+        item.put("unit", unit);
+        return item;
+    }
 
-  /**
-   * Get well location and tree installation basis.
-   *
-   * @return well location type
-   */
-  public WellLocationType getWellLocationType() {
-    return wellLocationType;
-  }
+    /**
+     * Estimate total cement volume from well properties.
+     *
+     * @param well the subsea well
+     * @return estimated cement volume in m3
+     */
+    private double totalCementVolumeFrom(SubseaWell well) {
+        double depth = well.getProductionCasingDepth();
+        if (depth <= 0) {
+            depth = 3500.0;
+        }
+        int strings = well.getNumberOfCasingStrings();
+        return estimateCementVolume(depth, strings);
+    }
 
-  /**
-   * Set well location and tree installation basis.
-   *
-   * @param wellLocationType well location type
-   */
-  public void setWellLocationType(WellLocationType wellLocationType) {
-    this.wellLocationType = wellLocationType == null ? WellLocationType.SUBSEA_WET_TREE : wellLocationType;
-  }
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set region.
-   *
-   * @param region the cost region
-   */
-  public void setRegion(SubseaCostEstimator.Region region) {
-    this.region = region;
-    applyRegionFactor();
-  }
+    // ============ Getters ============
+    public double getTotalCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set contingency percentage.
-   *
-   * @param contingencyPct contingency as a fraction (e.g., 0.15 for 15%)
-   */
-  public void setContingencyPct(double contingencyPct) {
-    this.contingencyPct = contingencyPct;
-  }
+    public double getDrillingCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set rig day rate.
-   *
-   * @param rigDayRate rig day rate in USD
-   */
-  public void setRigDayRate(double rigDayRate) {
-    this.rigDayRate = rigDayRate;
-  }
+    public double getCompletionCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get cement cost.
-   *
-   * @return cement cost in USD
-   */
-  public double getCementCost() {
-    return cementCost;
-  }
+    public double getWellheadCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get mud cost.
-   *
-   * @return drilling mud cost in USD
-   */
-  public double getMudCost() {
-    return mudCost;
-  }
+    public double getLoggingCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get bits and tools cost.
-   *
-   * @return bits cost in USD
-   */
-  public double getBitsCost() {
-    return bitsCost;
-  }
+    public double getCasingMaterialCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get safety valve cost.
-   *
-   * @return safety valve cost in USD
-   */
-  public double getSafetyValveCost() {
-    return safetyValveCost;
-  }
+    public double getContingencyCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get well test cost.
-   *
-   * @return well test cost in USD
-   */
-  public double getWellTestCost() {
-    return wellTestCost;
-  }
+    public double getContingencyPct() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get regional cost factor.
-   *
-   * @return regional factor multiplier
-   */
-  public double getRegionFactor() {
-    return regionFactor;
-  }
+    public SubseaCostEstimator.Region getRegion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public WellLocationType getWellLocationType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWellLocationType(WellLocationType wellLocationType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRegion(SubseaCostEstimator.Region region) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setContingencyPct(double contingencyPct) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRigDayRate(double rigDayRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCementCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMudCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBitsCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getSafetyValveCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWellTestCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRegionFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

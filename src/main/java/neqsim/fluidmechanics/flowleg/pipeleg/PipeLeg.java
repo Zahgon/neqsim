@@ -3,7 +3,6 @@
  *
  * Created on 8. desember 2000, 19:32
  */
-
 package neqsim.fluidmechanics.flowleg.pipeleg;
 
 import neqsim.fluidmechanics.flowleg.FlowLeg;
@@ -16,36 +15,21 @@ import neqsim.fluidmechanics.flownode.FlowNodeInterface;
  * @version $Id: $Id
  */
 public class PipeLeg extends FlowLeg {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  // FlowNodeInterface[] node;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for PipeLeg.
-   */
-  public PipeLeg() {
-  }
+    // FlowNodeInterface[] node;
+    /**
+     * Constructor for PipeLeg.
+     */
+    public PipeLeg() {
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void createFlowNodes(FlowNodeInterface initNode) {
-    heightChangePerNode = (this.endHeightCoordinate - this.startHeightCoordinate) / this.getNumberOfNodes();
-    longitudionalChangePerNode = (this.endLongitudionalCoordinate - this.startLongitudionalCoordinate)
-        / (this.getNumberOfNodes() * 1.0);
-    temperatureChangePerNode = (this.endOuterTemperature - this.startOuterTemperature)
-        / (this.getNumberOfNodes() * 1.0);
-
-    flowNode = new FlowNodeInterface[this.getNumberOfNodes()];
-    this.flowNode[0] = initNode.getNextNode();
-    this.equipmentGeometry.setNodeLength(longitudionalChangePerNode);
-    this.equipmentGeometry.init();
-    flowNode[0].setGeometryDefinitionInterface(this.equipmentGeometry);
-    // flowNode = new onePhasePipeFlowNode[this.getNumberOfNodes()];
-    // flowNode[0] = new onePhasePipeFlowNode(thermoSystem, this.equipmentGeometry,
-    // inletTotalNormalVolumetricFlowRate);
-    // flowNode[0] = new AnnularFlow(thermoSystem, this.equipmentGeometry,
-    // inletTotalNormalVolumetricFlowRate);
-    super.createFlowNodes();
-  }
+    @Override
+    public void createFlowNodes(FlowNodeInterface initNode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

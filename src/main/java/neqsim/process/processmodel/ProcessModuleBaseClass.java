@@ -3,7 +3,6 @@
  *
  * Created on 1. november 2006, 22:07
  */
-
 package neqsim.process.processmodel;
 
 import java.util.UUID;
@@ -22,291 +21,231 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public abstract class ProcessModuleBaseClass extends SimulationBaseClass implements ModuleInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  protected String preferedThermodynamicModel = "";
-  protected boolean isInitializedModule = false;
-  protected boolean isInitializedStreams = false;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  private boolean isCalcDesign = false;
-  private neqsim.process.processmodel.ProcessSystem operations = new neqsim.process.processmodel.ProcessSystem();
+    protected String preferedThermodynamicModel = "";
 
-  /**
-   * Constructor for ProcessModuleBaseClass.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public ProcessModuleBaseClass(String name) {
-    super(name);
-  }
+    protected boolean isInitializedModule = false;
 
-  /** {@inheritDoc} */
-  @Override
-  public String getPreferedThermodynamicModel() {
-    return preferedThermodynamicModel;
-  }
+    protected boolean isInitializedStreams = false;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setPreferedThermodynamicModel(String preferedThermodynamicModel) {
-    this.preferedThermodynamicModel = preferedThermodynamicModel;
-  }
+    private boolean isCalcDesign = false;
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    getOperations().displayResult();
-  }
+    private neqsim.process.processmodel.ProcessSystem operations = new neqsim.process.processmodel.ProcessSystem();
 
-  /** {@inheritDoc} */
-  @Override
-  public void setRegulatorOutSignal(double signal) {
-  }
+    /**
+     * Constructor for ProcessModuleBaseClass.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public ProcessModuleBaseClass(String name) {
+        super(name);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setController(ControllerDeviceInterface controller) {
-  }
+    @Override
+    public String getPreferedThermodynamicModel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public ControllerDeviceInterface getController() {
-    return null;
-  }
+    @Override
+    public void setPreferedThermodynamicModel(String preferedThermodynamicModel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public MechanicalDesign getMechanicalDesign() {
-    return null;
-  }
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * calcDesign.
-   */
-  public abstract void calcDesign();
+    @Override
+    public void setRegulatorOutSignal(double signal) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setDesign.
-   */
-  public abstract void setDesign();
+    @Override
+    public void setController(ControllerDeviceInterface controller) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String[][] reportResults() {
-    return null;
-  }
+    @Override
+    public ControllerDeviceInterface getController() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isCalcDesign() {
-    return isCalcDesign;
-  }
+    @Override
+    public MechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setIsCalcDesign(boolean isCalcDesign) {
-    this.isCalcDesign = isCalcDesign;
-  }
+    /**
+     * calcDesign.
+     */
+    public abstract void calcDesign();
 
-  /** {@inheritDoc} */
-  @Override
-  public neqsim.process.processmodel.ProcessSystem getOperations() {
-    return operations;
-  }
+    /**
+     * setDesign.
+     */
+    public abstract void setDesign();
 
-  /** {@inheritDoc} */
-  @Override
-  public void runTransient(double dt, UUID id) {
-    getOperations().runTransient(dt, id);
-  }
+    @Override
+    public String[][] reportResults() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // TODO: Check if all the equipment is solved correctly
-  /** {@inheritDoc} */
-  @Override
-  public boolean solved() {
-    return true;
-  }
+    @Override
+    public boolean isCalcDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getThermoSystem() {
-    return null;
-  }
+    @Override
+    public void setIsCalcDesign(boolean isCalcDesign) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getSpecification() {
-    return null;
-  }
+    @Override
+    public neqsim.process.processmodel.ProcessSystem getOperations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setSpecification.
-   *
-   * @param specificationName a {@link java.lang.String} object
-   * @param value a double
-   */
-  public void setSpecification(String specificationName, double value) {
-  }
+    @Override
+    public void runTransient(double dt, UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setSpecification(String specification) {
-  }
+    // TODO: Check if all the equipment is solved correctly
+    @Override
+    public boolean solved() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public Object getUnit(String name) {
-    return operations.getUnit("name");
-  }
+    @Override
+    public SystemInterface getThermoSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setProperty(String propertyName, double value) {
-    setSpecification(propertyName, value);
-  }
+    @Override
+    public String getSpecification() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setProperty.
-   *
-   * @param propertyName a {@link java.lang.String} object
-   * @param value a double
-   * @param unit a {@link java.lang.String} object
-   */
-  public void setProperty(String propertyName, double value, String unit) {
-  }
+    public void setSpecification(String specificationName, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getPressure() {
-    return 1.0;
-  }
+    @Override
+    public void setSpecification(String specification) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getPressure(String unit) {
-    return 1.0;
-  }
+    @Override
+    public Object getUnit(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setPressure(double pressure) {
-  }
+    @Override
+    public void setProperty(String propertyName, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getEntropyProduction(String unit) {
-    return getOperations().getEntropyProduction(unit);
-  }
+    public void setProperty(String propertyName, double value, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMassBalance(String unit) {
-    return 0.0;
-  }
+    @Override
+    public double getPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getExergyChange(String unit, double surroundingTemperature) {
-    return getOperations().getExergyChange(unit, surroundingTemperature);
-  }
+    @Override
+    public double getPressure(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Exergy destruction rate aggregated over all unit operations contained in this module.
-   *
-   * @param unit energy / power unit of the returned value
-   * @param surroundingTemperature dead-state temperature in K
-   * @return total exergy destruction in the requested unit
-   */
-  @Override
-  public double getExergyDestruction(String unit, double surroundingTemperature) {
-    return getOperations().getExergyDestruction(unit, surroundingTemperature);
-  }
+    @Override
+    public void setPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void runConditionAnalysis(ProcessEquipmentInterface refExchanger) {
-  }
+    @Override
+    public double getEntropyProduction(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getConditionAnalysisMessage() {
-    return null;
-  }
+    @Override
+    public double getMassBalance(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMassBalance() {
-    return getMassBalance("kg/sec");
-  }
+    @Override
+    public double getExergyChange(String unit, double surroundingTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String[][] getResultTable() {
-    return null;
-  }
+    @Override
+    public double getExergyDestruction(String unit, double surroundingTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String toJson() {
-    return null;
-  }
+    @Override
+    public void runConditionAnalysis(ProcessEquipmentInterface refExchanger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getReport_json() {
-    return new Report(this).generateJsonReport();
-  }
+    @Override
+    public String getConditionAnalysisMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run_step(UUID id) {
-  }
+    @Override
+    public double getMassBalance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getTemperature() {
-    return getFluid().getTemperature();
-  }
+    @Override
+    public String[][] getResultTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getTemperature(String unit) {
-    return getFluid().getTemperature(unit);
-  }
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setTemperature(double temperature) {
-    getFluid().setTemperature(temperature);
-  }
+    @Override
+    public String getReport_json() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Disables all capacity constraints on all equipment in this module.
-   *
-   * <p>
-   * Use this for what-if scenarios where you want to ignore capacity limits. Delegates to the internal
-   * {@link ProcessSystem#disableAllConstraints()}.
-   * </p>
-   *
-   * @return the total number of constraints that were disabled
-   */
-  public int disableAllConstraints() {
-    return getOperations().disableAllConstraints();
-  }
+    @Override
+    public void run_step(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Enables all capacity constraints on all equipment in this module.
-   *
-   * <p>
-   * Re-enables all constraints that were previously disabled. Delegates to the internal
-   * {@link ProcessSystem#enableAllConstraints()}.
-   * </p>
-   *
-   * @return the total number of constraints that were enabled
-   */
-  public int enableAllConstraints() {
-    return getOperations().enableAllConstraints();
-  }
+    @Override
+    public double getTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getTemperature(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int disableAllConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int enableAllConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

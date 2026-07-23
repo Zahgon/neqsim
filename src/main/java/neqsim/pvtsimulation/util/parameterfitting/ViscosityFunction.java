@@ -10,46 +10,35 @@ import neqsim.statistics.parameterfitting.nonlinearparameterfitting.LevenbergMar
  * @version $Id: $Id
  */
 public class ViscosityFunction extends LevenbergMarquardtFunction {
-  double molarMass = 0.0;
-  boolean includeWaxEmulsionViscosity = true;
 
-  /**
-   * Constructor for ViscosityFunction.
-   */
-  public ViscosityFunction() {
-    params = new double[1];
-  }
+    double molarMass = 0.0;
 
-  /**
-   * Constructor for ViscosityFunction.
-   *
-   * @param includeWax a boolean
-   */
-  public ViscosityFunction(boolean includeWax) {
-    params = new double[1];
-    includeWaxEmulsionViscosity = includeWax;
-  }
+    boolean includeWaxEmulsionViscosity = true;
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcValue(double[] dependentValues) {
-    thermoOps.TPflash();
-    system.initPhysicalProperties();
-    double waxFraction = 0.0;
-    if (system.hasPhaseType("wax") && includeWaxEmulsionViscosity) {
-      waxFraction = system.getWtFraction(system.getPhaseNumberOfPhase("wax"));
-      return system.getPhase(0).getPhysicalProperties().getViscosityOfWaxyOil(waxFraction, dependentValues[0]); // %wax
+    /**
+     * Constructor for ViscosityFunction.
+     */
+    public ViscosityFunction() {
+        params = new double[1];
     }
-    // system.display();
-    return system.getPhase(0).getPhysicalProperties().getViscosity(); // %wax
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setFittingParams(int i, double value) {
-    params[i] = value;
+    /**
+     * Constructor for ViscosityFunction.
+     *
+     * @param includeWax a boolean
+     */
+    public ViscosityFunction(boolean includeWax) {
+        params = new double[1];
+        includeWaxEmulsionViscosity = includeWax;
+    }
 
-    ((FrictionTheoryViscosityMethod) system.getPhase(0).getPhysicalProperties().getViscosityModel())
-        .setTBPviscosityCorrection(value);
-  }
+    @Override
+    public double calcValue(double[] dependentValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setFittingParams(int i, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -11,85 +11,74 @@ import neqsim.util.exception.InvalidInputException;
  * @version $Id: $Id
  */
 public abstract class SimulationBaseClass extends NamedBaseClass implements SimulationInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Unique identifier of which solve/run call was last called successfully.
-   */
-  protected UUID calcIdentifier;
-  protected boolean calculateSteadyState = true;
-  protected double time = 0;
-  private boolean runInSteps = false;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for SimulationBaseClass.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public SimulationBaseClass(String name) {
-    super(name);
-  }
+    /**
+     * Unique identifier of which solve/run call was last called successfully.
+     */
+    protected UUID calcIdentifier;
 
-  /** {@inheritDoc} */
-  @Override
-  public UUID getCalculationIdentifier() {
-    return calcIdentifier;
-  }
+    protected boolean calculateSteadyState = true;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setCalculationIdentifier(UUID value) {
-    if (this.calcIdentifier == null || this.calcIdentifier != value) {
-      this.calcIdentifier = value;
-    } else {
-      this.calcIdentifier = value;
+    protected double time = 0;
+
+    private boolean runInSteps = false;
+
+    /**
+     * Constructor for SimulationBaseClass.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public SimulationBaseClass(String name) {
+        super(name);
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean getCalculateSteadyState() {
-    return calculateSteadyState;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setCalculateSteadyState(boolean steady) {
-    this.calculateSteadyState = steady;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getTime() {
-    return this.time;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setTime(double value) {
-    this.time = value;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void increaseTime(double dt) {
-    if (dt < 0) {
-      throw new RuntimeException(new InvalidInputException(this, "increaseTime", "dt",
-          "Negative values are not allowed. Not possible to go backwards in time."));
+    @Override
+    public UUID getCalculationIdentifier() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.time = this.time + dt;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setRunInSteps(boolean setRunSteps) {
-    runInSteps = setRunSteps;
-  }
+    @Override
+    public void setCalculationIdentifier(UUID value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isRunInSteps() {
-    return runInSteps;
-  }
+    @Override
+    public boolean getCalculateSteadyState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setCalculateSteadyState(boolean steady) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setTime(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void increaseTime(double dt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setRunInSteps(boolean setRunSteps) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isRunInSteps() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

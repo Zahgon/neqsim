@@ -29,92 +29,41 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class StreamTransition extends TwoPortEquipment {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for StreamTransition.
-   *
-   * @param name name of unit operation
-   * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   * @param outletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public StreamTransition(String name, StreamInterface inletStream, StreamInterface outletStream) {
-    super(name);
-    this.inStream = inletStream;
-    this.outStream = outletStream;
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /** {@inheritDoc} */
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Performs the stream transition by transferring properties from the inlet stream to the outlet stream. Only
-   * components that exist in both systems will be transferred.
-   * </p>
-   *
-   * <p>
-   * <b>Note:</b> Currently operates on TP (temperature-pressure) basis only.
-   * </p>
-   *
-   * <p>
-   * TODO: Add support for PH (pressure-enthalpy) based transitions in the future.
-   * </p>
-   */
-  @Override
-  public void run(UUID id) {
-    SystemInterface outThermoSystem = null;
-    if (outStream != null) {
-      outThermoSystem = outStream.getFluid().clone();
-    } else {
-      outThermoSystem = inStream.getFluid().clone();
+    /**
+     * Constructor for StreamTransition.
+     *
+     * @param name name of unit operation
+     * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     * @param outletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public StreamTransition(String name, StreamInterface inletStream, StreamInterface outletStream) {
+        super(name);
+        this.inStream = inletStream;
+        this.outStream = outletStream;
     }
-    outThermoSystem.setEmptyFluid();
-    outThermoSystem.setTemperature(inStream.getTemperature());
-    outThermoSystem.setPressure(inStream.getPressure());
 
-    for (int i = 0; i < inStream.getFluid().getNumberOfComponents(); i++) {
-      if (outThermoSystem.getPhase(0).hasComponent(inStream.getFluid().getComponent(i).getName())) {
-        outThermoSystem.addComponent(inStream.getFluid().getComponent(i).getName(),
-            inStream.getFluid().getComponent(i).getNumberOfmoles());
-      }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    outStream.setThermoSystem(outThermoSystem);
-    outStream.run(id);
-    setCalculationIdentifier(id);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    outStream.getFluid().display();
-  }
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * main.
-   *
-   * @param args an array of {@link java.lang.String} objects
-   */
-  @ExcludeFromJacocoGeneratedReport
-  public static void main(String[] args) {
-    ProcessSystem offshoreProcessoperations = ProcessSystem.open("c:/temp/offshorePro.neqsim");
-    ProcessSystem TEGprocess = ProcessSystem.open("c:/temp//TEGprocessHX.neqsim");
-    StreamTransition trans = new StreamTransition("tmp",
-        (StreamInterface) offshoreProcessoperations.getUnit("rich gas"),
-        (StreamInterface) TEGprocess.getUnit("dry feed gas"));
-
-    UUID id = UUID.randomUUID();
-
-    offshoreProcessoperations.run(id);
-    trans.run(id);
-    offshoreProcessoperations.getUnit("rich gas").displayResult();
-    // ((StreamInterface) TEGprocess.getUnit("dry feed gas")).displayResult();
-    trans.displayResult();
-    TEGprocess.run(id);
-    TEGprocess.getUnit("dry feed gas").displayResult();
-
-    // ((StreamInterface) TEGprocess.getUnit("dry feed gas")).displayResult();
-  }
+    @ExcludeFromJacocoGeneratedReport
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

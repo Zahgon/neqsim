@@ -26,424 +26,263 @@ import neqsim.process.mechanicaldesign.absorber.AbsorberMechanicalDesign;
  * @version 1.0
  */
 public class AbsorberCostEstimate extends UnitCostEstimateBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
 
-  /** Absorber type. */
-  private String absorberType = "packed";
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001L;
 
-  /** Packing type (for packed columns). */
-  private String packingType = "structured";
+    /**
+     * Absorber type.
+     */
+    private String absorberType = "packed";
 
-  /** Tray type (for trayed columns). */
-  private String trayType = "sieve";
+    /**
+     * Packing type (for packed columns).
+     */
+    private String packingType = "structured";
 
-  /** Column diameter in meters. */
-  private double columnDiameter = 1.5;
+    /**
+     * Tray type (for trayed columns).
+     */
+    private String trayType = "sieve";
 
-  /** Column height in meters. */
-  private double columnHeight = 15.0;
+    /**
+     * Column diameter in meters.
+     */
+    private double columnDiameter = 1.5;
 
-  /** Number of theoretical stages. */
-  private int numberOfStages = 10;
+    /**
+     * Column height in meters.
+     */
+    private double columnHeight = 15.0;
 
-  /** Packing height in meters. */
-  private double packingHeight = 8.0;
+    /**
+     * Number of theoretical stages.
+     */
+    private int numberOfStages = 10;
 
-  /** Design pressure in barg. */
-  private double designPressure = 50.0;
+    /**
+     * Packing height in meters.
+     */
+    private double packingHeight = 8.0;
 
-  /** Include liquid distributor. */
-  private boolean includeLiquidDistributor = true;
+    /**
+     * Design pressure in barg.
+     */
+    private double designPressure = 50.0;
 
-  /** Include mist eliminator. */
-  private boolean includeMistEliminator = true;
+    /**
+     * Include liquid distributor.
+     */
+    private boolean includeLiquidDistributor = true;
 
-  /** Include reboiler. */
-  private boolean includeReboiler = false;
+    /**
+     * Include mist eliminator.
+     */
+    private boolean includeMistEliminator = true;
 
-  /** Include reflux system. */
-  private boolean includeRefluxSystem = false;
+    /**
+     * Include reboiler.
+     */
+    private boolean includeReboiler = false;
 
-  /** Reboiler duty in kW. */
-  private double reboilerDuty = 500.0;
+    /**
+     * Include reflux system.
+     */
+    private boolean includeRefluxSystem = false;
 
-  /**
-   * Constructor for AbsorberCostEstimate.
-   *
-   * @param mechanicalEquipment the absorber mechanical design
-   */
-  public AbsorberCostEstimate(AbsorberMechanicalDesign mechanicalEquipment) {
-    super(mechanicalEquipment);
-    setEquipmentType("absorber");
-  }
+    /**
+     * Reboiler duty in kW.
+     */
+    private double reboilerDuty = 500.0;
 
-  /**
-   * Set absorber type.
-   *
-   * @param type absorber type ("packed", "trayed", "spray")
-   */
-  public void setAbsorberType(String type) {
-    this.absorberType = type;
-  }
-
-  /**
-   * Get absorber type.
-   *
-   * @return absorber type
-   */
-  public String getAbsorberType() {
-    return absorberType;
-  }
-
-  /**
-   * Set packing type.
-   *
-   * @param type packing type ("structured", "random", "grid")
-   */
-  public void setPackingType(String type) {
-    this.packingType = type;
-  }
-
-  /**
-   * Set tray type.
-   *
-   * @param type tray type ("sieve", "valve", "bubble-cap")
-   */
-  public void setTrayType(String type) {
-    this.trayType = type;
-  }
-
-  /**
-   * Set column diameter.
-   *
-   * @param diameter column diameter in meters
-   */
-  public void setColumnDiameter(double diameter) {
-    this.columnDiameter = diameter;
-  }
-
-  /**
-   * Get column diameter.
-   *
-   * @return column diameter in meters
-   */
-  public double getColumnDiameter() {
-    return columnDiameter;
-  }
-
-  /**
-   * Set column height.
-   *
-   * @param height column height in meters
-   */
-  public void setColumnHeight(double height) {
-    this.columnHeight = height;
-  }
-
-  /**
-   * Set number of stages.
-   *
-   * @param stages number of theoretical stages
-   */
-  public void setNumberOfStages(int stages) {
-    this.numberOfStages = stages;
-  }
-
-  /**
-   * Set packing height.
-   *
-   * @param height packing height in meters
-   */
-  public void setPackingHeight(double height) {
-    this.packingHeight = height;
-  }
-
-  /**
-   * Set design pressure.
-   *
-   * @param pressure design pressure in barg
-   */
-  public void setDesignPressure(double pressure) {
-    this.designPressure = pressure;
-  }
-
-  /**
-   * Set whether to include liquid distributor.
-   *
-   * @param include true to include
-   */
-  public void setIncludeLiquidDistributor(boolean include) {
-    this.includeLiquidDistributor = include;
-  }
-
-  /**
-   * Set whether to include mist eliminator.
-   *
-   * @param include true to include
-   */
-  public void setIncludeMistEliminator(boolean include) {
-    this.includeMistEliminator = include;
-  }
-
-  /**
-   * Set whether to include reboiler.
-   *
-   * @param include true to include
-   */
-  public void setIncludeReboiler(boolean include) {
-    this.includeReboiler = include;
-  }
-
-  /**
-   * Set whether to include reflux system.
-   *
-   * @param include true to include
-   */
-  public void setIncludeRefluxSystem(boolean include) {
-    this.includeRefluxSystem = include;
-  }
-
-  /**
-   * Set reboiler duty.
-   *
-   * @param duty reboiler duty in kW
-   */
-  public void setReboilerDuty(double duty) {
-    this.reboilerDuty = duty;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  protected double calcPurchasedEquipmentCost() {
-    // Calculate shell cost
-    double shellCost = calcColumnShellCost();
-
-    // Calculate internals cost
-    double internalsCost;
-    if ("trayed".equalsIgnoreCase(absorberType)) {
-      internalsCost = calcTraysCost();
-    } else if ("spray".equalsIgnoreCase(absorberType)) {
-      internalsCost = calcSpraySystemCost();
-    } else {
-      // Default packed
-      internalsCost = calcPackingCost();
+    /**
+     * Constructor for AbsorberCostEstimate.
+     *
+     * @param mechanicalEquipment the absorber mechanical design
+     */
+    public AbsorberCostEstimate(AbsorberMechanicalDesign mechanicalEquipment) {
+        super(mechanicalEquipment);
+        setEquipmentType("absorber");
     }
 
-    // Apply material factor
-    double totalCost = (shellCost + internalsCost) * getMaterialFactor();
-
-    // Add liquid distributor
-    if (includeLiquidDistributor) {
-      totalCost += calcLiquidDistributorCost();
+    public void setAbsorberType(String type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Add mist eliminator
-    if (includeMistEliminator) {
-      totalCost += calcMistEliminatorCost();
+    public String getAbsorberType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Add reboiler
-    if (includeReboiler) {
-      totalCost += calcReboilerCost();
+    public void setPackingType(String type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Add reflux system
-    if (includeRefluxSystem) {
-      totalCost += calcRefluxSystemCost();
+    public void setTrayType(String type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return totalCost;
-  }
-
-  /**
-   * Calculate column shell cost.
-   *
-   * @return shell cost in USD
-   */
-  private double calcColumnShellCost() {
-    // Vessel internal volume (m3) is the correct Turton capacity basis for the
-    // vertical-vessel correlation (feeding shell weight over-estimates large columns).
-    double volume = Math.PI / 4.0 * columnDiameter * columnDiameter * columnHeight;
-
-    return getCostCalculator().calcVerticalVesselCostByVolume(volume);
-  }
-
-  /**
-   * Calculate packing cost.
-   *
-   * @return packing cost in USD
-   */
-  private double calcPackingCost() {
-    double packingVolume = Math.PI / 4.0 * columnDiameter * columnDiameter * packingHeight;
-    return getCostCalculator().calcPackingCost(packingVolume, packingType);
-  }
-
-  /**
-   * Calculate trays cost.
-   *
-   * @return trays cost in USD
-   */
-  private double calcTraysCost() {
-    if ("valve".equalsIgnoreCase(trayType)) {
-      return getCostCalculator().calcValveTraysCost(columnDiameter, numberOfStages);
-    } else if ("bubble-cap".equalsIgnoreCase(trayType)) {
-      return getCostCalculator().calcBubbleCapTraysCost(columnDiameter, numberOfStages);
-    } else {
-      return getCostCalculator().calcSieveTraysCost(columnDiameter, numberOfStages);
-    }
-  }
-
-  /**
-   * Calculate spray system cost.
-   *
-   * @return spray system cost in USD
-   */
-  private double calcSpraySystemCost() {
-    // Spray nozzles and support structure
-    double area = Math.PI / 4.0 * columnDiameter * columnDiameter;
-    double baseCost = 5000.0 + 2000.0 * area;
-    return baseCost * (getCostCalculator().getCurrentCepci() / 607.5);
-  }
-
-  /**
-   * Calculate liquid distributor cost.
-   *
-   * @return liquid distributor cost in USD
-   */
-  private double calcLiquidDistributorCost() {
-    double area = Math.PI / 4.0 * columnDiameter * columnDiameter;
-    // Pipe-type distributor: ~$3000/m2
-    double baseCost = 3000.0 * area;
-    return baseCost * getMaterialFactor() * (getCostCalculator().getCurrentCepci() / 607.5);
-  }
-
-  /**
-   * Calculate mist eliminator cost.
-   *
-   * @return mist eliminator cost in USD
-   */
-  private double calcMistEliminatorCost() {
-    double area = Math.PI / 4.0 * columnDiameter * columnDiameter;
-    // Wire mesh demister: ~$1500/m2
-    double baseCost = 1500.0 * area;
-    return baseCost * getMaterialFactor() * (getCostCalculator().getCurrentCepci() / 607.5);
-  }
-
-  /**
-   * Calculate reboiler cost.
-   *
-   * @return reboiler cost in USD
-   */
-  private double calcReboilerCost() {
-    // Estimate reboiler area from duty
-    // Assume U = 800 W/m2K, LMTD = 30K
-    double area = reboilerDuty * 1000 / (800.0 * 30.0);
-    return getCostCalculator().calcShellTubeHeatExchangerCost(area) * getMaterialFactor();
-  }
-
-  /**
-   * Calculate reflux system cost (drum, pump, piping).
-   *
-   * @return reflux system cost in USD
-   */
-  private double calcRefluxSystemCost() {
-    // Reflux drum: ~10% of column volume
-    double drumVolume = 0.1 * Math.PI / 4.0 * columnDiameter * columnDiameter * columnHeight;
-    double drumWeight = drumVolume * 100; // Rough estimate kg
-
-    double drumCost = getCostCalculator().calcHorizontalVesselCost(drumWeight);
-
-    // Reflux pump: assume 10 kW
-    double pumpCost = getCostCalculator().calcCentrifugalPumpCost(10.0);
-
-    return (drumCost + pumpCost) * getMaterialFactor();
-  }
-
-  /**
-   * Calculate annual operating cost.
-   *
-   * @param operatingHoursPerYear operating hours per year
-   * @param steamCostPerTonne steam cost in $/tonne
-   * @param electricityCostPerKWh electricity cost in $/kWh
-   * @return annual operating cost in USD
-   */
-  public double calcAnnualOperatingCost(int operatingHoursPerYear, double steamCostPerTonne,
-      double electricityCostPerKWh) {
-    double operatingCost = 0.0;
-
-    // Reboiler steam consumption
-    if (includeReboiler) {
-      // Steam consumption from duty (latent heat ~2200 kJ/kg)
-      double steamConsumption = reboilerDuty * 3600 / 2200; // kg/hr
-      operatingCost += steamConsumption * operatingHoursPerYear * steamCostPerTonne / 1000.0;
+    public void setColumnDiameter(double diameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Pump power
-    if (includeRefluxSystem) {
-      operatingCost += 10.0 * operatingHoursPerYear * electricityCostPerKWh; // 10 kW pump
+    public double getColumnDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Maintenance: ~3% of PEC
-    operatingCost += getPurchasedEquipmentCost() * 0.03;
-
-    return operatingCost;
-  }
-
-  /**
-   * Get cost breakdown by component.
-   *
-   * @return map of cost components
-   */
-  public Map<String, Object> getCostBreakdown() {
-    Map<String, Object> breakdown = new LinkedHashMap<String, Object>();
-
-    breakdown.put("absorberType", absorberType);
-    breakdown.put("columnDiameter_m", columnDiameter);
-    breakdown.put("columnHeight_m", columnHeight);
-    breakdown.put("designPressure_barg", designPressure);
-
-    if ("packed".equalsIgnoreCase(absorberType)) {
-      breakdown.put("packingType", packingType);
-      breakdown.put("packingHeight_m", packingHeight);
-    } else if ("trayed".equalsIgnoreCase(absorberType)) {
-      breakdown.put("trayType", trayType);
-      breakdown.put("numberOfStages", numberOfStages);
+    public void setColumnHeight(double height) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Calculate individual costs
-    breakdown.put("shellCost_USD", calcColumnShellCost() * getMaterialFactor());
-
-    if ("trayed".equalsIgnoreCase(absorberType)) {
-      breakdown.put("traysCost_USD", calcTraysCost() * getMaterialFactor());
-    } else if ("packed".equalsIgnoreCase(absorberType)) {
-      breakdown.put("packingCost_USD", calcPackingCost() * getMaterialFactor());
+    public void setNumberOfStages(int stages) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (includeLiquidDistributor) {
-      breakdown.put("liquidDistributorCost_USD", calcLiquidDistributorCost());
-    }
-    if (includeMistEliminator) {
-      breakdown.put("mistEliminatorCost_USD", calcMistEliminatorCost());
-    }
-    if (includeReboiler) {
-      breakdown.put("reboilerCost_USD", calcReboilerCost());
-    }
-    if (includeRefluxSystem) {
-      breakdown.put("refluxSystemCost_USD", calcRefluxSystemCost());
+    public void setPackingHeight(double height) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    breakdown.put("materialFactor", getMaterialFactor());
-    breakdown.put("totalPurchasedCost_USD", getPurchasedEquipmentCost());
+    public void setDesignPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return breakdown;
-  }
+    public void setIncludeLiquidDistributor(boolean include) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, Object> toMap() {
-    Map<String, Object> result = super.toMap();
-    result.put("absorberCostBreakdown", getCostBreakdown());
-    return result;
-  }
+    public void setIncludeMistEliminator(boolean include) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setIncludeReboiler(boolean include) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setIncludeRefluxSystem(boolean include) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setReboilerDuty(double duty) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected double calcPurchasedEquipmentCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Calculate column shell cost.
+     *
+     * @return shell cost in USD
+     */
+    private double calcColumnShellCost() {
+        // Vessel internal volume (m3) is the correct Turton capacity basis for the
+        // vertical-vessel correlation (feeding shell weight over-estimates large columns).
+        double volume = Math.PI / 4.0 * columnDiameter * columnDiameter * columnHeight;
+        return getCostCalculator().calcVerticalVesselCostByVolume(volume);
+    }
+
+    /**
+     * Calculate packing cost.
+     *
+     * @return packing cost in USD
+     */
+    private double calcPackingCost() {
+        double packingVolume = Math.PI / 4.0 * columnDiameter * columnDiameter * packingHeight;
+        return getCostCalculator().calcPackingCost(packingVolume, packingType);
+    }
+
+    /**
+     * Calculate trays cost.
+     *
+     * @return trays cost in USD
+     */
+    private double calcTraysCost() {
+        if ("valve".equalsIgnoreCase(trayType)) {
+            return getCostCalculator().calcValveTraysCost(columnDiameter, numberOfStages);
+        } else if ("bubble-cap".equalsIgnoreCase(trayType)) {
+            return getCostCalculator().calcBubbleCapTraysCost(columnDiameter, numberOfStages);
+        } else {
+            return getCostCalculator().calcSieveTraysCost(columnDiameter, numberOfStages);
+        }
+    }
+
+    /**
+     * Calculate spray system cost.
+     *
+     * @return spray system cost in USD
+     */
+    private double calcSpraySystemCost() {
+        // Spray nozzles and support structure
+        double area = Math.PI / 4.0 * columnDiameter * columnDiameter;
+        double baseCost = 5000.0 + 2000.0 * area;
+        return baseCost * (getCostCalculator().getCurrentCepci() / 607.5);
+    }
+
+    /**
+     * Calculate liquid distributor cost.
+     *
+     * @return liquid distributor cost in USD
+     */
+    private double calcLiquidDistributorCost() {
+        double area = Math.PI / 4.0 * columnDiameter * columnDiameter;
+        // Pipe-type distributor: ~$3000/m2
+        double baseCost = 3000.0 * area;
+        return baseCost * getMaterialFactor() * (getCostCalculator().getCurrentCepci() / 607.5);
+    }
+
+    /**
+     * Calculate mist eliminator cost.
+     *
+     * @return mist eliminator cost in USD
+     */
+    private double calcMistEliminatorCost() {
+        double area = Math.PI / 4.0 * columnDiameter * columnDiameter;
+        // Wire mesh demister: ~$1500/m2
+        double baseCost = 1500.0 * area;
+        return baseCost * getMaterialFactor() * (getCostCalculator().getCurrentCepci() / 607.5);
+    }
+
+    /**
+     * Calculate reboiler cost.
+     *
+     * @return reboiler cost in USD
+     */
+    private double calcReboilerCost() {
+        // Estimate reboiler area from duty
+        // Assume U = 800 W/m2K, LMTD = 30K
+        double area = reboilerDuty * 1000 / (800.0 * 30.0);
+        return getCostCalculator().calcShellTubeHeatExchangerCost(area) * getMaterialFactor();
+    }
+
+    /**
+     * Calculate reflux system cost (drum, pump, piping).
+     *
+     * @return reflux system cost in USD
+     */
+    private double calcRefluxSystemCost() {
+        // Reflux drum: ~10% of column volume
+        double drumVolume = 0.1 * Math.PI / 4.0 * columnDiameter * columnDiameter * columnHeight;
+        // Rough estimate kg
+        double drumWeight = drumVolume * 100;
+        double drumCost = getCostCalculator().calcHorizontalVesselCost(drumWeight);
+        // Reflux pump: assume 10 kW
+        double pumpCost = getCostCalculator().calcCentrifugalPumpCost(10.0);
+        return (drumCost + pumpCost) * getMaterialFactor();
+    }
+
+    public double calcAnnualOperatingCost(int operatingHoursPerYear, double steamCostPerTonne, double electricityCostPerKWh) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> getCostBreakdown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Map<String, Object> toMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

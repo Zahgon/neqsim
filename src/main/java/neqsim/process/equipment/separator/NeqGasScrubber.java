@@ -16,147 +16,98 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class NeqGasScrubber extends Separator {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  SystemInterface thermoSystem;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  SystemInterface gasSystem;
-  SystemInterface waterSystem;
-  SystemInterface liquidSystem;
-  SystemInterface thermoSystemCloned;
+    SystemInterface thermoSystem;
 
-  StreamInterface inletStream;
-  StreamInterface gasOutStream;
-  StreamInterface liquidOutStream;
+    SystemInterface gasSystem;
 
-  ArrayList<SeparatorSection> scrubberSection = null;
+    SystemInterface waterSystem;
 
-  /**
-   * Constructor for NeqGasScrubber.
-   *
-   * @param name name of unit operation
-   */
-  public NeqGasScrubber(String name) {
-    super(name);
-    this.setOrientation("vertical");
-  }
+    SystemInterface liquidSystem;
 
-  /**
-   * Constructor for NeqGasScrubber.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public NeqGasScrubber(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    this.setOrientation("vertical");
-  }
+    SystemInterface thermoSystemCloned;
 
-  /** {@inheritDoc} */
-  @Override
-  public void initMechanicalDesign() {
-    // Preserve existing geometry when re-initializing
-    double prevDiameter = getInternalDiameter();
-    double prevLength = getSeparatorLength();
-    separatorMechanicalDesign = new GasScrubberMechanicalDesign(this);
-    if (prevDiameter > 0) {
-      separatorMechanicalDesign.setInnerDiameter(prevDiameter);
+    StreamInterface inletStream;
+
+    StreamInterface gasOutStream;
+
+    StreamInterface liquidOutStream;
+
+    ArrayList<SeparatorSection> scrubberSection = null;
+
+    /**
+     * Constructor for NeqGasScrubber.
+     *
+     * @param name name of unit operation
+     */
+    public NeqGasScrubber(String name) {
+        super(name);
+        this.setOrientation("vertical");
     }
-    if (prevLength > 0) {
-      separatorMechanicalDesign.setTantanLength(prevLength);
+
+    /**
+     * Constructor for NeqGasScrubber.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public NeqGasScrubber(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        this.setOrientation("vertical");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public GasScrubberMechanicalDesign getMechanicalDesign() {
-    // Deserialized or otherwise externally-constructed instances can end up with a
-    // separatorMechanicalDesign field typed as the base SeparatorMechanicalDesign
-    // (e.g. XStream restores the field using the type recorded at save time, which
-    // may predate a conversion to NeqGasScrubber). Re-initialize rather than
-    // throwing a ClassCastException; initMechanicalDesign() preserves the current
-    // diameter and length (read from this equipment, not from the stale design
-    // object).
-    if (!(separatorMechanicalDesign instanceof GasScrubberMechanicalDesign)) {
-      initMechanicalDesign();
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return (GasScrubberMechanicalDesign) separatorMechanicalDesign;
-  }
 
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Setter for the field <code>inletStream</code>.
-   * </p>
-   */
-  @Override
-  public void setInletStream(StreamInterface inletStream) {
-    this.inletStream = inletStream;
+    @Override
+    public GasScrubberMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    thermoSystem = inletStream.getThermoSystem().clone();
-    gasSystem = thermoSystem.phaseToSystem(thermoSystem.getPhases()[0]);
-    gasOutStream = new Stream("gasOutStream", gasSystem);
+    @Override
+    public void setInletStream(StreamInterface inletStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    thermoSystem = inletStream.getThermoSystem().clone();
-    liquidSystem = thermoSystem.phaseToSystem(thermoSystem.getPhases()[1]);
-    liquidOutStream = new Stream("liquidOutStream", liquidSystem);
-  }
+    public void addScrubberSection(String type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * addScrubberSection.
-   *
-   * @param type a {@link java.lang.String} object
-   */
-  public void addScrubberSection(String type) {
-    scrubberSection.add(new SeparatorSection("section" + scrubberSection.size() + 1, type, this));
-  }
+    @Override
+    public StreamInterface getLiquidOutStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getLiquidOutStream() {
-    return liquidOutStream;
-  }
+    @Override
+    public StreamInterface getGasOutStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getGasOutStream() {
-    return gasOutStream;
-  }
+    @Override
+    public StreamInterface getGas() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getGas() {
-    return getGasOutStream();
-  }
+    @Override
+    public StreamInterface getLiquid() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public StreamInterface getLiquid() {
-    return getLiquidOutStream();
-  }
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    thermoSystem = inletStream.getThermoSystem().clone();
-    gasSystem = thermoSystem.phaseToSystem(thermoSystem.getPhases()[0]);
-    gasSystem.setNumberOfPhases(1);
-    gasSystem.initProperties();
-    gasOutStream.setThermoSystem(gasSystem);
-
-    thermoSystem = inletStream.getThermoSystem().clone();
-    liquidSystem = thermoSystem.phaseToSystem(thermoSystem.getPhases()[1]);
-    liquidSystem.setNumberOfPhases(1);
-    liquidSystem.initProperties();
-    liquidOutStream.setThermoSystem(liquidSystem);
-    setCalculationIdentifier(id);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-  }
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

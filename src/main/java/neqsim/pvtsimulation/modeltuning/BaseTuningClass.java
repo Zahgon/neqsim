@@ -9,72 +9,54 @@ import neqsim.pvtsimulation.simulation.SimulationInterface;
  * @version $Id: $Id
  */
 public class BaseTuningClass implements TuningInterface {
-  private SimulationInterface simulation = null;
-  private boolean tunePlusMolarMass = false;
-  private boolean tuneVolumeCorrection = false;
-  public double saturationTemperature = 273.15;
-  public double saturationPressure = 273.15;
 
-  /**
-   * Constructor for BaseTuningClass.
-   *
-   * @param simulationClass a {@link neqsim.pvtsimulation.simulation.SimulationInterface} object
-   */
-  public BaseTuningClass(SimulationInterface simulationClass) {
-    this.simulation = simulationClass;
-  }
+    private SimulationInterface simulation = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public SimulationInterface getSimulation() {
-    return simulation;
-  }
+    private boolean tunePlusMolarMass = false;
 
-  /** {@inheritDoc} */
-  @Override
-  public void setSaturationConditions(double temperature, double pressure) {
-    saturationTemperature = temperature;
-    saturationPressure = pressure;
-  }
+    private boolean tuneVolumeCorrection = false;
 
-  /**
-   * isTunePlusMolarMass.
-   *
-   * @return the tunePlusMolarMass
-   */
-  public boolean isTunePlusMolarMass() {
-    return tunePlusMolarMass;
-  }
+    public double saturationTemperature = 273.15;
 
-  /**
-   * Setter for the field <code>tunePlusMolarMass</code>.
-   *
-   * @param tunePlusMolarMass the tunePlusMolarMass to set
-   */
-  public void setTunePlusMolarMass(boolean tunePlusMolarMass) {
-    this.tunePlusMolarMass = tunePlusMolarMass;
-  }
+    public double saturationPressure = 273.15;
 
-  /**
-   * isTuneVolumeCorrection.
-   *
-   * @return the tuneVolumeCorrection
-   */
-  public boolean isTuneVolumeCorrection() {
-    return tuneVolumeCorrection;
-  }
+    /**
+     * Constructor for BaseTuningClass.
+     *
+     * @param simulationClass a {@link neqsim.pvtsimulation.simulation.SimulationInterface} object
+     */
+    public BaseTuningClass(SimulationInterface simulationClass) {
+        this.simulation = simulationClass;
+    }
 
-  /**
-   * Setter for the field <code>tuneVolumeCorrection</code>.
-   *
-   * @param tuneVolumeCorrection the tuneVolumeCorrection to set
-   */
-  public void setTuneVolumeCorrection(boolean tuneVolumeCorrection) {
-    this.tuneVolumeCorrection = tuneVolumeCorrection;
-  }
+    @Override
+    public SimulationInterface getSimulation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run() {
-  }
+    @Override
+    public void setSaturationConditions(double temperature, double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isTunePlusMolarMass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTunePlusMolarMass(boolean tunePlusMolarMass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isTuneVolumeCorrection() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTuneVolumeCorrection(boolean tuneVolumeCorrection) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

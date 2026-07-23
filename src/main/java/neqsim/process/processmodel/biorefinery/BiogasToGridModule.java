@@ -37,273 +37,139 @@ import neqsim.process.processmodel.ProcessSystem;
  * @version 1.0
  */
 public class BiogasToGridModule extends ProcessModule {
-  private static final long serialVersionUID = 1004L;
-  private static final Logger logger = LogManager.getLogger(BiogasToGridModule.class);
 
-  // ── Configuration ──
-  /** Target grid injection pressure in bara. */
-  private double gridPressureBara = 40.0;
-  /** Target grid injection temperature in Celsius. */
-  private double gridTemperatureC = 25.0;
-  /** Anaerobic digester temperature in Celsius. */
-  private double digesterTemperatureC = 37.0;
-  /** Hydraulic retention time in days. */
-  private double hydraulicRetentionTimeDays = 25.0;
-  /** Upgrading technology. */
-  private BiogasUpgrader.UpgradingTechnology upgradingTechnology = BiogasUpgrader.UpgradingTechnology.MEMBRANE;
-  /** Substrate type for digester. */
-  private AnaerobicDigester.SubstrateType substrateType = AnaerobicDigester.SubstrateType.FOOD_WASTE;
+    private static final long serialVersionUID = 1004L;
 
-  // ── Internal equipment ──
-  private transient AnaerobicDigester digester;
-  private transient BiogasUpgrader upgrader;
-  private transient Compressor compressor;
-  private transient Cooler cooler;
-  private transient StreamInterface feedStream;
-  private transient StreamInterface biomethaneOutStream;
-  private transient StreamInterface offgasStream;
-  private transient StreamInterface digestateStream;
+    private static final Logger logger = LogManager.getLogger(BiogasToGridModule.class);
 
-  // ── Results ──
-  private double biomethaneFlowNm3PerHour = 0.0;
-  private double compressorPowerKW = 0.0;
-  private double coolerDutyKW = 0.0;
-  private boolean hasRun = false;
+    // ── Configuration ──
+    /**
+     * Target grid injection pressure in bara.
+     */
+    private double gridPressureBara = 40.0;
 
-  /**
-   * Creates a biogas-to-grid module with the given name.
-   *
-   * @param name module name
-   */
-  public BiogasToGridModule(String name) {
-    super(name);
-  }
+    /**
+     * Target grid injection temperature in Celsius.
+     */
+    private double gridTemperatureC = 25.0;
 
-  /**
-   * Sets the grid injection pressure.
-   *
-   * @param pressureBara grid pressure in bara
-   */
-  public void setGridPressureBara(double pressureBara) {
-    this.gridPressureBara = pressureBara;
-  }
+    /**
+     * Anaerobic digester temperature in Celsius.
+     */
+    private double digesterTemperatureC = 37.0;
 
-  /**
-   * Sets the grid injection temperature.
-   *
-   * @param temperatureC grid temperature in Celsius
-   */
-  public void setGridTemperatureC(double temperatureC) {
-    this.gridTemperatureC = temperatureC;
-  }
+    /**
+     * Hydraulic retention time in days.
+     */
+    private double hydraulicRetentionTimeDays = 25.0;
 
-  /**
-   * Sets the digester temperature.
-   *
-   * @param temperatureC digester temperature in Celsius
-   */
-  public void setDigesterTemperatureC(double temperatureC) {
-    this.digesterTemperatureC = temperatureC;
-  }
+    /**
+     * Upgrading technology.
+     */
+    private BiogasUpgrader.UpgradingTechnology upgradingTechnology = BiogasUpgrader.UpgradingTechnology.MEMBRANE;
 
-  /**
-   * Sets the hydraulic retention time.
-   *
-   * @param days retention time in days
-   */
-  public void setHydraulicRetentionTimeDays(double days) {
-    this.hydraulicRetentionTimeDays = days;
-  }
+    /**
+     * Substrate type for digester.
+     */
+    private AnaerobicDigester.SubstrateType substrateType = AnaerobicDigester.SubstrateType.FOOD_WASTE;
 
-  /**
-   * Sets the upgrading technology.
-   *
-   * @param technology upgrading technology
-   */
-  public void setUpgradingTechnology(BiogasUpgrader.UpgradingTechnology technology) {
-    this.upgradingTechnology = technology;
-  }
+    // ── Internal equipment ──
+    private transient AnaerobicDigester digester;
 
-  /**
-   * Sets the substrate type for digestion.
-   *
-   * @param substrate substrate type
-   */
-  public void setSubstrateType(AnaerobicDigester.SubstrateType substrate) {
-    this.substrateType = substrate;
-  }
+    private transient BiogasUpgrader upgrader;
 
-  /**
-   * Sets the feed stream for the module.
-   *
-   * @param feed substrate feed stream
-   */
-  public void setFeedStream(StreamInterface feed) {
-    this.feedStream = feed;
-  }
+    private transient Compressor compressor;
 
-  /**
-   * Returns the biomethane output stream (grid-quality gas).
-   *
-   * @return biomethane output stream
-   */
-  public StreamInterface getBiomethaneOutStream() {
-    return biomethaneOutStream;
-  }
+    private transient Cooler cooler;
 
-  /**
-   * Returns the off-gas stream from upgrading.
-   *
-   * @return off-gas stream
-   */
-  public StreamInterface getOffgasStream() {
-    return offgasStream;
-  }
+    private transient StreamInterface feedStream;
 
-  /**
-   * Returns the digestate output stream.
-   *
-   * @return digestate stream
-   */
-  public StreamInterface getDigestateStream() {
-    return digestateStream;
-  }
+    private transient StreamInterface biomethaneOutStream;
 
-  /**
-   * Returns the biomethane flow rate.
-   *
-   * @return biomethane flow in Nm3/hr
-   */
-  public double getBiomethaneFlowNm3PerHour() {
-    return biomethaneFlowNm3PerHour;
-  }
+    private transient StreamInterface offgasStream;
 
-  /**
-   * Returns the compressor power.
-   *
-   * @return compressor power in kW
-   */
-  public double getCompressorPowerKW() {
-    return compressorPowerKW;
-  }
+    private transient StreamInterface digestateStream;
 
-  /**
-   * Returns the cooler duty.
-   *
-   * @return cooler duty in kW
-   */
-  public double getCoolerDutyKW() {
-    return coolerDutyKW;
-  }
+    // ── Results ──
+    private double biomethaneFlowNm3PerHour = 0.0;
 
-  /**
-   * Builds and runs the complete biogas-to-grid process.
-   *
-   * @param id calculation identifier
-   */
-  @Override
-  public void run(UUID id) {
-    logger.info("Running BiogasToGridModule: " + getName());
+    private double compressorPowerKW = 0.0;
 
-    if (feedStream == null) {
-      throw new RuntimeException("BiogasToGridModule: feed stream not set. Call setFeedStream() first.");
+    private double coolerDutyKW = 0.0;
+
+    private boolean hasRun = false;
+
+    /**
+     * Creates a biogas-to-grid module with the given name.
+     *
+     * @param name module name
+     */
+    public BiogasToGridModule(String name) {
+        super(name);
     }
 
-    // ── Step 1: Anaerobic Digestion ──
-    digester = new AnaerobicDigester(getName() + "_digester", feedStream);
-    digester.setSubstrateType(substrateType);
-    digester.setDigesterTemperature(digesterTemperatureC, "C");
-    digester.setFeedRate(feedStream.getFlowRate("kg/hr"), 0.25);
-    // Set vessel volume from HRT: V = Q_m3/day * HRT_days
-    double feedM3PerDay = feedStream.getFlowRate("kg/hr") * 24.0 / 1000.0;
-    digester.setVesselVolume(feedM3PerDay * hydraulicRetentionTimeDays);
-
-    ProcessSystem digestionSystem = new ProcessSystem();
-    digestionSystem.add(digester);
-    digestionSystem.run(id);
-
-    StreamInterface biogasStream = digester.getBiogasOutStream();
-    digestateStream = digester.getDigestateOutStream();
-
-    // ── Step 2: Biogas Upgrading ──
-    upgrader = new BiogasUpgrader(getName() + "_upgrader", biogasStream);
-    upgrader.setTechnology(upgradingTechnology);
-
-    ProcessSystem upgradingSystem = new ProcessSystem();
-    upgradingSystem.add(upgrader);
-    upgradingSystem.run(id);
-
-    StreamInterface upgradedBiomethane = upgrader.getBiomethaneOutStream();
-    offgasStream = upgrader.getOffgasOutStream();
-
-    // ── Step 3: Compression to grid pressure ──
-    compressor = new Compressor(getName() + "_compressor", upgradedBiomethane);
-    compressor.setOutletPressure(gridPressureBara);
-
-    ProcessSystem compressionSystem = new ProcessSystem();
-    compressionSystem.add(compressor);
-    compressionSystem.run(id);
-
-    StreamInterface compressedStream = compressor.getOutletStream();
-
-    // ── Step 4: Cooling to grid temperature ──
-    cooler = new Cooler(getName() + "_cooler", compressedStream);
-    cooler.setOutTemperature(273.15 + gridTemperatureC);
-
-    ProcessSystem coolingSystem = new ProcessSystem();
-    coolingSystem.add(cooler);
-    coolingSystem.run(id);
-
-    biomethaneOutStream = cooler.getOutletStream();
-
-    // ── Collect results ──
-    try {
-      biomethaneFlowNm3PerHour = biomethaneOutStream.getFlowRate("Nm3/hr");
-    } catch (Exception e) {
-      biomethaneFlowNm3PerHour = biomethaneOutStream.getFlowRate("kg/hr");
-    }
-    try {
-      compressorPowerKW = compressor.getPower() / 1000.0;
-    } catch (Exception e) {
-      compressorPowerKW = 0.0;
-    }
-    try {
-      coolerDutyKW = Math.abs(cooler.getDuty()) / 1000.0;
-    } catch (Exception e) {
-      coolerDutyKW = 0.0;
+    public void setGridPressureBara(double pressureBara) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    hasRun = true;
-    setCalculationIdentifier(id);
-    logger.info("BiogasToGridModule completed: " + getName());
-  }
+    public void setGridTemperatureC(double temperatureC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a results map.
-   *
-   * @return map of result names to values
-   */
-  public Map<String, Object> getResults() {
-    Map<String, Object> results = new LinkedHashMap<String, Object>();
-    results.put("moduleName", getName());
-    results.put("processType", "Biogas-to-Grid");
-    results.put("gridPressure_bara", gridPressureBara);
-    results.put("gridTemperature_C", gridTemperatureC);
-    results.put("upgradingTechnology", upgradingTechnology.name());
-    results.put("substrateType", substrateType.name());
-    results.put("biomethaneFlow_Nm3_per_hr", biomethaneFlowNm3PerHour);
-    results.put("compressorPower_kW", compressorPowerKW);
-    results.put("coolerDuty_kW", coolerDutyKW);
-    results.put("hasRun", hasRun);
-    return results;
-  }
+    public void setDigesterTemperatureC(double temperatureC) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a JSON string of results.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(getResults());
-  }
+    public void setHydraulicRetentionTimeDays(double days) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setUpgradingTechnology(BiogasUpgrader.UpgradingTechnology technology) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSubstrateType(AnaerobicDigester.SubstrateType substrate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFeedStream(StreamInterface feed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamInterface getBiomethaneOutStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamInterface getOffgasStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamInterface getDigestateStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBiomethaneFlowNm3PerHour() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCompressorPowerKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getCoolerDutyKW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Object> getResults() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

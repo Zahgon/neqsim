@@ -9,44 +9,29 @@ import java.util.Arrays;
  * @version $Id: $Id
  */
 public class CalculationResult {
-  public Double[][] fluidProperties;
-  public String[] calculationError;
 
-  /**
-   * Constructor for CalculationResult.
-   *
-   * @param fluidProperties an array of {@link java.lang.Double} objects
-   * @param calculationError an array of {@link java.lang.String} objects
-   */
-  public CalculationResult(Double[][] fluidProperties, String[] calculationError) {
-    this.fluidProperties = fluidProperties;
-    this.calculationError = calculationError;
-  }
+    public Double[][] fluidProperties;
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
-    }
-    if (obj == null) {
-      return false;
-    }
-    if (getClass() != obj.getClass()) {
-      return false;
-    }
-    CalculationResult other = (CalculationResult) obj;
-    return Arrays.equals(calculationError, other.calculationError)
-        && Arrays.deepEquals(fluidProperties, other.fluidProperties);
-  }
+    public String[] calculationError;
 
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + Arrays.hashCode(calculationError);
-    result = prime * result + Arrays.deepHashCode(fluidProperties);
-    return result;
-  }
+    /**
+     * Constructor for CalculationResult.
+     *
+     * @param fluidProperties an array of {@link java.lang.Double} objects
+     * @param calculationError an array of {@link java.lang.String} objects
+     */
+    public CalculationResult(Double[][] fluidProperties, String[] calculationError) {
+        this.fluidProperties = fluidProperties;
+        this.calculationError = calculationError;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

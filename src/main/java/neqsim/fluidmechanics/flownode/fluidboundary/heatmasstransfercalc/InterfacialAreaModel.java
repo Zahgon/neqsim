@@ -20,68 +20,58 @@ package neqsim.fluidmechanics.flownode.fluidboundary.heatmasstransfercalc;
  * @author NeqSim development team
  */
 public enum InterfacialAreaModel {
-  /**
-   * Geometric model based on flow geometry. Calculates interfacial area from liquid holdup, pipe diameter, and flow
-   * pattern geometry.
-   *
-   * <p>
-   * For stratified flow: a = S_i / A (interface chord length / cross-sectional area)
-   * </p>
-   * <p>
-   * For annular flow: a = 4/D * 1/(1-sqrt(1-α_L)) (based on film thickness)
-   * </p>
-   * <p>
-   * For bubble/droplet flow: a = 6α/d_32 (Sauter mean diameter)
-   * </p>
-   */
-  GEOMETRIC("Geometric Model", "Based on flow geometry"),
 
-  /**
-   * Empirical correlation model using literature correlations. Uses flow pattern-specific correlations from published
-   * sources.
-   */
-  EMPIRICAL_CORRELATION("Empirical Correlation", "Literature correlations"),
+    /**
+     * Geometric model based on flow geometry. Calculates interfacial area from liquid holdup, pipe diameter, and flow
+     * pattern geometry.
+     *
+     * <p>
+     * For stratified flow: a = S_i / A (interface chord length / cross-sectional area)
+     * </p>
+     * <p>
+     * For annular flow: a = 4/D * 1/(1-sqrt(1-α_L)) (based on film thickness)
+     * </p>
+     * <p>
+     * For bubble/droplet flow: a = 6α/d_32 (Sauter mean diameter)
+     * </p>
+     */
+    GEOMETRIC("Geometric Model", "Based on flow geometry"),
+    /**
+     * Empirical correlation model using literature correlations. Uses flow pattern-specific correlations from published
+     * sources.
+     */
+    EMPIRICAL_CORRELATION("Empirical Correlation", "Literature correlations"),
+    /**
+     * User-defined model allowing custom interfacial area specification. The user provides the interfacial area value
+     * directly.
+     */
+    USER_DEFINED("User Defined", "Custom model");
 
-  /**
-   * User-defined model allowing custom interfacial area specification. The user provides the interfacial area value
-   * directly.
-   */
-  USER_DEFINED("User Defined", "Custom model");
+    private final String displayName;
 
-  private final String displayName;
-  private final String description;
+    private final String description;
 
-  /**
-   * Constructor for InterfacialAreaModel enum.
-   *
-   * @param displayName the human-readable name of the model
-   * @param description a brief description of the model
-   */
-  InterfacialAreaModel(String displayName, String description) {
-    this.displayName = displayName;
-    this.description = description;
-  }
+    /**
+     * Constructor for InterfacialAreaModel enum.
+     *
+     * @param displayName the human-readable name of the model
+     * @param description a brief description of the model
+     */
+    InterfacialAreaModel(String displayName, String description) {
+        this.displayName = displayName;
+        this.description = description;
+    }
 
-  /**
-   * Gets the human-readable display name of the model.
-   *
-   * @return the display name
-   */
-  public String getDisplayName() {
-    return displayName;
-  }
+    public String getDisplayName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Gets a brief description of the model.
-   *
-   * @return the description
-   */
-  public String getDescription() {
-    return description;
-  }
+    public String getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return displayName;
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

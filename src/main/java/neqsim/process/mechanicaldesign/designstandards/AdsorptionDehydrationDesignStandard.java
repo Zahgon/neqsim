@@ -11,53 +11,45 @@ import neqsim.process.mechanicaldesign.MechanicalDesign;
  * @version $Id: $Id
  */
 public class AdsorptionDehydrationDesignStandard extends DesignStandard {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(AdsorptionDehydrationDesignStandard.class);
 
-  private double molecularSieveWaterCapacity = 20;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for AdsorptionDehydrationDesignStandard.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
-   */
-  public AdsorptionDehydrationDesignStandard(String name, MechanicalDesign equipmentInn) {
-    super(name, equipmentInn);
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(AdsorptionDehydrationDesignStandard.class);
 
-    try (
-        neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase();
-        java.sql.ResultSet dataSet = database.getResultSet(
-            ("SELECT * FROM technicalrequirements_process WHERE EQUIPMENTTYPE='Adsorber Dehydration' AND Company='"
-                + standardName + "'"))) {
-      while (dataSet.next()) {
-        String specName = dataSet.getString("SPECIFICATION");
-        if (specName.equals("MolecularSieve3AWaterCapacity")) {
-          molecularSieveWaterCapacity = Double.parseDouble(dataSet.getString("MAXVALUE"));
+    private double molecularSieveWaterCapacity = 20;
+
+    /**
+     * Constructor for AdsorptionDehydrationDesignStandard.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param equipmentInn a {@link neqsim.process.mechanicaldesign.MechanicalDesign} object
+     */
+    public AdsorptionDehydrationDesignStandard(String name, MechanicalDesign equipmentInn) {
+        super(name, equipmentInn);
+        try (neqsim.util.database.NeqSimProcessDesignDataBase database = new neqsim.util.database.NeqSimProcessDesignDataBase();
+            java.sql.ResultSet dataSet = database.getResultSet(("SELECT * FROM technicalrequirements_process WHERE EQUIPMENTTYPE='Adsorber Dehydration' AND Company='" + standardName + "'"))) {
+            while (dataSet.next()) {
+                String specName = dataSet.getString("SPECIFICATION");
+                if (specName.equals("MolecularSieve3AWaterCapacity")) {
+                    molecularSieveWaterCapacity = Double.parseDouble(dataSet.getString("MAXVALUE"));
+                }
+            }
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
         }
-      }
-    } catch (Exception ex) {
-      logger.error(ex.getMessage(), ex);
     }
-  }
 
-  /**
-   * Getter for the field <code>molecularSieveWaterCapacity</code>.
-   *
-   * @return the molecularSieveWaterCapacity
-   */
-  public double getMolecularSieveWaterCapacity() {
-    return molecularSieveWaterCapacity;
-  }
+    public double getMolecularSieveWaterCapacity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Setter for the field <code>molecularSieveWaterCapacity</code>.
-   *
-   * @param molecularSieveWaterCapacity the molecularSieveWaterCapacity to set
-   */
-  public void setMolecularSieveWaterCapacity(double molecularSieveWaterCapacity) {
-    this.molecularSieveWaterCapacity = molecularSieveWaterCapacity;
-  }
+    public void setMolecularSieveWaterCapacity(double molecularSieveWaterCapacity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

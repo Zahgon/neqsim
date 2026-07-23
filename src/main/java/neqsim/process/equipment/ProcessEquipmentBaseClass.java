@@ -3,7 +3,6 @@
  *
  * Created on 6. juni 2006, 15:12
  */
-
 package neqsim.process.equipment;
 
 import java.io.ByteArrayInputStream;
@@ -41,924 +40,473 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public abstract class ProcessEquipmentBaseClass extends SimulationBaseClass implements ProcessEquipmentInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /** Logger for this class hierarchy (used for low-flow propagation diagnostics). */
-  private static final Logger logger = LogManager.getLogger(ProcessEquipmentBaseClass.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  private ControllerDeviceInterface controller = null;
-  ControllerDeviceInterface flowValveController = null;
-  public boolean hasController = false;
+    /**
+     * Logger for this class hierarchy (used for low-flow propagation diagnostics).
+     */
+    private static final Logger logger = LogManager.getLogger(ProcessEquipmentBaseClass.class);
 
-  /**
-   * Map of controller tag name to controller device. Supports multiple controllers per equipment.
-   */
-  private final Map<String, ControllerDeviceInterface> controllerMap = new LinkedHashMap<String, ControllerDeviceInterface>();
-  private String specification = "TP";
-  public String[][] report = new String[0][0];
-  public HashMap<String, String> properties = new HashMap<String, String>();
-  public EnergyStream energyStream = new EnergyStream();
-  private boolean isSetEnergyStream = false;
-  protected boolean isSolved = true;
-  private boolean isActive = true;
-  private boolean lockedInactive = false;
-  private double minimumFlow = 1e-20;
+    private ControllerDeviceInterface controller = null;
 
-  /**
-   * Flag to enable/disable capacity analysis for this equipment. When disabled, this equipment is excluded from
-   * bottleneck detection, capacity utilization summaries, and optimization routines.
-   */
-  private boolean capacityAnalysisEnabled = true;
+    ControllerDeviceInterface flowValveController = null;
 
-  /**
-   * Current failure mode of the equipment. Null means equipment is operating normally.
-   */
-  private EquipmentFailureMode failureMode = null;
+    public boolean hasController = false;
 
-  /**
-   * Flag indicating if the equipment is in a failed state.
-   */
-  private boolean isFailed = false;
+    /**
+     * Map of controller tag name to controller device. Supports multiple controllers per equipment.
+     */
+    private final Map<String, ControllerDeviceInterface> controllerMap = new LinkedHashMap<String, ControllerDeviceInterface>();
 
-  /**
-   * IEC 81346 reference designation for this equipment. Contains the function, product, and location aspects per IEC
-   * 81346 standard.
-   */
-  private ReferenceDesignation referenceDesignation = new ReferenceDesignation();
+    private String specification = "TP";
 
-  /**
-   * Declared nameplate design conditions (design pressure, design temperatures, relief set pressure, construction
-   * material, fail-safe action) for this equipment. Lazily created on first access.
-   */
-  private neqsim.process.mechanicaldesign.DesignConditions designConditions = null;
+    public String[][] report = new String[0][0];
 
-  /**
-   * Capacity constraints for this equipment, keyed by constraint name. Marked transient because
-   * {@link CapacityConstraint} instances may hold non-serializable lambda value suppliers. After deserialization,
-   * subclasses should call {@link #initializeDefaultConstraints()} to rebuild.
-   */
-  private transient Map<String, CapacityConstraint> capacityConstraints;
+    public HashMap<String, String> properties = new HashMap<String, String>();
 
-  /**
-   * Constructor for ProcessEquipmentBaseClass.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public ProcessEquipmentBaseClass(String name) {
-    super(name);
-  }
+    public EnergyStream energyStream = new EnergyStream();
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getThermoSystem() {
-    return null;
-  }
+    private boolean isSetEnergyStream = false;
 
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-  }
+    protected boolean isSolved = true;
 
-  /**
-   * Create deep copy.
-   *
-   * @return a deep copy of the unit operation/process equipment
-   */
-  public ProcessEquipmentInterface copy() {
-    try {
-      ByteArrayOutputStream byteOut = new ByteArrayOutputStream();
-      ObjectOutputStream out = new ObjectOutputStream(byteOut);
-      out.writeObject(this);
-      out.flush();
-      ByteArrayInputStream byteIn = new ByteArrayInputStream(byteOut.toByteArray());
-      ObjectInputStream in = new ObjectInputStream(byteIn);
-      return (ProcessEquipmentInterface) in.readObject();
-    } catch (Exception e) {
-      throw new RuntimeException("Failed to copy ProcessEquipmentBaseClass", e);
+    private boolean isActive = true;
+
+    private boolean lockedInactive = false;
+
+    private double minimumFlow = 1e-20;
+
+    /**
+     * Flag to enable/disable capacity analysis for this equipment. When disabled, this equipment is excluded from
+     * bottleneck detection, capacity utilization summaries, and optimization routines.
+     */
+    private boolean capacityAnalysisEnabled = true;
+
+    /**
+     * Current failure mode of the equipment. Null means equipment is operating normally.
+     */
+    private EquipmentFailureMode failureMode = null;
+
+    /**
+     * Flag indicating if the equipment is in a failed state.
+     */
+    private boolean isFailed = false;
+
+    /**
+     * IEC 81346 reference designation for this equipment. Contains the function, product, and location aspects per IEC
+     * 81346 standard.
+     */
+    private ReferenceDesignation referenceDesignation = new ReferenceDesignation();
+
+    /**
+     * Declared nameplate design conditions (design pressure, design temperatures, relief set pressure, construction
+     * material, fail-safe action) for this equipment. Lazily created on first access.
+     */
+    private neqsim.process.mechanicaldesign.DesignConditions designConditions = null;
+
+    /**
+     * Capacity constraints for this equipment, keyed by constraint name. Marked transient because
+     * {@link CapacityConstraint} instances may hold non-serializable lambda value suppliers. After deserialization,
+     * subclasses should call {@link #initializeDefaultConstraints()} to rebuild.
+     */
+    private transient Map<String, CapacityConstraint> capacityConstraints;
+
+    /**
+     * Constructor for ProcessEquipmentBaseClass.
+     *
+     * @param name a {@link java.lang.String} object
+     */
+    public ProcessEquipmentBaseClass(String name) {
+        super(name);
     }
-  }
 
-  /**
-   * getProperty.
-   *
-   * @param propertyName a {@link java.lang.String} object
-   * @return a {@link java.lang.Object} object
-   */
-  public Object getProperty(String propertyName) {
-    // if(properties.containsKey(propertyName)) {
-    // return properties.get(properties).getValue();
-    // }
-    return null;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setRegulatorOutSignal(double signal) {
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setController(ControllerDeviceInterface controller) {
-    this.controller = controller;
-    hasController = controller != null;
-    if (controller != null) {
-      String tag = controller instanceof neqsim.util.NamedInterface ? controller.getName() : "default";
-      controllerMap.put(tag, controller);
+    @Override
+    public SystemInterface getThermoSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Setter for the field <code>flowValveController</code>.
-   *
-   * @param controller a {@link neqsim.process.controllerdevice.ControllerDeviceInterface} object
-   */
-  public void setFlowValveController(ControllerDeviceInterface controller) {
-    this.flowValveController = controller;
-    if (controller != null) {
-      String tag = controller instanceof neqsim.util.NamedInterface ? controller.getName() : "flowValve";
-      controllerMap.put(tag, controller);
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public ControllerDeviceInterface getController() {
-    return controller;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void addController(String tag, ControllerDeviceInterface controller) {
-    controllerMap.put(tag, controller);
-    if (this.controller == null) {
-      this.controller = controller;
-      hasController = true;
+    public ProcessEquipmentInterface copy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public ControllerDeviceInterface getController(String tag) {
-    return controllerMap.get(tag);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Collection<ControllerDeviceInterface> getControllers() {
-    if (controllerMap.isEmpty() && controller != null) {
-      return Collections.singletonList(controller);
+    public Object getProperty(String propertyName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Collections.unmodifiableCollection(controllerMap.values());
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public MechanicalDesign getMechanicalDesign() {
-    return new MechanicalDesign(this);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public neqsim.process.mechanicaldesign.DesignConditions getDesignConditions() {
-    if (designConditions == null) {
-      designConditions = new neqsim.process.mechanicaldesign.DesignConditions();
+    @Override
+    public void setRegulatorOutSignal(double signal) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return designConditions;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setDesignConditions(neqsim.process.mechanicaldesign.DesignConditions designConditions) {
-    this.designConditions = designConditions;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void initMechanicalDesign() {
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void initElectricalDesign() {
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void initInstrumentDesign() {
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String getSpecification() {
-    return specification;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setSpecification(String specification) {
-    this.specification = specification;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String[][] reportResults() {
-    return report;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean solved() {
-    return isSolved;
-  }
-
-  /**
-   * Getter for the field <code>energyStream</code>.
-   *
-   * @return a {@link neqsim.process.equipment.stream.EnergyStream} object
-   */
-  public EnergyStream getEnergyStream() {
-    return energyStream;
-  }
-
-  /**
-   * Setter for the field <code>energyStream</code>.
-   *
-   * @param energyStream a {@link neqsim.process.equipment.stream.EnergyStream} object
-   */
-  public void setEnergyStream(EnergyStream energyStream) {
-    setEnergyStream(true);
-    this.energyStream = energyStream;
-  }
-
-  /**
-   * Setter for the field <code>energyStream</code>.
-   *
-   * @param isSetEnergyStream a boolean
-   */
-  public void setEnergyStream(boolean isSetEnergyStream) {
-    this.isSetEnergyStream = isSetEnergyStream;
-  }
-
-  /**
-   * isSetEnergyStream.
-   *
-   * @return a boolean
-   */
-  public boolean isSetEnergyStream() {
-    return isSetEnergyStream;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getPressure() {
-    return getFluid().getPressure();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getPressure(String unit) {
-    return getFluid().getPressure(unit);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setPressure(double pressure) {
-    getFluid().setPressure(pressure);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getTemperature() {
-    return getFluid().getTemperature();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getTemperature(String unit) {
-    return getFluid().getTemperature(unit);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setTemperature(double temperature) {
-    getFluid().setTemperature(temperature);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getEntropyProduction(String unit) {
-    return 0.0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMassBalance(String unit) {
-    return 0.0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMassBalance() {
-    return getMassBalance("kg/sec");
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getExergyChange(String unit, double surroundingTemperature) {
-    return 0.0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void runConditionAnalysis(ProcessEquipmentInterface refExchanger) {
-  }
-
-  public String conditionAnalysisMessage = "";
-
-  /** {@inheritDoc} */
-  @Override
-  public String getConditionAnalysisMessage() {
-    return conditionAnalysisMessage;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String[][] getResultTable() {
-    return null;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + Arrays.deepHashCode(report);
-    result = prime * result + Objects.hash(conditionAnalysisMessage, controller, controllerMap, energyStream,
-        flowValveController, hasController, isSetEnergyStream, name, properties, specification);
-    return result;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) {
-      return true;
+    @Override
+    public void setController(ControllerDeviceInterface controller) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (obj == null) {
-      return false;
+
+    public void setFlowValveController(ControllerDeviceInterface controller) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (getClass() != obj.getClass()) {
-      return false;
+
+    @Override
+    public ControllerDeviceInterface getController() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ProcessEquipmentBaseClass other = (ProcessEquipmentBaseClass) obj;
-    return Objects.equals(conditionAnalysisMessage, other.conditionAnalysisMessage)
-        && Objects.equals(controller, other.controller) && Objects.equals(controllerMap, other.controllerMap)
-        && Objects.equals(energyStream, other.energyStream)
-        && Objects.equals(flowValveController, other.flowValveController) && hasController == other.hasController
-        && isSetEnergyStream == other.isSetEnergyStream && Objects.equals(name, other.name)
-        && Objects.equals(properties, other.properties) && Arrays.deepEquals(report, other.report)
-        && Objects.equals(specification, other.specification);
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public String toJson() {
-    return null;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public String toJson(ReportConfig cfg) {
-    if (cfg != null && cfg.getDetailLevel(getName()) == DetailLevel.HIDE) {
-      return null;
+    @Override
+    public void addController(String tag, ControllerDeviceInterface controller) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return toJson();
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public String getReport_json() {
-    return new Report(this).generateJsonReport();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run_step(UUID id) {
-  }
-
-  /**
-   * Getter for the field <code>minimumFlow</code>, e.g., the minimum flow rate for the pump.
-   *
-   * @return a double
-   */
-  @Override
-  public double getMinimumFlow() {
-    return minimumFlow;
-  }
-
-  /**
-   * Setter for the field <code>minimumFlow</code>, e.g., the minimum flow rate for the pump.
-   *
-   * @param minimumFlow a double
-   */
-  @Override
-  public void setMinimumFlow(double minimumFlow) {
-    this.minimumFlow = minimumFlow;
-  }
-
-  /**
-   * Getter for the field <code>isActive</code>.
-   *
-   * @return a boolean
-   */
-  @Override
-  public boolean isActive() {
-    return isActive;
-  }
-
-  /**
-   * Setter for the field <code>isActive</code>.
-   *
-   * @param isActive a boolean
-   */
-  @Override
-  public void isActive(boolean isActive) {
-    this.isActive = isActive;
-  }
-
-  /**
-   * Convenience helper for equipment to auto-bypass when its primary inlet flow is below the configured low-flow
-   * threshold.
-   *
-   * <p>
-   * Typical usage at the start of {@code run(UUID)}:
-   * </p>
-   *
-   * <pre>
-   * if (checkAndHandleLowFlow(getInletStream(), id)) {
-   *   return;
-   * }
-   * </pre>
-   *
-   * <p>
-   * When the inlet mass flow is below {@link #getMinimumFlow()} the equipment is marked inactive via
-   * {@link #isActive(boolean)} and {@link #setCalculationIdentifier(UUID)} is called so the scheduler treats the unit
-   * as solved for the current calculation pass. Otherwise the equipment is (re)marked active and {@code false} is
-   * returned so the caller can continue normal execution.
-   * </p>
-   *
-   * @param inlet primary inlet stream (may be null, in which case no bypass is applied)
-   * @param id current calculation identifier
-   * @return true if the equipment was auto-bypassed and {@code run()} should return immediately, false if the equipment
-   * should execute normally
-   */
-  protected boolean checkAndHandleLowFlow(neqsim.process.equipment.stream.StreamInterface inlet, UUID id) {
-    if (inlet == null) {
-      return false;
+    @Override
+    public ControllerDeviceInterface getController(String tag) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    double flow;
-    try {
-      flow = inlet.getFlowRate("kg/hr");
-    } catch (NullPointerException ex) {
-      // Inlet stream has not been solved yet (no thermo system attached). Treat as
-      // "not low flow" so the unit runs normally and surfaces the real error.
-      return false;
+
+    @Override
+    public Collection<ControllerDeviceInterface> getControllers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (flow < getMinimumFlow()) {
-      isActive(false);
-      setCalculationIdentifier(id);
-      return true;
+
+    @Override
+    public MechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    isActive(true);
-    return false;
-  }
 
-  /**
-   * Convenience helper for auto-bypassing equipment to propagate zero mass flow to one or more outlet streams, so
-   * downstream equipment also auto-bypasses via
-   * {@link #checkAndHandleLowFlow(neqsim.process.equipment.stream.StreamInterface, UUID)}.
-   *
-   * <p>
-   * Each outlet stream's total flow rate is set to {@code 0.0 kg/hr} and the calculation identifier {@code id} is
-   * stamped onto it so the scheduler treats it as solved for the current pass. Null outlets are skipped silently.
-   * Failures to mutate the thermo system are logged at DEBUG level and otherwise swallowed so a missing thermo system
-   * on one outlet does not abort propagation to the others.
-   * </p>
-   *
-   * @param id current calculation identifier
-   * @param outlets outlet streams to zero out (may include null entries)
-   */
-  protected void propagateZeroFlow(UUID id, neqsim.process.equipment.stream.StreamInterface... outlets) {
-    if (outlets == null) {
-      return;
+    @Override
+    public neqsim.process.mechanicaldesign.DesignConditions getDesignConditions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    for (neqsim.process.equipment.stream.StreamInterface outlet : outlets) {
-      if (outlet == null) {
-        continue;
-      }
-      try {
-        outlet.getThermoSystem().setTotalFlowRate(0.0, "kg/hr");
-        outlet.setCalculationIdentifier(id);
-      } catch (NullPointerException ex) {
-        logger.debug(
-            "Could not propagate zero flow from inactive '" + getName() + "' (outlet has no thermo system attached)",
-            ex);
-      }
+
+    @Override
+    public void setDesignConditions(neqsim.process.mechanicaldesign.DesignConditions designConditions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Returns whether this equipment has been explicitly (manually) deactivated and should remain bypassed across
-   * simulation runs.
-   *
-   * <p>
-   * Unlike the transient {@link #isActive()} flag — which is set automatically by {@link #checkAndHandleLowFlow} based
-   * on the current inlet flow — {@code lockedInactive} is a user-controlled "hard bypass" flag.
-   * {@link neqsim.process.processmodel.ProcessSystem} resets {@code isActive} to {@code true} at the start of each run
-   * for every unit where {@code lockedInactive == false}; locked units remain inactive and their {@code run()} method
-   * is never invoked.
-   * </p>
-   *
-   * @return true if the equipment is manually locked in the inactive state
-   */
-  @Override
-  public boolean isLockedInactive() {
-    return lockedInactive;
-  }
-
-  /**
-   * Manually lock or unlock this equipment in the inactive (bypassed) state. When set to {@code true} the equipment is
-   * also marked inactive ({@link #isActive(boolean)}) so the next scheduler pass skips it; when set to {@code false}
-   * the equipment is re-marked active and will be evaluated on the next simulation run.
-   *
-   * @param lockedInactive true to bypass this equipment indefinitely; false to allow normal execution (default)
-   */
-  @Override
-  public void setLockedInactive(boolean lockedInactive) {
-    this.lockedInactive = lockedInactive;
-    if (lockedInactive) {
-      isActive(false);
-    } else {
-      isActive(true);
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Checks if capacity analysis is enabled for this equipment.
-   *
-   * <p>
-   * When disabled, this equipment is excluded from bottleneck detection, capacity utilization summaries, and
-   * optimization routines. The equipment still tracks its constraints but doesn't contribute to system-level analysis.
-   * </p>
-   *
-   * @return true if capacity analysis is enabled (default is true)
-   */
-  public boolean isCapacityAnalysisEnabled() {
-    return capacityAnalysisEnabled;
-  }
-
-  /**
-   * Enables or disables capacity analysis for this equipment.
-   *
-   * <p>
-   * When disabled, this equipment is excluded from:
-   * <ul>
-   * <li>System bottleneck detection ({@code ProcessSystem.findBottleneck()})</li>
-   * <li>Capacity utilization summaries ({@code ProcessSystem.getCapacityUtilizationSummary()})</li>
-   * <li>Equipment near capacity lists ({@code ProcessSystem.getEquipmentNearCapacityLimit()})</li>
-   * <li>Optimization constraint checking</li>
-   * </ul>
-   * <p>
-   * The equipment still calculates and tracks its constraints internally.
-   * </p>
-   *
-   * @param enabled true to include in capacity analysis, false to exclude
-   */
-  public void setCapacityAnalysisEnabled(boolean enabled) {
-    this.capacityAnalysisEnabled = enabled;
-  }
-
-  /**
-   * Gets the current failure mode of the equipment.
-   *
-   * @return the failure mode, or null if equipment is operating normally
-   */
-  public EquipmentFailureMode getFailureMode() {
-    return failureMode;
-  }
-
-  /**
-   * Sets a failure mode on the equipment.
-   *
-   * <p>
-   * When a failure mode is set, the equipment is marked as failed and its behavior changes according to the failure
-   * mode characteristics (capacity factor, etc.). Setting null clears the failure.
-   * </p>
-   *
-   * @param failureMode the failure mode to apply, or null to clear failure
-   */
-  public void setFailureMode(EquipmentFailureMode failureMode) {
-    this.failureMode = failureMode;
-    this.isFailed = (failureMode != null);
-    if (isFailed && failureMode.isCompleteFailure()) {
-      this.isActive = false;
-      this.capacityAnalysisEnabled = false;
+    @Override
+    public void initElectricalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Checks if the equipment is in a failed state.
-   *
-   * @return true if the equipment has a failure mode set
-   */
-  public boolean isFailed() {
-    return isFailed;
-  }
-
-  /**
-   * Simulates a trip (complete failure) on the equipment.
-   *
-   * <p>
-   * Convenience method that applies a standard trip failure mode. The equipment becomes inactive and is excluded from
-   * capacity analysis.
-   * </p>
-   */
-  public void simulateTrip() {
-    setFailureMode(EquipmentFailureMode.trip(this.getClass().getSimpleName()));
-  }
-
-  /**
-   * Simulates degraded operation at a specified capacity.
-   *
-   * @param capacityPercent remaining capacity percentage (0-100)
-   */
-  public void simulateDegradedOperation(double capacityPercent) {
-    setFailureMode(EquipmentFailureMode.degraded(capacityPercent));
-  }
-
-  /**
-   * Restores the equipment from a failed state.
-   *
-   * <p>
-   * Clears any failure mode and restores the equipment to normal operation.
-   * </p>
-   */
-  public void restoreFromFailure() {
-    this.failureMode = null;
-    this.isFailed = false;
-    this.isActive = true;
-    this.capacityAnalysisEnabled = true;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public ReferenceDesignation getReferenceDesignation() {
-    return referenceDesignation;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setReferenceDesignation(ReferenceDesignation referenceDesignation) {
-    this.referenceDesignation = referenceDesignation != null ? referenceDesignation : new ReferenceDesignation();
-  }
-
-  /**
-   * Gets the effective capacity factor considering any failure mode.
-   *
-   * @return capacity factor (0.0 to 1.0), where 1.0 is full capacity
-   */
-  public double getEffectiveCapacityFactor() {
-    if (failureMode == null) {
-      return 1.0;
+    @Override
+    public void initInstrumentDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return failureMode.getCapacityFactor();
-  }
 
-  // ============================================================
-  // Capacity Constraint Support (universal base implementation)
-  // ============================================================
-
-  /**
-   * Ensures the capacity constraints map is initialized.
-   *
-   * <p>
-   * The map is transient (not serialized) so it may be null after deserialization. This method lazily initializes it
-   * and calls {@link #initializeDefaultConstraints()} to let subclasses re-attach their lambda value suppliers.
-   * </p>
-   */
-  private void ensureCapacityConstraintsInitialized() {
-    if (capacityConstraints == null) {
-      capacityConstraints = new LinkedHashMap<String, CapacityConstraint>();
-      initializeDefaultConstraints();
+    @Override
+    public String getSpecification() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Hook for subclasses to set up default capacity constraints.
-   *
-   * <p>
-   * Called lazily when constraints are first accessed, and after deserialization. Subclasses should override this to
-   * add equipment-specific constraints using {@link #addCapacityConstraint(CapacityConstraint)}. The default
-   * implementation does nothing.
-   * </p>
-   */
-  protected void initializeDefaultConstraints() {
-    // Default no-op — subclasses override to add equipment-specific constraints
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, CapacityConstraint> getCapacityConstraints() {
-    ensureCapacityConstraintsInitialized();
-    return Collections.unmodifiableMap(capacityConstraints);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void addCapacityConstraint(CapacityConstraint constraint) {
-    ensureCapacityConstraintsInitialized();
-    if (constraint != null) {
-      capacityConstraints.put(constraint.getName(), constraint);
+    @Override
+    public void setSpecification(String specification) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Derives capacity constraints from this equipment's mechanical-design limits and registers them for
-   * capacity/utilization analysis.
-   *
-   * <p>
-   * This is the opt-in bridge that makes the limits configured on the equipment's
-   * {@link neqsim.process.mechanicaldesign.MechanicalDesign} (for example
-   * {@code getMechanicalDesign().setMaxDesignPower(kW)} or {@code setMaxDesignVolumeFlow(...)}) surface in
-   * {@link #getMaxUtilization()}, {@link #getBottleneckConstraint()} and the utilization snapshot. Call it after the
-   * design limits have been set and after the process has run, since the derived metrics depend on live stream
-   * conditions.
-   * </p>
-   *
-   * <p>
-   * The constraints are added through the polymorphic {@link #addCapacityConstraint(CapacityConstraint)} method so they
-   * are registered in the correct constraint map even for equipment types (such as heat exchangers, valves and
-   * compressors) that maintain their own capacity-constraint storage. The derived constraints use stable names (for
-   * example {@code "design pressure drop"}), so the method is idempotent: re-invoking it overwrites the previous values
-   * rather than creating duplicates. Call it again whenever design limits or operating conditions change. It never
-   * throws — failures to read the mechanical design are treated as "no derived constraints".
-   * </p>
-   *
-   * @return the number of mechanical-design-derived constraints that were registered
-   */
-  @Override
-  public int applyMechanicalDesignCapacityConstraints() {
-    int added = 0;
-    try {
-      MechanicalDesign design = getMechanicalDesign();
-      if (design != null) {
-        List<CapacityConstraint> derived = design.getDesignCapacityConstraints();
-        if (derived != null) {
-          for (CapacityConstraint constraint : derived) {
-            if (constraint != null) {
-              addCapacityConstraint(constraint);
-              added++;
-            }
-          }
+    @Override
+    public String[][] reportResults() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean solved() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EnergyStream getEnergyStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEnergyStream(EnergyStream energyStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEnergyStream(boolean isSetEnergyStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isSetEnergyStream() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getPressure(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setPressure(double pressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getTemperature(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setTemperature(double temperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getEntropyProduction(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMassBalance(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMassBalance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getExergyChange(String unit, double surroundingTemperature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void runConditionAnalysis(ProcessEquipmentInterface refExchanger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String conditionAnalysisMessage = "";
+
+    @Override
+    public String getConditionAnalysisMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String[][] getResultTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toJson(ReportConfig cfg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getReport_json() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run_step(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMinimumFlow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setMinimumFlow(double minimumFlow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void isActive(boolean isActive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected boolean checkAndHandleLowFlow(neqsim.process.equipment.stream.StreamInterface inlet, UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void propagateZeroFlow(UUID id, neqsim.process.equipment.stream.StreamInterface... outlets) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isLockedInactive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setLockedInactive(boolean lockedInactive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isCapacityAnalysisEnabled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setCapacityAnalysisEnabled(boolean enabled) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public EquipmentFailureMode getFailureMode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFailureMode(EquipmentFailureMode failureMode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isFailed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void simulateTrip() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void simulateDegradedOperation(double capacityPercent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void restoreFromFailure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferenceDesignation getReferenceDesignation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setReferenceDesignation(ReferenceDesignation referenceDesignation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getEffectiveCapacityFactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ============================================================
+    // Capacity Constraint Support (universal base implementation)
+    // ============================================================
+    /**
+     * Ensures the capacity constraints map is initialized.
+     *
+     * <p>
+     * The map is transient (not serialized) so it may be null after deserialization. This method lazily initializes it
+     * and calls {@link #initializeDefaultConstraints()} to let subclasses re-attach their lambda value suppliers.
+     * </p>
+     */
+    private void ensureCapacityConstraintsInitialized() {
+        if (capacityConstraints == null) {
+            capacityConstraints = new LinkedHashMap<String, CapacityConstraint>();
+            initializeDefaultConstraints();
         }
-      }
-    } catch (RuntimeException ex) {
-      logger.debug("Could not derive mechanical-design capacity constraints", ex);
     }
-    return added;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public CapacityConstraint getBottleneckConstraint() {
-    ensureCapacityConstraintsInitialized();
-    CapacityConstraint bottleneck = null;
-    double maxUtil = -1.0;
-    for (CapacityConstraint c : capacityConstraints.values()) {
-      if (c.isEnabled()) {
-        double util = c.getUtilization();
-        if (util > maxUtil) {
-          maxUtil = util;
-          bottleneck = c;
-        }
-      }
+    protected void initializeDefaultConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return bottleneck;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isCapacityExceeded() {
-    ensureCapacityConstraintsInitialized();
-    for (CapacityConstraint c : capacityConstraints.values()) {
-      if (c.isEnabled() && c.isViolated()) {
-        return true;
-      }
+    @Override
+    public Map<String, CapacityConstraint> getCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public boolean isHardLimitExceeded() {
-    ensureCapacityConstraintsInitialized();
-    for (CapacityConstraint c : capacityConstraints.values()) {
-      if (c.isEnabled() && c.isHardLimitExceeded()) {
-        return true;
-      }
+    @Override
+    public void addCapacityConstraint(CapacityConstraint constraint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMaxUtilization() {
-    ensureCapacityConstraintsInitialized();
-    double maxUtil = 0.0;
-    for (CapacityConstraint c : capacityConstraints.values()) {
-      if (c.isEnabled()) {
-        double util = c.getUtilization();
-        if (util > maxUtil) {
-          maxUtil = util;
-        }
-      }
+    @Override
+    public int applyMechanicalDesignCapacityConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return maxUtil;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getMaxUtilizationPercent() {
-    return getMaxUtilization() * 100.0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getAvailableMargin() {
-    return 1.0 - getMaxUtilization();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getAvailableMarginPercent() {
-    return getAvailableMargin() * 100.0;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isNearCapacityLimit() {
-    ensureCapacityConstraintsInitialized();
-    for (CapacityConstraint c : capacityConstraints.values()) {
-      if (c.isEnabled() && c.isNearLimit()) {
-        return true;
-      }
+    @Override
+    public CapacityConstraint getBottleneckConstraint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public Map<String, Double> getUtilizationSummary() {
-    ensureCapacityConstraintsInitialized();
-    Map<String, Double> summary = new java.util.LinkedHashMap<String, Double>();
-    for (Map.Entry<String, CapacityConstraint> entry : capacityConstraints.entrySet()) {
-      CapacityConstraint c = entry.getValue();
-      if (c.isEnabled()) {
-        summary.put(entry.getKey(), c.getUtilization() * 100.0);
-      }
+    @Override
+    public boolean isCapacityExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return summary;
-  }
 
-  /**
-   * Evaluates all capacity constraints and returns a summary string.
-   *
-   * <p>
-   * Useful for logging and diagnostics. Each enabled constraint is evaluated and its utilization is reported.
-   * Constraints that are violated or near their limit are flagged.
-   * </p>
-   *
-   * @return multi-line summary of constraint status
-   */
-  public String getConstraintEvaluationReport() {
-    ensureCapacityConstraintsInitialized();
-    StringBuilder sb = new StringBuilder();
-    sb.append("Capacity constraints for ").append(getName()).append(":\n");
-    for (Map.Entry<String, CapacityConstraint> entry : capacityConstraints.entrySet()) {
-      CapacityConstraint c = entry.getValue();
-      if (c.isEnabled()) {
-        sb.append("  ").append(entry.getKey());
-        sb.append(": ").append(String.format("%.1f%%", c.getUtilization() * 100.0));
-        if (c.isViolated()) {
-          sb.append(" [VIOLATED]");
-        } else if (c.isNearLimit()) {
-          sb.append(" [WARNING]");
-        }
-        sb.append("\n");
-      }
+    @Override
+    public boolean isHardLimitExceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return sb.toString();
-  }
+
+    @Override
+    public double getMaxUtilization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMaxUtilizationPercent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getAvailableMargin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getAvailableMarginPercent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isNearCapacityLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Map<String, Double> getUtilizationSummary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getConstraintEvaluationReport() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -33,523 +33,309 @@ import neqsim.process.util.optimizer.ProductionImpactResult;
  */
 public class DependencyAnalyzer implements Serializable {
 
-  private static final long serialVersionUID = 1000L;
-  private static final Logger logger = LogManager.getLogger(DependencyAnalyzer.class);
-
-  private ProcessSystem processSystem;
-  private ProcessTopologyAnalyzer topologyAnalyzer;
-  private ProductionImpactAnalyzer impactAnalyzer;
-
-  // Cross-installation dependencies (for multi-platform analysis)
-  private Map<String, List<CrossInstallationDependency>> crossDependencies;
-
-  /**
-   * Represents a dependency between equipment on different installations.
-   */
-  public static class CrossInstallationDependency implements Serializable {
     private static final long serialVersionUID = 1000L;
 
-    private String sourceInstallation;
-    private String sourceEquipment;
-    private FunctionalLocation sourceLocation;
+    private static final Logger logger = LogManager.getLogger(DependencyAnalyzer.class);
 
-    private String targetInstallation;
-    private String targetEquipment;
-    private FunctionalLocation targetLocation;
+    private ProcessSystem processSystem;
 
-    private String dependencyType; // gas_export, oil_export, utility, etc.
-    private double impactFactor; // 0-1, how much does source affect target
+    private ProcessTopologyAnalyzer topologyAnalyzer;
 
-    /**
-     * Creates a cross-installation dependency.
-     *
-     * @param sourceEquipment source equipment name
-     * @param targetEquipment target equipment name
-     * @param dependencyType type of dependency
-     */
-    public CrossInstallationDependency(String sourceEquipment, String targetEquipment, String dependencyType) {
-      this.sourceEquipment = sourceEquipment;
-      this.targetEquipment = targetEquipment;
-      this.dependencyType = dependencyType;
-      this.impactFactor = 1.0;
-    }
+    private ProductionImpactAnalyzer impactAnalyzer;
 
-    // Getters and setters
-    public String getSourceInstallation() {
-      return sourceInstallation;
-    }
-
-    public void setSourceInstallation(String inst) {
-      this.sourceInstallation = inst;
-    }
-
-    public String getSourceEquipment() {
-      return sourceEquipment;
-    }
-
-    public FunctionalLocation getSourceLocation() {
-      return sourceLocation;
-    }
-
-    public void setSourceLocation(FunctionalLocation loc) {
-      this.sourceLocation = loc;
-      if (loc != null) {
-        this.sourceInstallation = loc.getInstallationName();
-      }
-    }
-
-    public String getTargetInstallation() {
-      return targetInstallation;
-    }
-
-    public void setTargetInstallation(String inst) {
-      this.targetInstallation = inst;
-    }
-
-    public String getTargetEquipment() {
-      return targetEquipment;
-    }
-
-    public FunctionalLocation getTargetLocation() {
-      return targetLocation;
-    }
-
-    public void setTargetLocation(FunctionalLocation loc) {
-      this.targetLocation = loc;
-      if (loc != null) {
-        this.targetInstallation = loc.getInstallationName();
-      }
-    }
-
-    public String getDependencyType() {
-      return dependencyType;
-    }
-
-    public double getImpactFactor() {
-      return impactFactor;
-    }
-
-    public void setImpactFactor(double factor) {
-      this.impactFactor = factor;
-    }
-  }
-
-  /**
-   * Result of a dependency analysis.
-   */
-  public static class DependencyResult implements Serializable {
-    private static final long serialVersionUID = 1000L;
-
-    private String failedEquipment;
-    private FunctionalLocation failedLocation;
-
-    private List<String> directlyAffected;
-    private List<String> indirectlyAffected;
-    private Map<String, Double> increasedCriticality;
-    private List<String> equipmentToWatch;
-
-    private Map<String, Double> productionImpactByEquipment;
-    private double totalProductionLoss;
-
-    private List<CrossInstallationDependency> crossInstallationEffects;
+    // Cross-installation dependencies (for multi-platform analysis)
+    private Map<String, List<CrossInstallationDependency>> crossDependencies;
 
     /**
-     * Creates a dependency result.
-     *
-     * @param failedEquipment the failed equipment name
+     * Represents a dependency between equipment on different installations.
      */
-    public DependencyResult(String failedEquipment) {
-      this.failedEquipment = failedEquipment;
-      this.directlyAffected = new ArrayList<>();
-      this.indirectlyAffected = new ArrayList<>();
-      this.increasedCriticality = new LinkedHashMap<>();
-      this.equipmentToWatch = new ArrayList<>();
-      this.productionImpactByEquipment = new LinkedHashMap<>();
-      this.crossInstallationEffects = new ArrayList<>();
-    }
+    public static class CrossInstallationDependency implements Serializable {
 
-    // Getters
-    public String getFailedEquipment() {
-      return failedEquipment;
-    }
+        private static final long serialVersionUID = 1000L;
 
-    public FunctionalLocation getFailedLocation() {
-      return failedLocation;
-    }
+        private String sourceInstallation;
 
-    public List<String> getDirectlyAffected() {
-      return Collections.unmodifiableList(directlyAffected);
-    }
+        private String sourceEquipment;
 
-    public List<String> getIndirectlyAffected() {
-      return Collections.unmodifiableList(indirectlyAffected);
-    }
+        private FunctionalLocation sourceLocation;
 
-    public Map<String, Double> getIncreasedCriticality() {
-      return Collections.unmodifiableMap(increasedCriticality);
-    }
+        private String targetInstallation;
 
-    public List<String> getEquipmentToWatch() {
-      return Collections.unmodifiableList(equipmentToWatch);
-    }
+        private String targetEquipment;
 
-    public Map<String, Double> getProductionImpactByEquipment() {
-      return Collections.unmodifiableMap(productionImpactByEquipment);
-    }
+        private FunctionalLocation targetLocation;
 
-    public double getTotalProductionLoss() {
-      return totalProductionLoss;
-    }
+        // gas_export, oil_export, utility, etc.
+        private String dependencyType;
 
-    public List<CrossInstallationDependency> getCrossInstallationEffects() {
-      return Collections.unmodifiableList(crossInstallationEffects);
-    }
+        // 0-1, how much does source affect target
+        private double impactFactor;
 
-    // Setters (package-private)
-    void setFailedLocation(FunctionalLocation loc) {
-      this.failedLocation = loc;
-    }
-
-    void addDirectlyAffected(String equipment) {
-      directlyAffected.add(equipment);
-    }
-
-    void addIndirectlyAffected(String equipment) {
-      indirectlyAffected.add(equipment);
-    }
-
-    void setIncreasedCriticality(String equipment, double criticality) {
-      increasedCriticality.put(equipment, criticality);
-    }
-
-    void addEquipmentToWatch(String equipment) {
-      if (!equipmentToWatch.contains(equipment)) {
-        equipmentToWatch.add(equipment);
-      }
-    }
-
-    void setProductionImpact(String equipment, double impact) {
-      productionImpactByEquipment.put(equipment, impact);
-    }
-
-    void setTotalProductionLoss(double loss) {
-      this.totalProductionLoss = loss;
-    }
-
-    void addCrossInstallationEffect(CrossInstallationDependency dep) {
-      crossInstallationEffects.add(dep);
-    }
-
-    /**
-     * Exports result to JSON.
-     *
-     * @return JSON string
-     */
-    public String toJson() {
-      Map<String, Object> result = new LinkedHashMap<>();
-      result.put("failedEquipment", failedEquipment);
-      if (failedLocation != null) {
-        result.put("stidTag", failedLocation.getFullTag());
-        result.put("installation", failedLocation.getInstallationName());
-      }
-      result.put("directlyAffected", directlyAffected);
-      result.put("indirectlyAffected", indirectlyAffected);
-      result.put("increasedCriticality", increasedCriticality);
-      result.put("equipmentToWatch", equipmentToWatch);
-      result.put("totalProductionLossPercent", totalProductionLoss);
-
-      if (!crossInstallationEffects.isEmpty()) {
-        List<Map<String, Object>> crossEffects = new ArrayList<>();
-        for (CrossInstallationDependency dep : crossInstallationEffects) {
-          Map<String, Object> depMap = new LinkedHashMap<>();
-          depMap.put("targetInstallation", dep.getTargetInstallation());
-          depMap.put("targetEquipment", dep.getTargetEquipment());
-          depMap.put("dependencyType", dep.getDependencyType());
-          depMap.put("impactFactor", dep.getImpactFactor());
-          crossEffects.add(depMap);
+        /**
+         * Creates a cross-installation dependency.
+         *
+         * @param sourceEquipment source equipment name
+         * @param targetEquipment target equipment name
+         * @param dependencyType type of dependency
+         */
+        public CrossInstallationDependency(String sourceEquipment, String targetEquipment, String dependencyType) {
+            this.sourceEquipment = sourceEquipment;
+            this.targetEquipment = targetEquipment;
+            this.dependencyType = dependencyType;
+            this.impactFactor = 1.0;
         }
-        result.put("crossInstallationEffects", crossEffects);
-      }
 
-      return new GsonBuilder().setPrettyPrinting().create().toJson(result);
-    }
-  }
-
-  /**
-   * Creates a new dependency analyzer.
-   *
-   * @param processSystem the process system
-   */
-  public DependencyAnalyzer(ProcessSystem processSystem) {
-    this.processSystem = processSystem;
-    this.topologyAnalyzer = new ProcessTopologyAnalyzer(processSystem);
-    this.impactAnalyzer = new ProductionImpactAnalyzer(processSystem);
-    this.crossDependencies = new HashMap<>();
-  }
-
-  /**
-   * Creates a dependency analyzer with an existing topology analyzer.
-   *
-   * @param processSystem the process system
-   * @param topologyAnalyzer existing topology analyzer
-   */
-  public DependencyAnalyzer(ProcessSystem processSystem, ProcessTopologyAnalyzer topologyAnalyzer) {
-    this.processSystem = processSystem;
-    this.topologyAnalyzer = topologyAnalyzer;
-    this.impactAnalyzer = new ProductionImpactAnalyzer(processSystem);
-    this.crossDependencies = new HashMap<>();
-  }
-
-  /**
-   * Initializes the analyzer (builds topology if not already built).
-   */
-  public void initialize() {
-    if (topologyAnalyzer.getNodes().isEmpty()) {
-      topologyAnalyzer.buildTopology();
-    }
-  }
-
-  /**
-   * Analyzes what happens when a specific equipment fails.
-   *
-   * @param equipmentName the equipment that fails
-   * @return dependency analysis result
-   */
-  public DependencyResult analyzeFailure(String equipmentName) {
-    initialize();
-    logger.info("Analyzing failure of: {}", equipmentName);
-
-    DependencyResult result = new DependencyResult(equipmentName);
-
-    ProcessTopologyAnalyzer.EquipmentNode node = topologyAnalyzer.getNode(equipmentName);
-    if (node != null && node.getFunctionalLocation() != null) {
-      result.setFailedLocation(node.getFunctionalLocation());
-    }
-
-    // Get directly affected equipment (immediate downstream)
-    List<String> downstream = topologyAnalyzer.getDownstreamEquipment(equipmentName);
-    for (String eq : downstream) {
-      result.addDirectlyAffected(eq);
-    }
-
-    // Get indirectly affected (further downstream)
-    List<String> allAffected = topologyAnalyzer.getAffectedByFailure(equipmentName);
-    for (String eq : allAffected) {
-      if (!downstream.contains(eq)) {
-        result.addIndirectlyAffected(eq);
-      }
-    }
-
-    // Get equipment with increased criticality
-    Map<String, Double> increased = topologyAnalyzer.getIncreasedCriticalityOn(equipmentName);
-    for (Map.Entry<String, Double> entry : increased.entrySet()) {
-      result.setIncreasedCriticality(entry.getKey(), entry.getValue());
-      result.addEquipmentToWatch(entry.getKey());
-    }
-
-    // Add parallel equipment to watch list (they're now carrying full load)
-    List<String> parallel = topologyAnalyzer.getParallelEquipment(equipmentName);
-    for (String eq : parallel) {
-      result.addEquipmentToWatch(eq);
-    }
-
-    // Simulate production impact
-    try {
-      ProductionImpactResult impact = impactAnalyzer.analyzeFailureImpact(equipmentName);
-      result.setTotalProductionLoss(impact.getPercentLoss());
-    } catch (Exception e) {
-      logger.warn("Could not analyze production impact: {}", e.getMessage());
-    }
-
-    // Check cross-installation dependencies
-    if (crossDependencies.containsKey(equipmentName)) {
-      for (CrossInstallationDependency dep : crossDependencies.get(equipmentName)) {
-        result.addCrossInstallationEffect(dep);
-      }
-    }
-
-    return result;
-  }
-
-  /**
-   * Gets equipment that should be monitored when weakness is detected.
-   *
-   * <p>
-   * Answers: "I see a weakness on this equipment, what else must we watch?"
-   * </p>
-   *
-   * @param equipmentName equipment with detected weakness
-   * @return list of equipment to monitor with priority
-   */
-  public Map<String, String> getEquipmentToMonitor(String equipmentName) {
-    initialize();
-
-    Map<String, String> toMonitor = new LinkedHashMap<>();
-
-    ProcessTopologyAnalyzer.EquipmentNode node = topologyAnalyzer.getNode(equipmentName);
-    if (node == null) {
-      return toMonitor;
-    }
-
-    // 1. Parallel equipment (HIGHEST priority - they take over if this fails)
-    for (String parallel : node.getParallelEquipment()) {
-      toMonitor.put(parallel, "KRITISK - Overtar last ved feil");
-    }
-
-    // 2. Immediate downstream (affected first)
-    for (String downstream : node.getDownstreamEquipment()) {
-      toMonitor.put(downstream, "HØY - Direkte påvirket ved feil");
-    }
-
-    // 3. Upstream equipment (if this fails, upstream may trip)
-    for (String upstream : node.getUpstreamEquipment()) {
-      toMonitor.put(upstream, "MEDIUM - Kan få tilbakeslag ved feil");
-    }
-
-    // 4. Cross-installation dependencies
-    if (crossDependencies.containsKey(equipmentName)) {
-      for (CrossInstallationDependency dep : crossDependencies.get(equipmentName)) {
-        String key = dep.getTargetEquipment() + " (" + dep.getTargetInstallation() + ")";
-        toMonitor.put(key, "EKSTERN - " + dep.getDependencyType());
-      }
-    }
-
-    return toMonitor;
-  }
-
-  /**
-   * Adds a cross-installation dependency.
-   *
-   * <p>
-   * Example: Gas export from Gullfaks C to Åsgard processing
-   * </p>
-   *
-   * @param sourceEquipment source equipment on this installation
-   * @param targetEquipment target equipment on other installation
-   * @param targetInstallation name of target installation
-   * @param dependencyType type (gas_export, oil_export, utility, etc.)
-   */
-  public void addCrossInstallationDependency(String sourceEquipment, String targetEquipment, String targetInstallation,
-      String dependencyType) {
-    CrossInstallationDependency dep = new CrossInstallationDependency(sourceEquipment, targetEquipment, dependencyType);
-    dep.setTargetInstallation(targetInstallation);
-
-    if (!crossDependencies.containsKey(sourceEquipment)) {
-      crossDependencies.put(sourceEquipment, new ArrayList<>());
-    }
-    crossDependencies.get(sourceEquipment).add(dep);
-  }
-
-  /**
-   * Adds a cross-installation dependency with functional locations.
-   *
-   * @param sourceLocation source STID
-   * @param targetLocation target STID
-   * @param dependencyType type of dependency
-   * @param impactFactor impact factor (0-1)
-   */
-  public void addCrossInstallationDependency(FunctionalLocation sourceLocation, FunctionalLocation targetLocation,
-      String dependencyType, double impactFactor) {
-    CrossInstallationDependency dep = new CrossInstallationDependency(sourceLocation.getFullTag(),
-        targetLocation.getFullTag(), dependencyType);
-    dep.setSourceLocation(sourceLocation);
-    dep.setTargetLocation(targetLocation);
-    dep.setImpactFactor(impactFactor);
-
-    String sourceKey = sourceLocation.getFullTag();
-    if (!crossDependencies.containsKey(sourceKey)) {
-      crossDependencies.put(sourceKey, new ArrayList<>());
-    }
-    crossDependencies.get(sourceKey).add(dep);
-  }
-
-  /**
-   * Finds all critical paths through the process.
-   *
-   * @return list of critical paths (each path is a list of equipment names)
-   */
-  public List<List<String>> findCriticalPaths() {
-    initialize();
-
-    List<List<String>> criticalPaths = new ArrayList<>();
-
-    // Find start nodes (no upstream)
-    Set<String> startNodes = new HashSet<>();
-    for (ProcessTopologyAnalyzer.EquipmentNode node : topologyAnalyzer.getNodes().values()) {
-      if (node.getUpstreamEquipment().isEmpty()) {
-        startNodes.add(node.getName());
-      }
-    }
-
-    // Find end nodes (no downstream)
-    Set<String> endNodes = new HashSet<>();
-    for (ProcessTopologyAnalyzer.EquipmentNode node : topologyAnalyzer.getNodes().values()) {
-      if (node.getDownstreamEquipment().isEmpty()) {
-        endNodes.add(node.getName());
-      }
-    }
-
-    // DFS to find all paths
-    for (String start : startNodes) {
-      List<String> path = new ArrayList<>();
-      findPaths(start, endNodes, path, criticalPaths);
-    }
-
-    // Sort by criticality (paths with more critical equipment first)
-    criticalPaths.sort((p1, p2) -> {
-      double crit1 = calculatePathCriticality(p1);
-      double crit2 = calculatePathCriticality(p2);
-      return Double.compare(crit2, crit1);
-    });
-
-    return criticalPaths;
-  }
-
-  private void findPaths(String current, Set<String> endNodes, List<String> path, List<List<String>> allPaths) {
-    path.add(current);
-
-    if (endNodes.contains(current)) {
-      allPaths.add(new ArrayList<>(path));
-    }
-
-    ProcessTopologyAnalyzer.EquipmentNode node = topologyAnalyzer.getNode(current);
-    if (node != null) {
-      for (String downstream : node.getDownstreamEquipment()) {
-        if (!path.contains(downstream)) { // Avoid cycles
-          findPaths(downstream, endNodes, path, allPaths);
+        // Getters and setters
+        public String getSourceInstallation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
+
+        public void setSourceInstallation(String inst) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getSourceEquipment() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public FunctionalLocation getSourceLocation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setSourceLocation(FunctionalLocation loc) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getTargetInstallation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setTargetInstallation(String inst) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getTargetEquipment() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public FunctionalLocation getTargetLocation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setTargetLocation(FunctionalLocation loc) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getDependencyType() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getImpactFactor() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setImpactFactor(double factor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    path.remove(path.size() - 1);
-  }
+    /**
+     * Result of a dependency analysis.
+     */
+    public static class DependencyResult implements Serializable {
 
-  private double calculatePathCriticality(List<String> path) {
-    double totalCriticality = 0;
-    for (String equipment : path) {
-      ProcessTopologyAnalyzer.EquipmentNode node = topologyAnalyzer.getNode(equipment);
-      if (node != null) {
-        totalCriticality += node.getCriticality();
-      }
+        private static final long serialVersionUID = 1000L;
+
+        private String failedEquipment;
+
+        private FunctionalLocation failedLocation;
+
+        private List<String> directlyAffected;
+
+        private List<String> indirectlyAffected;
+
+        private Map<String, Double> increasedCriticality;
+
+        private List<String> equipmentToWatch;
+
+        private Map<String, Double> productionImpactByEquipment;
+
+        private double totalProductionLoss;
+
+        private List<CrossInstallationDependency> crossInstallationEffects;
+
+        /**
+         * Creates a dependency result.
+         *
+         * @param failedEquipment the failed equipment name
+         */
+        public DependencyResult(String failedEquipment) {
+            this.failedEquipment = failedEquipment;
+            this.directlyAffected = new ArrayList<>();
+            this.indirectlyAffected = new ArrayList<>();
+            this.increasedCriticality = new LinkedHashMap<>();
+            this.equipmentToWatch = new ArrayList<>();
+            this.productionImpactByEquipment = new LinkedHashMap<>();
+            this.crossInstallationEffects = new ArrayList<>();
+        }
+
+        // Getters
+        public String getFailedEquipment() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public FunctionalLocation getFailedLocation() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public List<String> getDirectlyAffected() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public List<String> getIndirectlyAffected() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Map<String, Double> getIncreasedCriticality() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public List<String> getEquipmentToWatch() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Map<String, Double> getProductionImpactByEquipment() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getTotalProductionLoss() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public List<CrossInstallationDependency> getCrossInstallationEffects() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        // Setters (package-private)
+        void setFailedLocation(FunctionalLocation loc) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void addDirectlyAffected(String equipment) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void addIndirectlyAffected(String equipment) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void setIncreasedCriticality(String equipment, double criticality) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void addEquipmentToWatch(String equipment) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void setProductionImpact(String equipment, double impact) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void setTotalProductionLoss(double loss) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void addCrossInstallationEffect(CrossInstallationDependency dep) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String toJson() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-    return totalCriticality;
-  }
 
-  /**
-   * Gets the topology analyzer.
-   *
-   * @return topology analyzer
-   */
-  public ProcessTopologyAnalyzer getTopologyAnalyzer() {
-    return topologyAnalyzer;
-  }
+    /**
+     * Creates a new dependency analyzer.
+     *
+     * @param processSystem the process system
+     */
+    public DependencyAnalyzer(ProcessSystem processSystem) {
+        this.processSystem = processSystem;
+        this.topologyAnalyzer = new ProcessTopologyAnalyzer(processSystem);
+        this.impactAnalyzer = new ProductionImpactAnalyzer(processSystem);
+        this.crossDependencies = new HashMap<>();
+    }
 
-  /**
-   * Gets the impact analyzer.
-   *
-   * @return impact analyzer
-   */
-  public ProductionImpactAnalyzer getImpactAnalyzer() {
-    return impactAnalyzer;
-  }
+    /**
+     * Creates a dependency analyzer with an existing topology analyzer.
+     *
+     * @param processSystem the process system
+     * @param topologyAnalyzer existing topology analyzer
+     */
+    public DependencyAnalyzer(ProcessSystem processSystem, ProcessTopologyAnalyzer topologyAnalyzer) {
+        this.processSystem = processSystem;
+        this.topologyAnalyzer = topologyAnalyzer;
+        this.impactAnalyzer = new ProductionImpactAnalyzer(processSystem);
+        this.crossDependencies = new HashMap<>();
+    }
+
+    public void initialize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DependencyResult analyzeFailure(String equipmentName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, String> getEquipmentToMonitor(String equipmentName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addCrossInstallationDependency(String sourceEquipment, String targetEquipment, String targetInstallation, String dependencyType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addCrossInstallationDependency(FunctionalLocation sourceLocation, FunctionalLocation targetLocation, String dependencyType, double impactFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<List<String>> findCriticalPaths() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void findPaths(String current, Set<String> endNodes, List<String> path, List<List<String>> allPaths) {
+        path.add(current);
+        if (endNodes.contains(current)) {
+            allPaths.add(new ArrayList<>(path));
+        }
+        ProcessTopologyAnalyzer.EquipmentNode node = topologyAnalyzer.getNode(current);
+        if (node != null) {
+            for (String downstream : node.getDownstreamEquipment()) {
+                if (!path.contains(downstream)) {
+                    // Avoid cycles
+                    findPaths(downstream, endNodes, path, allPaths);
+                }
+            }
+        }
+        path.remove(path.size() - 1);
+    }
+
+    private double calculatePathCriticality(List<String> path) {
+        double totalCriticality = 0;
+        for (String equipment : path) {
+            ProcessTopologyAnalyzer.EquipmentNode node = topologyAnalyzer.getNode(equipment);
+            if (node != null) {
+                totalCriticality += node.getCriticality();
+            }
+        }
+        return totalCriticality;
+    }
+
+    public ProcessTopologyAnalyzer getTopologyAnalyzer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProductionImpactAnalyzer getImpactAnalyzer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

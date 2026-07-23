@@ -15,65 +15,29 @@ import neqsim.process.mechanicaldesign.separator.SeparatorMechanicalDesign;
  * @version 2.0
  */
 public class SeparatorCostEstimate extends UnitCostEstimateBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1001L;
 
-  /**
-   * Constructor for SeparatorCostEstimate.
-   *
-   * @param mechanicalEquipment a {@link neqsim.process.mechanicaldesign.separator.SeparatorMechanicalDesign} object
-   */
-  public SeparatorCostEstimate(SeparatorMechanicalDesign mechanicalEquipment) {
-    super(mechanicalEquipment);
-    setEquipmentType("vessel");
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1001L;
 
-  /** {@inheritDoc} */
-  @Override
-  protected double calcPurchasedEquipmentCost() {
-    if (mechanicalEquipment == null) {
-      return 0.0;
+    /**
+     * Constructor for SeparatorCostEstimate.
+     *
+     * @param mechanicalEquipment a {@link neqsim.process.mechanicaldesign.separator.SeparatorMechanicalDesign} object
+     */
+    public SeparatorCostEstimate(SeparatorMechanicalDesign mechanicalEquipment) {
+        super(mechanicalEquipment);
+        setEquipmentType("vessel");
     }
 
-    SeparatorMechanicalDesign sepMecDesign = (SeparatorMechanicalDesign) mechanicalEquipment;
-
-    // Use the vessel internal volume (m3) as the Turton capacity basis. Feeding shell
-    // weight (kg) into the vertical-vessel coefficients over-estimates large vessels by
-    // an order of magnitude, so derive the volume from the sized diameter and length.
-    double diameter = sepMecDesign.getInnerDiameter();
-    double length = sepMecDesign.getTantanLength();
-    double volume = 0.0;
-    if (diameter > 0 && length > 0) {
-      volume = Math.PI * Math.pow(diameter / 2.0, 2.0) * length;
-    }
-    if (volume <= 0) {
-      volume = sepMecDesign.getVolumeTotal();
-    }
-    if (volume <= 0) {
-      return 0.0;
+    @Override
+    protected double calcPurchasedEquipmentCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Vertical-vessel correlation is the common default for process separators.
-    return getCostCalculator().calcVerticalVesselCostByVolume(volume);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getTotalCost() {
-    if (totalModuleCost > 0) {
-      return totalModuleCost;
+    @Override
+    public double getTotalCost() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    SeparatorMechanicalDesign sepMecDesign = (SeparatorMechanicalDesign) mechanicalEquipment;
-
-    sepMecDesign.getWeightTotal();
-    sepMecDesign.getVolumeTotal();
-
-    // Calculate cost estimate if not already done
-    if (purchasedEquipmentCost <= 0) {
-      calculateCostEstimate();
-    }
-
-    return totalModuleCost;
-  }
 }

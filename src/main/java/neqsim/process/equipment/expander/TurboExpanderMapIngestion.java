@@ -25,250 +25,159 @@ import neqsim.thermo.system.SystemInterface;
  * @version 1.0
  */
 public class TurboExpanderMapIngestion implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /** Logger object for class. */
-  static final Logger logger = LogManager.getLogger(TurboExpanderMapIngestion.class);
-
-  /**
-   * AnchorPoint captures a single certified operating point used to validate an assembled map.
-   */
-  public static class AnchorPoint implements Serializable {
-    /** Serialization version UID. */
+    /**
+     * Serialization version UID.
+     */
     private static final long serialVersionUID = 1000L;
-    /** Human-readable label, e.g. "Design 1998" or "Case B". */
-    private final String label;
-    /** Velocity ratio U/C at the anchor point. */
-    private final double velocityRatio;
-    /** IGV opening (fraction of maximum area) at the anchor point. */
-    private final double igvOpening;
-    /** Certified expander isentropic efficiency at the anchor point. */
-    private final double expanderEfficiency;
 
     /**
-     * Constructs an anchor point.
-     *
-     * @param label human-readable label
-     * @param velocityRatio velocity ratio U/C
-     * @param igvOpening IGV opening (fraction of maximum area)
-     * @param expanderEfficiency certified expander isentropic efficiency (0..1)
+     * Logger object for class.
      */
-    public AnchorPoint(String label, double velocityRatio, double igvOpening, double expanderEfficiency) {
-      this.label = label;
-      this.velocityRatio = velocityRatio;
-      this.igvOpening = igvOpening;
-      this.expanderEfficiency = expanderEfficiency;
+    static final Logger logger = LogManager.getLogger(TurboExpanderMapIngestion.class);
+
+    /**
+     * AnchorPoint captures a single certified operating point used to validate an assembled map.
+     */
+    public static class AnchorPoint implements Serializable {
+
+        /**
+         * Serialization version UID.
+         */
+        private static final long serialVersionUID = 1000L;
+
+        /**
+         * Human-readable label, e.g. "Design 1998" or "Case B".
+         */
+        private final String label;
+
+        /**
+         * Velocity ratio U/C at the anchor point.
+         */
+        private final double velocityRatio;
+
+        /**
+         * IGV opening (fraction of maximum area) at the anchor point.
+         */
+        private final double igvOpening;
+
+        /**
+         * Certified expander isentropic efficiency at the anchor point.
+         */
+        private final double expanderEfficiency;
+
+        /**
+         * Constructs an anchor point.
+         *
+         * @param label human-readable label
+         * @param velocityRatio velocity ratio U/C
+         * @param igvOpening IGV opening (fraction of maximum area)
+         * @param expanderEfficiency certified expander isentropic efficiency (0..1)
+         */
+        public AnchorPoint(String label, double velocityRatio, double igvOpening, double expanderEfficiency) {
+            this.label = label;
+            this.velocityRatio = velocityRatio;
+            this.igvOpening = igvOpening;
+            this.expanderEfficiency = expanderEfficiency;
+        }
+
+        public String getLabel() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getVelocityRatio() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getIgvOpening() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getExpanderEfficiency() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Get the label.
-     *
-     * @return the anchor label
+     * Registered anchor points used for validation.
      */
-    public String getLabel() {
-      return label;
+    private final List<AnchorPoint> anchors = new ArrayList<>();
+
+    /**
+     * Reference fluid the OEM map was digitised on.
+     */
+    private SystemInterface referenceFluid = null;
+
+    /**
+     * Compressor impeller outer diameter in m.
+     */
+    private double compressorImpellerDiameter = 0.3;
+
+    /**
+     * Expander impeller outer diameter in m.
+     */
+    private double expanderImpellerDiameter = 0.424;
+
+    /**
+     * Default constructor.
+     */
+    public TurboExpanderMapIngestion() {
     }
 
     /**
-     * Get the velocity ratio.
+     * Constructs a map-ingestion utility with a reference fluid and impeller diameters.
      *
-     * @return the velocity ratio U/C
+     * @param referenceFluid the reference fluid the OEM curves were digitised on
+     * @param compressorImpellerDiameter the compressor impeller outer diameter in m
+     * @param expanderImpellerDiameter the expander impeller outer diameter in m
      */
-    public double getVelocityRatio() {
-      return velocityRatio;
+    public TurboExpanderMapIngestion(SystemInterface referenceFluid, double compressorImpellerDiameter, double expanderImpellerDiameter) {
+        this.referenceFluid = referenceFluid;
+        this.compressorImpellerDiameter = compressorImpellerDiameter;
+        this.expanderImpellerDiameter = expanderImpellerDiameter;
     }
 
-    /**
-     * Get the IGV opening.
-     *
-     * @return the IGV opening (fraction of maximum area)
-     */
-    public double getIgvOpening() {
-      return igvOpening;
+    public void addAnchorPoint(String label, double velocityRatio, double igvOpening, double expanderEfficiency) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the certified expander efficiency.
-     *
-     * @return the certified expander isentropic efficiency
-     */
-    public double getExpanderEfficiency() {
-      return expanderEfficiency;
+    public List<AnchorPoint> getAnchorPoints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** Registered anchor points used for validation. */
-  private final List<AnchorPoint> anchors = new ArrayList<>();
-
-  /** Reference fluid the OEM map was digitised on. */
-  private SystemInterface referenceFluid = null;
-
-  /** Compressor impeller outer diameter in m. */
-  private double compressorImpellerDiameter = 0.3;
-
-  /** Expander impeller outer diameter in m. */
-  private double expanderImpellerDiameter = 0.424;
-
-  /**
-   * Default constructor.
-   */
-  public TurboExpanderMapIngestion() {
-  }
-
-  /**
-   * Constructs a map-ingestion utility with a reference fluid and impeller diameters.
-   *
-   * @param referenceFluid the reference fluid the OEM curves were digitised on
-   * @param compressorImpellerDiameter the compressor impeller outer diameter in m
-   * @param expanderImpellerDiameter the expander impeller outer diameter in m
-   */
-  public TurboExpanderMapIngestion(SystemInterface referenceFluid, double compressorImpellerDiameter,
-      double expanderImpellerDiameter) {
-    this.referenceFluid = referenceFluid;
-    this.compressorImpellerDiameter = compressorImpellerDiameter;
-    this.expanderImpellerDiameter = expanderImpellerDiameter;
-  }
-
-  /**
-   * Register a certified anchor operating point used to validate the assembled expander map.
-   *
-   * @param label human-readable label (e.g. "Design 1998", "Case B")
-   * @param velocityRatio velocity ratio U/C at the anchor point
-   * @param igvOpening IGV opening (fraction of maximum area)
-   * @param expanderEfficiency certified expander isentropic efficiency (0..1)
-   */
-  public void addAnchorPoint(String label, double velocityRatio, double igvOpening, double expanderEfficiency) {
-    anchors.add(new AnchorPoint(label, velocityRatio, igvOpening, expanderEfficiency));
-  }
-
-  /**
-   * Get the registered anchor points.
-   *
-   * @return the list of anchor points
-   */
-  public List<AnchorPoint> getAnchorPoints() {
-    return anchors;
-  }
-
-  /**
-   * Build a Khader-style compressor chart from digitised OEM map points.
-   *
-   * @param processFluid the actual process fluid the chart will run on
-   * @param chartConditions array with temperature [C], pressure [bara], (optionally density, molecular weight) of the
-   * reference conditions
-   * @param speed array of speed lines in rpm
-   * @param flow 2-D array of volumetric flows in m3/hr (one row per speed, strictly increasing per row)
-   * @param head 2-D array of polytropic heads (one row per speed)
-   * @param flowPolyEff 2-D array of flows for the efficiency curve (one row per speed)
-   * @param polyEff 2-D array of polytropic efficiencies (one row per speed)
-   * @return the assembled compressor chart
-   */
-  public CompressorChartKhader2015 buildCompressorChart(SystemInterface processFluid, double[] chartConditions,
-      double[] speed, double[][] flow, double[][] head, double[][] flowPolyEff, double[][] polyEff) {
-    CompressorChartKhader2015 chart;
-    if (referenceFluid != null) {
-      chart = new CompressorChartKhader2015(processFluid, referenceFluid, compressorImpellerDiameter);
-    } else {
-      chart = new CompressorChartKhader2015(processFluid, compressorImpellerDiameter);
+    public CompressorChartKhader2015 buildCompressorChart(SystemInterface processFluid, double[] chartConditions, double[] speed, double[][] flow, double[][] head, double[][] flowPolyEff, double[][] polyEff) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    chart.setHeadUnit("kJ/kg");
-    chart.setCurves(chartConditions, speed, flow, head, flowPolyEff, polyEff);
-    return chart;
-  }
 
-  /**
-   * Build a Khader-style expander chart from digitised OEM map points.
-   *
-   * @param igvPositions array of IGV positions (fraction of maximum area, 0..1)
-   * @param uc 2-D array of velocity ratios U/C (one row per IGV position)
-   * @param eta 2-D array of isentropic efficiencies (one row per IGV position)
-   * @param headDropKjPerKg 2-D array of isentropic stage head drops in kJ/kg (one row per IGV position)
-   * @return the assembled expander chart
-   */
-  public ExpanderChartKhader buildExpanderChart(double[] igvPositions, double[][] uc, double[][] eta,
-      double[][] headDropKjPerKg) {
-    ExpanderChartKhader chart = new ExpanderChartKhader(referenceFluid, expanderImpellerDiameter);
-    chart.setCurves(igvPositions, uc, eta, headDropKjPerKg);
-    return chart;
-  }
-
-  /**
-   * Validate an assembled expander chart against the registered anchor points.
-   *
-   * @param chart the expander chart to validate
-   * @param tolerance the allowed absolute efficiency deviation (e.g. 0.02 for 2 efficiency points)
-   * @return {@code true} if every anchor point is reproduced within the tolerance
-   */
-  public boolean validateExpanderChart(ExpanderChartKhader chart, double tolerance) {
-    if (chart == null || !chart.isMapDefined()) {
-      return false;
+    public ExpanderChartKhader buildExpanderChart(double[] igvPositions, double[][] uc, double[][] eta, double[][] headDropKjPerKg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    boolean ok = true;
-    for (int i = 0; i < anchors.size(); i++) {
-      AnchorPoint a = anchors.get(i);
-      double predicted = chart.getEfficiency(a.getVelocityRatio(), a.getIgvOpening());
-      double deviation = Math.abs(predicted - a.getExpanderEfficiency());
-      if (deviation > tolerance) {
-        ok = false;
-        logger.warn("Anchor '" + a.getLabel() + "' deviates by " + deviation + " (predicted " + predicted
-            + ", certified " + a.getExpanderEfficiency() + ")");
-      }
+
+    public boolean validateExpanderChart(ExpanderChartKhader chart, double tolerance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ok;
-  }
 
-  /**
-   * Get the reference fluid.
-   *
-   * @return the reference fluid, or {@code null} if none is set
-   */
-  public SystemInterface getReferenceFluid() {
-    return referenceFluid;
-  }
+    public SystemInterface getReferenceFluid() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the reference fluid the OEM curves were digitised on.
-   *
-   * @param referenceFluid the reference fluid
-   */
-  public void setReferenceFluid(SystemInterface referenceFluid) {
-    this.referenceFluid = referenceFluid;
-  }
+    public void setReferenceFluid(SystemInterface referenceFluid) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the compressor impeller outer diameter.
-   *
-   * @return the compressor impeller outer diameter in m
-   */
-  public double getCompressorImpellerDiameter() {
-    return compressorImpellerDiameter;
-  }
+    public double getCompressorImpellerDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the compressor impeller outer diameter.
-   *
-   * @param compressorImpellerDiameter the compressor impeller outer diameter in m
-   */
-  public void setCompressorImpellerDiameter(double compressorImpellerDiameter) {
-    this.compressorImpellerDiameter = compressorImpellerDiameter;
-  }
+    public void setCompressorImpellerDiameter(double compressorImpellerDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the expander impeller outer diameter.
-   *
-   * @return the expander impeller outer diameter in m
-   */
-  public double getExpanderImpellerDiameter() {
-    return expanderImpellerDiameter;
-  }
+    public double getExpanderImpellerDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the expander impeller outer diameter.
-   *
-   * @param expanderImpellerDiameter the expander impeller outer diameter in m
-   */
-  public void setExpanderImpellerDiameter(double expanderImpellerDiameter) {
-    this.expanderImpellerDiameter = expanderImpellerDiameter;
-  }
+    public void setExpanderImpellerDiameter(double expanderImpellerDiameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

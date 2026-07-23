@@ -34,405 +34,265 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public class ThermowellDesignCalculator implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1L;
 
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(ThermowellDesignCalculator.class);
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1L;
 
-  /** First cantilever-beam eigenvalue (mode 1). */
-  private static final double BETA1 = 1.875104068711961;
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(ThermowellDesignCalculator.class);
 
-  // ====================== Geometry inputs ======================
-  /** Unsupported (immersion) length of the thermowell in meters. */
-  private double length = 0.15;
+    /**
+     * First cantilever-beam eigenvalue (mode 1).
+     */
+    private static final double BETA1 = 1.875104068711961;
 
-  /** Root (support) outside diameter in meters. */
-  private double rootDiameter = 0.0226;
+    // ====================== Geometry inputs ======================
+    /**
+     * Unsupported (immersion) length of the thermowell in meters.
+     */
+    private double length = 0.15;
 
-  /** Tip outside diameter in meters. */
-  private double tipDiameter = 0.0226;
+    /**
+     * Root (support) outside diameter in meters.
+     */
+    private double rootDiameter = 0.0226;
 
-  /** Bore (internal) diameter in meters. */
-  private double boreDiameter = 0.00665;
+    /**
+     * Tip outside diameter in meters.
+     */
+    private double tipDiameter = 0.0226;
 
-  /** Tip (bottom) wall thickness in meters. */
-  private double tipThickness = 0.005;
+    /**
+     * Bore (internal) diameter in meters.
+     */
+    private double boreDiameter = 0.00665;
 
-  // ====================== Material inputs ======================
-  /** Material density in kg/m3 (e.g. 316SS ~ 7960). */
-  private double materialDensity = 7960.0;
+    /**
+     * Tip (bottom) wall thickness in meters.
+     */
+    private double tipThickness = 0.005;
 
-  /** Material modulus of elasticity at temperature in Pa (e.g. 316SS ~ 1.93e11). */
-  private double elasticModulus = 1.93e11;
+    // ====================== Material inputs ======================
+    /**
+     * Material density in kg/m3 (e.g. 316SS ~ 7960).
+     */
+    private double materialDensity = 7960.0;
 
-  /** Allowable static (primary membrane + bending) stress in Pa. */
-  private double allowableStaticStress = 1.38e8;
+    /**
+     * Material modulus of elasticity at temperature in Pa (e.g. 316SS ~ 1.93e11).
+     */
+    private double elasticModulus = 1.93e11;
 
-  /** Allowable fatigue stress amplitude in Pa (PTC 19.3 Class A/B endurance limit). */
-  private double allowableFatigueStress = 4.83e7;
+    /**
+     * Allowable static (primary membrane + bending) stress in Pa.
+     */
+    private double allowableStaticStress = 1.38e8;
 
-  // ====================== Process inputs ======================
-  /** Fluid density at the thermowell in kg/m3. */
-  private double fluidDensity = 50.0;
+    /**
+     * Allowable fatigue stress amplitude in Pa (PTC 19.3 Class A/B endurance limit).
+     */
+    private double allowableFatigueStress = 4.83e7;
 
-  /** Free-stream fluid velocity in m/s. */
-  private double fluidVelocity = 20.0;
+    // ====================== Process inputs ======================
+    /**
+     * Fluid density at the thermowell in kg/m3.
+     */
+    private double fluidDensity = 50.0;
 
-  /** Fluid dynamic viscosity in Pa-s. */
-  private double fluidViscosity = 1.5e-5;
+    /**
+     * Free-stream fluid velocity in m/s.
+     */
+    private double fluidVelocity = 20.0;
 
-  /** Process pressure in Pa absolute. */
-  private double processPressure = 7.0e6;
+    /**
+     * Fluid dynamic viscosity in Pa-s.
+     */
+    private double fluidViscosity = 1.5e-5;
 
-  // ====================== Correction factors ======================
-  /** Foundation/mounting compliance correction (PTC 19.3 Hf), 0-1. */
-  private double mountingComplianceFactor = 0.99;
+    /**
+     * Process pressure in Pa absolute.
+     */
+    private double processPressure = 7.0e6;
 
-  /** Added fluid mass correction (PTC 19.3 Ha), 0-1. */
-  private double fluidMassFactor = 0.97;
+    // ====================== Correction factors ======================
+    /**
+     * Foundation/mounting compliance correction (PTC 19.3 Hf), 0-1.
+     */
+    private double mountingComplianceFactor = 0.99;
 
-  /** Geometry (tapered/stepped shank) correction (PTC 19.3 Hc). */
-  private double geometryFactor = 1.0;
+    /**
+     * Added fluid mass correction (PTC 19.3 Ha), 0-1.
+     */
+    private double fluidMassFactor = 0.97;
 
-  /** Drag coefficient for steady drag force. */
-  private double dragCoefficient = 1.4;
+    /**
+     * Geometry (tapered/stepped shank) correction (PTC 19.3 Hc).
+     */
+    private double geometryFactor = 1.0;
 
-  /** Lift coefficient for oscillating (vortex) force. */
-  private double liftCoefficient = 1.0;
+    /**
+     * Drag coefficient for steady drag force.
+     */
+    private double dragCoefficient = 1.4;
 
-  // ====================== Results ======================
-  private double reynoldsNumber = 0.0;
-  private double strouhalNumber = 0.0;
-  private double vortexSheddingFrequency = 0.0;
-  private double naturalFrequency = 0.0;
-  private double installedNaturalFrequency = 0.0;
-  private double frequencyRatio = 0.0;
-  private double scrutonNumber = 0.0;
-  private double magnificationFactor = 0.0;
-  private double staticStress = 0.0;
-  private double dynamicStress = 0.0;
-  private double maxAllowablePressure = 0.0;
+    /**
+     * Lift coefficient for oscillating (vortex) force.
+     */
+    private double liftCoefficient = 1.0;
 
-  private boolean frequencyCheckPassed = false;
-  private boolean dynamicStressCheckPassed = false;
-  private boolean staticStressCheckPassed = false;
-  private boolean hydrostaticCheckPassed = false;
+    // ====================== Results ======================
+    private double reynoldsNumber = 0.0;
 
-  /** Frequency ratio acceptance limit per PTC 19.3 TW-2016 (with in-line resonance considered). */
-  private double frequencyRatioLimit = 0.8;
+    private double strouhalNumber = 0.0;
 
-  /**
-   * Default constructor for ThermowellDesignCalculator.
-   */
-  public ThermowellDesignCalculator() {
-  }
+    private double vortexSheddingFrequency = 0.0;
 
-  /**
-   * Sets the thermowell geometry.
-   *
-   * @param lengthM unsupported length in meters (must be &gt; 0)
-   * @param rootDiameterM root outside diameter in meters (must be &gt; bore)
-   * @param tipDiameterM tip outside diameter in meters (must be &gt; bore)
-   * @param boreDiameterM bore diameter in meters (must be &ge; 0)
-   * @param tipThicknessM tip wall thickness in meters (must be &gt; 0)
-   */
-  public void setGeometry(double lengthM, double rootDiameterM, double tipDiameterM, double boreDiameterM,
-      double tipThicknessM) {
-    this.length = lengthM;
-    this.rootDiameter = rootDiameterM;
-    this.tipDiameter = tipDiameterM;
-    this.boreDiameter = boreDiameterM;
-    this.tipThickness = tipThicknessM;
-  }
+    private double naturalFrequency = 0.0;
 
-  /**
-   * Sets the thermowell material properties.
-   *
-   * @param density material density in kg/m3 (must be &gt; 0)
-   * @param modulusPa modulus of elasticity in Pa (must be &gt; 0)
-   * @param allowableStaticPa allowable static stress in Pa (must be &gt; 0)
-   * @param allowableFatiguePa allowable fatigue stress amplitude in Pa (must be &gt; 0)
-   */
-  public void setMaterial(double density, double modulusPa, double allowableStaticPa, double allowableFatiguePa) {
-    this.materialDensity = density;
-    this.elasticModulus = modulusPa;
-    this.allowableStaticStress = allowableStaticPa;
-    this.allowableFatigueStress = allowableFatiguePa;
-  }
+    private double installedNaturalFrequency = 0.0;
 
-  /**
-   * Sets the process (fluid) conditions at the thermowell.
-   *
-   * @param density fluid density in kg/m3 (must be &gt; 0)
-   * @param velocity free-stream velocity in m/s (must be &ge; 0)
-   * @param viscosity dynamic viscosity in Pa-s (must be &gt; 0)
-   * @param pressurePa process pressure in Pa absolute (must be &ge; 0)
-   */
-  public void setProcessConditions(double density, double velocity, double viscosity, double pressurePa) {
-    this.fluidDensity = density;
-    this.fluidVelocity = velocity;
-    this.fluidViscosity = viscosity;
-    this.processPressure = pressurePa;
-  }
+    private double frequencyRatio = 0.0;
 
-  /**
-   * Sets the PTC 19.3 frequency-correction factors.
-   *
-   * @param mountingCompliance foundation/mounting compliance factor Hf (0-1)
-   * @param fluidMass added fluid mass factor Ha (0-1)
-   * @param geometry tapered/stepped geometry factor Hc
-   */
-  public void setCorrectionFactors(double mountingCompliance, double fluidMass, double geometry) {
-    this.mountingComplianceFactor = mountingCompliance;
-    this.fluidMassFactor = fluidMass;
-    this.geometryFactor = geometry;
-  }
+    private double scrutonNumber = 0.0;
 
-  /**
-   * Computes the Strouhal number as a function of Reynolds number using the standard subcritical plateau value with the
-   * PTC 19.3 low-Reynolds correction.
-   *
-   * @param re Reynolds number (must be &gt; 0)
-   * @return Strouhal number (dimensionless)
-   */
-  private double computeStrouhal(double re) {
-    if (re < 1.0) {
-      return 0.2;
-    }
-    // Subcritical bluff-body plateau ~0.22 with a mild Reynolds correction.
-    double s = 0.22 * (1.0 - 19.7 / re);
-    if (s < 0.18) {
-      s = 0.18;
-    }
-    if (s > 0.22) {
-      s = 0.22;
-    }
-    return s;
-  }
+    private double magnificationFactor = 0.0;
 
-  /**
-   * Runs the full thermowell calculation and the four PTC 19.3 acceptance checks.
-   */
-  public void calcAll() {
-    // --- Section properties ---
-    double meanDiameter = 0.5 * (rootDiameter + tipDiameter);
-    double area = Math.PI / 4.0 * (meanDiameter * meanDiameter - boreDiameter * boreDiameter);
-    double inertiaRoot = Math.PI / 64.0 * (Math.pow(rootDiameter, 4) - Math.pow(boreDiameter, 4));
-    double massPerLength = materialDensity * area;
+    private double staticStress = 0.0;
 
-    // --- Vortex shedding (use tip diameter as the characteristic dimension) ---
-    reynoldsNumber = fluidDensity * fluidVelocity * tipDiameter / fluidViscosity;
-    strouhalNumber = computeStrouhal(reynoldsNumber);
-    vortexSheddingFrequency = strouhalNumber * fluidVelocity / tipDiameter;
+    private double dynamicStress = 0.0;
 
-    // --- Natural frequency (cantilever, mode 1) with PTC 19.3 corrections ---
-    naturalFrequency = (BETA1 * BETA1 / (2.0 * Math.PI))
-        * Math.sqrt(elasticModulus * inertiaRoot / (massPerLength * Math.pow(length, 4)));
-    installedNaturalFrequency = mountingComplianceFactor * fluidMassFactor * geometryFactor * naturalFrequency;
+    private double maxAllowablePressure = 0.0;
 
-    frequencyRatio = installedNaturalFrequency > 0.0 ? vortexSheddingFrequency / installedNaturalFrequency : 0.0;
-    frequencyCheckPassed = frequencyRatio < frequencyRatioLimit;
+    private boolean frequencyCheckPassed = false;
 
-    // --- Scruton number (mass-damping parameter), assume structural damping ratio 0.0005 ---
-    double dampingRatio = 0.0005;
-    scrutonNumber = 4.0 * Math.PI * massPerLength * dampingRatio / (fluidDensity * tipDiameter * tipDiameter);
+    private boolean dynamicStressCheckPassed = false;
 
-    // --- Resonant magnification factor (limited at resonance by damping) ---
-    double fr2 = frequencyRatio * frequencyRatio;
-    if (frequencyRatio < 0.999) {
-      magnificationFactor = 1.0 / (1.0 - fr2);
-    } else {
-      magnificationFactor = 1.0 / (2.0 * dampingRatio);
-    }
-    if (magnificationFactor > 1.0 / (2.0 * dampingRatio)) {
-      magnificationFactor = 1.0 / (2.0 * dampingRatio);
+    private boolean staticStressCheckPassed = false;
+
+    private boolean hydrostaticCheckPassed = false;
+
+    /**
+     * Frequency ratio acceptance limit per PTC 19.3 TW-2016 (with in-line resonance considered).
+     */
+    private double frequencyRatioLimit = 0.8;
+
+    /**
+     * Default constructor for ThermowellDesignCalculator.
+     */
+    public ThermowellDesignCalculator() {
     }
 
-    // --- Static (steady drag) bending stress at the root ---
-    double dynamicPressure = 0.5 * fluidDensity * fluidVelocity * fluidVelocity;
-    double dragForcePerLength = dragCoefficient * dynamicPressure * tipDiameter;
-    double dragMoment = dragForcePerLength * length * length / 2.0;
-    double sectionModulus = inertiaRoot / (0.5 * rootDiameter);
-    double dragBendingStress = sectionModulus > 0.0 ? dragMoment / sectionModulus : 0.0;
-
-    // Axial pressure stress on the closed tip.
-    double axialPressureStress = processPressure * (tipDiameter * tipDiameter)
-        / (rootDiameter * rootDiameter - boreDiameter * boreDiameter);
-    staticStress = dragBendingStress + axialPressureStress;
-    staticStressCheckPassed = staticStress < allowableStaticStress;
-
-    // --- Dynamic (oscillating lift) bending stress, amplified at resonance ---
-    double liftForcePerLength = liftCoefficient * dynamicPressure * tipDiameter;
-    double liftMoment = liftForcePerLength * length * length / 2.0;
-    double liftBendingStress = sectionModulus > 0.0 ? liftMoment / sectionModulus : 0.0;
-    dynamicStress = liftBendingStress * magnificationFactor;
-    dynamicStressCheckPassed = dynamicStress < allowableFatigueStress;
-
-    // --- Hydrostatic (external pressure) limit: tip as a flat circular plate ---
-    double tipRadius = 0.5 * tipDiameter;
-    if (tipRadius > 0.0) {
-      maxAllowablePressure = 1.1 * allowableStaticStress * (tipThickness * tipThickness) / (tipRadius * tipRadius);
-    } else {
-      maxAllowablePressure = 0.0;
+    public void setGeometry(double lengthM, double rootDiameterM, double tipDiameterM, double boreDiameterM, double tipThicknessM) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    hydrostaticCheckPassed = processPressure < maxAllowablePressure;
 
-    logger.debug("Thermowell calc: Re={}, fs={} Hz, fnc={} Hz, fr={}", reynoldsNumber, vortexSheddingFrequency,
-        installedNaturalFrequency, frequencyRatio);
-  }
+    public void setMaterial(double density, double modulusPa, double allowableStaticPa, double allowableFatiguePa) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether all four PTC 19.3 acceptance checks pass.
-   *
-   * @return true if the thermowell design is acceptable
-   */
-  public boolean isDesignAcceptable() {
-    return frequencyCheckPassed && dynamicStressCheckPassed && staticStressCheckPassed && hydrostaticCheckPassed;
-  }
+    public void setProcessConditions(double density, double velocity, double viscosity, double pressurePa) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the calculated Reynolds number.
-   *
-   * @return Reynolds number (dimensionless)
-   */
-  public double getReynoldsNumber() {
-    return reynoldsNumber;
-  }
+    public void setCorrectionFactors(double mountingCompliance, double fluidMass, double geometry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the calculated Strouhal number.
-   *
-   * @return Strouhal number (dimensionless)
-   */
-  public double getStrouhalNumber() {
-    return strouhalNumber;
-  }
+    /**
+     * Computes the Strouhal number as a function of Reynolds number using the standard subcritical plateau value with the
+     * PTC 19.3 low-Reynolds correction.
+     *
+     * @param re Reynolds number (must be &gt; 0)
+     * @return Strouhal number (dimensionless)
+     */
+    private double computeStrouhal(double re) {
+        if (re < 1.0) {
+            return 0.2;
+        }
+        // Subcritical bluff-body plateau ~0.22 with a mild Reynolds correction.
+        double s = 0.22 * (1.0 - 19.7 / re);
+        if (s < 0.18) {
+            s = 0.18;
+        }
+        if (s > 0.22) {
+            s = 0.22;
+        }
+        return s;
+    }
 
-  /**
-   * Returns the vortex shedding frequency.
-   *
-   * @return vortex shedding frequency in Hz
-   */
-  public double getVortexSheddingFrequency() {
-    return vortexSheddingFrequency;
-  }
+    public void calcAll() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the uncorrected natural frequency.
-   *
-   * @return natural frequency in Hz
-   */
-  public double getNaturalFrequency() {
-    return naturalFrequency;
-  }
+    public boolean isDesignAcceptable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the installed (corrected) natural frequency.
-   *
-   * @return installed natural frequency in Hz
-   */
-  public double getInstalledNaturalFrequency() {
-    return installedNaturalFrequency;
-  }
+    public double getReynoldsNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the frequency ratio (shedding frequency / installed natural frequency).
-   *
-   * @return frequency ratio (dimensionless)
-   */
-  public double getFrequencyRatio() {
-    return frequencyRatio;
-  }
+    public double getStrouhalNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the Scruton number (mass-damping parameter).
-   *
-   * @return Scruton number (dimensionless)
-   */
-  public double getScrutonNumber() {
-    return scrutonNumber;
-  }
+    public double getVortexSheddingFrequency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the calculated static stress at the root.
-   *
-   * @return static stress in Pa
-   */
-  public double getStaticStress() {
-    return staticStress;
-  }
+    public double getNaturalFrequency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the calculated peak dynamic (oscillating) stress.
-   *
-   * @return dynamic stress in Pa
-   */
-  public double getDynamicStress() {
-    return dynamicStress;
-  }
+    public double getInstalledNaturalFrequency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the maximum allowable external (hydrostatic) pressure of the tip.
-   *
-   * @return maximum allowable pressure in Pa
-   */
-  public double getMaxAllowablePressure() {
-    return maxAllowablePressure;
-  }
+    public double getFrequencyRatio() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether the frequency-limit check passed.
-   *
-   * @return true if shedding frequency is sufficiently below the natural frequency
-   */
-  public boolean isFrequencyCheckPassed() {
-    return frequencyCheckPassed;
-  }
+    public double getScrutonNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether the dynamic-stress check passed.
-   *
-   * @return true if the dynamic stress is below the allowable fatigue stress
-   */
-  public boolean isDynamicStressCheckPassed() {
-    return dynamicStressCheckPassed;
-  }
+    public double getStaticStress() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether the static-stress check passed.
-   *
-   * @return true if the static stress is below the allowable static stress
-   */
-  public boolean isStaticStressCheckPassed() {
-    return staticStressCheckPassed;
-  }
+    public double getDynamicStress() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns whether the hydrostatic (external pressure) check passed.
-   *
-   * @return true if the process pressure is below the tip pressure rating
-   */
-  public boolean isHydrostaticCheckPassed() {
-    return hydrostaticCheckPassed;
-  }
+    public double getMaxAllowablePressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the frequency-ratio acceptance limit (PTC 19.3 TW-2016 default 0.8; use 0.4 for the conservative TW-1974
-   * basis).
-   *
-   * @param limit frequency-ratio limit (must be &gt; 0)
-   */
-  public void setFrequencyRatioLimit(double limit) {
-    this.frequencyRatioLimit = limit;
-  }
+    public boolean isFrequencyCheckPassed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serializes the calculated results to a pretty-printed JSON string.
-   *
-   * @return JSON representation of the calculation results
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().create().toJson(this);
-  }
+    public boolean isDynamicStressCheckPassed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isStaticStressCheckPassed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isHydrostaticCheckPassed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFrequencyRatioLimit(double limit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

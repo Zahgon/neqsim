@@ -3,7 +3,6 @@
  *
  * Created on 9. februar 2001, 10:01
  */
-
 package neqsim.statistics.experimentalequipmentdata.wettedwallcolumndata;
 
 import neqsim.statistics.experimentalequipmentdata.ExperimentalEquipmentData;
@@ -15,76 +14,47 @@ import neqsim.statistics.experimentalequipmentdata.ExperimentalEquipmentData;
  * @version $Id: $Id
  */
 public class WettedWallColumnData extends ExperimentalEquipmentData {
-  /**
-   * Constructor for WettedWallColumnData.
-   */
-  public WettedWallColumnData() {
-  }
 
-  /**
-   * Constructor for WettedWallColumnData.
-   *
-   * @param diameter a double
-   * @param length a double
-   * @param volume a double
-   */
-  public WettedWallColumnData(double diameter, double length, double volume) {
-    this.diameter = diameter;
-    this.length = length;
-    this.volume = volume;
-  }
+    /**
+     * Constructor for WettedWallColumnData.
+     */
+    public WettedWallColumnData() {
+    }
 
-  /**
-   * setDiameter.
-   *
-   * @param diameter a double
-   */
-  public void setDiameter(double diameter) {
-    this.diameter = diameter;
-  }
+    /**
+     * Constructor for WettedWallColumnData.
+     *
+     * @param diameter a double
+     * @param length a double
+     * @param volume a double
+     */
+    public WettedWallColumnData(double diameter, double length, double volume) {
+        this.diameter = diameter;
+        this.length = length;
+        this.volume = volume;
+    }
 
-  /**
-   * getDiameter.
-   *
-   * @return a double
-   */
-  public double getDiameter() {
-    return this.diameter;
-  }
+    public void setDiameter(double diameter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setLength.
-   *
-   * @param length a double
-   */
-  public void setLength(double length) {
-    this.length = length;
-  }
+    public double getDiameter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getLength.
-   *
-   * @return a double
-   */
-  public double getLength() {
-    return this.length;
-  }
+    public void setLength(double length) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setVolume.
-   *
-   * @param volume a double
-   */
-  public void setVolume(double volume) {
-    this.volume = volume;
-  }
+    public double getLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getVolume.
-   *
-   * @return a double
-   */
-  public double getVolume() {
-    return this.volume;
-  }
+    public void setVolume(double volume) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getVolume() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

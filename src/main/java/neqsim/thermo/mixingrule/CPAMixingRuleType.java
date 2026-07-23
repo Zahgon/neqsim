@@ -12,59 +12,44 @@ import neqsim.util.exception.InvalidInputException;
  * @author ASMF
  */
 public enum CPAMixingRuleType implements MixingRuleTypeInterface {
-  CPA_RADOCH(1), PCSAFTA_RADOCH(3);
 
-  /** Holder for old style integer pt. */
-  private final int value;
-  /** Holder for old style string physical property description. */
+    CPA_RADOCH(1), PCSAFTA_RADOCH(3);
 
-  // We know we'll never mutate this, so we can keep
-  // a local copy for fast lookup in forName
-  private static final CPAMixingRuleType[] copyOfValues = values();
+    /**
+     * Holder for old style integer pt.
+     */
+    private final int value;
 
-  /**
-   * Constructor for CPAMixingRuleType enum.
-   *
-   * @param value Numeric value index for mixing rule
-   */
-  private CPAMixingRuleType(int value) {
-    this.value = value;
-  }
+    /**
+     * Holder for old style string physical property description.
+     */
+    // We know we'll never mutate this, so we can keep
+    // a local copy for fast lookup in forName
+    private static final CPAMixingRuleType[] copyOfValues = values();
 
-  /** {@inheritDoc} */
-  @Override
-  @Deprecated
-  public int getValue() {
-    return this.value;
-  }
-
-  /**
-   * Get CPAMixingRuleType by name.
-   *
-   * @param name Name to get CPAMixingRuleType for.
-   * @return CPAMixingRuleType object
-   */
-  public static CPAMixingRuleType byName(String name) {
-    for (CPAMixingRuleType mr : copyOfValues) {
-      if (mr.name().equals(name.toUpperCase())) {
-        return mr;
-      }
+    /**
+     * Constructor for CPAMixingRuleType enum.
+     *
+     * @param value Numeric value index for mixing rule
+     */
+    private CPAMixingRuleType(int value) {
+        this.value = value;
     }
-    throw new RuntimeException(new InvalidInputException("CPAMixingRuleType", "byName", "name", "is not valid."));
-  }
 
-  /**
-   * Get CPAMixingRuleType by value.
-   *
-   * @param value Value to get CPAMixingRuleType for.
-   * @return CPAMixingRuleType object
-   */
-  public static CPAMixingRuleType byValue(int value) {
-    for (CPAMixingRuleType mr : copyOfValues) {
-      if (mr.getValue() == (value)) {
-        return mr;
-      }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Deprecated
+    public int getValue() {
+        return this.value;
     }
-    throw new RuntimeException(new InvalidInputException("CPAMixingRuleType", "byValue", "value", "is not valid."));
-  }
+
+    public static CPAMixingRuleType byName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static CPAMixingRuleType byValue(int value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

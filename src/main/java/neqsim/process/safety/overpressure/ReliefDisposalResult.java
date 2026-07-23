@@ -18,104 +18,69 @@ import com.google.gson.GsonBuilder;
  * @version 1.0
  */
 public final class ReliefDisposalResult implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final String networkName;
-  private final double totalSimultaneousKgPerS;
-  private final double peakSingleKgPerS;
-  private final String governingContributor;
-  private final List<ReliefLoadContribution> contributions;
-  private final List<String> warnings;
+    private static final long serialVersionUID = 1L;
 
-  /**
-   * Creates an immutable relief disposal result.
-   *
-   * @param networkName the network name; not null
-   * @param totalSimultaneousKgPerS the summed concurrent relief load [kg/s]
-   * @param peakSingleKgPerS the largest single contribution [kg/s]
-   * @param governingContributor the name of the largest single contributor; may be null when no contributions exist
-   * @param contributions the contributions; not null
-   * @param warnings any warnings raised during aggregation; not null
-   */
-  public ReliefDisposalResult(String networkName, double totalSimultaneousKgPerS, double peakSingleKgPerS,
-      String governingContributor, List<ReliefLoadContribution> contributions, List<String> warnings) {
-    this.networkName = networkName;
-    this.totalSimultaneousKgPerS = totalSimultaneousKgPerS;
-    this.peakSingleKgPerS = peakSingleKgPerS;
-    this.governingContributor = governingContributor;
-    this.contributions = Collections.unmodifiableList(contributions);
-    this.warnings = Collections.unmodifiableList(warnings);
-  }
+    private final String networkName;
 
-  /**
-   * Gets the network name.
-   *
-   * @return the network name
-   */
-  public String getNetworkName() {
-    return networkName;
-  }
+    private final double totalSimultaneousKgPerS;
 
-  /**
-   * Gets the summed concurrent relief load that the disposal header must handle.
-   *
-   * @return the total simultaneous relief load [kg/s]
-   */
-  public double getTotalSimultaneousKgPerS() {
-    return totalSimultaneousKgPerS;
-  }
+    private final double peakSingleKgPerS;
 
-  /**
-   * Gets the summed concurrent relief load in kg/hr.
-   *
-   * @return the total simultaneous relief load [kg/hr]
-   */
-  public double getTotalSimultaneousKgPerHr() {
-    return totalSimultaneousKgPerS * 3600.0;
-  }
+    private final String governingContributor;
 
-  /**
-   * Gets the largest single relief contribution.
-   *
-   * @return the peak single contribution [kg/s]
-   */
-  public double getPeakSingleKgPerS() {
-    return peakSingleKgPerS;
-  }
+    private final List<ReliefLoadContribution> contributions;
 
-  /**
-   * Gets the name of the largest single contributor.
-   *
-   * @return the governing contributor name, or null when there are no contributions
-   */
-  public String getGoverningContributor() {
-    return governingContributor;
-  }
+    private final List<String> warnings;
 
-  /**
-   * Gets the list of contributions.
-   *
-   * @return an unmodifiable list of contributions
-   */
-  public List<ReliefLoadContribution> getContributions() {
-    return contributions;
-  }
+    /**
+     * Creates an immutable relief disposal result.
+     *
+     * @param networkName the network name; not null
+     * @param totalSimultaneousKgPerS the summed concurrent relief load [kg/s]
+     * @param peakSingleKgPerS the largest single contribution [kg/s]
+     * @param governingContributor the name of the largest single contributor; may be null when no contributions exist
+     * @param contributions the contributions; not null
+     * @param warnings any warnings raised during aggregation; not null
+     */
+    public ReliefDisposalResult(String networkName, double totalSimultaneousKgPerS, double peakSingleKgPerS, String governingContributor, List<ReliefLoadContribution> contributions, List<String> warnings) {
+        this.networkName = networkName;
+        this.totalSimultaneousKgPerS = totalSimultaneousKgPerS;
+        this.peakSingleKgPerS = peakSingleKgPerS;
+        this.governingContributor = governingContributor;
+        this.contributions = Collections.unmodifiableList(contributions);
+        this.warnings = Collections.unmodifiableList(warnings);
+    }
 
-  /**
-   * Gets the warnings raised during aggregation.
-   *
-   * @return an unmodifiable list of warnings
-   */
-  public List<String> getWarnings() {
-    return warnings;
-  }
+    public String getNetworkName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Serializes this relief disposal roll-up to a human-readable JSON string.
-   *
-   * @return JSON representation of this result
-   */
-  public String toJson() {
-    return new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create().toJson(this);
-  }
+    public double getTotalSimultaneousKgPerS() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTotalSimultaneousKgPerHr() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPeakSingleKgPerS() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getGoverningContributor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ReliefLoadContribution> getContributions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

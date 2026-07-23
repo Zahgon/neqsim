@@ -15,246 +15,215 @@ import java.util.Map;
  * @version 1.0
  */
 public final class FlowAssuranceReport implements Serializable {
-  private static final long serialVersionUID = 1000L;
 
-  private final FlowAssuranceResult hydrateResult;
-  private final FlowAssuranceResult waxResult;
-  private final FlowAssuranceResult asphalteneResult;
-  private final FlowAssuranceResult corrosionResult;
-  private final FlowAssuranceResult scalingResult;
-  private final FlowAssuranceResult erosionResult;
+    private static final long serialVersionUID = 1000L;
 
-  private final double hydrateMarginC;
-  private final double waxMarginC;
-  private final double minOperatingTempC;
-  private final double hydrateFormationTempC;
-  private final double waxAppearanceTempC;
+    private final FlowAssuranceResult hydrateResult;
 
-  private final Map<String, String> recommendations;
-  private final Map<String, String> mitigationOptions;
+    private final FlowAssuranceResult waxResult;
 
-  private FlowAssuranceReport(Builder builder) {
-    this.hydrateResult = builder.hydrateResult;
-    this.waxResult = builder.waxResult;
-    this.asphalteneResult = builder.asphalteneResult;
-    this.corrosionResult = builder.corrosionResult;
-    this.scalingResult = builder.scalingResult;
-    this.erosionResult = builder.erosionResult;
-    this.hydrateMarginC = builder.hydrateMarginC;
-    this.waxMarginC = builder.waxMarginC;
-    this.minOperatingTempC = builder.minOperatingTempC;
-    this.hydrateFormationTempC = builder.hydrateFormationTempC;
-    this.waxAppearanceTempC = builder.waxAppearanceTempC;
-    this.recommendations = new LinkedHashMap<>(builder.recommendations);
-    this.mitigationOptions = new LinkedHashMap<>(builder.mitigationOptions);
-  }
+    private final FlowAssuranceResult asphalteneResult;
 
-  /**
-   * Creates a new builder.
-   *
-   * @return new builder instance
-   */
-  public static Builder builder() {
-    return new Builder();
-  }
+    private final FlowAssuranceResult corrosionResult;
 
-  /**
-   * Gets the overall combined result (worst case of all parameters).
-   *
-   * @return overall result
-   */
-  public FlowAssuranceResult getOverallResult() {
-    FlowAssuranceResult result = hydrateResult;
-    result = result.combine(waxResult);
-    result = result.combine(asphalteneResult);
-    result = result.combine(corrosionResult);
-    result = result.combine(scalingResult);
-    result = result.combine(erosionResult);
-    return result;
-  }
+    private final FlowAssuranceResult scalingResult;
 
-  /**
-   * Checks if all flow assurance parameters pass.
-   *
-   * @return true if all pass
-   */
-  public boolean allPass() {
-    return getOverallResult() == FlowAssuranceResult.PASS;
-  }
+    private final FlowAssuranceResult erosionResult;
 
-  /**
-   * Checks if any parameter fails.
-   *
-   * @return true if any fails
-   */
-  public boolean anyFail() {
-    return getOverallResult() == FlowAssuranceResult.FAIL;
-  }
+    private final double hydrateMarginC;
 
-  // Individual results
-  public FlowAssuranceResult getHydrateResult() {
-    return hydrateResult;
-  }
+    private final double waxMarginC;
 
-  public FlowAssuranceResult getWaxResult() {
-    return waxResult;
-  }
+    private final double minOperatingTempC;
 
-  public FlowAssuranceResult getAsphalteneResult() {
-    return asphalteneResult;
-  }
+    private final double hydrateFormationTempC;
 
-  public FlowAssuranceResult getCorrosionResult() {
-    return corrosionResult;
-  }
+    private final double waxAppearanceTempC;
 
-  public FlowAssuranceResult getScalingResult() {
-    return scalingResult;
-  }
+    private final Map<String, String> recommendations;
 
-  public FlowAssuranceResult getErosionResult() {
-    return erosionResult;
-  }
+    private final Map<String, String> mitigationOptions;
 
-  // Margins and temperatures
-  public double getHydrateMarginC() {
-    return hydrateMarginC;
-  }
-
-  public double getWaxMarginC() {
-    return waxMarginC;
-  }
-
-  public double getMinOperatingTempC() {
-    return minOperatingTempC;
-  }
-
-  public double getHydrateFormationTempC() {
-    return hydrateFormationTempC;
-  }
-
-  public double getWaxAppearanceTempC() {
-    return waxAppearanceTempC;
-  }
-
-  public Map<String, String> getRecommendations() {
-    return new LinkedHashMap<>(recommendations);
-  }
-
-  public Map<String, String> getMitigationOptions() {
-    return new LinkedHashMap<>(mitigationOptions);
-  }
-
-  /**
-   * Gets a summary suitable for reporting.
-   *
-   * @return summary string
-   */
-  public String getSummary() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("Flow Assurance Assessment: ").append(getOverallResult().getDisplayName()).append("\n");
-    sb.append("  Hydrate: ").append(hydrateResult.getDisplayName());
-    sb.append(" (margin: ").append(String.format("%.1f", hydrateMarginC)).append("°C)\n");
-    sb.append("  Wax: ").append(waxResult.getDisplayName());
-    sb.append(" (margin: ").append(String.format("%.1f", waxMarginC)).append("°C)\n");
-    sb.append("  Asphaltene: ").append(asphalteneResult.getDisplayName()).append("\n");
-    sb.append("  Corrosion: ").append(corrosionResult.getDisplayName()).append("\n");
-    sb.append("  Scaling: ").append(scalingResult.getDisplayName()).append("\n");
-    sb.append("  Erosion: ").append(erosionResult.getDisplayName()).append("\n");
-    return sb.toString();
-  }
-
-  @Override
-  public String toString() {
-    return String.format("FlowAssuranceReport[overall=%s, hydrate=%s(%.1f°C), wax=%s(%.1f°C)]", getOverallResult(),
-        hydrateResult, hydrateMarginC, waxResult, waxMarginC);
-  }
-
-  /**
-   * Builder for FlowAssuranceReport.
-   */
-  public static final class Builder {
-    private FlowAssuranceResult hydrateResult = FlowAssuranceResult.PASS;
-    private FlowAssuranceResult waxResult = FlowAssuranceResult.PASS;
-    private FlowAssuranceResult asphalteneResult = FlowAssuranceResult.PASS;
-    private FlowAssuranceResult corrosionResult = FlowAssuranceResult.PASS;
-    private FlowAssuranceResult scalingResult = FlowAssuranceResult.PASS;
-    private FlowAssuranceResult erosionResult = FlowAssuranceResult.PASS;
-    private double hydrateMarginC = Double.NaN;
-    private double waxMarginC = Double.NaN;
-    private double minOperatingTempC = Double.NaN;
-    private double hydrateFormationTempC = Double.NaN;
-    private double waxAppearanceTempC = Double.NaN;
-    private final Map<String, String> recommendations = new LinkedHashMap<>();
-    private final Map<String, String> mitigationOptions = new LinkedHashMap<>();
-
-    public Builder hydrateResult(FlowAssuranceResult result) {
-      this.hydrateResult = result;
-      return this;
+    private FlowAssuranceReport(Builder builder) {
+        this.hydrateResult = builder.hydrateResult;
+        this.waxResult = builder.waxResult;
+        this.asphalteneResult = builder.asphalteneResult;
+        this.corrosionResult = builder.corrosionResult;
+        this.scalingResult = builder.scalingResult;
+        this.erosionResult = builder.erosionResult;
+        this.hydrateMarginC = builder.hydrateMarginC;
+        this.waxMarginC = builder.waxMarginC;
+        this.minOperatingTempC = builder.minOperatingTempC;
+        this.hydrateFormationTempC = builder.hydrateFormationTempC;
+        this.waxAppearanceTempC = builder.waxAppearanceTempC;
+        this.recommendations = new LinkedHashMap<>(builder.recommendations);
+        this.mitigationOptions = new LinkedHashMap<>(builder.mitigationOptions);
     }
 
-    public Builder waxResult(FlowAssuranceResult result) {
-      this.waxResult = result;
-      return this;
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder asphalteneResult(FlowAssuranceResult result) {
-      this.asphalteneResult = result;
-      return this;
+    public FlowAssuranceResult getOverallResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder corrosionResult(FlowAssuranceResult result) {
-      this.corrosionResult = result;
-      return this;
+    public boolean allPass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder scalingResult(FlowAssuranceResult result) {
-      this.scalingResult = result;
-      return this;
+    public boolean anyFail() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder erosionResult(FlowAssuranceResult result) {
-      this.erosionResult = result;
-      return this;
+    // Individual results
+    public FlowAssuranceResult getHydrateResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder hydrateMargin(double marginC) {
-      this.hydrateMarginC = marginC;
-      return this;
+    public FlowAssuranceResult getWaxResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder waxMargin(double marginC) {
-      this.waxMarginC = marginC;
-      return this;
+    public FlowAssuranceResult getAsphalteneResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder minOperatingTemp(double tempC) {
-      this.minOperatingTempC = tempC;
-      return this;
+    public FlowAssuranceResult getCorrosionResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder hydrateFormationTemp(double tempC) {
-      this.hydrateFormationTempC = tempC;
-      return this;
+    public FlowAssuranceResult getScalingResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder waxAppearanceTemp(double tempC) {
-      this.waxAppearanceTempC = tempC;
-      return this;
+    public FlowAssuranceResult getErosionResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder addRecommendation(String key, String recommendation) {
-      this.recommendations.put(key, recommendation);
-      return this;
+    // Margins and temperatures
+    public double getHydrateMarginC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Builder addMitigationOption(String key, String option) {
-      this.mitigationOptions.put(key, option);
-      return this;
+    public double getWaxMarginC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public FlowAssuranceReport build() {
-      return new FlowAssuranceReport(this);
+    public double getMinOperatingTempC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public double getHydrateFormationTempC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWaxAppearanceTempC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, String> getRecommendations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, String> getMitigationOptions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getSummary() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Builder for FlowAssuranceReport.
+     */
+    public static final class Builder {
+
+        private FlowAssuranceResult hydrateResult = FlowAssuranceResult.PASS;
+
+        private FlowAssuranceResult waxResult = FlowAssuranceResult.PASS;
+
+        private FlowAssuranceResult asphalteneResult = FlowAssuranceResult.PASS;
+
+        private FlowAssuranceResult corrosionResult = FlowAssuranceResult.PASS;
+
+        private FlowAssuranceResult scalingResult = FlowAssuranceResult.PASS;
+
+        private FlowAssuranceResult erosionResult = FlowAssuranceResult.PASS;
+
+        private double hydrateMarginC = Double.NaN;
+
+        private double waxMarginC = Double.NaN;
+
+        private double minOperatingTempC = Double.NaN;
+
+        private double hydrateFormationTempC = Double.NaN;
+
+        private double waxAppearanceTempC = Double.NaN;
+
+        private final Map<String, String> recommendations = new LinkedHashMap<>();
+
+        private final Map<String, String> mitigationOptions = new LinkedHashMap<>();
+
+        public Builder hydrateResult(FlowAssuranceResult result) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder waxResult(FlowAssuranceResult result) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder asphalteneResult(FlowAssuranceResult result) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder corrosionResult(FlowAssuranceResult result) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder scalingResult(FlowAssuranceResult result) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder erosionResult(FlowAssuranceResult result) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder hydrateMargin(double marginC) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder waxMargin(double marginC) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder minOperatingTemp(double tempC) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder hydrateFormationTemp(double tempC) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder waxAppearanceTemp(double tempC) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder addRecommendation(String key, String recommendation) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Builder addMitigationOption(String key, String option) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public FlowAssuranceReport build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

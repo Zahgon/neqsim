@@ -14,154 +14,105 @@ import java.io.Serializable;
  * @version 1.0
  */
 public class HeatStream implements Serializable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000L;
 
-  /**
-   * Stream type enumeration.
-   */
-  public enum StreamType {
-    /** Hot stream — needs cooling (supply T greater than target T). */
-    HOT,
-    /** Cold stream — needs heating (target T greater than supply T). */
-    COLD
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000L;
 
-  private String name;
-  private double supplyTemperature; // Kelvin
-  private double targetTemperature; // Kelvin
-  private double heatCapacityFlowRate; // kW/K (MCp = mass_flow * Cp)
-  private StreamType type;
+    /**
+     * Stream type enumeration.
+     */
+    public enum StreamType {
 
-  /**
-   * Constructor for HeatStream.
-   *
-   * @param name stream name
-   * @param supplyTemperature_C supply temperature in Celsius
-   * @param targetTemperature_C target temperature in Celsius
-   * @param heatCapacityFlowRate_kWperK heat capacity flow rate in kW/K
-   */
-  public HeatStream(String name, double supplyTemperature_C, double targetTemperature_C,
-      double heatCapacityFlowRate_kWperK) {
-    this.name = name;
-    this.supplyTemperature = supplyTemperature_C + 273.15;
-    this.targetTemperature = targetTemperature_C + 273.15;
-    this.heatCapacityFlowRate = heatCapacityFlowRate_kWperK;
-
-    if (supplyTemperature_C > targetTemperature_C) {
-      this.type = StreamType.HOT;
-    } else {
-      this.type = StreamType.COLD;
+        /**
+         * Hot stream — needs cooling (supply T greater than target T).
+         */
+        HOT,
+        /**
+         * Cold stream — needs heating (target T greater than supply T).
+         */
+        COLD
     }
-  }
 
-  /**
-   * Get the enthalpy change of this stream in kW.
-   *
-   * @return enthalpy change in kW (positive for hot streams releasing heat)
-   */
-  public double getEnthalpyChange() {
-    return heatCapacityFlowRate * Math.abs(supplyTemperature - targetTemperature);
-  }
+    private String name;
 
-  /**
-   * Get the stream name.
-   *
-   * @return name of this heat stream
-   */
-  public String getName() {
-    return name;
-  }
+    // Kelvin
+    private double supplyTemperature;
 
-  /**
-   * Set the stream name.
-   *
-   * @param name name to set
-   */
-  public void setName(String name) {
-    this.name = name;
-  }
+    // Kelvin
+    private double targetTemperature;
 
-  /**
-   * Get the supply temperature in Kelvin.
-   *
-   * @return supply temperature in Kelvin
-   */
-  public double getSupplyTemperature() {
-    return supplyTemperature;
-  }
+    // kW/K (MCp = mass_flow * Cp)
+    private double heatCapacityFlowRate;
 
-  /**
-   * Get the supply temperature in Celsius.
-   *
-   * @return supply temperature in Celsius
-   */
-  public double getSupplyTemperatureC() {
-    return supplyTemperature - 273.15;
-  }
+    private StreamType type;
 
-  /**
-   * Get the target temperature in Kelvin.
-   *
-   * @return target temperature in Kelvin
-   */
-  public double getTargetTemperature() {
-    return targetTemperature;
-  }
+    /**
+     * Constructor for HeatStream.
+     *
+     * @param name stream name
+     * @param supplyTemperature_C supply temperature in Celsius
+     * @param targetTemperature_C target temperature in Celsius
+     * @param heatCapacityFlowRate_kWperK heat capacity flow rate in kW/K
+     */
+    public HeatStream(String name, double supplyTemperature_C, double targetTemperature_C, double heatCapacityFlowRate_kWperK) {
+        this.name = name;
+        this.supplyTemperature = supplyTemperature_C + 273.15;
+        this.targetTemperature = targetTemperature_C + 273.15;
+        this.heatCapacityFlowRate = heatCapacityFlowRate_kWperK;
+        if (supplyTemperature_C > targetTemperature_C) {
+            this.type = StreamType.HOT;
+        } else {
+            this.type = StreamType.COLD;
+        }
+    }
 
-  /**
-   * Get the target temperature in Celsius.
-   *
-   * @return target temperature in Celsius
-   */
-  public double getTargetTemperatureC() {
-    return targetTemperature - 273.15;
-  }
+    public double getEnthalpyChange() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the heat capacity flow rate (MCp).
-   *
-   * @return heat capacity flow rate in kW/K
-   */
-  public double getHeatCapacityFlowRate() {
-    return heatCapacityFlowRate;
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set the heat capacity flow rate (MCp).
-   *
-   * @param heatCapacityFlowRate_kWperK heat capacity flow rate in kW/K
-   */
-  public void setHeatCapacityFlowRate(double heatCapacityFlowRate_kWperK) {
-    this.heatCapacityFlowRate = heatCapacityFlowRate_kWperK;
-  }
+    public void setName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the stream type (HOT or COLD).
-   *
-   * @return stream type
-   */
-  public StreamType getType() {
-    return type;
-  }
+    public double getSupplyTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set supply temperature in Celsius.
-   *
-   * @param supplyTemp_C supply temperature in Celsius
-   */
-  public void setSupplyTemperatureC(double supplyTemp_C) {
-    this.supplyTemperature = supplyTemp_C + 273.15;
-    this.type = (this.supplyTemperature >= this.targetTemperature) ? StreamType.HOT : StreamType.COLD;
-  }
+    public double getSupplyTemperatureC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Set target temperature in Celsius.
-   *
-   * @param targetTemp_C target temperature in Celsius
-   */
-  public void setTargetTemperatureC(double targetTemp_C) {
-    this.targetTemperature = targetTemp_C + 273.15;
-    this.type = (this.supplyTemperature >= this.targetTemperature) ? StreamType.HOT : StreamType.COLD;
-  }
+    public double getTargetTemperature() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getTargetTemperatureC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getHeatCapacityFlowRate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setHeatCapacityFlowRate(double heatCapacityFlowRate_kWperK) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setSupplyTemperatureC(double supplyTemp_C) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTargetTemperatureC(double targetTemp_C) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -3,7 +3,6 @@
  *
  * Created on 1. november 2000, 19:00
  */
-
 package neqsim.physicalproperties.methods.solidphysicalproperties.conductivity;
 
 import org.apache.logging.log4j.LogManager;
@@ -20,62 +19,35 @@ import neqsim.thermo.phase.PhaseType;
  * @version $Id: $Id
  */
 public class Conductivity extends SolidPhysicalPropertyMethod implements ConductivityInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(Conductivity.class);
 
-  double conductivity = 0;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for Conductivity.
-   *
-   * @param solidPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
-   */
-  public Conductivity(PhysicalProperties solidPhase) {
-    super(solidPhase);
-  }
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(Conductivity.class);
 
-  /** {@inheritDoc} */
-  @Override
-  public Conductivity clone() {
-    Conductivity properties = null;
+    double conductivity = 0;
 
-    try {
-      properties = (Conductivity) super.clone();
-    } catch (Exception ex) {
-      logger.error("Cloning failed.", ex);
+    /**
+     * Constructor for Conductivity.
+     *
+     * @param solidPhase a {@link neqsim.physicalproperties.system.PhysicalProperties} object
+     */
+    public Conductivity(PhysicalProperties solidPhase) {
+        super(solidPhase);
     }
 
-    return properties;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * <p>
-   * Thermal conductivity of organic solids is typically 0.15-0.35 W/mK. Values based on: - Asphaltene: ~0.17-0.22 W/mK
-   * (similar to bitumen) - Wax/Paraffin: ~0.20-0.25 W/mK - Hydrate: ~0.50-0.60 W/mK (ice-like structure)
-   * </p>
-   */
-  @Override
-  public double calcConductivity() {
-    PhaseType phaseType = solidPhase.getPhase().getType();
-
-    if (phaseType == PhaseType.WAX) {
-      // Paraffin wax thermal conductivity
-      conductivity = 0.25;
-    } else if (phaseType == PhaseType.HYDRATE) {
-      // Gas hydrate thermal conductivity (ice-like)
-      conductivity = 0.55;
-    } else if (phaseType == PhaseType.ASPHALTENE) {
-      // Asphaltene thermal conductivity (similar to bitumen)
-      conductivity = 0.20;
-    } else {
-      // Default for generic solids
-      conductivity = 0.25;
+    @Override
+    public Conductivity clone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return conductivity;
-  }
+    @Override
+    public double calcConductivity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

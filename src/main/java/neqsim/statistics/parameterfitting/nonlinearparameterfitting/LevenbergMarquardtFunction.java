@@ -9,58 +9,43 @@ import neqsim.statistics.parameterfitting.BaseFunction;
  * @version $Id: $Id
  */
 public class LevenbergMarquardtFunction extends BaseFunction {
-  /**
-   * Constructor for LevenbergMarquardtFunction.
-   */
-  public LevenbergMarquardtFunction() {
-  }
 
-  /** {@inheritDoc} */
-  @Override
-  public double calcValue(double[] dependentValues) {
-    return 3.0 * params[0] * params[1] - 2.0 * params[0] * dependentValues[0] - dependentValues[0];
-  }
+    /**
+     * Constructor for LevenbergMarquardtFunction.
+     */
+    public LevenbergMarquardtFunction() {
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void setFittingParams(int i, double value) {
-    params[i] = value;
-  }
+    @Override
+    public double calcValue(double[] dependentValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getFittingParams(int i) {
-    return params[i];
-  }
+    @Override
+    public void setFittingParams(int i, double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double[] getFittingParams() {
-    return params;
-  }
+    @Override
+    public double getFittingParams(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public int getNumberOfFittingParams() {
-    return params.length;
-  }
+    @Override
+    public double[] getFittingParams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setFittingParams.
-   *
-   * @param value an array of type double
-   */
-  public void setFittingParams(double[] value) {
-    System.arraycopy(value, 0, params, 0, value.length);
-  }
+    @Override
+    public int getNumberOfFittingParams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * setFittingParam.
-   *
-   * @param parameterNumber a int
-   * @param parameterVal a double
-   */
-  public void setFittingParam(int parameterNumber, double parameterVal) {
-    params[parameterNumber] = parameterVal;
-  }
+    public void setFittingParams(double[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFittingParam(int parameterNumber, double parameterVal) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

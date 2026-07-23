@@ -30,351 +30,143 @@ import com.google.gson.JsonObject;
  */
 public class ApiEnvelope<T> {
 
-  /** Contract version emitted by MCP runners. */
-  public static final String API_VERSION = "1.0";
+    /**
+     * Contract version emitted by MCP runners.
+     */
+    public static final String API_VERSION = "1.0";
 
-  private static final Gson GSON = new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create();
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create();
 
-  private final String status;
-  private final T data;
-  private final List<DiagnosticIssue> errors;
-  private final List<String> warnings;
-  private String tool;
-  private ResultProvenance provenance;
-  private JsonObject validation;
-  private JsonObject qualityGate;
+    private final String status;
 
-  /**
-   * Private constructor — use factory methods.
-   *
-   * @param status "success" or "error"
-   * @param data the data payload, or null on error
-   * @param errors the error list
-   * @param warnings the warning list
-   */
-  private ApiEnvelope(String status, T data, List<DiagnosticIssue> errors, List<String> warnings) {
-    this.status = status;
-    this.data = data;
-    this.errors = errors != null ? errors : new ArrayList<DiagnosticIssue>();
-    this.warnings = warnings != null ? warnings : new ArrayList<String>();
-  }
+    private final T data;
 
-  /**
-   * Adds standard contract fields to a JSON response object.
-   *
-   * @param response the response object to mutate
-   * @param toolName the MCP tool name that produced the response
-   * @param provenance optional calculation provenance
-   * @param validation optional validation block
-   * @param qualityGate optional quality-gate block
-   */
-  public static void applyStandardFields(JsonObject response, String toolName, ResultProvenance provenance,
-      JsonObject validation, JsonObject qualityGate) {
-    response.addProperty("apiVersion", API_VERSION);
-    if (toolName != null && !toolName.trim().isEmpty()) {
-      response.addProperty("tool", toolName);
+    private final List<DiagnosticIssue> errors;
+
+    private final List<String> warnings;
+
+    private String tool;
+
+    private ResultProvenance provenance;
+
+    private JsonObject validation;
+
+    private JsonObject qualityGate;
+
+    /**
+     * Private constructor — use factory methods.
+     *
+     * @param status "success" or "error"
+     * @param data the data payload, or null on error
+     * @param errors the error list
+     * @param warnings the warning list
+     */
+    private ApiEnvelope(String status, T data, List<DiagnosticIssue> errors, List<String> warnings) {
+        this.status = status;
+        this.data = data;
+        this.errors = errors != null ? errors : new ArrayList<DiagnosticIssue>();
+        this.warnings = warnings != null ? warnings : new ArrayList<String>();
     }
 
-    if (provenance != null && !response.has("provenance")) {
-      response.add("provenance", GSON.toJsonTree(provenance));
+    public static void applyStandardFields(JsonObject response, String toolName, ResultProvenance provenance, JsonObject validation, JsonObject qualityGate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (!response.has("validation")) {
-      boolean success = isSuccessfulResponse(response);
-      response.add("validation",
-          validation != null ? validation
-              : validationStatus(success, "runner",
-                  success ? "Runner input checks completed" : "Runner returned an error before validation completed"));
+    public static JsonObject validationStatus(boolean valid, String phase, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (!response.has("qualityGate")) {
-      boolean success = isSuccessfulResponse(response);
-      response.add("qualityGate", qualityGate != null ? qualityGate
-          : qualityGate(success ? "passed" : "failed", success ? "Calculation completed" : "Calculation failed", true));
+    public static JsonObject qualityGate(String verdict, String summary, boolean engineeringReviewRequired) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (!response.has("warnings")) {
-      response.add("warnings", new JsonArray());
-    }
-  }
-
-  /**
-   * Builds a standard validation block.
-   *
-   * @param valid true when validation passed
-   * @param phase validation phase name
-   * @param message validation summary
-   * @return validation JSON object
-   */
-  public static JsonObject validationStatus(boolean valid, String phase, String message) {
-    JsonObject validation = new JsonObject();
-    validation.addProperty("valid", valid);
-    validation.addProperty("phase", phase);
-    validation.addProperty("message", message);
-    return validation;
-  }
-
-  /**
-   * Builds a standard quality-gate block.
-   *
-   * @param verdict gate verdict such as {@code passed}, {@code warning}, or {@code failed}
-   * @param summary short gate summary
-   * @param engineeringReviewRequired true if qualified engineering review is still required
-   * @return quality-gate JSON object
-   */
-  public static JsonObject qualityGate(String verdict, String summary, boolean engineeringReviewRequired) {
-    JsonObject qualityGate = new JsonObject();
-    qualityGate.addProperty("verdict", verdict);
-    qualityGate.addProperty("summary", summary);
-    qualityGate.addProperty("engineeringReviewRequired", engineeringReviewRequired);
-    return qualityGate;
-  }
-
-  /**
-   * Determines if a response object carries a success status.
-   *
-   * @param response the response object to inspect
-   * @return true if {@code status} is {@code success}
-   */
-  private static boolean isSuccessfulResponse(JsonObject response) {
-    return response.has("status") && "success".equals(response.get("status").getAsString());
-  }
-
-  /**
-   * Creates a success envelope with the given data.
-   *
-   * @param data the result payload
-   * @param <T> the payload type
-   * @return the success envelope
-   */
-  public static <T> ApiEnvelope<T> success(T data) {
-    return new ApiEnvelope<T>("success", data, new ArrayList<DiagnosticIssue>(), new ArrayList<String>());
-  }
-
-  /**
-   * Creates a success envelope with data and warnings.
-   *
-   * @param data the result payload
-   * @param warnings the warning messages
-   * @param <T> the payload type
-   * @return the success envelope
-   */
-  public static <T> ApiEnvelope<T> success(T data, List<String> warnings) {
-    return new ApiEnvelope<T>("success", data, new ArrayList<DiagnosticIssue>(), warnings);
-  }
-
-  /**
-   * Creates an error envelope with a single issue.
-   *
-   * @param code the error code
-   * @param message the error message
-   * @param remediation the fix suggestion
-   * @param <T> the payload type
-   * @return the error envelope
-   */
-  public static <T> ApiEnvelope<T> error(String code, String message, String remediation) {
-    List<DiagnosticIssue> errors = new ArrayList<DiagnosticIssue>();
-    errors.add(DiagnosticIssue.error(code, message, remediation));
-    return new ApiEnvelope<T>("error", null, errors, new ArrayList<String>());
-  }
-
-  /**
-   * Creates an error envelope with multiple issues.
-   *
-   * @param issues the diagnostic issues
-   * @param <T> the payload type
-   * @return the error envelope
-   */
-  public static <T> ApiEnvelope<T> errors(List<DiagnosticIssue> issues) {
-    return new ApiEnvelope<T>("error", null, issues, new ArrayList<String>());
-  }
-
-  /**
-   * Gets the status string.
-   *
-   * @return "success" or "error"
-   */
-  public String getStatus() {
-    return status;
-  }
-
-  /**
-   * Returns true if this is a success envelope.
-   *
-   * @return true if status is "success"
-   */
-  public boolean isSuccess() {
-    return "success".equals(status);
-  }
-
-  /**
-   * Gets the data payload.
-   *
-   * @return the data, or null if this is an error envelope
-   */
-  public T getData() {
-    return data;
-  }
-
-  /**
-   * Gets the error list.
-   *
-   * @return the errors
-   */
-  public List<DiagnosticIssue> getErrors() {
-    return errors;
-  }
-
-  /**
-   * Gets the warning list.
-   *
-   * @return the warnings
-   */
-  public List<String> getWarnings() {
-    return warnings;
-  }
-
-  /**
-   * Gets the response contract version.
-   *
-   * @return the API version string
-   */
-  public String getApiVersion() {
-    return API_VERSION;
-  }
-
-  /**
-   * Gets the MCP tool name that produced this envelope.
-   *
-   * @return the tool name, or null if not attached
-   */
-  public String getTool() {
-    return tool;
-  }
-
-  /**
-   * Attaches the MCP tool name that produced this envelope.
-   *
-   * @param tool the tool name, such as {@code runFlash}
-   * @return this envelope for fluent use
-   */
-  public ApiEnvelope<T> withTool(String tool) {
-    this.tool = tool;
-    return this;
-  }
-
-  /**
-   * Gets the calculation provenance.
-   *
-   * @return the provenance, or null if not attached
-   */
-  public ResultProvenance getProvenance() {
-    return provenance;
-  }
-
-  /**
-   * Gets the validation block.
-   *
-   * @return the validation block, or null if not attached
-   */
-  public JsonObject getValidation() {
-    return validation;
-  }
-
-  /**
-   * Gets the quality-gate block.
-   *
-   * @return the quality-gate block, or null if not attached
-   */
-  public JsonObject getQualityGate() {
-    return qualityGate;
-  }
-
-  /**
-   * Adds a warning to this envelope.
-   *
-   * @param warning the warning message
-   */
-  public void addWarning(String warning) {
-    warnings.add(warning);
-  }
-
-  /**
-   * Attaches provenance to this envelope.
-   *
-   * @param provenance the calculation provenance
-   * @return this envelope for fluent use
-   */
-  public ApiEnvelope<T> withProvenance(ResultProvenance provenance) {
-    this.provenance = provenance;
-    return this;
-  }
-
-  /**
-   * Attaches a validation block to this envelope.
-   *
-   * @param validation the validation block
-   * @return this envelope for fluent use
-   */
-  public ApiEnvelope<T> withValidation(JsonObject validation) {
-    this.validation = validation;
-    return this;
-  }
-
-  /**
-   * Attaches a quality-gate block to this envelope.
-   *
-   * @param qualityGate the quality-gate block
-   * @return this envelope for fluent use
-   */
-  public ApiEnvelope<T> withQualityGate(JsonObject qualityGate) {
-    this.qualityGate = qualityGate;
-    return this;
-  }
-
-  /**
-   * Converts this envelope to a JSON string.
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    JsonObject root = new JsonObject();
-    root.addProperty("apiVersion", API_VERSION);
-    root.addProperty("status", status);
-    if (tool != null && !tool.trim().isEmpty()) {
-      root.addProperty("tool", tool);
+    /**
+     * Determines if a response object carries a success status.
+     *
+     * @param response the response object to inspect
+     * @return true if {@code status} is {@code success}
+     */
+    private static boolean isSuccessfulResponse(JsonObject response) {
+        return response.has("status") && "success".equals(response.get("status").getAsString());
     }
 
-    if (data != null) {
-      root.add("data", GSON.toJsonTree(data));
+    public static <T> ApiEnvelope<T> success(T data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (provenance != null) {
-      root.add("provenance", GSON.toJsonTree(provenance));
+    public static <T> ApiEnvelope<T> success(T data, List<String> warnings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (validation != null) {
-      root.add("validation", validation);
+    public static <T> ApiEnvelope<T> error(String code, String message, String remediation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (qualityGate != null) {
-      root.add("qualityGate", qualityGate);
+    public static <T> ApiEnvelope<T> errors(List<DiagnosticIssue> issues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (!errors.isEmpty()) {
-      JsonArray errArray = new JsonArray();
-      for (DiagnosticIssue issue : errors) {
-        errArray.add(issue.toJson());
-      }
-      root.add("errors", errArray);
+    public String getStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    JsonArray warnArray = new JsonArray();
-    for (String warning : warnings) {
-      warnArray.add(warning);
+    public boolean isSuccess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    root.add("warnings", warnArray);
 
-    return GSON.toJson(root);
-  }
+    public T getData() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<DiagnosticIssue> getErrors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<String> getWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getApiVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getTool() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ApiEnvelope<T> withTool(String tool) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ResultProvenance getProvenance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public JsonObject getValidation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public JsonObject getQualityGate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addWarning(String warning) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ApiEnvelope<T> withProvenance(ResultProvenance provenance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ApiEnvelope<T> withValidation(JsonObject validation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ApiEnvelope<T> withQualityGate(JsonObject qualityGate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String toJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

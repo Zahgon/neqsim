@@ -8,35 +8,37 @@ import java.util.List;
  * Summary of disposal network evaluation across all analysed load cases.
  */
 public class DisposalNetworkSummaryDTO implements Serializable {
-  private static final long serialVersionUID = 1L;
 
-  private final List<DisposalLoadCaseResultDTO> loadCaseResults;
-  private final double maxHeatDutyMW;
-  private final double maxRadiationDistanceM;
-  private final List<CapacityAlertDTO> alerts;
+    private static final long serialVersionUID = 1L;
 
-  public DisposalNetworkSummaryDTO(List<DisposalLoadCaseResultDTO> loadCaseResults, double maxHeatDutyMW,
-      double maxRadiationDistanceM, List<CapacityAlertDTO> alerts) {
-    this.loadCaseResults = loadCaseResults == null ? Collections.emptyList()
-        : Collections.unmodifiableList(loadCaseResults);
-    this.maxHeatDutyMW = maxHeatDutyMW;
-    this.maxRadiationDistanceM = maxRadiationDistanceM;
-    this.alerts = alerts == null ? Collections.emptyList() : Collections.unmodifiableList(alerts);
-  }
+    private final List<DisposalLoadCaseResultDTO> loadCaseResults;
 
-  public List<DisposalLoadCaseResultDTO> getLoadCaseResults() {
-    return loadCaseResults;
-  }
+    private final double maxHeatDutyMW;
 
-  public double getMaxHeatDutyMW() {
-    return maxHeatDutyMW;
-  }
+    private final double maxRadiationDistanceM;
 
-  public double getMaxRadiationDistanceM() {
-    return maxRadiationDistanceM;
-  }
+    private final List<CapacityAlertDTO> alerts;
 
-  public List<CapacityAlertDTO> getAlerts() {
-    return alerts;
-  }
+    public DisposalNetworkSummaryDTO(List<DisposalLoadCaseResultDTO> loadCaseResults, double maxHeatDutyMW, double maxRadiationDistanceM, List<CapacityAlertDTO> alerts) {
+        this.loadCaseResults = loadCaseResults == null ? Collections.emptyList() : Collections.unmodifiableList(loadCaseResults);
+        this.maxHeatDutyMW = maxHeatDutyMW;
+        this.maxRadiationDistanceM = maxRadiationDistanceM;
+        this.alerts = alerts == null ? Collections.emptyList() : Collections.unmodifiableList(alerts);
+    }
+
+    public List<DisposalLoadCaseResultDTO> getLoadCaseResults() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxHeatDutyMW() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxRadiationDistanceM() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<CapacityAlertDTO> getAlerts() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

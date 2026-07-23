@@ -57,367 +57,180 @@ import org.apache.logging.log4j.Logger;
  */
 public class ProcessSimulationSession {
 
-  /** Logger object for class. */
-  private static final Logger logger = LogManager.getLogger(ProcessSimulationSession.class);
-
-  /** Default session timeout in minutes. */
-  private static final long DEFAULT_TIMEOUT_MINUTES = 30;
-
-  /** Maximum number of concurrent sessions. */
-  private static final int DEFAULT_MAX_SESSIONS = 100;
-
-  /** Active sessions indexed by session ID. */
-  private final ConcurrentHashMap<String, SessionEntry> sessions = new ConcurrentHashMap<>();
-
-  /** Named templates for copy-on-create. */
-  private final ConcurrentHashMap<String, ProcessSystem> templates = new ConcurrentHashMap<>();
-
-  /** Session timeout in minutes. */
-  private long timeoutMinutes;
-
-  /** Maximum concurrent sessions. */
-  private int maxSessions;
-
-  /** Scheduled executor for session cleanup. */
-  private ScheduledExecutorService cleanupExecutor;
-
-  /**
-   * Internal session entry tracking creation time and last access.
-   */
-  private static class SessionEntry {
-    private final ProcessSystem processSystem;
-    private final long createdAt;
-    private volatile long lastAccessedAt;
-    private final String templateName;
+    /**
+     * Logger object for class.
+     */
+    private static final Logger logger = LogManager.getLogger(ProcessSimulationSession.class);
 
     /**
-     * Creates a session entry.
-     *
-     * @param processSystem the process system
-     * @param templateName name of the template used (nullable)
+     * Default session timeout in minutes.
      */
-    SessionEntry(ProcessSystem processSystem, String templateName) {
-      this.processSystem = processSystem;
-      this.createdAt = System.currentTimeMillis();
-      this.lastAccessedAt = System.currentTimeMillis();
-      this.templateName = templateName;
-    }
+    private static final long DEFAULT_TIMEOUT_MINUTES = 30;
 
     /**
-     * Touches the session to update last access time.
+     * Maximum number of concurrent sessions.
      */
-    void touch() {
-      this.lastAccessedAt = System.currentTimeMillis();
-    }
+    private static final int DEFAULT_MAX_SESSIONS = 100;
 
     /**
-     * Checks if the session has expired.
-     *
-     * @param timeoutMs timeout in milliseconds
-     * @return true if expired
+     * Active sessions indexed by session ID.
      */
-    boolean isExpired(long timeoutMs) {
-      return (System.currentTimeMillis() - lastAccessedAt) > timeoutMs;
-    }
-  }
+    private final ConcurrentHashMap<String, SessionEntry> sessions = new ConcurrentHashMap<>();
 
-  /**
-   * Creates a session manager with default settings (30 min timeout, 100 max sessions).
-   */
-  public ProcessSimulationSession() {
-    this(DEFAULT_TIMEOUT_MINUTES, DEFAULT_MAX_SESSIONS);
-  }
+    /**
+     * Named templates for copy-on-create.
+     */
+    private final ConcurrentHashMap<String, ProcessSystem> templates = new ConcurrentHashMap<>();
 
-  /**
-   * Creates a session manager with custom settings.
-   *
-   * @param timeoutMinutes session timeout in minutes (0 = no timeout)
-   * @param maxSessions maximum number of concurrent sessions
-   */
-  public ProcessSimulationSession(long timeoutMinutes, int maxSessions) {
-    this.timeoutMinutes = timeoutMinutes;
-    this.maxSessions = maxSessions;
+    /**
+     * Session timeout in minutes.
+     */
+    private long timeoutMinutes;
 
-    if (timeoutMinutes > 0) {
-      cleanupExecutor = Executors.newSingleThreadScheduledExecutor(new java.util.concurrent.ThreadFactory() {
-        @Override
-        public Thread newThread(Runnable r) {
-          Thread t = new Thread(r, "neqsim-session-cleanup");
-          t.setDaemon(true);
-          return t;
+    /**
+     * Maximum concurrent sessions.
+     */
+    private int maxSessions;
+
+    /**
+     * Scheduled executor for session cleanup.
+     */
+    private ScheduledExecutorService cleanupExecutor;
+
+    /**
+     * Internal session entry tracking creation time and last access.
+     */
+    private static class SessionEntry {
+
+        private final ProcessSystem processSystem;
+
+        private final long createdAt;
+
+        private volatile long lastAccessedAt;
+
+        private final String templateName;
+
+        /**
+         * Creates a session entry.
+         *
+         * @param processSystem the process system
+         * @param templateName name of the template used (nullable)
+         */
+        SessionEntry(ProcessSystem processSystem, String templateName) {
+            this.processSystem = processSystem;
+            this.createdAt = System.currentTimeMillis();
+            this.lastAccessedAt = System.currentTimeMillis();
+            this.templateName = templateName;
         }
-      });
-      cleanupExecutor.scheduleAtFixedRate(new Runnable() {
-        @Override
-        public void run() {
-          cleanupExpiredSessions();
+
+        void touch() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }, timeoutMinutes, Math.max(1, timeoutMinutes / 2), TimeUnit.MINUTES);
-    }
-  }
 
-  /**
-   * Registers a named template ProcessSystem for copy-on-create session instantiation.
-   *
-   * <p>
-   * The template is deeply copied when creating new sessions, so modifications to the template after registration will
-   * not affect existing sessions.
-   * </p>
-   *
-   * @param name the template name
-   * @param template the process system to use as a template
-   */
-  public void registerTemplate(String name, ProcessSystem template) {
-    if (name == null || name.trim().isEmpty()) {
-      throw new IllegalArgumentException("Template name cannot be null or empty");
-    }
-    if (template == null) {
-      throw new IllegalArgumentException("Template ProcessSystem cannot be null");
-    }
-    templates.put(name, template);
-    logger.info("Registered template '{}'", name);
-  }
-
-  /**
-   * Removes a named template.
-   *
-   * @param name the template name
-   * @return true if the template was found and removed
-   */
-  public boolean removeTemplate(String name) {
-    return templates.remove(name) != null;
-  }
-
-  /**
-   * Gets the names of all registered templates.
-   *
-   * @return unmodifiable set of template names
-   */
-  public java.util.Set<String> getTemplateNames() {
-    return Collections.unmodifiableSet(templates.keySet());
-  }
-
-  /**
-   * Creates a new session from a named template (copy-on-create).
-   *
-   * <p>
-   * The template is deep-copied so the session gets an independent ProcessSystem.
-   * </p>
-   *
-   * @param templateName the name of the registered template
-   * @return the session ID
-   * @throws IllegalArgumentException if template not found or max sessions reached
-   */
-  public String createSession(String templateName) {
-    if (sessions.size() >= maxSessions) {
-      cleanupExpiredSessions();
-      if (sessions.size() >= maxSessions) {
-        throw new IllegalStateException("Maximum number of sessions (" + maxSessions + ") reached. "
-            + "Destroy existing sessions or increase the limit.");
-      }
+        boolean isExpired(long timeoutMs) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    ProcessSystem template = templates.get(templateName);
-    if (template == null) {
-      throw new IllegalArgumentException("Template '" + templateName + "' not found. Available: " + templates.keySet());
+    /**
+     * Creates a session manager with default settings (30 min timeout, 100 max sessions).
+     */
+    public ProcessSimulationSession() {
+        this(DEFAULT_TIMEOUT_MINUTES, DEFAULT_MAX_SESSIONS);
     }
 
-    ProcessSystem sessionProcess = template.copy();
-    String sessionId = UUID.randomUUID().toString();
-    sessions.put(sessionId, new SessionEntry(sessionProcess, templateName));
-    logger.info("Created session '{}' from template '{}'", sessionId, templateName);
-    return sessionId;
-  }
+    /**
+     * Creates a session manager with custom settings.
+     *
+     * @param timeoutMinutes session timeout in minutes (0 = no timeout)
+     * @param maxSessions maximum number of concurrent sessions
+     */
+    public ProcessSimulationSession(long timeoutMinutes, int maxSessions) {
+        this.timeoutMinutes = timeoutMinutes;
+        this.maxSessions = maxSessions;
+        if (timeoutMinutes > 0) {
+            cleanupExecutor = Executors.newSingleThreadScheduledExecutor(new java.util.concurrent.ThreadFactory() {
 
-  /**
-   * Creates a new session with a blank ProcessSystem.
-   *
-   * @return the session ID
-   * @throws IllegalStateException if max sessions reached
-   */
-  public String createEmptySession() {
-    if (sessions.size() >= maxSessions) {
-      cleanupExpiredSessions();
-      if (sessions.size() >= maxSessions) {
-        throw new IllegalStateException("Maximum number of sessions (" + maxSessions + ") reached.");
-      }
+                @Override
+                public Thread newThread(Runnable r) {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
+            });
+            cleanupExecutor.scheduleAtFixedRate(new Runnable() {
+
+                @Override
+                public void run() {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
+            }, timeoutMinutes, Math.max(1, timeoutMinutes / 2), TimeUnit.MINUTES);
+        }
     }
 
-    ProcessSystem process = new ProcessSystem("session-process");
-    String sessionId = UUID.randomUUID().toString();
-    sessions.put(sessionId, new SessionEntry(process, null));
-    logger.info("Created empty session '{}'", sessionId);
-    return sessionId;
-  }
-
-  /**
-   * Creates a session from a JSON process definition.
-   *
-   * @param json the JSON process definition
-   * @return a SimulationResult containing the session ID on success
-   */
-  public SimulationResult createSessionFromJson(String json) {
-    if (sessions.size() >= maxSessions) {
-      cleanupExpiredSessions();
-      if (sessions.size() >= maxSessions) {
-        return SimulationResult.error("MAX_SESSIONS", "Maximum number of sessions (" + maxSessions + ") reached",
-            "Destroy existing sessions or increase the limit");
-      }
+    public void registerTemplate(String name, ProcessSystem template) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    SimulationResult buildResult = new JsonProcessBuilder().build(json);
-    if (buildResult.isError()) {
-      return buildResult;
+    public boolean removeTemplate(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ProcessSystem process = buildResult.getProcessSystem();
-    String sessionId = UUID.randomUUID().toString();
-    sessions.put(sessionId, new SessionEntry(process, "json"));
-    logger.info("Created session '{}' from JSON definition", sessionId);
-
-    // Return success with process and the sessionId stored in warnings (accessible)
-    java.util.List<String> info = new java.util.ArrayList<>(buildResult.getWarnings());
-    info.add(0, "sessionId:" + sessionId);
-    return SimulationResult.success(process, null, info);
-  }
-
-  /**
-   * Gets the ProcessSystem for an active session.
-   *
-   * @param sessionId the session ID
-   * @return the session's ProcessSystem
-   * @throws IllegalArgumentException if session not found or expired
-   */
-  public ProcessSystem getSession(String sessionId) {
-    SessionEntry entry = sessions.get(sessionId);
-    if (entry == null) {
-      throw new IllegalArgumentException("Session '" + sessionId + "' not found or expired");
+    public java.util.Set<String> getTemplateNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (timeoutMinutes > 0 && entry.isExpired(timeoutMinutes * 60 * 1000)) {
-      sessions.remove(sessionId);
-      throw new IllegalArgumentException("Session '" + sessionId + "' has expired");
+
+    public String createSession(String templateName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    entry.touch();
-    return entry.processSystem;
-  }
 
-  /**
-   * Runs the simulation for a session and returns the result.
-   *
-   * @param sessionId the session ID
-   * @return a SimulationResult with the run report or errors
-   */
-  public SimulationResult runSession(String sessionId) {
-    try {
-      ProcessSystem process = getSession(sessionId);
-      return process.runAndReport();
-    } catch (IllegalArgumentException e) {
-      return SimulationResult.error("SESSION_NOT_FOUND", e.getMessage(), "Create a new session first");
+    public String createEmptySession() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Destroys a session and releases its resources.
-   *
-   * @param sessionId the session ID
-   * @return true if the session was found and destroyed
-   */
-  public boolean destroySession(String sessionId) {
-    SessionEntry removed = sessions.remove(sessionId);
-    if (removed != null) {
-      logger.info("Destroyed session '{}'", sessionId);
-      return true;
+    public SimulationResult createSessionFromJson(String json) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /**
-   * Gets the number of active sessions.
-   *
-   * @return active session count
-   */
-  public int getActiveSessionCount() {
-    return sessions.size();
-  }
-
-  /**
-   * Gets the maximum number of allowed sessions.
-   *
-   * @return max sessions limit
-   */
-  public int getMaxSessions() {
-    return maxSessions;
-  }
-
-  /**
-   * Sets the maximum number of allowed sessions.
-   *
-   * @param maxSessions the new limit
-   */
-  public void setMaxSessions(int maxSessions) {
-    this.maxSessions = maxSessions;
-  }
-
-  /**
-   * Gets session timeout in minutes.
-   *
-   * @return timeout in minutes
-   */
-  public long getTimeoutMinutes() {
-    return timeoutMinutes;
-  }
-
-  /**
-   * Gets information about all active sessions.
-   *
-   * @return map of session IDs to their template names (null if blank session)
-   */
-  public Map<String, String> getSessionInfo() {
-    Map<String, String> info = new ConcurrentHashMap<>();
-    for (Map.Entry<String, SessionEntry> entry : sessions.entrySet()) {
-      info.put(entry.getKey(), entry.getValue().templateName != null ? entry.getValue().templateName : "(blank)");
+    public ProcessSystem getSession(String sessionId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return info;
-  }
 
-  /**
-   * Removes all expired sessions.
-   *
-   * @return number of sessions removed
-   */
-  public int cleanupExpiredSessions() {
-    if (timeoutMinutes <= 0) {
-      return 0;
+    public SimulationResult runSession(String sessionId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    long timeoutMs = timeoutMinutes * 60 * 1000;
-    int removed = 0;
-    for (Map.Entry<String, SessionEntry> entry : sessions.entrySet()) {
-      if (entry.getValue().isExpired(timeoutMs)) {
-        sessions.remove(entry.getKey());
-        removed++;
-        logger.info("Expired session '{}'", entry.getKey());
-      }
-    }
-    return removed;
-  }
 
-  /**
-   * Destroys all sessions and releases resources.
-   */
-  public void destroyAllSessions() {
-    int count = sessions.size();
-    sessions.clear();
-    logger.info("Destroyed all {} sessions", count);
-  }
-
-  /**
-   * Shuts down the session manager including the cleanup executor.
-   */
-  public void shutdown() {
-    destroyAllSessions();
-    if (cleanupExecutor != null) {
-      cleanupExecutor.shutdownNow();
+    public boolean destroySession(String sessionId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    logger.info("Session manager shut down");
-  }
+
+    public int getActiveSessionCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getMaxSessions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxSessions(int maxSessions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public long getTimeoutMinutes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, String> getSessionInfo() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int cleanupExpiredSessions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void destroyAllSessions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void shutdown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

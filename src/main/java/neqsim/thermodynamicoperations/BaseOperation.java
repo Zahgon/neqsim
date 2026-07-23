@@ -3,7 +3,6 @@
  *
  * Created on 11. august 2001, 20:32
  */
-
 package neqsim.thermodynamicoperations;
 
 import neqsim.thermo.system.SystemInterface;
@@ -15,61 +14,57 @@ import neqsim.thermo.system.SystemInterface;
  * @version $Id: $Id
  */
 public abstract class BaseOperation implements OperationInterface {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  SystemInterface systemThermo = null;
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for BaseOperation.
-   */
-  public BaseOperation() {
-  }
+    SystemInterface systemThermo = null;
 
-  /** {@inheritDoc} */
-  @Override
-  public double[] get(String name) {
-    return new double[3];
-  }
+    /**
+     * Constructor for BaseOperation.
+     */
+    public BaseOperation() {
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double[] get(String name, double[] defaultValue) {
-    double[] result = get(name);
-    return result != null ? result : defaultValue;
-  }
+    @Override
+    public double[] get(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public String[][] getResultTable() {
-    return new String[10][3];
-  }
+    @Override
+    public double[] get(String name, double[] defaultValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public SystemInterface getThermoSystem() {
-    return null;
-  }
+    @Override
+    public String[][] getResultTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public org.jfree.chart.JFreeChart getJFreeChart(String name) {
-    return null;
-  }
+    @Override
+    public SystemInterface getThermoSystem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void printToFile(String name) {
-  }
+    @Override
+    public org.jfree.chart.JFreeChart getJFreeChart(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double[][] getPoints(int i) {
-    return null;
-  }
+    @Override
+    public void printToFile(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void addData(String name, double[][] data) {
-  }
+    @Override
+    public double[][] getPoints(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addData(String name, double[][] data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

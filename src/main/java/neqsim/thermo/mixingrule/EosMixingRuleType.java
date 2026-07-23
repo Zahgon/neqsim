@@ -21,60 +21,54 @@ import neqsim.util.exception.InvalidInputException;
  * @author ASMF
  */
 public enum EosMixingRuleType implements MixingRuleTypeInterface {
-  NO(1), CLASSIC(2), CLASSIC_HV(3), HV(4), WS(5), CPA_MIX(7), CLASSIC_T(8), CLASSIC_T_CPA(9), CLASSIC_TX_CPA(10),
-  SOREIDE_WHITSON(11), CLASSIC_T2(12);
 
-  /** Holder for old style integer pt. */
-  private final int value;
-  /** Holder for old style string physical property description. */
+    NO(1),
+    CLASSIC(2),
+    CLASSIC_HV(3),
+    HV(4),
+    WS(5),
+    CPA_MIX(7),
+    CLASSIC_T(8),
+    CLASSIC_T_CPA(9),
+    CLASSIC_TX_CPA(10),
+    SOREIDE_WHITSON(11),
+    CLASSIC_T2(12);
 
-  // We know we'll never mutate this, so we can keep
-  // a local copy for fast lookup in forName
-  private static final EosMixingRuleType[] copyOfValues = values();
+    /**
+     * Holder for old style integer pt.
+     */
+    private final int value;
 
-  /**
-   * Constructor for EosMixingRuleType enum.
-   *
-   * @param value Numeric value index for mixing rule
-   */
-  private EosMixingRuleType(int value) {
-    this.value = value;
-  }
+    /**
+     * Holder for old style string physical property description.
+     */
+    // We know we'll never mutate this, so we can keep
+    // a local copy for fast lookup in forName
+    private static final EosMixingRuleType[] copyOfValues = values();
 
-  /** {@inheritDoc} */
-  @Override
-  @Deprecated
-  public int getValue() {
-    return this.value;
-  }
-
-  /**
-   * Get EosMixingRuleType by name.
-   *
-   * @param name Name to get EosMixingRuleType for.
-   * @return EosMixingRuleType object
-   */
-  public static EosMixingRuleType byName(String name) {
-    for (EosMixingRuleType mr : copyOfValues) {
-      if (mr.name().equals(name.toUpperCase())) {
-        return mr;
-      }
+    /**
+     * Constructor for EosMixingRuleType enum.
+     *
+     * @param value Numeric value index for mixing rule
+     */
+    private EosMixingRuleType(int value) {
+        this.value = value;
     }
-    throw new RuntimeException(new InvalidInputException("EosMixingRuleType", "byName", "name", "is not valid."));
-  }
 
-  /**
-   * Get EosMixingRuleTypes by value.
-   *
-   * @param value Value to get EosMixingRuleTypes for.
-   * @return EosMixingRuleTypes object
-   */
-  public static EosMixingRuleType byValue(int value) {
-    for (EosMixingRuleType mr : copyOfValues) {
-      if (mr.getValue() == (value)) {
-        return mr;
-      }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Deprecated
+    public int getValue() {
+        return this.value;
     }
-    throw new RuntimeException(new InvalidInputException("EosMixingRuleType", "byValue", "value", "is not valid."));
-  }
+
+    public static EosMixingRuleType byName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static EosMixingRuleType byValue(int value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

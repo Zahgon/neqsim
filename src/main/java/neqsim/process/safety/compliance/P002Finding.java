@@ -10,84 +10,68 @@ import java.io.Serializable;
  */
 public class P002Finding implements Serializable {
 
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  private final String equipmentName;
-  private final P002Criterion criterion;
-  private final boolean compliant;
-  private final double value;
-  private final double limit;
-  private final String unit;
-  private final String message;
+    private final String equipmentName;
 
-  /**
-   * Creates a P-002 finding.
-   *
-   * @param equipmentName equipment / segment name
-   * @param criterion P-002 criterion checked
-   * @param compliant true if criterion met
-   * @param value evaluated value
-   * @param limit acceptance limit per P-002
-   * @param unit physical unit of value/limit
-   * @param message human readable description
-   */
-  public P002Finding(String equipmentName, P002Criterion criterion, boolean compliant, double value, double limit,
-      String unit, String message) {
-    this.equipmentName = equipmentName;
-    this.criterion = criterion;
-    this.compliant = compliant;
-    this.value = value;
-    this.limit = limit;
-    this.unit = unit;
-    this.message = message;
-  }
+    private final P002Criterion criterion;
 
-  /**
-   * @return equipment / segment name
-   */
-  public String getEquipmentName() {
-    return equipmentName;
-  }
+    private final boolean compliant;
 
-  /**
-   * @return criterion
-   */
-  public P002Criterion getCriterion() {
-    return criterion;
-  }
+    private final double value;
 
-  /**
-   * @return true if criterion met
-   */
-  public boolean isCompliant() {
-    return compliant;
-  }
+    private final double limit;
 
-  /**
-   * @return evaluated value
-   */
-  public double getValue() {
-    return value;
-  }
+    private final String unit;
 
-  /**
-   * @return acceptance limit
-   */
-  public double getLimit() {
-    return limit;
-  }
+    private final String message;
 
-  /**
-   * @return physical unit
-   */
-  public String getUnit() {
-    return unit;
-  }
+    /**
+     * Creates a P-002 finding.
+     *
+     * @param equipmentName equipment / segment name
+     * @param criterion P-002 criterion checked
+     * @param compliant true if criterion met
+     * @param value evaluated value
+     * @param limit acceptance limit per P-002
+     * @param unit physical unit of value/limit
+     * @param message human readable description
+     */
+    public P002Finding(String equipmentName, P002Criterion criterion, boolean compliant, double value, double limit, String unit, String message) {
+        this.equipmentName = equipmentName;
+        this.criterion = criterion;
+        this.compliant = compliant;
+        this.value = value;
+        this.limit = limit;
+        this.unit = unit;
+        this.message = message;
+    }
 
-  /**
-   * @return human readable description
-   */
-  public String getMessage() {
-    return message;
-  }
+    public String getEquipmentName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public P002Criterion getCriterion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isCompliant() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

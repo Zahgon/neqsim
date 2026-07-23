@@ -10,46 +10,44 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @version $Id: $Id
  */
 public class PressureTransmitter extends StreamMeasurementDeviceBaseClass {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for PressureTransmitter.
-   *
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public PressureTransmitter(StreamInterface stream) {
-    this("Pressure Transmitter", stream);
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for PressureTransmitter.
-   *
-   * @param name Name of PressureTransmitter
-   * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public PressureTransmitter(String name, StreamInterface stream) {
-    super(name, "bar", stream);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  @ExcludeFromJacocoGeneratedReport
-  public void displayResult() {
-    System.out.println("measured temperature " + stream.getPressure());
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public double getMeasuredValue(String unit) {
-    return applySignalModifiers(stream.getThermoSystem().getPressure(unit));
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void applyFieldValue() {
-    if (getTagRole() == InstrumentTagRole.INPUT && hasFieldValue()) {
-      stream.setPressure(getFieldValue(), getUnit());
+    /**
+     * Constructor for PressureTransmitter.
+     *
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public PressureTransmitter(StreamInterface stream) {
+        this("Pressure Transmitter", stream);
     }
-  }
+
+    /**
+     * Constructor for PressureTransmitter.
+     *
+     * @param name Name of PressureTransmitter
+     * @param stream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public PressureTransmitter(String name, StreamInterface stream) {
+        super(name, "bar", stream);
+    }
+
+    @Override
+    @ExcludeFromJacocoGeneratedReport
+    public void displayResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public double getMeasuredValue(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void applyFieldValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

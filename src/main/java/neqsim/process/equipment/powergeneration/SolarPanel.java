@@ -11,87 +11,72 @@ import neqsim.process.equipment.ProcessEquipmentBaseClass;
  * @author esol
  */
 public class SolarPanel extends ProcessEquipmentBaseClass {
-  private static final long serialVersionUID = 1000;
-  static Logger logger = LogManager.getLogger(SolarPanel.class);
 
-  private double irradiance; // W/m^2
-  private double panelArea; // m^2
-  private double efficiency = 0.2; // Fraction
-  private double power = 0.0; // W
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Default constructor.
-   */
-  public SolarPanel() {
-    this("SolarPanel");
-  }
+    static Logger logger = LogManager.getLogger(SolarPanel.class);
 
-  /**
-   * Create a solar panel with a given name.
-   *
-   * @param name name of equipment
-   */
-  public SolarPanel(String name) {
-    super(name);
-  }
+    // W/m^2
+    private double irradiance;
 
-  /**
-   * Create a solar panel with initial parameters.
-   *
-   * @param name name of equipment
-   * @param irradiance solar irradiance [W/m^2]
-   * @param panelArea panel area [m^2]
-   * @param efficiency electrical efficiency (0-1)
-   */
-  public SolarPanel(String name, double irradiance, double panelArea, double efficiency) {
-    this(name);
-    this.irradiance = irradiance;
-    this.panelArea = panelArea;
-    this.efficiency = efficiency;
-  }
+    // m^2
+    private double panelArea;
 
-  /**
-   * Set incoming solar irradiance.
-   *
-   * @param irradiance solar irradiance [W/m^2]
-   */
-  public void setIrradiance(double irradiance) {
-    this.irradiance = irradiance;
-  }
+    // Fraction
+    private double efficiency = 0.2;
 
-  /**
-   * Set panel area.
-   *
-   * @param panelArea panel area [m^2]
-   */
-  public void setPanelArea(double panelArea) {
-    this.panelArea = panelArea;
-  }
+    // W
+    private double power = 0.0;
 
-  /**
-   * Set electrical efficiency of the panel.
-   *
-   * @param efficiency efficiency (0-1)
-   */
-  public void setEfficiency(double efficiency) {
-    this.efficiency = efficiency;
-  }
+    /**
+     * Default constructor.
+     */
+    public SolarPanel() {
+        this("SolarPanel");
+    }
 
-  /**
-   * Get produced electrical power.
-   *
-   * @return power [W]
-   */
-  public double getPower() {
-    return power;
-  }
+    /**
+     * Create a solar panel with a given name.
+     *
+     * @param name name of equipment
+     */
+    public SolarPanel(String name) {
+        super(name);
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    power = irradiance * panelArea * efficiency;
-    getEnergyStream().setDuty(-power);
-    setEnergyStream(true);
-    setCalculationIdentifier(id);
-  }
+    /**
+     * Create a solar panel with initial parameters.
+     *
+     * @param name name of equipment
+     * @param irradiance solar irradiance [W/m^2]
+     * @param panelArea panel area [m^2]
+     * @param efficiency electrical efficiency (0-1)
+     */
+    public SolarPanel(String name, double irradiance, double panelArea, double efficiency) {
+        this(name);
+        this.irradiance = irradiance;
+        this.panelArea = panelArea;
+        this.efficiency = efficiency;
+    }
+
+    public void setIrradiance(double irradiance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setPanelArea(double panelArea) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setEfficiency(double efficiency) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getPower() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

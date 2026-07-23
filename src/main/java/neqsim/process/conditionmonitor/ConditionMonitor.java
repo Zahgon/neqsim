@@ -10,71 +10,52 @@ import neqsim.process.processmodel.ProcessSystem;
  * @version $Id: $Id
  */
 public class ConditionMonitor implements java.io.Serializable, Runnable {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  ProcessSystem refprocess = null;
-  ProcessSystem process = null;
-  String report;
 
-  /**
-   * Constructor for ConditionMonitor.
-   */
-  public ConditionMonitor() {
-  }
+    /**
+     * Serialization version UID.
+     */
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Constructor for ConditionMonitor.
-   *
-   * @param refprocess a {@link neqsim.process.processmodel.ProcessSystem} object
-   */
-  public ConditionMonitor(ProcessSystem refprocess) {
-    this.refprocess = refprocess;
-    process = refprocess.copy();
-  }
+    ProcessSystem refprocess = null;
 
-  /**
-   * conditionAnalysis.
-   *
-   * @param unitName a {@link java.lang.String} object
-   */
-  public void conditionAnalysis(String unitName) {
-    neqsim.process.equipment.ProcessEquipmentBaseClass refUn = (neqsim.process.equipment.ProcessEquipmentBaseClass) refprocess
-        .getUnit(unitName);
-    process.getUnit(unitName).runConditionAnalysis(refUn);
-    report += process.getUnit(unitName).getConditionAnalysisMessage();
-  }
+    ProcessSystem process = null;
 
-  /**
-   * conditionAnalysis.
-   */
-  public void conditionAnalysis() {
-    ArrayList<String> names = process.getAllUnitNames();
-    for (int i = 0; i < names.size(); i++) {
-      conditionAnalysis(names.get(i));
+    String report;
+
+    /**
+     * Constructor for ConditionMonitor.
+     */
+    public ConditionMonitor() {
     }
-  }
 
-  /**
-   * Getter for the field <code>report</code>.
-   *
-   * @return a {@link java.lang.String} object
-   */
-  public String getReport() {
-    return report;
-  }
+    /**
+     * Constructor for ConditionMonitor.
+     *
+     * @param refprocess a {@link neqsim.process.processmodel.ProcessSystem} object
+     */
+    public ConditionMonitor(ProcessSystem refprocess) {
+        this.refprocess = refprocess;
+        process = refprocess.copy();
+    }
 
-  /**
-   * Getter for the field <code>process</code>.
-   *
-   * @return a {@link neqsim.process.processmodel.ProcessSystem} object
-   */
-  public ProcessSystem getProcess() {
-    return process;
-  }
+    public void conditionAnalysis(String unitName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public void run() {
-    process = refprocess.copy();
-  }
+    public void conditionAnalysis() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getReport() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ProcessSystem getProcess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

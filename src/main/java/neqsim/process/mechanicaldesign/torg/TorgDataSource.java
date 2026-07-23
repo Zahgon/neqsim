@@ -21,75 +21,50 @@ import java.util.Optional;
  */
 public interface TorgDataSource {
 
-  /**
-   * Load a TORG document by project identifier.
-   *
-   * @param projectId the project identifier
-   * @return optional containing the TORG if found
-   */
-  Optional<TechnicalRequirementsDocument> loadByProjectId(String projectId);
+    /**
+     * Load a TORG document by project identifier.
+     *
+     * @param projectId the project identifier
+     * @return optional containing the TORG if found
+     */
+    Optional<TechnicalRequirementsDocument> loadByProjectId(String projectId);
 
-  /**
-   * Load a TORG document by company and project name.
-   *
-   * @param companyIdentifier the company identifier
-   * @param projectName the project name
-   * @return optional containing the TORG if found
-   */
-  Optional<TechnicalRequirementsDocument> loadByCompanyAndProject(String companyIdentifier, String projectName);
+    /**
+     * Load a TORG document by company and project name.
+     *
+     * @param companyIdentifier the company identifier
+     * @param projectName the project name
+     * @return optional containing the TORG if found
+     */
+    Optional<TechnicalRequirementsDocument> loadByCompanyAndProject(String companyIdentifier, String projectName);
 
-  /**
-   * Get a list of available project identifiers.
-   *
-   * @return list of project IDs available in this data source
-   */
-  List<String> getAvailableProjectIds();
+    /**
+     * Get a list of available project identifiers.
+     *
+     * @return list of project IDs available in this data source
+     */
+    List<String> getAvailableProjectIds();
 
-  /**
-   * Get a list of available companies.
-   *
-   * @return list of company identifiers
-   */
-  List<String> getAvailableCompanies();
+    /**
+     * Get a list of available companies.
+     *
+     * @return list of company identifiers
+     */
+    List<String> getAvailableCompanies();
 
-  /**
-   * Check if a project exists in this data source.
-   *
-   * @param projectId the project identifier
-   * @return true if the project exists
-   */
-  default boolean hasProject(String projectId) {
-    return loadByProjectId(projectId).isPresent();
-  }
+    default boolean hasProject(String projectId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Create a new TORG and store it (if the data source supports writing).
-   *
-   * @param torg the TORG document to store
-   * @return true if successfully stored
-   * @throws UnsupportedOperationException if this data source is read-only
-   */
-  default boolean store(TechnicalRequirementsDocument torg) {
-    throw new UnsupportedOperationException("This data source is read-only");
-  }
+    default boolean store(TechnicalRequirementsDocument torg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Update an existing TORG (if the data source supports writing).
-   *
-   * @param torg the TORG document to update
-   * @return true if successfully updated
-   * @throws UnsupportedOperationException if this data source is read-only
-   */
-  default boolean update(TechnicalRequirementsDocument torg) {
-    throw new UnsupportedOperationException("This data source is read-only");
-  }
+    default boolean update(TechnicalRequirementsDocument torg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check if this data source supports write operations.
-   *
-   * @return true if write operations are supported
-   */
-  default boolean isWritable() {
-    return false;
-  }
+    default boolean isWritable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

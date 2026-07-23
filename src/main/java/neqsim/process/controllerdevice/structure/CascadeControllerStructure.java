@@ -9,58 +9,45 @@ import neqsim.process.controllerdevice.ControllerDeviceInterface;
  * @author esol
  */
 public class CascadeControllerStructure implements ControlStructureInterface {
-  private static final long serialVersionUID = 1000;
 
-  private final ControllerDeviceInterface primaryController;
-  private final ControllerDeviceInterface secondaryController;
-  private double output = 0.0;
-  private boolean isActive = true;
+    private static final long serialVersionUID = 1000;
 
-  /**
-   * Create a cascade control structure.
-   *
-   * @param primaryController outer loop controller
-   * @param secondaryController inner loop controller
-   */
-  public CascadeControllerStructure(ControllerDeviceInterface primaryController,
-      ControllerDeviceInterface secondaryController) {
-    this.primaryController = primaryController;
-    this.secondaryController = secondaryController;
-  }
+    private final ControllerDeviceInterface primaryController;
 
-  /** {@inheritDoc} */
-  @Override
-  public void runTransient(double dt) {
-    if (!isActive) {
-      return;
+    private final ControllerDeviceInterface secondaryController;
+
+    private double output = 0.0;
+
+    private boolean isActive = true;
+
+    /**
+     * Create a cascade control structure.
+     *
+     * @param primaryController outer loop controller
+     * @param secondaryController inner loop controller
+     */
+    public CascadeControllerStructure(ControllerDeviceInterface primaryController, ControllerDeviceInterface secondaryController) {
+        this.primaryController = primaryController;
+        this.secondaryController = secondaryController;
     }
 
-    // Run primary controller first
-    primaryController.runTransient(primaryController.getResponse(), dt);
+    @Override
+    public void runTransient(double dt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Use primary response as set-point for the secondary controller
-    secondaryController.setControllerSetPoint(primaryController.getResponse());
+    @Override
+    public double getOutput() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Run secondary controller to obtain final output
-    secondaryController.runTransient(secondaryController.getResponse(), dt);
-    output = secondaryController.getResponse();
-  }
+    @Override
+    public void setActive(boolean isActive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@inheritDoc} */
-  @Override
-  public double getOutput() {
-    return output;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void setActive(boolean isActive) {
-    this.isActive = isActive;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public boolean isActive() {
-    return isActive;
-  }
+    @Override
+    public boolean isActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

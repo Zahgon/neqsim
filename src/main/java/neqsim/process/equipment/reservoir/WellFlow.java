@@ -119,1091 +119,567 @@ import neqsim.thermo.system.SystemInterface;
  * @see SimpleReservoir
  */
 public class WellFlow extends TwoPortEquipment {
-  /** Serialization version UID. */
-  private static final long serialVersionUID = 1000;
-  /** Logger object for class. */
-  static Logger logger = LogManager.getLogger(ThrottlingValve.class);
-  SystemInterface thermoSystem;
-  private double wellProductionIndex = 0;
-  double pressureOut = 1.0;
-  String pressureUnit = "bara";
-  boolean useWellProductionIndex = false;
-  boolean calcpressure = true;
-
-  /** Mechanical design carrying the rough well CAPEX. */
-  private WellFlowMechanicalDesign wellFlowMechanicalDesign = null;
-
-  // ----------------------------------------------------------------
-  // Subsurface capacity-constraint support (drawdown / min BHP)
-  // ----------------------------------------------------------------
-  /** Default maximum allowable reservoir drawdown (Pr - Pwf), bar. */
-  private static final double DEFAULT_MAX_DRAWDOWN_BAR = 9999.0;
-  /** Maximum allowable reservoir drawdown (Pr - Pwf), bar. */
-  private double maxDrawdownBar = DEFAULT_MAX_DRAWDOWN_BAR;
-  /**
-   * Minimum allowable flowing bottom-hole pressure (Pwf), bara. A value of 0 disables the minimum BHP constraint.
-   */
-  private double minBottomHolePressureBara = 0.0;
-  /** Whether the subsurface capacity constraints participate in capacity analysis. */
-  private boolean wellConstraintsEnabled = false;
-
-  /**
-   * Flow direction mode for the well.
-   */
-  public enum FlowMode {
-    /** Standard production mode (fluid flows from reservoir to wellbore). */
-    PRODUCTION,
-    /** Injection mode (fluid flows from wellbore to reservoir). */
-    INJECTION
-  }
-
-  /** Inflow performance models supported by the well. */
-  public enum InflowPerformanceModel {
-    /** Constant production index. */
-    PRODUCTION_INDEX,
-    /** Vogel correlation for solution gas drive wells. */
-    VOGEL,
-    /** Fetkovich correlation for gas wells. */
-    FETKOVICH,
-    /** Backpressure equation with optional non-Darcy term. */
-    BACKPRESSURE,
-    /** Table-driven inflow curve (flow vs. bottom-hole pressure). */
-    TABLE
-  }
-
-  InflowPerformanceModel inflowModel = InflowPerformanceModel.PRODUCTION_INDEX;
-  // Vogel parameters
-  double vogelQmax = 0.0;
-  double vogelRefPres = 0.0;
-  // Fetkovich parameters
-  double fetkovichC = 0.0;
-  double fetkovichN = 1.0;
-  // Backpressure parameters
-  double backpressureA = 0.0;
-  double backpressureB = 0.0;
-  // Table-driven inflow parameters
-  double[] inflowTablePwf = new double[0];
-  double[] inflowTableRate = new double[0];
-
-  // Multi-layer support
-  private transient List<ReservoirLayer> layers = new ArrayList<>();
-  private boolean isMultiLayer = false;
-  private FlowMode flowMode = FlowMode.PRODUCTION;
-  private String targetZoneName = null;
-
-  /**
-   * Represents a single reservoir layer for commingled well production or injection.
-   */
-  public static class ReservoirLayer {
-    /** Layer name. */
-    public String name;
-    /** Stream from this layer. */
-    public StreamInterface stream;
-    /** Reservoir pressure for this layer (bara). */
-    public double reservoirPressure;
-    /** Productivity/Injectivity index for this layer. */
-    public double productivityIndex;
-    /** Calculated flow rate from this layer. */
-    public double calculatedRate;
-    /** Fracture pressure for this layer (bara). -1 means not set. */
-    public double fracturePressure = -1.0;
-    /** Stress contrast at caprock/barrier boundary (bar). */
-    public double barrierStressContrast = 0.0;
-    /** Whether this is the target zone for injection. */
-    public boolean isTargetZone = false;
 
     /**
-     * Create a reservoir layer.
-     *
-     * @param name layer identifier
-     * @param stream fluid stream from layer
-     * @param reservoirPressure layer reservoir pressure (bara)
-     * @param pi layer productivity index
+     * Serialization version UID.
      */
-    public ReservoirLayer(String name, StreamInterface stream, double reservoirPressure, double pi) {
-      this.name = name;
-      this.stream = stream;
-      this.reservoirPressure = reservoirPressure;
-      this.productivityIndex = pi;
+    private static final long serialVersionUID = 1000;
+
+    /**
+     * Logger object for class.
+     */
+    static Logger logger = LogManager.getLogger(ThrottlingValve.class);
+
+    SystemInterface thermoSystem;
+
+    private double wellProductionIndex = 0;
+
+    double pressureOut = 1.0;
+
+    String pressureUnit = "bara";
+
+    boolean useWellProductionIndex = false;
+
+    boolean calcpressure = true;
+
+    /**
+     * Mechanical design carrying the rough well CAPEX.
+     */
+    private WellFlowMechanicalDesign wellFlowMechanicalDesign = null;
+
+    // ----------------------------------------------------------------
+    // Subsurface capacity-constraint support (drawdown / min BHP)
+    // ----------------------------------------------------------------
+    /**
+     * Default maximum allowable reservoir drawdown (Pr - Pwf), bar.
+     */
+    private static final double DEFAULT_MAX_DRAWDOWN_BAR = 9999.0;
+
+    /**
+     * Maximum allowable reservoir drawdown (Pr - Pwf), bar.
+     */
+    private double maxDrawdownBar = DEFAULT_MAX_DRAWDOWN_BAR;
+
+    /**
+     * Minimum allowable flowing bottom-hole pressure (Pwf), bara. A value of 0 disables the minimum BHP constraint.
+     */
+    private double minBottomHolePressureBara = 0.0;
+
+    /**
+     * Whether the subsurface capacity constraints participate in capacity analysis.
+     */
+    private boolean wellConstraintsEnabled = false;
+
+    /**
+     * Flow direction mode for the well.
+     */
+    public enum FlowMode {
+
+        /**
+         * Standard production mode (fluid flows from reservoir to wellbore).
+         */
+        PRODUCTION,
+        /**
+         * Injection mode (fluid flows from wellbore to reservoir).
+         */
+        INJECTION
     }
 
     /**
-     * Set the fracture pressure for this layer.
-     *
-     * @param pressure fracture pressure
-     * @param unit pressure unit ("bara", "psia")
+     * Inflow performance models supported by the well.
      */
-    public void setFracturePressure(double pressure, String unit) {
-      if ("psia".equalsIgnoreCase(unit)) {
-        this.fracturePressure = pressure * 0.0689476;
-      } else {
-        this.fracturePressure = pressure;
-      }
+    public enum InflowPerformanceModel {
+
+        /**
+         * Constant production index.
+         */
+        PRODUCTION_INDEX,
+        /**
+         * Vogel correlation for solution gas drive wells.
+         */
+        VOGEL,
+        /**
+         * Fetkovich correlation for gas wells.
+         */
+        FETKOVICH,
+        /**
+         * Backpressure equation with optional non-Darcy term.
+         */
+        BACKPRESSURE,
+        /**
+         * Table-driven inflow curve (flow vs. bottom-hole pressure).
+         */
+        TABLE
+    }
+
+    InflowPerformanceModel inflowModel = InflowPerformanceModel.PRODUCTION_INDEX;
+
+    // Vogel parameters
+    double vogelQmax = 0.0;
+
+    double vogelRefPres = 0.0;
+
+    // Fetkovich parameters
+    double fetkovichC = 0.0;
+
+    double fetkovichN = 1.0;
+
+    // Backpressure parameters
+    double backpressureA = 0.0;
+
+    double backpressureB = 0.0;
+
+    // Table-driven inflow parameters
+    double[] inflowTablePwf = new double[0];
+
+    double[] inflowTableRate = new double[0];
+
+    // Multi-layer support
+    private transient List<ReservoirLayer> layers = new ArrayList<>();
+
+    private boolean isMultiLayer = false;
+
+    private FlowMode flowMode = FlowMode.PRODUCTION;
+
+    private String targetZoneName = null;
+
+    /**
+     * Represents a single reservoir layer for commingled well production or injection.
+     */
+    public static class ReservoirLayer {
+
+        /**
+         * Layer name.
+         */
+        public String name;
+
+        /**
+         * Stream from this layer.
+         */
+        public StreamInterface stream;
+
+        /**
+         * Reservoir pressure for this layer (bara).
+         */
+        public double reservoirPressure;
+
+        /**
+         * Productivity/Injectivity index for this layer.
+         */
+        public double productivityIndex;
+
+        /**
+         * Calculated flow rate from this layer.
+         */
+        public double calculatedRate;
+
+        /**
+         * Fracture pressure for this layer (bara). -1 means not set.
+         */
+        public double fracturePressure = -1.0;
+
+        /**
+         * Stress contrast at caprock/barrier boundary (bar).
+         */
+        public double barrierStressContrast = 0.0;
+
+        /**
+         * Whether this is the target zone for injection.
+         */
+        public boolean isTargetZone = false;
+
+        /**
+         * Create a reservoir layer.
+         *
+         * @param name layer identifier
+         * @param stream fluid stream from layer
+         * @param reservoirPressure layer reservoir pressure (bara)
+         * @param pi layer productivity index
+         */
+        public ReservoirLayer(String name, StreamInterface stream, double reservoirPressure, double pi) {
+            this.name = name;
+            this.stream = stream;
+            this.reservoirPressure = reservoirPressure;
+            this.productivityIndex = pi;
+        }
+
+        public void setFracturePressure(double pressure, String unit) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void setBarrierStressContrast(double contrast, String unit) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public boolean isFractureContained(double bhp) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public double getFractureContainmentMargin(double bhp) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
     /**
-     * Set the stress contrast at the barrier/caprock boundary of this layer.
+     * Constructor for WellFlow.
      *
-     * @param contrast stress contrast value
-     * @param unit stress unit ("bar", "psi", "MPa")
+     * @param name a {@link java.lang.String} object
      */
-    public void setBarrierStressContrast(double contrast, String unit) {
-      if ("psi".equalsIgnoreCase(unit)) {
-        this.barrierStressContrast = contrast * 0.0689476;
-      } else if ("MPa".equalsIgnoreCase(unit)) {
-        this.barrierStressContrast = contrast * 10.0;
-      } else {
-        this.barrierStressContrast = contrast;
-      }
+    public WellFlow(String name) {
+        super(name);
+    }
+
+    @Override
+    public WellFlowMechanicalDesign getMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setWellCapex(double wellCapexUsd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWellCapex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addLayer(String name, StreamInterface stream, double reservoirPressure, double pi) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addInjectionZone(String name, StreamInterface zoneFluid, double reservoirPressure, double injectivityIndex, double fracturePressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFlowMode(FlowMode mode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FlowMode getFlowMode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTargetZone(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getZoneAllocationFractions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean[] getZoneFractureRisk() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getInjectionEfficiency() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOutOfZoneRate(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getNumberOfLayers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getLayerFlowRates(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReservoirLayer getLayer(int index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void run(UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Check whether an induced fracture at the given BHP would be contained within this zone.
+     * Run multi-layer commingled production or injection calculation.
      *
      * <p>
-     * Containment condition: net pressure must be below the stress contrast at zone boundary plus any tensile strength
-     * of the barrier rock.
+     * For commingled wells, the flow from each layer is calculated based on the common bottom-hole pressure. In
+     * production mode: q = PI * (Pres² - Pwf²). In injection mode: q = II * (Pwf - Pres) for liquid or q = II * (Pwf² -
+     * Pres²) for gas.
      * </p>
      *
-     * @param bhp bottom-hole pressure (bara)
-     * @return true if fracture is expected to remain contained
+     * @param id calculation UUID
      */
-    public boolean isFractureContained(double bhp) {
-      if (fracturePressure < 0) {
-        return true; // No fracture data set - assume contained
-      }
-      double netPressure = bhp - fracturePressure;
-      return netPressure < barrierStressContrast;
+    private void runMultiLayer(UUID id) {
+        if (layers.isEmpty()) {
+            throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow", "runMultiLayer", "layers", "- No layers defined for multi-layer well"));
+        }
+        // Common bottom-hole pressure
+        double pwf = pressureOut;
+        if (flowMode == FlowMode.INJECTION) {
+            runMultiLayerInjection(pwf);
+        } else {
+            runMultiLayerProduction(pwf);
+        }
     }
 
     /**
-     * Get the fracture containment safety margin at the given BHP.
+     * Run multi-layer production calculation.
      *
-     * @param bhp bottom-hole pressure (bara)
-     * @return margin (bar); positive means contained, negative means breach risk
+     * @param pwf common bottom-hole pressure (bara)
      */
-    public double getFractureContainmentMargin(double bhp) {
-      if (fracturePressure < 0) {
-        return Double.MAX_VALUE;
-      }
-      double netPressure = bhp - fracturePressure;
-      return barrierStressContrast - netPressure;
-    }
-  }
-
-  /**
-   * Constructor for WellFlow.
-   *
-   * @param name a {@link java.lang.String} object
-   */
-  public WellFlow(String name) {
-    super(name);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public WellFlowMechanicalDesign getMechanicalDesign() {
-    if (wellFlowMechanicalDesign == null) {
-      initMechanicalDesign();
-    }
-    return wellFlowMechanicalDesign;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void initMechanicalDesign() {
-    wellFlowMechanicalDesign = new WellFlowMechanicalDesign(this);
-  }
-
-  /**
-   * Set the rough all-in well CAPEX (drilling + completion + wellhead) used by the cost rollups.
-   *
-   * @param wellCapexUsd well CAPEX in USD
-   */
-  public void setWellCapex(double wellCapexUsd) {
-    getMechanicalDesign().setWellCapexUsd(wellCapexUsd);
-  }
-
-  /**
-   * Get the rough all-in well CAPEX (drilling + completion + wellhead).
-   *
-   * @return well CAPEX in USD
-   */
-  public double getWellCapex() {
-    return getMechanicalDesign().getWellCapexUsd();
-  }
-
-  /**
-   * Add a reservoir layer for commingled production.
-   *
-   * <p>
-   * Multiple layers can contribute to the total well flow. Each layer has its own reservoir pressure and productivity
-   * index. The flow from each layer is calculated based on the common bottom-hole pressure.
-   * </p>
-   *
-   * @param name layer identifier
-   * @param stream stream representing the layer fluid
-   * @param reservoirPressure layer reservoir pressure (bara)
-   * @param pi layer productivity index (Sm3/day/bar² for gas)
-   */
-  public void addLayer(String name, StreamInterface stream, double reservoirPressure, double pi) {
-    layers.add(new ReservoirLayer(name, stream, reservoirPressure, pi));
-    isMultiLayer = true;
-  }
-
-  /**
-   * Add an injection zone with fracture pressure limit.
-   *
-   * <p>
-   * For injection wells, each zone has a reservoir pressure, injectivity index, and a fracture pressure that limits the
-   * maximum allowable BHP. The injectivity index follows: q_i = II_i * (Pwf - Pres_i)
-   * </p>
-   *
-   * @param name zone identifier
-   * @param zoneFluid stream representing the zone fluid
-   * @param reservoirPressure zone reservoir pressure (bara)
-   * @param injectivityIndex zone injectivity index (Sm3/day/bar for liquid, Sm3/day/bar² for gas)
-   * @param fracturePressure zone fracture pressure (bara)
-   */
-  public void addInjectionZone(String name, StreamInterface zoneFluid, double reservoirPressure,
-      double injectivityIndex, double fracturePressure) {
-    ReservoirLayer layer = new ReservoirLayer(name, zoneFluid, reservoirPressure, injectivityIndex);
-    layer.fracturePressure = fracturePressure;
-    layers.add(layer);
-    isMultiLayer = true;
-    flowMode = FlowMode.INJECTION;
-  }
-
-  /**
-   * Set the flow mode (production or injection).
-   *
-   * @param mode flow mode
-   */
-  public void setFlowMode(FlowMode mode) {
-    this.flowMode = mode;
-  }
-
-  /**
-   * Get the current flow mode.
-   *
-   * @return current flow mode
-   */
-  public FlowMode getFlowMode() {
-    return flowMode;
-  }
-
-  /**
-   * Set the name of the target zone for injection efficiency calculation.
-   *
-   * @param name target zone name
-   */
-  public void setTargetZone(String name) {
-    this.targetZoneName = name;
-    for (ReservoirLayer layer : layers) {
-      layer.isTargetZone = layer.name.equals(name);
-    }
-  }
-
-  /**
-   * Get allocation fractions showing how injected fluid distributes across zones.
-   *
-   * @return array of zone allocation fractions (sum to 1.0)
-   */
-  public double[] getZoneAllocationFractions() {
-    if (layers.isEmpty()) {
-      return new double[0];
-    }
-    double totalRate = 0.0;
-    for (ReservoirLayer layer : layers) {
-      totalRate += Math.abs(layer.calculatedRate);
-    }
-    double[] fractions = new double[layers.size()];
-    for (int i = 0; i < layers.size(); i++) {
-      fractions[i] = totalRate > 0 ? Math.abs(layers.get(i).calculatedRate) / totalRate : 0.0;
-    }
-    return fractions;
-  }
-
-  /**
-   * Check fracture risk for each zone at the current BHP.
-   *
-   * @return array of booleans; true if BHP exceeds fracture pressure for that zone
-   */
-  public boolean[] getZoneFractureRisk() {
-    boolean[] risks = new boolean[layers.size()];
-    double bhp = pressureOut;
-    for (int i = 0; i < layers.size(); i++) {
-      ReservoirLayer layer = layers.get(i);
-      if (layer.fracturePressure > 0) {
-        risks[i] = bhp > layer.fracturePressure;
-      }
-    }
-    return risks;
-  }
-
-  /**
-   * Get injection efficiency: fraction of total rate entering the target zone.
-   *
-   * @return injection efficiency (0.0 to 1.0); 1.0 means all fluid enters target
-   */
-  public double getInjectionEfficiency() {
-    double totalRate = 0.0;
-    double targetRate = 0.0;
-    for (ReservoirLayer layer : layers) {
-      double absRate = Math.abs(layer.calculatedRate);
-      totalRate += absRate;
-      if (layer.isTargetZone) {
-        targetRate += absRate;
-      }
-    }
-    return totalRate > 0 ? targetRate / totalRate : 0.0;
-  }
-
-  /**
-   * Get total out-of-zone injection rate (sum of rates into non-target zones).
-   *
-   * @param unit flow rate unit ("Sm3/day", "MSm3/day")
-   * @return out-of-zone rate
-   */
-  public double getOutOfZoneRate(String unit) {
-    double oozRate = 0.0;
-    for (ReservoirLayer layer : layers) {
-      if (!layer.isTargetZone && layer.calculatedRate > 0) {
-        oozRate += layer.calculatedRate;
-      }
-    }
-    if ("MSm3/day".equalsIgnoreCase(unit)) {
-      oozRate /= 1.0e6;
-    }
-    return oozRate;
-  }
-
-  /**
-   * Get the number of reservoir layers.
-   *
-   * @return number of layers
-   */
-  public int getNumberOfLayers() {
-    return layers.size();
-  }
-
-  /**
-   * Get flow rates from individual layers.
-   *
-   * @param unit flow rate unit ("Sm3/day", "MSm3/day", etc.)
-   * @return array of layer flow rates
-   */
-  public double[] getLayerFlowRates(String unit) {
-    double[] rates = new double[layers.size()];
-    for (int i = 0; i < layers.size(); i++) {
-      double rate = layers.get(i).calculatedRate;
-      if (unit.equalsIgnoreCase("MSm3/day")) {
-        rate /= 1.0e6;
-      }
-      rates[i] = rate;
-    }
-    return rates;
-  }
-
-  /**
-   * Get a specific layer by index.
-   *
-   * @param index layer index
-   * @return ReservoirLayer object
-   */
-  public ReservoirLayer getLayer(int index) {
-    return layers.get(index);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void run(UUID id) {
-    if (isMultiLayer) {
-      runMultiLayer(id);
-      return;
-    }
-
-    thermoSystem = getInletStream().getThermoSystem().clone();
-    thermoSystem.setPressure(pressureOut, pressureUnit);
-    outStream.setThermoSystem(thermoSystem);
-
-    double presRes = getInletStream().getPressure("bara");
-
-    switch (inflowModel) {
-    case VOGEL:
-      if (calcpressure) {
-        double q = getInletStream().getFlowRate("MSm3/day");
-        double term = q / vogelQmax;
-        double a = 0.8;
-        double b = 0.2;
-        double c = term - 1.0;
-        double disc = b * b - 4.0 * a * c;
-        if (disc < 0) {
-          logger.error("pressure lower that 0");
-          throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow",
-              "run:calcOutletPressure", "pressure", "- Outlet pressure is negative" + pressureOut));
+    private void runMultiLayerProduction(double pwf) {
+        double totalFlow = 0.0;
+        for (ReservoirLayer layer : layers) {
+            double presRes = layer.reservoirPressure;
+            double pi = layer.productivityIndex;
+            double layerFlow = pi * (Math.pow(presRes, 2.0) - Math.pow(pwf, 2.0));
+            if (layerFlow < 0) {
+                layerFlow = 0.0;
+            }
+            layer.calculatedRate = layerFlow;
+            totalFlow += layerFlow;
         }
-        double x = (-b + Math.sqrt(disc)) / (2.0 * a);
-        outStream.setPressure(presRes * x, "bara");
-      } else {
-        double pwf = thermoSystem.getPressure("bara");
-        double term = 1.0 - 0.2 * (pwf / presRes) - 0.8 * Math.pow(pwf / presRes, 2.0);
-        double flow = vogelQmax * term;
-        outStream.setFlowRate(flow, "MSm3/day");
-      }
-      break;
-    case FETKOVICH:
-      if (calcpressure) {
-        double q = getInletStream().getFlowRate("MSm3/day");
-        double delta = Math.pow(q / fetkovichC, 1.0 / fetkovichN);
-        if (Math.pow(presRes, 2.0) - delta < 0) {
-          logger.error("pressure lower that 0");
-          throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow",
-              "run:calcOutletPressure", "pressure", "- Outlet pressure is negative" + pressureOut));
+        thermoSystem = layers.get(0).stream.getThermoSystem().clone();
+        thermoSystem.setPressure(pwf, "bara");
+        outStream.setThermoSystem(thermoSystem);
+        outStream.setFlowRate(totalFlow, "MSm3/day");
+        outStream.run();
+    }
+
+    /**
+     * Run multi-layer injection allocation calculation.
+     *
+     * <p>
+     * For injection, fluid enters the wellbore from the surface and distributes across open zones based on each zone's
+     * injectivity and pressure differential. The injection rate into zone i is: q_i = II_i * (Pwf² - Pres_i²) for gas, or
+     * q_i = II_i * (Pwf - Pres_i) for liquid.
+     * </p>
+     *
+     * @param pwf common bottom-hole pressure (bara)
+     */
+    private void runMultiLayerInjection(double pwf) {
+        double totalFlow = 0.0;
+        for (ReservoirLayer layer : layers) {
+            double presRes = layer.reservoirPressure;
+            double ii = layer.productivityIndex;
+            // Injection: flow from wellbore into reservoir (Pwf > Pres)
+            double layerFlow = ii * (Math.pow(pwf, 2.0) - Math.pow(presRes, 2.0));
+            if (layerFlow < 0) {
+                // Zone not accepting fluid if Pres > Pwf
+                layerFlow = 0.0;
+            }
+            layer.calculatedRate = layerFlow;
+            totalFlow += layerFlow;
         }
-        outStream.setPressure(Math.sqrt(Math.pow(presRes, 2.0) - delta), "bara");
-      } else {
-        double pwf = thermoSystem.getPressure("bara");
-        double flow = fetkovichC * Math.pow(Math.pow(presRes, 2.0) - Math.pow(pwf, 2.0), fetkovichN);
-        outStream.setFlowRate(flow, "MSm3/day");
-      }
-      break;
-    case BACKPRESSURE:
-      if (calcpressure) {
-        double q = getInletStream().getFlowRate("MSm3/day");
-        double delta = backpressureA * q + backpressureB * Math.pow(q, 2.0);
-        if (Math.pow(presRes, 2.0) - delta < 0) {
-          logger.error("pressure lower that 0");
-          throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow",
-              "run:calcOutletPressure", "pressure", "- Outlet pressure is negative" + pressureOut));
+        thermoSystem = layers.get(0).stream.getThermoSystem().clone();
+        thermoSystem.setPressure(pwf, "bara");
+        outStream.setThermoSystem(thermoSystem);
+        outStream.setFlowRate(totalFlow, "MSm3/day");
+        outStream.run();
+    }
+
+    @Override
+    public void runTransient(double dt, UUID id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getWellProductionIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ================================================================
+    // Subsurface capacity constraints (drawdown / minimum BHP)
+    // ================================================================
+    public double getDrawdown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBottomHolePressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxDrawdown(double maxDrawdown, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMaxDrawdown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinBottomHolePressure(double minPressure, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMinBottomHolePressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public WellFlow useWellConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isWellConstraintsEnabled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void initializeDefaultConstraints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * (Re)builds and registers the subsurface capacity constraints with the current limits and enabled state. Re-adding a
+     * constraint with the same name overwrites the previous definition, so this method is idempotent and safe to call
+     * from setters.
+     */
+    private void refreshWellCapacityConstraints() {
+        // getCapacityConstraints() lazily triggers initializeDefaultConstraints(); calling the helper
+        // directly here keeps the constraint design values and enabled flags in sync with the setters.
+        addWellCapacityConstraints();
+    }
+
+    /**
+     * Adds the drawdown and minimum-BHP capacity constraints using live stream suppliers.
+     */
+    private void addWellCapacityConstraints() {
+        // Reservoir drawdown constraint (Pr - Pwf). Maximum-type: utilization = drawdown / maxDrawdown.
+        addCapacityConstraint(new CapacityConstraint("well drawdown", "bar", ConstraintType.SOFT).setDesignValue(maxDrawdownBar).setWarningThreshold(0.9).setDataSource("equipment").setDescription("Reservoir drawdown Pr - Pwf (sand/coning deliverability limit)").setEnabled(wellConstraintsEnabled).setValueSupplier(new java.util.function.DoubleSupplier() {
+
+            @Override
+            public double getAsDouble() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+        // Minimum bottom-hole pressure constraint. Minimum-type: utilization = minBHP / Pwf.
+        addCapacityConstraint(new CapacityConstraint("min BHP", "bara", ConstraintType.SOFT).setMinValue(minBottomHolePressureBara).setWarningThreshold(1.1).setDataSource("equipment").setDescription("Minimum flowing bottom-hole pressure (liquid loading / bubble point limit)").setEnabled(wellConstraintsEnabled && minBottomHolePressureBara > 0.0).setValueSupplier(new java.util.function.DoubleSupplier() {
+
+            @Override
+            public double getAsDouble() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+    }
+
+    public void setWellProductionIndex(double wellProductionIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void setOutletPressure(double pressure, String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void solveFlowFromOutletPressure(boolean solve) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isCalculatingOutletPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setVogelParameters(double qTest, double pwfTest, double reservoirPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setFetkovichParameters(double c, double n, double reservoirPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setBackpressureParameters(double a, double b, double reservoirPressure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTableInflow(double[] bottomHolePressures, double[] flowRates) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setDarcyLawParameters(double permeability, double thickness, double viscosity, double reservoirRadius, double wellRadius, double skinFactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private double computeBackpressureFlow(double drawdown) {
+        if (backpressureA == 0.0 && backpressureB == 0.0) {
+            throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow", "run:calcFlow", "flow", "- Backpressure parameters a and b must be specified"));
         }
-        outStream.setPressure(Math.sqrt(Math.pow(presRes, 2.0) - delta), "bara");
-      } else {
-        double pwf = thermoSystem.getPressure("bara");
-        double delta = Math.pow(presRes, 2.0) - Math.pow(pwf, 2.0);
-        double flow = computeBackpressureFlow(delta);
-        outStream.setFlowRate(flow, "MSm3/day");
-      }
-      break;
-    case TABLE:
-      if (inflowTablePwf.length < 2 || inflowTableRate.length < 2) {
-        throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow", "run", "table",
-            "- Table-driven inflow requires at least two points"));
-      }
-      if (calcpressure) {
-        double q = getInletStream().getFlowRate("MSm3/day");
-        outStream.setPressure(interpolatePressureForFlow(q), "bara");
-      } else {
-        double pwf = thermoSystem.getPressure("bara");
-        outStream.setFlowRate(interpolateFlowForPressure(pwf), "MSm3/day");
-      }
-      break;
-    case PRODUCTION_INDEX:
-    default:
-      if (useWellProductionIndex) {
-        if (calcpressure) {
-          double presout;
-          if (Math.pow(presRes, 2.0) - getInletStream().getFlowRate("MSm3/day") / wellProductionIndex > 0) {
-            presout = Math
-                .sqrt(Math.pow(presRes, 2.0) - getInletStream().getFlowRate("MSm3/day") / wellProductionIndex);
-          } else {
+        if (backpressureB == 0.0) {
+            return drawdown / backpressureA;
+        }
+        double discriminant = Math.pow(backpressureA, 2.0) + 4.0 * backpressureB * drawdown;
+        if (discriminant < 0) {
             logger.error("pressure lower that 0");
-            throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow",
-                "run:calcOutletPressure", "pressure", "- Outlet pressure is negative" + pressureOut));
-          }
-          outStream.setPressure(presout, "bara");
-        } else {
-          double flow = wellProductionIndex
-              * (Math.pow(presRes, 2.0) - Math.pow(thermoSystem.getPressure("bara"), 2.0));
-          outStream.setFlowRate(flow, "MSm3/day");
+            throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow", "run:calcFlow", "flow", "- Drawdown is insufficient for backpressure calculation"));
         }
-      } else {
-        wellProductionIndex = getInletStream().getFlowRate("MSm3/day")
-            / (Math.pow(presRes, 2.0) - Math.pow(thermoSystem.getPressure("bara"), 2.0));
-      }
-      break;
-    }
-    outStream.run();
-  }
-
-  /**
-   * Run multi-layer commingled production or injection calculation.
-   *
-   * <p>
-   * For commingled wells, the flow from each layer is calculated based on the common bottom-hole pressure. In
-   * production mode: q = PI * (Pres² - Pwf²). In injection mode: q = II * (Pwf - Pres) for liquid or q = II * (Pwf² -
-   * Pres²) for gas.
-   * </p>
-   *
-   * @param id calculation UUID
-   */
-  private void runMultiLayer(UUID id) {
-    if (layers.isEmpty()) {
-      throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow", "runMultiLayer", "layers",
-          "- No layers defined for multi-layer well"));
+        return (-backpressureA + Math.sqrt(discriminant)) / (2.0 * backpressureB);
     }
 
-    double pwf = pressureOut; // Common bottom-hole pressure
-
-    if (flowMode == FlowMode.INJECTION) {
-      runMultiLayerInjection(pwf);
-    } else {
-      runMultiLayerProduction(pwf);
-    }
-  }
-
-  /**
-   * Run multi-layer production calculation.
-   *
-   * @param pwf common bottom-hole pressure (bara)
-   */
-  private void runMultiLayerProduction(double pwf) {
-    double totalFlow = 0.0;
-    for (ReservoirLayer layer : layers) {
-      double presRes = layer.reservoirPressure;
-      double pi = layer.productivityIndex;
-      double layerFlow = pi * (Math.pow(presRes, 2.0) - Math.pow(pwf, 2.0));
-      if (layerFlow < 0) {
-        layerFlow = 0.0;
-      }
-      layer.calculatedRate = layerFlow;
-      totalFlow += layerFlow;
-    }
-
-    thermoSystem = layers.get(0).stream.getThermoSystem().clone();
-    thermoSystem.setPressure(pwf, "bara");
-    outStream.setThermoSystem(thermoSystem);
-    outStream.setFlowRate(totalFlow, "MSm3/day");
-    outStream.run();
-  }
-
-  /**
-   * Run multi-layer injection allocation calculation.
-   *
-   * <p>
-   * For injection, fluid enters the wellbore from the surface and distributes across open zones based on each zone's
-   * injectivity and pressure differential. The injection rate into zone i is: q_i = II_i * (Pwf² - Pres_i²) for gas, or
-   * q_i = II_i * (Pwf - Pres_i) for liquid.
-   * </p>
-   *
-   * @param pwf common bottom-hole pressure (bara)
-   */
-  private void runMultiLayerInjection(double pwf) {
-    double totalFlow = 0.0;
-    for (ReservoirLayer layer : layers) {
-      double presRes = layer.reservoirPressure;
-      double ii = layer.productivityIndex;
-      // Injection: flow from wellbore into reservoir (Pwf > Pres)
-      double layerFlow = ii * (Math.pow(pwf, 2.0) - Math.pow(presRes, 2.0));
-      if (layerFlow < 0) {
-        layerFlow = 0.0; // Zone not accepting fluid if Pres > Pwf
-      }
-      layer.calculatedRate = layerFlow;
-      totalFlow += layerFlow;
-    }
-
-    thermoSystem = layers.get(0).stream.getThermoSystem().clone();
-    thermoSystem.setPressure(pwf, "bara");
-    outStream.setThermoSystem(thermoSystem);
-    outStream.setFlowRate(totalFlow, "MSm3/day");
-    outStream.run();
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void runTransient(double dt, UUID id) {
-    if (getCalculateSteadyState()) {
-      run(id);
-      increaseTime(dt);
-      return;
-    }
-    double flow = wellProductionIndex
-        * (Math.pow(getInletStream().getPressure("bara"), 2.0) - Math.pow(thermoSystem.getPressure("bara"), 2.0));
-
-    outStream.setFlowRate(flow, "MSm3/day");
-    outStream.run();
-  }
-
-  /**
-   * Getter for the field <code>wellProductionIndex</code>.
-   *
-   * @return a double
-   */
-  public double getWellProductionIndex() {
-    return wellProductionIndex;
-  }
-
-  // ================================================================
-  // Subsurface capacity constraints (drawdown / minimum BHP)
-  // ================================================================
-
-  /**
-   * Returns the live reservoir drawdown across the well inflow.
-   *
-   * <p>
-   * Drawdown is defined as the difference between the reservoir pressure at the inlet (Pr) and the flowing bottom-hole
-   * pressure at the outlet (Pwf): {@code drawdown = Pr - Pwf}. Excessive drawdown can cause sand production, water/gas
-   * coning and near-wellbore damage, so it is a fundamental subsurface deliverability limit.
-   * </p>
-   *
-   * @return the current drawdown in bar, or 0.0 if the streams are not yet available
-   */
-  public double getDrawdown() {
-    try {
-      double pr = getInletStream().getPressure("bara");
-      double pwf = getOutletStream().getPressure("bara");
-      double dd = pr - pwf;
-      return dd > 0.0 ? dd : 0.0;
-    } catch (RuntimeException ex) {
-      return 0.0;
-    }
-  }
-
-  /**
-   * Returns the live flowing bottom-hole pressure (Pwf) at the well outlet.
-   *
-   * @return the current bottom-hole pressure in bara, or a large value if not yet available
-   */
-  public double getBottomHolePressure() {
-    try {
-      return getOutletStream().getPressure("bara");
-    } catch (RuntimeException ex) {
-      return Double.MAX_VALUE;
-    }
-  }
-
-  /**
-   * Sets the maximum allowable reservoir drawdown (Pr - Pwf) for this well.
-   *
-   * <p>
-   * When the subsurface constraints are enabled (see {@link #useWellConstraints()}), the {@code "well drawdown"}
-   * capacity constraint reports a utilization of {@code drawdown / maxDrawdown} so the well participates in
-   * {@code findBottleneck()} and utilization analysis.
-   * </p>
-   *
-   * @param maxDrawdown the maximum allowable drawdown
-   * @param unit the pressure unit ("bara", "bar" or "psia")
-   */
-  public void setMaxDrawdown(double maxDrawdown, String unit) {
-    if ("psia".equalsIgnoreCase(unit) || "psi".equalsIgnoreCase(unit)) {
-      this.maxDrawdownBar = maxDrawdown * 0.0689476;
-    } else {
-      this.maxDrawdownBar = maxDrawdown;
-    }
-    refreshWellCapacityConstraints();
-  }
-
-  /**
-   * Gets the maximum allowable reservoir drawdown (Pr - Pwf).
-   *
-   * @return the maximum drawdown in bar
-   */
-  public double getMaxDrawdown() {
-    return maxDrawdownBar;
-  }
-
-  /**
-   * Sets the minimum allowable flowing bottom-hole pressure (Pwf) for this well.
-   *
-   * <p>
-   * A minimum BHP is commonly imposed to avoid liquid loading, to stay above the reservoir bubble point, or to respect
-   * artificial-lift envelopes. When enabled, the {@code "min BHP"} constraint reports a utilization of
-   * {@code minBHP / Pwf} (a minimum-type constraint) so approaching the lower limit drives utilization toward 100%.
-   * </p>
-   *
-   * @param minPressure the minimum bottom-hole pressure (use 0 to disable)
-   * @param unit the pressure unit ("bara", "bar" or "psia")
-   */
-  public void setMinBottomHolePressure(double minPressure, String unit) {
-    if ("psia".equalsIgnoreCase(unit) || "psi".equalsIgnoreCase(unit)) {
-      this.minBottomHolePressureBara = minPressure * 0.0689476;
-    } else {
-      this.minBottomHolePressureBara = minPressure;
-    }
-    refreshWellCapacityConstraints();
-  }
-
-  /**
-   * Gets the minimum allowable flowing bottom-hole pressure (Pwf).
-   *
-   * @return the minimum bottom-hole pressure in bara
-   */
-  public double getMinBottomHolePressure() {
-    return minBottomHolePressureBara;
-  }
-
-  /**
-   * Enables the subsurface capacity constraints (drawdown and minimum BHP) for this well.
-   *
-   * <p>
-   * The constraints are disabled by default so existing behaviour is unchanged. Call this method (typically together
-   * with {@link #setMaxDrawdown(double, String)} and/or {@link #setMinBottomHolePressure(double, String)}) to make the
-   * well a first-class participant in {@code findBottleneck()} and capacity-utilization analysis, mirroring the
-   * constraint support already available on separators, compressors, pipes and valves.
-   * </p>
-   *
-   * @return this well for method chaining
-   */
-  public WellFlow useWellConstraints() {
-    this.wellConstraintsEnabled = true;
-    refreshWellCapacityConstraints();
-    return this;
-  }
-
-  /**
-   * Indicates whether the subsurface capacity constraints are enabled for this well.
-   *
-   * @return true if the drawdown and minimum-BHP constraints participate in capacity analysis
-   */
-  public boolean isWellConstraintsEnabled() {
-    return wellConstraintsEnabled;
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  protected void initializeDefaultConstraints() {
-    addWellCapacityConstraints();
-  }
-
-  /**
-   * (Re)builds and registers the subsurface capacity constraints with the current limits and enabled state. Re-adding a
-   * constraint with the same name overwrites the previous definition, so this method is idempotent and safe to call
-   * from setters.
-   */
-  private void refreshWellCapacityConstraints() {
-    // getCapacityConstraints() lazily triggers initializeDefaultConstraints(); calling the helper
-    // directly here keeps the constraint design values and enabled flags in sync with the setters.
-    addWellCapacityConstraints();
-  }
-
-  /**
-   * Adds the drawdown and minimum-BHP capacity constraints using live stream suppliers.
-   */
-  private void addWellCapacityConstraints() {
-    // Reservoir drawdown constraint (Pr - Pwf). Maximum-type: utilization = drawdown / maxDrawdown.
-    addCapacityConstraint(new CapacityConstraint("well drawdown", "bar", ConstraintType.SOFT)
-        .setDesignValue(maxDrawdownBar).setWarningThreshold(0.9).setDataSource("equipment")
-        .setDescription("Reservoir drawdown Pr - Pwf (sand/coning deliverability limit)")
-        .setEnabled(wellConstraintsEnabled).setValueSupplier(new java.util.function.DoubleSupplier() {
-          @Override
-          public double getAsDouble() {
-            return getDrawdown();
-          }
-        }));
-
-    // Minimum bottom-hole pressure constraint. Minimum-type: utilization = minBHP / Pwf.
-    addCapacityConstraint(new CapacityConstraint("min BHP", "bara", ConstraintType.SOFT)
-        .setMinValue(minBottomHolePressureBara).setWarningThreshold(1.1).setDataSource("equipment")
-        .setDescription("Minimum flowing bottom-hole pressure (liquid loading / bubble point limit)")
-        .setEnabled(wellConstraintsEnabled && minBottomHolePressureBara > 0.0)
-        .setValueSupplier(new java.util.function.DoubleSupplier() {
-          @Override
-          public double getAsDouble() {
-            return getBottomHolePressure();
-          }
-        }));
-  }
-
-  /**
-   * Setter for the field <code>wellProductionIndex</code>.
-   *
-   * @param wellProductionIndex a double
-   */
-  public void setWellProductionIndex(double wellProductionIndex) {
-    useWellProductionIndex = true;
-    this.wellProductionIndex = wellProductionIndex;
-  }
-
-  /**
-   * Specify the well outlet pressure to be used when solving for flow from backpressure (i.e.
-   * {@link #solveFlowFromOutletPressure(boolean)} set to true).
-   *
-   * @param pressure outlet pressure
-   * @param unit pressure unit
-   */
-  @Override
-  public void setOutletPressure(double pressure, String unit) {
-    this.pressureOut = pressure;
-    this.pressureUnit = unit;
-  }
-
-  /**
-   * Enable solving for flow rate from a specified outlet pressure instead of solving for outlet pressure from a
-   * specified flow rate.
-   *
-   * @param solve true to compute flow from the set outlet pressure
-   */
-  public void solveFlowFromOutletPressure(boolean solve) {
-    this.calcpressure = !solve;
-  }
-
-  /**
-   * Check if the well is set to compute outlet pressure from inlet flowrate.
-   *
-   * @return true if the well is set to compute outlet pressure from the inlet stream flowrate.
-   */
-  public boolean isCalculatingOutletPressure() {
-    return calcpressure;
-  }
-
-  /**
-   * Use Vogel inflow performance relationship.
-   *
-   * @param qTest flow rate at test conditions (same unit as stream)
-   * @param pwfTest bottom-hole pressure at test conditions in bara
-   * @param reservoirPressure reservoir pressure in bara
-   */
-  public void setVogelParameters(double qTest, double pwfTest, double reservoirPressure) {
-    this.inflowModel = InflowPerformanceModel.VOGEL;
-    this.useWellProductionIndex = false;
-    this.vogelRefPres = reservoirPressure;
-    this.vogelQmax = qTest
-        / (1.0 - 0.2 * (pwfTest / reservoirPressure) - 0.8 * Math.pow(pwfTest / reservoirPressure, 2.0));
-  }
-
-  /**
-   * Use Fetkovich inflow performance relationship.
-   *
-   * @param c Fetkovich constant C
-   * @param n Fetkovich exponent n
-   * @param reservoirPressure reservoir pressure in bara
-   */
-  public void setFetkovichParameters(double c, double n, double reservoirPressure) {
-    this.inflowModel = InflowPerformanceModel.FETKOVICH;
-    this.useWellProductionIndex = false;
-    this.fetkovichC = c;
-    this.fetkovichN = n;
-    this.vogelRefPres = reservoirPressure;
-  }
-
-  /**
-   * Use backpressure equation for gas wells: p<sub>res</sub><sup>2</sup> - p<sub>wf</sub><sup>2</sup> = a·q + b·q².
-   * Parameter {@code b} captures non-Darcy (turbulence) effects.
-   *
-   * @param a deliverability coefficient a
-   * @param b deliverability coefficient b (non-Darcy component)
-   * @param reservoirPressure reservoir pressure in bara (stored for reference)
-   */
-  public void setBackpressureParameters(double a, double b, double reservoirPressure) {
-    this.inflowModel = InflowPerformanceModel.BACKPRESSURE;
-    this.useWellProductionIndex = false;
-    this.backpressureA = a;
-    this.backpressureB = b;
-    this.vogelRefPres = reservoirPressure;
-  }
-
-  /**
-   * Provide tabulated inflow data (flow rate vs. bottom-hole pressure). Arrays are sorted by pressure internally to
-   * allow monotonic interpolation.
-   *
-   * @param bottomHolePressures bottom-hole flowing pressures in bara
-   * @param flowRates flow rates corresponding to each pressure point (same unit as stream)
-   */
-  public void setTableInflow(double[] bottomHolePressures, double[] flowRates) {
-    if (bottomHolePressures == null || flowRates == null || bottomHolePressures.length != flowRates.length
-        || bottomHolePressures.length < 2) {
-      throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow", "setTableInflow", "table",
-          "- Provide matching pressure/flow arrays with at least two entries"));
-    }
-
-    this.inflowModel = InflowPerformanceModel.TABLE;
-    this.useWellProductionIndex = false;
-
-    // copy and sort by pressure to support interpolation in either direction
-    inflowTablePwf = java.util.Arrays.copyOf(bottomHolePressures, bottomHolePressures.length);
-    inflowTableRate = java.util.Arrays.copyOf(flowRates, flowRates.length);
-    sortTableByPressure();
-  }
-
-  /**
-   * Estimate well production index from Darcy law parameters. Units: permeability in mD, viscosity in cP and lengths in
-   * meter.
-   *
-   * @param permeability reservoir permeability
-   * @param thickness reservoir thickness
-   * @param viscosity fluid viscosity
-   * @param reservoirRadius drainage radius
-   * @param wellRadius wellbore radius
-   * @param skinFactor skin factor
-   */
-  public void setDarcyLawParameters(double permeability, double thickness, double viscosity, double reservoirRadius,
-      double wellRadius, double skinFactor) {
-    double numerator = 0.00708 * permeability * thickness;
-    double denominator = viscosity * (Math.log(reservoirRadius / wellRadius) + skinFactor);
-    setWellProductionIndex(numerator / denominator);
-  }
-
-  private double computeBackpressureFlow(double drawdown) {
-    if (backpressureA == 0.0 && backpressureB == 0.0) {
-      throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow", "run:calcFlow", "flow",
-          "- Backpressure parameters a and b must be specified"));
-    }
-    if (backpressureB == 0.0) {
-      return drawdown / backpressureA;
-    }
-    double discriminant = Math.pow(backpressureA, 2.0) + 4.0 * backpressureB * drawdown;
-    if (discriminant < 0) {
-      logger.error("pressure lower that 0");
-      throw new RuntimeException(new neqsim.util.exception.InvalidInputException("WellFlow", "run:calcFlow", "flow",
-          "- Drawdown is insufficient for backpressure calculation"));
-    }
-    return (-backpressureA + Math.sqrt(discriminant)) / (2.0 * backpressureB);
-  }
-
-  private double interpolateFlowForPressure(double pwf) {
-    if (pwf <= inflowTablePwf[0]) {
-      return inflowTableRate[0];
-    }
-    int lastIndex = inflowTablePwf.length - 1;
-    if (pwf >= inflowTablePwf[lastIndex]) {
-      return inflowTableRate[lastIndex];
-    }
-    for (int i = 0; i < lastIndex; i++) {
-      double lowP = inflowTablePwf[i];
-      double highP = inflowTablePwf[i + 1];
-      if (pwf >= lowP && pwf <= highP) {
-        double fraction = (pwf - lowP) / (highP - lowP);
-        return inflowTableRate[i] + fraction * (inflowTableRate[i + 1] - inflowTableRate[i]);
-      }
-    }
-    return inflowTableRate[lastIndex];
-  }
-
-  private double interpolatePressureForFlow(double flow) {
-    if (flow <= inflowTableRate[0]) {
-      return inflowTablePwf[0];
-    }
-    int lastIndex = inflowTableRate.length - 1;
-    if (flow >= inflowTableRate[lastIndex]) {
-      return inflowTablePwf[lastIndex];
-    }
-    for (int i = 0; i < lastIndex; i++) {
-      double lowQ = inflowTableRate[i];
-      double highQ = inflowTableRate[i + 1];
-      if (flow >= lowQ && flow <= highQ) {
-        double fraction = (flow - lowQ) / (highQ - lowQ);
-        return inflowTablePwf[i] + fraction * (inflowTablePwf[i + 1] - inflowTablePwf[i]);
-      }
-    }
-    return inflowTablePwf[lastIndex];
-  }
-
-  private void sortTableByPressure() {
-    for (int i = 0; i < inflowTablePwf.length - 1; i++) {
-      for (int j = 0; j < inflowTablePwf.length - i - 1; j++) {
-        if (inflowTablePwf[j] > inflowTablePwf[j + 1]) {
-          double tempP = inflowTablePwf[j];
-          inflowTablePwf[j] = inflowTablePwf[j + 1];
-          inflowTablePwf[j + 1] = tempP;
-
-          double tempQ = inflowTableRate[j];
-          inflowTableRate[j] = inflowTableRate[j + 1];
-          inflowTableRate[j + 1] = tempQ;
+    private double interpolateFlowForPressure(double pwf) {
+        if (pwf <= inflowTablePwf[0]) {
+            return inflowTableRate[0];
         }
-      }
-    }
-  }
-
-  /**
-   * Load IPR curve from a CSV file.
-   *
-   * <p>
-   * The CSV file should have two columns: bottom-hole pressure (bara) and flow rate. The first row can be a header
-   * (will be skipped if non-numeric). Columns can be separated by comma, semicolon, or tab.
-   * </p>
-   *
-   * <p>
-   * Example CSV format:
-   * </p>
-   *
-   * <pre>
-   * Pwf(bara),Rate(MSm3/day)
-   * 50,5.2
-   * 80,4.1
-   * 100,3.2
-   * 120,2.4
-   * 150,1.5
-   * 180,0.8
-   * 200,0.2
-   * </pre>
-   *
-   * @param filePath path to the CSV file
-   * @throws IOException if file cannot be read
-   */
-  public void loadIPRFromFile(String filePath) throws IOException {
-    loadIPRFromFile(java.nio.file.Paths.get(filePath));
-  }
-
-  /**
-   * Load IPR curve from a CSV file.
-   *
-   * @param filePath path to the CSV file
-   * @throws IOException if file cannot be read
-   * @see #loadIPRFromFile(String)
-   */
-  public void loadIPRFromFile(Path filePath) throws IOException {
-    List<Double> pressures = new ArrayList<>();
-    List<Double> rates = new ArrayList<>();
-
-    try (BufferedReader reader = Files.newBufferedReader(filePath)) {
-      String line;
-      boolean firstLine = true;
-
-      while ((line = reader.readLine()) != null) {
-        line = line.trim();
-        if (line.isEmpty() || line.startsWith("#")) {
-          continue; // Skip empty lines and comments
+        int lastIndex = inflowTablePwf.length - 1;
+        if (pwf >= inflowTablePwf[lastIndex]) {
+            return inflowTableRate[lastIndex];
         }
-
-        // Split by comma, semicolon, or tab
-        String[] parts = line.split("[,;\t]+");
-        if (parts.length < 2) {
-          continue;
+        for (int i = 0; i < lastIndex; i++) {
+            double lowP = inflowTablePwf[i];
+            double highP = inflowTablePwf[i + 1];
+            if (pwf >= lowP && pwf <= highP) {
+                double fraction = (pwf - lowP) / (highP - lowP);
+                return inflowTableRate[i] + fraction * (inflowTableRate[i + 1] - inflowTableRate[i]);
+            }
         }
-
-        try {
-          double pressure = Double.parseDouble(parts[0].trim());
-          double rate = Double.parseDouble(parts[1].trim());
-          pressures.add(pressure);
-          rates.add(rate);
-        } catch (NumberFormatException e) {
-          if (firstLine) {
-            // Skip header row
-            firstLine = false;
-            continue;
-          }
-          logger.warn("Skipping invalid line in IPR file: {}", line);
-        }
-        firstLine = false;
-      }
+        return inflowTableRate[lastIndex];
     }
 
-    if (pressures.size() < 2) {
-      throw new IOException("IPR file must contain at least 2 valid data points: " + filePath);
+    private double interpolatePressureForFlow(double flow) {
+        if (flow <= inflowTableRate[0]) {
+            return inflowTablePwf[0];
+        }
+        int lastIndex = inflowTableRate.length - 1;
+        if (flow >= inflowTableRate[lastIndex]) {
+            return inflowTablePwf[lastIndex];
+        }
+        for (int i = 0; i < lastIndex; i++) {
+            double lowQ = inflowTableRate[i];
+            double highQ = inflowTableRate[i + 1];
+            if (flow >= lowQ && flow <= highQ) {
+                double fraction = (flow - lowQ) / (highQ - lowQ);
+                return inflowTablePwf[i] + fraction * (inflowTablePwf[i + 1] - inflowTablePwf[i]);
+            }
+        }
+        return inflowTablePwf[lastIndex];
     }
 
-    double[] pwfArray = pressures.stream().mapToDouble(Double::doubleValue).toArray();
-    double[] rateArray = rates.stream().mapToDouble(Double::doubleValue).toArray();
-    setTableInflow(pwfArray, rateArray);
+    private void sortTableByPressure() {
+        for (int i = 0; i < inflowTablePwf.length - 1; i++) {
+            for (int j = 0; j < inflowTablePwf.length - i - 1; j++) {
+                if (inflowTablePwf[j] > inflowTablePwf[j + 1]) {
+                    double tempP = inflowTablePwf[j];
+                    inflowTablePwf[j] = inflowTablePwf[j + 1];
+                    inflowTablePwf[j + 1] = tempP;
+                    double tempQ = inflowTableRate[j];
+                    inflowTableRate[j] = inflowTableRate[j + 1];
+                    inflowTableRate[j + 1] = tempQ;
+                }
+            }
+        }
+    }
 
-    logger.info("Loaded IPR curve with {} points from {}", pressures.size(), filePath);
-  }
+    public void loadIPRFromFile(String filePath) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the current IPR table pressures.
-   *
-   * @return array of bottom-hole pressures (bara), or empty array if not using table IPR
-   */
-  public double[] getIPRTablePressures() {
-    return java.util.Arrays.copyOf(inflowTablePwf, inflowTablePwf.length);
-  }
+    public void loadIPRFromFile(Path filePath) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get the current IPR table flow rates.
-   *
-   * @return array of flow rates, or empty array if not using table IPR
-   */
-  public double[] getIPRTableRates() {
-    return java.util.Arrays.copyOf(inflowTableRate, inflowTableRate.length);
-  }
+    public double[] getIPRTablePressures() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double[] getIPRTableRates() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,539 +19,313 @@ import neqsim.process.mechanicaldesign.valve.SafetyValveMechanicalDesign;
  */
 public class SafetyReliefValve extends ThrottlingValve {
 
-  private static final long serialVersionUID = 1L;
-  private static final double EPS = 1e-9;
-  private static final double LARGE_TIME_SEC = 1e9;
-  private static final double ATM_PRESSURE_BAR = 1.01325;
+    private static final long serialVersionUID = 1L;
 
-  public enum ValveType {
-    CONVENTIONAL, BALANCED_BELLOWS, PILOT_MODULATING
-  }
+    private static final double EPS = 1e-9;
 
-  public enum OpeningLaw {
-    SNAP, MODULATING
-  }
+    private static final double LARGE_TIME_SEC = 1e9;
 
-  // ---- PSV parameters (SI-ish; bar for pressure) ----
-  private double setPressureBar = 10.0; // set pressure (bara)
-  private double overpressureFrac = 0.10; // 10% overpressure => full lift
-  private double blowdownFrac = 0.07; // reseat at Pset*(1 - blowdown)
-  private double ratedCv = 100.0; // Cv at full lift (vendor)
-  private double kd = 0.975; // discharge/capacity factor (folded into Cv)
-  private double kbMax = 1.0; // capacity cap due to backpressure
-  private double backpressureSensitivity = 0.15; // capacity penalty ~ f(P2/P1)
-  private double minStableOpenFrac = 0.0; // numerical floor when open (e.g., 0.02)
+    private static final double ATM_PRESSURE_BAR = 1.01325;
 
-  private ValveType valveType = ValveType.CONVENTIONAL;
-  private OpeningLaw openingLaw = OpeningLaw.SNAP;
+    public enum ValveType {
 
-  // ---- State & timers (hysteresis / anti-chatter) ----
-  private double openFraction = 0.0; // current lift 0..1
-  private boolean wasOpenLastStep = false;
-  private double timeSinceOpenSec = LARGE_TIME_SEC;
-  private double timeSinceCloseSec = LARGE_TIME_SEC;
-
-  // ---- Transient dynamics ----
-  private double tauOpenSec = 0.15; // opening time constant [s]
-  private double tauCloseSec = 0.40; // closing time constant [s]
-  private double minOpenTimeSec = 0.50; // minimum dwell when opened [s]
-  private double minCloseTimeSec = 0.20; // minimum dwell when closed [s]
-  private double maxLiftRatePerSec = 3.0; // |d(lift)/dt| limit [1/s]
-
-  /**
-   * Constructor for SafetyReliefValve.
-   */
-  public SafetyReliefValve() {
-    super("SafetyReliefValve");
-  }
-
-  /**
-   * Constructor for SafetyReliefValve.
-   *
-   * @param name a {@link java.lang.String} object
-   * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
-   */
-  public SafetyReliefValve(String name, StreamInterface inletStream) {
-    super(name, inletStream);
-    valveMechanicalDesign = new SafetyValveMechanicalDesign(this);
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public void initMechanicalDesign() {
-    valveMechanicalDesign = new SafetyValveMechanicalDesign(this);
-  }
-
-  // ---------------- Getters / Setters ----------------
-  /**
-   * Getter for the field <code>setPressureBar</code>.
-   *
-   * @return a double
-   */
-  public double getSetPressureBar() {
-    return setPressureBar;
-  }
-
-  /**
-   * Setter for the field <code>setPressureBar</code>.
-   *
-   * @param v a double
-   */
-  public void setSetPressureBar(double v) {
-    setPressureBar = v;
-  }
-
-  /**
-   * Getter for the field <code>overpressureFrac</code>.
-   *
-   * @return a double
-   */
-  public double getOverpressureFrac() {
-    return overpressureFrac;
-  }
-
-  /**
-   * Setter for the field <code>overpressureFrac</code>.
-   *
-   * @param v a double
-   */
-  public void setOverpressureFrac(double v) {
-    overpressureFrac = Math.max(0.0, v);
-  }
-
-  /**
-   * Getter for the field <code>blowdownFrac</code>.
-   *
-   * @return a double
-   */
-  public double getBlowdownFrac() {
-    return blowdownFrac;
-  }
-
-  /**
-   * Setter for the field <code>blowdownFrac</code>.
-   *
-   * @param v a double
-   */
-  public void setBlowdownFrac(double v) {
-    blowdownFrac = Math.max(0.0, v);
-  }
-
-  /**
-   * Getter for the field <code>ratedCv</code>.
-   *
-   * @return a double
-   */
-  public double getRatedCv() {
-    return ratedCv;
-  }
-
-  /**
-   * Setter for the field <code>ratedCv</code>.
-   *
-   * @param v a double
-   */
-  public void setRatedCv(double v) {
-    ratedCv = Math.max(0.0, v);
-  }
-
-  /**
-   * Getter for the field <code>kd</code>.
-   *
-   * @return a double
-   */
-  public double getKd() {
-    return kd;
-  }
-
-  /**
-   * Setter for the field <code>kd</code>.
-   *
-   * @param v a double
-   */
-  public void setKd(double v) {
-    kd = Math.max(0.0, v);
-  }
-
-  /**
-   * Getter for the field <code>kbMax</code>.
-   *
-   * @return a double
-   */
-  public double getKbMax() {
-    return kbMax;
-  }
-
-  /**
-   * Setter for the field <code>kbMax</code>.
-   *
-   * @param v a double
-   */
-  public void setKbMax(double v) {
-    kbMax = Math.max(0.0, v);
-  }
-
-  /**
-   * Getter for the field <code>backpressureSensitivity</code>.
-   *
-   * @return a double
-   */
-  public double getBackpressureSensitivity() {
-    return backpressureSensitivity;
-  }
-
-  /**
-   * Setter for the field <code>backpressureSensitivity</code>.
-   *
-   * @param v a double
-   */
-  public void setBackpressureSensitivity(double v) {
-    backpressureSensitivity = Math.max(0.0, v);
-  }
-
-  /**
-   * Getter for the field <code>minStableOpenFrac</code>.
-   *
-   * @return a double
-   */
-  public double getMinStableOpenFrac() {
-    return minStableOpenFrac;
-  }
-
-  /**
-   * Setter for the field <code>minStableOpenFrac</code>.
-   *
-   * @param v a double
-   */
-  public void setMinStableOpenFrac(double v) {
-    minStableOpenFrac = Math.max(0.0, Math.min(1.0, v));
-  }
-
-  /**
-   * Getter for the field <code>valveType</code>.
-   *
-   * @return a {@link neqsim.process.equipment.valve.SafetyReliefValve.ValveType} object
-   */
-  public ValveType getValveType() {
-    return valveType;
-  }
-
-  /**
-   * Setter for the field <code>valveType</code>.
-   *
-   * @param t a {@link neqsim.process.equipment.valve.SafetyReliefValve.ValveType} object
-   */
-  public void setValveType(ValveType t) {
-    valveType = t;
-  }
-
-  /**
-   * Getter for the field <code>openingLaw</code>.
-   *
-   * @return a {@link neqsim.process.equipment.valve.SafetyReliefValve.OpeningLaw} object
-   */
-  public OpeningLaw getOpeningLaw() {
-    return openingLaw;
-  }
-
-  /**
-   * Setter for the field <code>openingLaw</code>.
-   *
-   * @param law a {@link neqsim.process.equipment.valve.SafetyReliefValve.OpeningLaw} object
-   */
-  public void setOpeningLaw(OpeningLaw law) {
-    openingLaw = law;
-  }
-
-  /**
-   * Getter for the field <code>openFraction</code>.
-   *
-   * @return a double
-   */
-  public double getOpenFraction() {
-    return openFraction;
-  }
-
-  /**
-   * Setter for the field <code>tauOpenSec</code>.
-   *
-   * @param v a double
-   */
-  public void setTauOpenSec(double v) {
-    tauOpenSec = Math.max(0.0, v);
-  }
-
-  /**
-   * Setter for the field <code>tauCloseSec</code>.
-   *
-   * @param v a double
-   */
-  public void setTauCloseSec(double v) {
-    tauCloseSec = Math.max(0.0, v);
-  }
-
-  /**
-   * Setter for the field <code>minOpenTimeSec</code>.
-   *
-   * @param v a double
-   */
-  public void setMinOpenTimeSec(double v) {
-    minOpenTimeSec = Math.max(0.0, v);
-  }
-
-  /**
-   * Setter for the field <code>minCloseTimeSec</code>.
-   *
-   * @param v a double
-   */
-  public void setMinCloseTimeSec(double v) {
-    minCloseTimeSec = Math.max(0.0, v);
-  }
-
-  /**
-   * Setter for the field <code>maxLiftRatePerSec</code>.
-   *
-   * @param v a double
-   */
-  public void setMaxLiftRatePerSec(double v) {
-    maxLiftRatePerSec = Math.max(0.0, v);
-  }
-
-  // ---------------- Internals ----------------
-  private double relievingPressureBar() {
-    return setPressureBar * (1.0 + overpressureFrac);
-  }
-
-  private double reseatPressureBar() {
-    return setPressureBar * (1.0 - blowdownFrac);
-  }
-
-  private double computeOpeningFraction(double pUpBar) {
-    final double pRel = relievingPressureBar();
-    final double pReseat = reseatPressureBar();
-
-    double frac;
-    switch (openingLaw) {
-    case SNAP:
-      if (pUpBar >= pRel) {
-        frac = 1.0;
-      } else if (wasOpenLastStep && pUpBar > pReseat) {
-        // Ramp within band to reduce numerical jerk
-        frac = (pUpBar - setPressureBar) / Math.max(EPS, (pRel - setPressureBar));
-        frac = Math.max(frac, minStableOpenFrac);
-      } else if (pUpBar <= pReseat) {
-        frac = 0.0;
-      } else {
-        frac = 0.0; // not previously open → stay closed until pRel
-      }
-      break;
-
-    case MODULATING:
-    default:
-      if (wasOpenLastStep && pUpBar <= pReseat)
-        return 0.0;
-      if (pUpBar <= setPressureBar)
-        return 0.0;
-      if (pUpBar >= pRel)
-        return 1.0;
-      frac = (pUpBar - setPressureBar) / Math.max(EPS, (pRel - setPressureBar));
-      break;
+        CONVENTIONAL, BALANCED_BELLOWS, PILOT_MODULATING
     }
 
-    return Math.max(0.0, Math.min(1.0, frac));
-  }
+    public enum OpeningLaw {
 
-  private double capacityBackpressureFactor(double pUpBar, double pDownBar) {
-    if (pUpBar <= 0.0)
-      return 1.0;
-    double ratio = Math.max(0.0, Math.min(1.0, pDownBar / pUpBar));
-    double kb;
-    switch (valveType) {
-    case CONVENTIONAL:
-      kb = 1.0 - backpressureSensitivity * ratio;
-      break;
-    case BALANCED_BELLOWS:
-      kb = 1.0 - 0.05 * backpressureSensitivity * ratio; // tiny effect
-      break;
-    case PILOT_MODULATING:
-    default:
-      kb = 1.0 - 0.5 * backpressureSensitivity * ratio;
-      break;
-    }
-    kb = Math.max(0.0, Math.min(kbMax, kb));
-    return kb;
-  }
-
-  private void applyOpeningToCv(double openFrac, double kb) {
-    double effectiveCv = ratedCv * openFrac * kd * kb;
-    if (effectiveCv <= 0.0) {
-      setCv(0.0);
-      setPercentValveOpening(0.0);
-    } else {
-      setCv(effectiveCv);
-      setPercentValveOpening(Math.max(0.0, Math.min(100.0, openFrac * 100.0)));
-    }
-  }
-
-  // ---------------- Steady-state ----------------
-  /** {@inheritDoc} */
-  @Override
-  public void run() {
-    StreamInterface in = getInletStream();
-    StreamInterface out = getOutletStream();
-
-    double pUpBar = ensureBar(in.getThermoSystem().getPressure());
-    double pDownBar = out != null ? ensureBar(out.getThermoSystem().getPressure()) : ATM_PRESSURE_BAR;
-
-    double newCmd = computeOpeningFraction(pUpBar);
-    if (newCmd > 0.0)
-      newCmd = Math.max(newCmd, minStableOpenFrac);
-
-    double kb = capacityBackpressureFactor(pUpBar, pDownBar);
-
-    applyOpeningToCv(newCmd, kb);
-    super.run();
-
-    this.wasOpenLastStep = (newCmd > 0.0);
-    this.openFraction = newCmd;
-    // reset dwell timers heuristically in steady state
-    this.timeSinceOpenSec = wasOpenLastStep ? LARGE_TIME_SEC : 0.0;
-    this.timeSinceCloseSec = wasOpenLastStep ? 0.0 : LARGE_TIME_SEC;
-  }
-
-  private double ensureBar(double pressure) {
-    return pressure > 1e3 ? pressure / 1e5 : pressure;
-  }
-
-  // ---------------- Transient with inertia & anti-chatter ----------------
-  /** {@inheritDoc} */
-  @Override
-  public void runTransient(double dt) {
-    StreamInterface in = getInletStream();
-    StreamInterface out = getOutletStream();
-
-    double pUpBar = ensureBar(in.getThermoSystem().getPressure());
-    double pDownBar = out != null ? ensureBar(out.getThermoSystem().getPressure()) : ATM_PRESSURE_BAR;
-
-    // Raw commanded lift from pressure + hysteresis
-    double cmd = computeOpeningFraction(pUpBar);
-
-    // Dwell windows
-    boolean currentlyOpen = (openFraction > 0.0);
-    if (currentlyOpen) {
-      if (timeSinceOpenSec < minOpenTimeSec) {
-        cmd = Math.max(cmd, Math.max(minStableOpenFrac, 1e-6));
-      }
-    } else {
-      if (timeSinceCloseSec < minCloseTimeSec) {
-        cmd = 0.0;
-      }
+        SNAP, MODULATING
     }
 
-    // Backpressure de-rating
-    double kb = capacityBackpressureFactor(pUpBar, pDownBar);
+    // ---- PSV parameters (SI-ish; bar for pressure) ----
+    // set pressure (bara)
+    private double setPressureBar = 10.0;
 
-    // First-order lag
-    double tau = (cmd >= openFraction) ? tauOpenSec : tauCloseSec;
-    double alpha = (tau <= EPS) ? 1.0 : (1.0 - Math.exp(-dt / tau));
-    double liftProposed = openFraction + alpha * (cmd - openFraction);
+    // 10% overpressure => full lift
+    private double overpressureFrac = 0.10;
 
-    // Rate limit
-    if (maxLiftRatePerSec > 0.0) {
-      double maxDelta = maxLiftRatePerSec * dt;
-      double delta = liftProposed - openFraction;
-      if (Math.abs(delta) > maxDelta) {
-        liftProposed = openFraction + Math.copySign(maxDelta, delta);
-      }
+    // reseat at Pset*(1 - blowdown)
+    private double blowdownFrac = 0.07;
+
+    // Cv at full lift (vendor)
+    private double ratedCv = 100.0;
+
+    // discharge/capacity factor (folded into Cv)
+    private double kd = 0.975;
+
+    // capacity cap due to backpressure
+    private double kbMax = 1.0;
+
+    // capacity penalty ~ f(P2/P1)
+    private double backpressureSensitivity = 0.15;
+
+    // numerical floor when open (e.g., 0.02)
+    private double minStableOpenFrac = 0.0;
+
+    private ValveType valveType = ValveType.CONVENTIONAL;
+
+    private OpeningLaw openingLaw = OpeningLaw.SNAP;
+
+    // ---- State & timers (hysteresis / anti-chatter) ----
+    // current lift 0..1
+    private double openFraction = 0.0;
+
+    private boolean wasOpenLastStep = false;
+
+    private double timeSinceOpenSec = LARGE_TIME_SEC;
+
+    private double timeSinceCloseSec = LARGE_TIME_SEC;
+
+    // ---- Transient dynamics ----
+    // opening time constant [s]
+    private double tauOpenSec = 0.15;
+
+    // closing time constant [s]
+    private double tauCloseSec = 0.40;
+
+    // minimum dwell when opened [s]
+    private double minOpenTimeSec = 0.50;
+
+    // minimum dwell when closed [s]
+    private double minCloseTimeSec = 0.20;
+
+    // |d(lift)/dt| limit [1/s]
+    private double maxLiftRatePerSec = 3.0;
+
+    /**
+     * Constructor for SafetyReliefValve.
+     */
+    public SafetyReliefValve() {
+        super("SafetyReliefValve");
     }
 
-    // Clip and minimum stable opening if > 0
-    liftProposed = Math.max(0.0, Math.min(1.0, liftProposed));
-    if (liftProposed > 0.0)
-      liftProposed = Math.max(liftProposed, minStableOpenFrac);
-
-    // Update Cv and run hydraulics
-    applyOpeningToCv(liftProposed, kb);
-    super.runTransient(dt);
-
-    // Timers & state
-    boolean newOpen = (liftProposed > 0.0);
-    if (newOpen) {
-      timeSinceOpenSec += dt;
-      if (!wasOpenLastStep)
-        timeSinceOpenSec = 0.0;
-      timeSinceCloseSec = 0.0;
-    } else {
-      timeSinceCloseSec += dt;
-      if (wasOpenLastStep)
-        timeSinceCloseSec = 0.0;
-      timeSinceOpenSec = 0.0;
+    /**
+     * Constructor for SafetyReliefValve.
+     *
+     * @param name a {@link java.lang.String} object
+     * @param inletStream a {@link neqsim.process.equipment.stream.StreamInterface} object
+     */
+    public SafetyReliefValve(String name, StreamInterface inletStream) {
+        super(name, inletStream);
+        valveMechanicalDesign = new SafetyValveMechanicalDesign(this);
     }
-    wasOpenLastStep = newOpen;
-    openFraction = liftProposed;
-  }
 
-  // ---------------- Quick configurators ----------------
-  /**
-   * configureConventionalSnap.
-   *
-   * @param psetBar a double
-   * @param overFrac a double
-   * @param blowFrac a double
-   * @param cvRated a double
-   * @return a {@link neqsim.process.equipment.valve.SafetyReliefValve} object
-   */
-  public SafetyReliefValve configureConventionalSnap(double psetBar, double overFrac, double blowFrac, double cvRated) {
-    setValveType(ValveType.CONVENTIONAL);
-    setOpeningLaw(OpeningLaw.SNAP);
-    setSetPressureBar(psetBar);
-    setOverpressureFrac(overFrac);
-    setBlowdownFrac(blowFrac);
-    setRatedCv(cvRated);
-    setMinStableOpenFrac(0.03);
-    setBackpressureSensitivity(0.15);
-    return this;
-  }
+    @Override
+    public void initMechanicalDesign() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * configureBalancedModulating.
-   *
-   * @param psetBar a double
-   * @param overFrac a double
-   * @param blowFrac a double
-   * @param cvRated a double
-   * @return a {@link neqsim.process.equipment.valve.SafetyReliefValve} object
-   */
-  public SafetyReliefValve configureBalancedModulating(double psetBar, double overFrac, double blowFrac,
-      double cvRated) {
-    setValveType(ValveType.BALANCED_BELLOWS);
-    setOpeningLaw(OpeningLaw.MODULATING);
-    setSetPressureBar(psetBar);
-    setOverpressureFrac(overFrac);
-    setBlowdownFrac(blowFrac);
-    setRatedCv(cvRated);
-    setMinStableOpenFrac(0.02);
-    setKbMax(1.0);
-    setBackpressureSensitivity(0.02);
-    return this;
-  }
+    // ---------------- Getters / Setters ----------------
+    public double getSetPressureBar() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // Handy monitors
-  /**
-   * getRelievingPressureBar.
-   *
-   * @return a double
-   */
-  public double getRelievingPressureBar() {
-    return relievingPressureBar();
-  }
+    public void setSetPressureBar(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * getReseatPressureBar.
-   *
-   * @return a double
-   */
-  public double getReseatPressureBar() {
-    return reseatPressureBar();
-  }
+    public double getOverpressureFrac() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOverpressureFrac(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBlowdownFrac() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setBlowdownFrac(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getRatedCv() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setRatedCv(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getKd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setKd(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getKbMax() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setKbMax(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getBackpressureSensitivity() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setBackpressureSensitivity(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getMinStableOpenFrac() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinStableOpenFrac(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ValveType getValveType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setValveType(ValveType t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public OpeningLaw getOpeningLaw() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setOpeningLaw(OpeningLaw law) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getOpenFraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTauOpenSec(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTauCloseSec(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinOpenTimeSec(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMinCloseTimeSec(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setMaxLiftRatePerSec(double v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ---------------- Internals ----------------
+    private double relievingPressureBar() {
+        return setPressureBar * (1.0 + overpressureFrac);
+    }
+
+    private double reseatPressureBar() {
+        return setPressureBar * (1.0 - blowdownFrac);
+    }
+
+    private double computeOpeningFraction(double pUpBar) {
+        final double pRel = relievingPressureBar();
+        final double pReseat = reseatPressureBar();
+        double frac;
+        switch(openingLaw) {
+            case SNAP:
+                if (pUpBar >= pRel) {
+                    frac = 1.0;
+                } else if (wasOpenLastStep && pUpBar > pReseat) {
+                    // Ramp within band to reduce numerical jerk
+                    frac = (pUpBar - setPressureBar) / Math.max(EPS, (pRel - setPressureBar));
+                    frac = Math.max(frac, minStableOpenFrac);
+                } else if (pUpBar <= pReseat) {
+                    frac = 0.0;
+                } else {
+                    // not previously open → stay closed until pRel
+                    frac = 0.0;
+                }
+                break;
+            case MODULATING:
+            default:
+                if (wasOpenLastStep && pUpBar <= pReseat)
+                    return 0.0;
+                if (pUpBar <= setPressureBar)
+                    return 0.0;
+                if (pUpBar >= pRel)
+                    return 1.0;
+                frac = (pUpBar - setPressureBar) / Math.max(EPS, (pRel - setPressureBar));
+                break;
+        }
+        return Math.max(0.0, Math.min(1.0, frac));
+    }
+
+    private double capacityBackpressureFactor(double pUpBar, double pDownBar) {
+        if (pUpBar <= 0.0)
+            return 1.0;
+        double ratio = Math.max(0.0, Math.min(1.0, pDownBar / pUpBar));
+        double kb;
+        switch(valveType) {
+            case CONVENTIONAL:
+                kb = 1.0 - backpressureSensitivity * ratio;
+                break;
+            case BALANCED_BELLOWS:
+                // tiny effect
+                kb = 1.0 - 0.05 * backpressureSensitivity * ratio;
+                break;
+            case PILOT_MODULATING:
+            default:
+                kb = 1.0 - 0.5 * backpressureSensitivity * ratio;
+                break;
+        }
+        kb = Math.max(0.0, Math.min(kbMax, kb));
+        return kb;
+    }
+
+    private void applyOpeningToCv(double openFrac, double kb) {
+        double effectiveCv = ratedCv * openFrac * kd * kb;
+        if (effectiveCv <= 0.0) {
+            setCv(0.0);
+            setPercentValveOpening(0.0);
+        } else {
+            setCv(effectiveCv);
+            setPercentValveOpening(Math.max(0.0, Math.min(100.0, openFrac * 100.0)));
+        }
+    }
+
+    // ---------------- Steady-state ----------------
+    @Override
+    public void run() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private double ensureBar(double pressure) {
+        return pressure > 1e3 ? pressure / 1e5 : pressure;
+    }
+
+    // ---------------- Transient with inertia & anti-chatter ----------------
+    @Override
+    public void runTransient(double dt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // ---------------- Quick configurators ----------------
+    public SafetyReliefValve configureConventionalSnap(double psetBar, double overFrac, double blowFrac, double cvRated) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SafetyReliefValve configureBalancedModulating(double psetBar, double overFrac, double blowFrac, double cvRated) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // Handy monitors
+    public double getRelievingPressureBar() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public double getReseatPressureBar() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
